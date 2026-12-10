@@ -1,4 +1,4 @@
-import { toInternalPath } from "@/lib/shared/content/store-paths";
+import { StoreRoute, toInternalPath } from "@/lib/shared/content/store-paths";
 import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 import { ISO_COUNTRY_CODES } from "./country-codes";
 import { classifyCity } from "./render-city";
@@ -62,14 +62,14 @@ const RouteSegment = {
   Product: "product",
 } as const;
 
-const NOINDEX_SEGMENTS: readonly string[] = [
-  "bag",
-  "checkout",
-  "thanks",
-  "track",
-  "account",
-  "newsletter",
-  "shop",
+const NOINDEX_SEGMENTS: readonly string[] = ["newsletter", "shop"];
+
+const NOINDEX_ROUTES: readonly string[] = [
+  StoreRoute.Bag,
+  StoreRoute.Checkout,
+  StoreRoute.Thanks,
+  StoreRoute.Track,
+  StoreRoute.Account,
 ];
 
 const PAID_MEDIA: readonly string[] = [UtmMedium.Cpc, UtmMedium.Paid];
@@ -208,7 +208,11 @@ const classifyRoute = (pathname: string, status: number): RouteInfo => {
       productId: UUID_PATTERN.test(third.toLowerCase()) ? third.toLowerCase() : null,
     };
   }
-  if (NOINDEX_SEGMENTS.includes(first)) return { ...route, kind: RenderKind.Noindex };
+  if (
+    NOINDEX_SEGMENTS.includes(first) ||
+    (isSupportedLanguage(first) && NOINDEX_ROUTES.includes(second))
+  )
+    return { ...route, kind: RenderKind.Noindex };
   if (status >= 200 && status < 300) return { ...route, kind: RenderKind.CmsPage };
   return route;
 };

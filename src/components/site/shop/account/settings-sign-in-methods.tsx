@@ -12,11 +12,12 @@ import {
 } from "@/components/shared/ui/alert-dialog";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { removeCredential } from "@/lib/site/shop/account/account.functions";
 import { startGoogleAuth } from "@/lib/site/shop/account/account-google.functions";
+import { rememberLanguage } from "@/lib/shared/language";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
-import { ACCOUNT_SETTINGS_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import {
   GOOGLE_LINK_INTENT,
   SettingsStepUpAction,
@@ -40,6 +41,7 @@ export function SettingsSignInMethods({
   googleAvailable: boolean;
   notice: string | null;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account.settings;
   const headingId = useId();
   const router = useRouter();
@@ -49,7 +51,7 @@ export function SettingsSignInMethods({
   const [error, setError] = useState<string | null>(null);
 
   const goToStepUp = () => {
-    window.location.assign(accountHref(stepUpHref(ACCOUNT_SETTINGS_PATH)));
+    window.location.assign(stepUpHref(lang, accountPath(lang, AccountRoute.Settings)));
   };
 
   const linkGoogle = async () => {
@@ -62,6 +64,7 @@ export function SettingsSignInMethods({
     setError(null);
     setStatus(null);
     try {
+      rememberLanguage(lang);
       const result = await startGoogleAuth({ data: { intent: GOOGLE_LINK_INTENT } });
       if (result.ok) {
         window.location.assign(result.url);

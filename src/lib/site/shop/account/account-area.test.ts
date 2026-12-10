@@ -15,25 +15,25 @@ import {
 
 describe("signInHref", () => {
   it("carries a valid account return path", () => {
-    expect(signInHref("/account/orders/OS-2026-0001")).toBe(
-      "/account/sign-in?returnTo=%2Faccount%2Forders%2FOS-2026-0001",
+    expect(signInHref("pt", "/pt/conta/pedidos/OS-2026-0001")).toBe(
+      "/pt/conta/entrar?returnTo=%2Fpt%2Fconta%2Fpedidos%2FOS-2026-0001",
     );
   });
 
   it("drops unsafe or foreign targets", () => {
-    expect(signInHref("//evil.test")).toBe("/account/sign-in");
-    expect(signInHref("https://evil.test/account")).toBe("/account/sign-in");
-    expect(signInHref("/bag")).toBe("/account/sign-in");
-    expect(signInHref(undefined)).toBe("/account/sign-in");
-    expect(signInHref("/account/sign-in")).toBe("/account/sign-in");
-    expect(signInHref("/account/sign-in?x=1")).toBe("/account/sign-in");
+    expect(signInHref("pt", "//evil.test")).toBe("/pt/conta/entrar");
+    expect(signInHref("pt", "https://evil.test/account")).toBe("/pt/conta/entrar");
+    expect(signInHref("pt", "/bag")).toBe("/pt/conta/entrar");
+    expect(signInHref("pt", undefined)).toBe("/pt/conta/entrar");
+    expect(signInHref("pt", "/account/sign-in")).toBe("/pt/conta/entrar");
+    expect(signInHref("pt", "/account/sign-in?x=1")).toBe("/pt/conta/entrar");
   });
 });
 
 describe("stepUpHref", () => {
   it("opens the reset code screen with the return path", () => {
-    expect(stepUpHref("/account/reset-password")).toBe(
-      "/account/sign-in/code?purpose=reset&returnTo=%2Faccount%2Freset-password",
+    expect(stepUpHref("en", "/en/account/reset-password")).toBe(
+      "/en/account/sign-in/code?purpose=reset&returnTo=%2Fen%2Faccount%2Freset-password",
     );
   });
 });

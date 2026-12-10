@@ -1,7 +1,8 @@
+import { AccountRoute, StoreRoute, storeLocationOf } from "@/lib/shared/content/store-paths";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
@@ -11,18 +12,21 @@ const activeLinkProps = {
   className: "font-semibold text-tinta no-underline",
 } as const;
 
-const SETTINGS_PATH = "/account/settings";
-const ADDRESSES_PATH = "/account/addresses";
+const SETTINGS_AREA: readonly string[] = [AccountRoute.Addresses, AccountRoute.Settings];
 
-const isSettingsArea = (pathname: string) =>
-  pathname === ADDRESSES_PATH ||
-  pathname.startsWith(`${ADDRESSES_PATH}/`) ||
-  pathname === SETTINGS_PATH ||
-  pathname.startsWith(`${SETTINGS_PATH}/`);
+const isSettingsArea = (pathname: string) => {
+  const location = storeLocationOf(pathname);
+  return (
+    location !== null &&
+    location.route === StoreRoute.Account &&
+    SETTINGS_AREA.includes(location.rest[0] ?? "")
+  );
+};
 
 const itemClass = cn(shopMutedLinkClass, "shrink-0 snap-start whitespace-nowrap");
 
 export function AccountNav() {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account.nav;
   const favoritesLabel = useShopTexts().favorites.navLabel;
   const supportLabel = useShopTexts().support.navLabel;

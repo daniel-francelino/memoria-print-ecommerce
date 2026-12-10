@@ -17,7 +17,7 @@ import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
 import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -50,6 +50,7 @@ const lineOf = (address: AccountAddress): string =>
     .join(", ");
 
 export function AddressesList() {
+  const lang = useShopLanguage();
   const texts = useShopTexts().addresses;
   const queryClient = useQueryClient();
   const statusRef = useRef<HTMLDivElement>(null);

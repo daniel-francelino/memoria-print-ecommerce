@@ -46,6 +46,7 @@ const request: CheckoutRequest = {
   ipHash: null,
   input: {
     attemptId: ID,
+    language: "pt",
     termsVersionId: ID,
     termsAccepted: true,
     shipTo: {

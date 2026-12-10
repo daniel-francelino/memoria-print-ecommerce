@@ -28,7 +28,7 @@ describe("parseSettingsSearch", () => {
   });
 
   it("builds the linked destination", () => {
-    expect(linkedHref()).toBe("/account/settings?notice=google_linked");
+    expect(linkedHref("en")).toBe("/en/account/settings?notice=google_linked");
   });
 });
 

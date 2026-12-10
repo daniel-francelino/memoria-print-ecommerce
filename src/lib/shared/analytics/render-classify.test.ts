@@ -246,9 +246,9 @@ describe("kind, language and ids", () => {
       language: "pt",
       productId: PRODUCT,
     });
-    expect(kind("/sacola").kind).toBe("noindex");
-    expect(kind("/pagamento").kind).toBe("noindex");
-    expect(kind("/account/sign-in").kind).toBe("noindex");
+    expect(kind("/pt/sacola").kind).toBe("noindex");
+    expect(kind("/en/checkout").kind).toBe("noindex");
+    expect(kind("/es/cuenta/entrar").kind).toBe("noindex");
     expect(kind("/about-us").kind).toBe("cms_page");
     expect(kind("/pt/print/nope", 404).kind).toBe("not_found");
     expect(kind("/pt/print/nope")).toMatchObject({ kind: "product", productId: null });

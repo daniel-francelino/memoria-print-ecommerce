@@ -3,10 +3,11 @@ import { useId } from "react";
 import { DataExportPanel } from "@/components/site/shop/account/data-export-panel";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { SupportLink } from "@/components/site/shop/support-link";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { SupportCategory } from "@/lib/site/support/support-types";
 
 export function SettingsMoreLinks({ email }: { email: string }) {
+  const lang = useShopLanguage();
   const shopTexts = useShopTexts();
   const texts = shopTexts.account.settings.more;
   const dataRequest = shopTexts.dataRequest;

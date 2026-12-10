@@ -13,12 +13,11 @@ import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
-import { ACCOUNT_SETTINGS_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import {
   confirmEmailChange,
   requestEmailChange,
 } from "@/lib/site/shop/account/account-security.functions";
-import { ACCOUNT_EMAIL_PATH } from "@/lib/site/shop/account/account-settings-paths";
 import {
   ACCOUNT_GENERIC_MESSAGE,
   AccountActionReason,
@@ -31,6 +30,7 @@ const EmailChangeStep = { Address: "address", Code: "code", Done: "done" } as co
 type EmailChangeStep = (typeof EmailChangeStep)[keyof typeof EmailChangeStep];
 
 export function EmailChangeForm() {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const copy = texts.emailChange;
   const language = useShopLanguage();
@@ -42,7 +42,10 @@ export function EmailChangeForm() {
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
 
-  const goStepUp = () => router.navigate({ href: stepUpHref(ACCOUNT_EMAIL_PATH) });
+  const goStepUp = () =>
+    router.navigate({
+      href: stepUpHref(lang, accountPath(lang, AccountRoute.Settings, AccountRoute.Email)),
+    });
 
   const request = (target: string) =>
     run(async () => {
@@ -93,7 +96,10 @@ export function EmailChangeForm() {
   if (step === EmailChangeStep.Done) {
     return (
       <AccountShell heading={copy.doneHeading} lead={copy.done} width={AccountShellWidth.Auth}>
-        <a href={ACCOUNT_SETTINGS_PATH} className={cn(siteButtonClass("md"), "self-start")}>
+        <a
+          href={accountPath(lang, AccountRoute.Settings)}
+          className={cn(siteButtonClass("md"), "self-start")}
+        >
           {copy.back}
         </a>
       </AccountShell>
@@ -163,7 +169,7 @@ export function EmailChangeForm() {
           {busy ? texts.busy : copy.send}
         </button>
       </form>
-      <a href={ACCOUNT_SETTINGS_PATH} className={shopLinkClass}>
+      <a href={accountPath(lang, AccountRoute.Settings)} className={shopLinkClass}>
         {copy.back}
       </a>
     </AccountShell>

@@ -226,9 +226,9 @@ describe("url and number guards", () => {
 
 describe("e-mail link return path", () => {
   it("keeps the ticket path through sign-in", () => {
-    expect(safeReturnTo("/account/support/12")).toBe("/account/support/12");
-    expect(signInHref("/account/support/12")).toBe(
-      `/account/sign-in?returnTo=${encodeURIComponent("/account/support/12")}`,
+    expect(safeReturnTo("/pt/conta/apoio/12")).toBe("/pt/conta/apoio/12");
+    expect(signInHref("pt", "/pt/conta/apoio/12")).toBe(
+      `/pt/conta/entrar?returnTo=${encodeURIComponent("/pt/conta/apoio/12")}`,
     );
   });
 

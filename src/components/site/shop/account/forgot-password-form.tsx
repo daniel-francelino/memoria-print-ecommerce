@@ -11,6 +11,7 @@ import { writeFlowEmail } from "@/lib/site/shop/account/account-flow-storage";
 import { cn } from "@/lib/shared/utils";
 
 export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const navigate = useNavigate();

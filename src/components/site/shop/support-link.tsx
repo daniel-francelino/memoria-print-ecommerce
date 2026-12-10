@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { shopLinkClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
 import { useAccountSignedIn } from "@/components/site/shop/use-favorites";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
 import { supportOrderSubject } from "@/lib/site/shop/support/support-view";
 
 export function SupportLink({ orderNumber }: { orderNumber?: string }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().support;
   const signedIn = useAccountSignedIn();
   const subject = orderNumber ? supportOrderSubject(texts, orderNumber) : texts.generalSubject;

@@ -2,11 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { useState } from "react";
 import { useAccountSignedIn, useFavoriteIds } from "@/components/site/shop/use-favorites";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
 import { setAccountFavorite } from "@/lib/site/shop/account/account-favorites.functions";
-import { ACCOUNT_SIGN_IN_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 
 const baseClass =
   "inline-flex size-11 items-center justify-center rounded-full border border-borda bg-areia-clara text-tinta shadow-sm transition-colors hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
@@ -20,6 +20,7 @@ export function FavoriteButton({
   name: string;
   className?: string;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().favorites;
   const queryClient = useQueryClient();
   const signedIn = useAccountSignedIn();
@@ -31,7 +32,7 @@ export function FavoriteButton({
   if (!signedIn) {
     return (
       <a
-        href={ACCOUNT_SIGN_IN_PATH}
+        href={accountPath(lang, AccountRoute.SignIn)}
         aria-label={texts.signIn(name)}
         className={cn(baseClass, className)}
       >

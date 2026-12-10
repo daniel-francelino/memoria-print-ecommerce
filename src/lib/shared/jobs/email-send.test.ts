@@ -330,7 +330,7 @@ describe("email.send handler", () => {
       );
       expect(sender.sent).toHaveLength(1);
       const mail = sender.sent[0];
-      expect(mail?.text).toContain("https://shop.example/account/support/42");
+      expect(mail?.text).toContain("https://shop.example/pt/conta/apoio/42");
       expect(mail?.text).not.toContain("?token");
       expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/SECRET/);
       expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {

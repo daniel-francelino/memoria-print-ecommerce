@@ -20,6 +20,7 @@ import {
   readFlowEmail,
   writeFlowEmail,
 } from "@/lib/site/shop/account/account-flow-storage";
+import { accountRootPath } from "@/lib/shared/content/store-paths";
 import { resolveReturnTo } from "@/lib/site/shop/account/account-paths";
 import { signInWithPassword } from "@/lib/site/shop/account/account.functions";
 import { cn } from "@/lib/shared/utils";
@@ -36,6 +37,7 @@ export function PasswordSignInForm({
   googleAvailable?: boolean;
   notice?: string | undefined;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const navigate = useNavigate();
@@ -59,7 +61,7 @@ export function PasswordSignInForm({
       const outcome = await signInWithPassword({ data: { email: email.trim(), password } });
       if (outcome.ok) {
         clearFlowEmail();
-        await finishSignIn(resolveReturnTo(returnTo));
+        await finishSignIn(resolveReturnTo(returnTo, accountRootPath(lang)));
         return null;
       }
       setPassword("");

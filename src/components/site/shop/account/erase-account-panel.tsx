@@ -11,15 +11,16 @@ import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { signInHref, stepUpHref } from "@/lib/site/shop/account/account-area";
-import { ACCOUNT_SETTINGS_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import { eraseAccount } from "@/lib/site/shop/account/account-erase.functions";
-import { AccountQuery, ACCOUNT_DELETE_PATH } from "@/lib/site/shop/account/account-settings-paths";
+import { AccountQuery } from "@/lib/site/shop/account/account-settings-paths";
 import {
   AccountActionReason,
   type AccountSessionView,
 } from "@/lib/site/shop/account/account-types";
 
 function ErasedNotice() {
+  const lang = useShopLanguage();
   const copy = useShopTexts().account.erase;
   const language = useShopLanguage();
   return (
@@ -29,7 +30,7 @@ function ErasedNotice() {
       width={AccountShellWidth.Auth}
     >
       <div className="flex flex-col gap-3 sm:flex-row">
-        <a href={signInHref(null)} className={siteButtonClass("md")}>
+        <a href={signInHref(lang, null)} className={siteButtonClass("md")}>
           {copy.goodbyeSignIn}
         </a>
         <Link to="/$lang/collection" params={{ lang: language }} className={shopLinkClass}>
@@ -41,6 +42,7 @@ function ErasedNotice() {
 }
 
 export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const copy = texts.erase;
   const router = useRouter();
@@ -50,7 +52,10 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
   const [confirmed, setConfirmed] = useState(false);
   const [erased, setErased] = useState(false);
 
-  const goStepUp = () => router.navigate({ href: stepUpHref(ACCOUNT_DELETE_PATH) });
+  const goStepUp = () =>
+    router.navigate({
+      href: stepUpHref(lang, accountPath(lang, AccountRoute.Settings, AccountRoute.Delete)),
+    });
 
   const erase = () =>
     run(async () => {
@@ -125,7 +130,7 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
           >
             {busy ? texts.busy : copy.submit}
           </button>
-          <a href={ACCOUNT_SETTINGS_PATH} className={shopLinkClass}>
+          <a href={accountPath(lang, AccountRoute.Settings)} className={shopLinkClass}>
             {copy.back}
           </a>
         </div>

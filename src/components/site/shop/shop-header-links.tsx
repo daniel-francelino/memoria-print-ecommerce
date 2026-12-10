@@ -5,12 +5,18 @@ import { BagDrawer } from "@/components/site/shop/bag-drawer";
 import { BAG_PULSE_CLASS, useBagPulse } from "@/components/site/shop/use-bag-pulse";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopOpen } from "@/components/site/shop/use-shop-offer";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
-import { ACCOUNT_PATH, ACCOUNT_SIGN_IN_PATH } from "@/lib/site/shop/account/account-paths";
+import {
+  AccountRoute,
+  StoreRoute,
+  accountPath,
+  accountRootPath,
+  bagPath,
+  isStoreRoute,
+} from "@/lib/shared/content/store-paths";
 import { getAccountSession } from "@/lib/site/shop/account/account.functions";
-import { BAG_PATH, isPath } from "@/lib/site/shop/shop-paths";
 
 const bagButtonClass =
   "relative flex size-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-borda text-tinta transition-colors hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -32,9 +38,10 @@ function BagBadge({ count }: { count: number }) {
 }
 
 function BagLink() {
+  const lang = useShopLanguage();
   const texts = useShopTexts();
   const onBagPage = useRouterState({
-    select: (state) => isPath(state.location.pathname, BAG_PATH),
+    select: (state) => isStoreRoute(state.location.pathname, StoreRoute.Bag),
   });
   const pulsing = useBagPulse();
   const count = (useCart().data?.items ?? []).reduce((sum, item) => sum + item.quantity, 0);
@@ -42,7 +49,7 @@ function BagLink() {
   if (onBagPage) {
     return (
       <a
-        href={BAG_PATH}
+        href={bagPath(lang)}
         aria-label={label}
         className={cn(bagButtonClass, pulsing && BAG_PULSE_CLASS)}
       >
@@ -66,6 +73,7 @@ function BagLink() {
 const SESSION_STALE_MS = 5 * 60 * 1000;
 
 function AccountLink() {
+  const lang = useShopLanguage();
   const texts = useShopTexts();
   const session = useQuery({
     queryKey: [QueryKey.AccountSession],
@@ -77,7 +85,7 @@ function AccountLink() {
   const signedIn = session.data?.signedIn === true;
   return (
     <a
-      href={signedIn ? ACCOUNT_PATH : ACCOUNT_SIGN_IN_PATH}
+      href={signedIn ? accountRootPath(lang) : accountPath(lang, AccountRoute.SignIn)}
       aria-label={signedIn ? texts.nav.account : texts.nav.signIn}
       data-testid="account-link"
       className={bagButtonClass}

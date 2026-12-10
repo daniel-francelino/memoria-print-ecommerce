@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { startGoogleAuth } from "@/lib/site/shop/account/account-google.functions";
 import { GOOGLE_SIGN_IN_INTENT } from "@/lib/site/shop/account/account-auth-flow";
+import { rememberLanguage } from "@/lib/shared/language";
 import { cn } from "@/lib/shared/utils";
 
 function GoogleIcon() {
@@ -30,6 +31,7 @@ function GoogleIcon() {
 }
 
 export function GoogleButton() {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +41,7 @@ export function GoogleButton() {
     setBusy(true);
     setError(null);
     try {
+      rememberLanguage(lang);
       const result = await startGoogleAuth({ data: { intent: GOOGLE_SIGN_IN_INTENT } });
       if (result.ok) {
         window.location.assign(result.url);

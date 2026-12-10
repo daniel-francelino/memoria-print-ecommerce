@@ -15,8 +15,8 @@ import type { ProductShowcase } from "@/lib/site/shop/catalog-types";
 import { useRender } from "@/hooks/site/render/use-render";
 import { showcaseCollections } from "@/lib/shared/content/showcase-render";
 import {
-  BAG_PATH,
-  TRACK_PATH,
+  bagPath,
+  trackPath,
   collectionIndexPath,
   collectionPath,
 } from "@/lib/site/shop/shop-paths";
@@ -24,9 +24,9 @@ import {
 const ROUTE_COLLECTION_INDEX = "/(site)/_store/$lang/collection/";
 const ROUTE_COLLECTION = "/(site)/_store/$lang/collection/$slug";
 const ROUTE_PRODUCT = "/(site)/_store/$lang/product/$productId";
-const ROUTE_BAG = "/(site)/_store/bag";
-const ROUTE_TRACK = "/(site)/_store/track";
-const ROUTE_ACCOUNT_PREFIX = "/(site)/_store/account";
+const ROUTE_BAG = "/(site)/_store/$lang/bag";
+const ROUTE_TRACK = "/(site)/_store/$lang/track";
+const ROUTE_ACCOUNT_PREFIX = "/(site)/_store/$lang/account";
 
 type Crumb = { label: string; href?: string };
 
@@ -71,8 +71,9 @@ export function ShopBreadcrumbs() {
         ...(name ? [{ label: name }] : []),
       ];
     }
-    if (routeId === ROUTE_BAG) return [home, { label: texts.nav.bag, href: BAG_PATH }];
-    if (routeId === ROUTE_TRACK) return [home, { label: texts.track.title, href: TRACK_PATH }];
+    if (routeId === ROUTE_BAG) return [home, { label: texts.nav.bag, href: bagPath(language) }];
+    if (routeId === ROUTE_TRACK)
+      return [home, { label: texts.track.title, href: trackPath(language) }];
     if (routeId.startsWith(ROUTE_ACCOUNT_PREFIX)) return [home, { label: texts.nav.account }];
     return null;
   })();

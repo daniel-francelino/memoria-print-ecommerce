@@ -18,7 +18,6 @@ import {
   shouldRequestStepUp,
 } from "./account-auth-flow";
 import { AccountNext } from "./account-types";
-import { ACCOUNT_PATH, ACCOUNT_RESET_PASSWORD_PATH, accountHref } from "./account-paths";
 
 describe("maskEmail", () => {
   it("keeps the first character and the domain", () => {
@@ -52,9 +51,9 @@ describe("search parsing", () => {
     expect(parseCodeSearch({ purpose: "reset", returnTo: "//evil.com" })).toEqual({
       purpose: AccountCodeFlow.Reset,
     });
-    expect(parseCodeSearch({ returnTo: "/account/orders" })).toEqual({
+    expect(parseCodeSearch({ returnTo: "/pt/conta/pedidos" })).toEqual({
       purpose: AccountCodeFlow.Login,
-      returnTo: "/account/orders",
+      returnTo: "/pt/conta/pedidos",
     });
   });
 
@@ -71,9 +70,9 @@ describe("search parsing", () => {
   });
 
   it("parses the password step search", () => {
-    expect(parsePasswordStepSearch({ signUp: true, returnTo: "/account/orders" })).toEqual({
+    expect(parsePasswordStepSearch({ signUp: true, returnTo: "/pt/conta/pedidos" })).toEqual({
       signUp: true,
-      returnTo: "/account/orders",
+      returnTo: "/pt/conta/pedidos",
     });
     expect(parsePasswordStepSearch({ signUp: false, returnTo: "//evil.com" })).toEqual({});
   });
@@ -85,64 +84,67 @@ describe("search parsing", () => {
 
   it("builds a returnTo search only when present", () => {
     expect(searchWithReturnTo(undefined)).toEqual({});
-    expect(searchWithReturnTo("/account")).toEqual({ returnTo: "/account" });
+    expect(searchWithReturnTo("/pt/conta")).toEqual({ returnTo: "/pt/conta" });
   });
 });
 
+const HOME = "/pt/conta";
+const RESET = "/pt/conta/redefinir";
+
 describe("destinationAfterVerify", () => {
   it("sends reset and set_password to the password step keeping returnTo", () => {
-    expect(destinationAfterVerify(AccountCodeFlow.Reset, AccountNext.Done, undefined)).toBe(
-      ACCOUNT_RESET_PASSWORD_PATH,
+    expect(destinationAfterVerify("pt", AccountCodeFlow.Reset, AccountNext.Done, undefined)).toBe(
+      RESET,
     );
     expect(
-      destinationAfterVerify(AccountCodeFlow.Login, AccountNext.SetPassword, "/account/settings"),
-    ).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?returnTo=%2Faccount%2Fsettings`);
+      destinationAfterVerify(
+        "pt",
+        AccountCodeFlow.Login,
+        AccountNext.SetPassword,
+        "/pt/conta/definicoes",
+      ),
+    ).toBe(`${RESET}?returnTo=%2Fpt%2Fconta%2Fdefinicoes`);
   });
 
   it("keeps the sign-up flag on the password step only for reset", () => {
     expect(
-      destinationAfterVerify(AccountCodeFlow.Reset, AccountNext.SetPassword, undefined, true),
-    ).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?signUp=true`);
+      destinationAfterVerify("pt", AccountCodeFlow.Reset, AccountNext.SetPassword, undefined, true),
+    ).toBe(`${RESET}?signUp=true`);
     expect(
       destinationAfterVerify(
+        "pt",
         AccountCodeFlow.Reset,
         AccountNext.SetPassword,
-        "/account/orders/1",
+        "/pt/conta/pedidos/1",
         true,
       ),
-    ).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?returnTo=%2Faccount%2Forders%2F1&signUp=true`);
-    expect(destinationAfterVerify(AccountCodeFlow.Login, AccountNext.Orders, undefined, true)).toBe(
-      ACCOUNT_PATH,
-    );
+    ).toBe(`${RESET}?returnTo=%2Fpt%2Fconta%2Fpedidos%2F1&signUp=true`);
+    expect(
+      destinationAfterVerify("pt", AccountCodeFlow.Login, AccountNext.Orders, undefined, true),
+    ).toBe(HOME);
   });
 
   it("builds the password step href", () => {
-    expect(passwordStepHref(undefined, false)).toBe(ACCOUNT_RESET_PASSWORD_PATH);
-    expect(passwordStepHref("//evil.com", true)).toBe(`${ACCOUNT_RESET_PASSWORD_PATH}?signUp=true`);
+    expect(passwordStepHref("pt", undefined, false)).toBe(RESET);
+    expect(passwordStepHref("pt", "//evil.com", true)).toBe(`${RESET}?signUp=true`);
   });
 
   it("sends a finished sign-up to a safe returnTo or the account home", () => {
-    expect(destinationAfterSignUpPassword(undefined)).toBe(ACCOUNT_PATH);
-    expect(destinationAfterSignUpPassword("https://evil.com")).toBe(ACCOUNT_PATH);
-    expect(destinationAfterSignUpPassword("/account/orders/1")).toBe("/account/orders/1");
+    expect(destinationAfterSignUpPassword("pt", undefined)).toBe(HOME);
+    expect(destinationAfterSignUpPassword("pt", "https://evil.com")).toBe(HOME);
+    expect(destinationAfterSignUpPassword("pt", "/pt/conta/pedidos/1")).toBe("/pt/conta/pedidos/1");
   });
 
   it("uses a safe returnTo or the account home", () => {
-    expect(destinationAfterVerify(AccountCodeFlow.Login, AccountNext.Orders, undefined)).toBe(
-      ACCOUNT_PATH,
-    );
-    expect(destinationAfterVerify(AccountCodeFlow.Login, AccountNext.Done, "/checkout")).toBe(
-      ACCOUNT_PATH,
+    expect(destinationAfterVerify("pt", AccountCodeFlow.Login, AccountNext.Orders, undefined)).toBe(
+      HOME,
     );
     expect(
-      destinationAfterVerify(AccountCodeFlow.Login, AccountNext.Done, "/account/orders/1"),
-    ).toBe("/account/orders/1");
-  });
-});
-
-describe("accountHref", () => {
-  it("keeps account paths untouched", () => {
-    expect(accountHref("/account/sign-in")).toBe("/account/sign-in");
+      destinationAfterVerify("pt", AccountCodeFlow.Login, AccountNext.Done, "/pt/pagamento"),
+    ).toBe(HOME);
+    expect(
+      destinationAfterVerify("pt", AccountCodeFlow.Login, AccountNext.Done, "/pt/conta/pedidos/1"),
+    ).toBe("/pt/conta/pedidos/1");
   });
 });
 
@@ -172,9 +174,9 @@ describe("decideCodeRoute", () => {
 
 describe("destinationAfterStepUp", () => {
   it("returns to the safe returnTo or the reset password page", () => {
-    expect(destinationAfterStepUp("/account/reset-password")).toBe("/account/reset-password");
-    expect(destinationAfterStepUp("//evil.com")).toBe(ACCOUNT_RESET_PASSWORD_PATH);
-    expect(destinationAfterStepUp(undefined)).toBe(ACCOUNT_RESET_PASSWORD_PATH);
+    expect(destinationAfterStepUp("pt", "/pt/conta/redefinir")).toBe("/pt/conta/redefinir");
+    expect(destinationAfterStepUp("pt", "//evil.com")).toBe(RESET);
+    expect(destinationAfterStepUp("pt", undefined)).toBe(RESET);
   });
 });
 

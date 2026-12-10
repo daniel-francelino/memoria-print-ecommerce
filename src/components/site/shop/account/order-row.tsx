@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
 import type { OrderSummary } from "@/lib/site/shop/account/account-orders-types";
 
 export function OrderRow({ order }: { order: OrderSummary }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts();
   return (
     <li className="border-b border-borda">

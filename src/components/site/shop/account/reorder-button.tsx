@@ -4,7 +4,7 @@ import { AccountMessage, AccountMessageKind } from "@/components/site/shop/accou
 import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { reorderAccountOrder } from "@/lib/site/shop/account/account-reorder.functions";
 import {
@@ -12,7 +12,7 @@ import {
   ReorderLineStatus,
   type AccountReorderOutcome,
 } from "@/lib/site/shop/account/account-reorder-types";
-import { BAG_PATH } from "@/lib/site/shop/shop-paths";
+import { bagPath } from "@/lib/shared/content/store-paths";
 
 type ReorderTexts = ReturnType<typeof useShopTexts>["reorder"];
 
@@ -31,6 +31,7 @@ const reasonText = (texts: ReorderTexts, status: ReorderLineStatus): string => {
 };
 
 export function ReorderButton({ number }: { number: string }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().reorder;
   const queryClient = useQueryClient();
   const { market } = useSelectedMarket();
@@ -100,7 +101,7 @@ export function ReorderButton({ number }: { number: string }) {
         </ul>
       ) : null}
       {outcome?.ok && outcome.added > 0 ? (
-        <a href={BAG_PATH} className={shopLinkClass}>
+        <a href={bagPath(lang)} className={shopLinkClass}>
           {texts.viewBag}
         </a>
       ) : null}

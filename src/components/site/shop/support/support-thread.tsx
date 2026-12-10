@@ -10,7 +10,7 @@ import { SupportMessages } from "@/components/site/shop/support/support-messages
 import { SupportReplyForm } from "@/components/site/shop/support/support-reply-form";
 import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { shopLinkClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { SupportFailure } from "@/lib/site/shop/support/support-outcome";
@@ -36,6 +36,7 @@ const lookup = async (number: number) => {
 };
 
 export function SupportThread({ number: raw }: { number: string }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().support;
   const queryClient = useQueryClient();
   const number = parseSupportNumberParam(raw);

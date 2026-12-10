@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate } from "@/lib/shared/format";
 import { supportCategoryLabel, supportStatusLabel } from "@/lib/site/shop/support/support-view";
 import type { SupportTicketSummary } from "@/lib/site/support/support-types";
 
 export function SupportRow({ ticket, index }: { ticket: SupportTicketSummary; index: number }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().support;
   return (
     <li className="border-b border-borda">

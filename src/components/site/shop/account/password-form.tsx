@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { PasswordField } from "@/components/site/shop/account/password-field";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { setAccountPassword } from "@/lib/site/shop/account/account.functions";
@@ -19,7 +19,7 @@ import {
   destinationAfterSignUpPassword,
   passwordStepHref,
 } from "@/lib/site/shop/account/account-auth-flow";
-import { ACCOUNT_PATH } from "@/lib/site/shop/account/account-paths";
+import { accountRootPath } from "@/lib/shared/content/store-paths";
 import { AccountActionReason } from "@/lib/site/shop/account/account-types";
 
 const SAVED_VALUE = "1";
@@ -36,6 +36,7 @@ export function PasswordForm({
   signUp?: boolean;
   returnTo?: string | undefined;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const hintId = useId();
   const errorId = useId();
@@ -78,13 +79,13 @@ export function PasswordForm({
         await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
         await router.navigate({
           href: signUp
-            ? destinationAfterSignUpPassword(returnTo)
-            : `${ACCOUNT_PATH}?${PASSWORD_SAVED_PARAM}=${SAVED_VALUE}`,
+            ? destinationAfterSignUpPassword(lang, returnTo)
+            : `${accountRootPath(lang)}?${PASSWORD_SAVED_PARAM}=${SAVED_VALUE}`,
         });
         return;
       }
       if (result.reason === AccountActionReason.StepUpRequired) {
-        await router.navigate({ href: stepUpHref(passwordStepHref(returnTo, signUp)) });
+        await router.navigate({ href: stepUpHref(lang, passwordStepHref(lang, returnTo, signUp)) });
         return;
       }
       const serverIssue =
@@ -131,7 +132,7 @@ export function PasswordForm({
           {busy ? texts.busy : texts.submit}
         </button>
         {canSkip ? (
-          <a href={ACCOUNT_PATH} className={shopSecondaryButtonClass}>
+          <a href={accountRootPath(lang)} className={shopSecondaryButtonClass}>
             {texts.skip}
           </a>
         ) : null}

@@ -11,20 +11,18 @@ import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
-import { ACCOUNT_SETTINGS_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import { hasOtherSessions, sessionRowsOf } from "@/lib/site/shop/account/account-security-view";
 import {
   listAccountSessions,
   revokeAccountSession,
   revokeOtherSessions,
 } from "@/lib/site/shop/account/account-security.functions";
-import {
-  ACCOUNT_SESSIONS_PATH,
-  AccountQuery,
-} from "@/lib/site/shop/account/account-settings-paths";
+import { AccountQuery } from "@/lib/site/shop/account/account-settings-paths";
 import { AccountActionReason } from "@/lib/site/shop/account/account-types";
 
 export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account.sessions;
   const genericError = useShopTexts().account.state.body.generic;
   const retryText = useShopTexts().state.retry;
@@ -57,7 +55,10 @@ export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
     ]);
   };
 
-  const goStepUp = () => router.navigate({ href: stepUpHref(ACCOUNT_SESSIONS_PATH) });
+  const goStepUp = () =>
+    router.navigate({
+      href: stepUpHref(lang, accountPath(lang, AccountRoute.Settings, AccountRoute.Sessions)),
+    });
 
   const revokeOne = (id: string) =>
     run(async () => {
@@ -154,7 +155,7 @@ export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
         ) : null}
       </section>
       <SecurityEventsList />
-      <a href={ACCOUNT_SETTINGS_PATH} className={shopLinkClass}>
+      <a href={accountPath(lang, AccountRoute.Settings)} className={shopLinkClass}>
         {texts.back}
       </a>
     </div>

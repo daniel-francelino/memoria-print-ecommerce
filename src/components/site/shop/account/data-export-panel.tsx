@@ -3,11 +3,11 @@ import { useId, useState } from "react";
 import { AccountMessageKind } from "@/components/site/shop/account-message";
 import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
 import { exportAccountData } from "@/lib/site/shop/account/account-data-export.functions";
-import { ACCOUNT_SETTINGS_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import { AccountActionReason } from "@/lib/site/shop/account/account-types";
 
 const EXPORT_MIME = "application/json";
@@ -26,6 +26,7 @@ const download = (filename: string, content: string) => {
 };
 
 export function DataExportPanel() {
+  const lang = useShopLanguage();
   const copy = useShopTexts().dataExport;
   const router = useRouter();
   const { busy, error, run } = useAccountRun();
@@ -42,7 +43,7 @@ export function DataExportPanel() {
         return null;
       }
       if (result.reason === AccountActionReason.StepUpRequired) {
-        await router.navigate({ href: stepUpHref(ACCOUNT_SETTINGS_PATH) });
+        await router.navigate({ href: stepUpHref(lang, accountPath(lang, AccountRoute.Settings)) });
         return null;
       }
       return copy.error;

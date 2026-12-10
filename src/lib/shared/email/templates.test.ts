@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ORDER_PAGE_PATH, renderEmail } from "@/lib/shared/email/templates";
+import { renderEmail } from "@/lib/shared/email/templates";
 import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
 
 describe("shipping notice", () => {
@@ -167,7 +167,7 @@ describe("support e-mails", () => {
 });
 
 describe("order cancelled", () => {
-  const ORDER_URL = `https://shop.invalid${ORDER_PAGE_PATH}/MP-7`;
+  const ORDER_URL = `https://shop.invalid/pt/conta/pedidos/MP-7`;
   const EXPECTED: Record<EmailLocale, { subject: string; body: string }> = {
     [EmailLocale.PtPt]: {
       subject: "A sua encomenda MP-7 foi cancelada",

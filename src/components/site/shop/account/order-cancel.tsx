@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { CircleAlert, Info } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { shopInlineLinkClass, shopMutedLinkClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/shared/utils";
 
 export function OrderCancel({ number }: { number: string }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().cancellation;
   const queryClient = useQueryClient();
   const running = useRef(false);

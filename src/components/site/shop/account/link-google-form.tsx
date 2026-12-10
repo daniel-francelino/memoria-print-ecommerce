@@ -5,10 +5,10 @@ import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-in";
 import { CodeEntry } from "@/components/site/shop/code-entry";
 import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { getGoogleLinkPending } from "@/lib/site/shop/account/account-google-link.functions";
 import { verifyGoogleLinkCode } from "@/lib/site/shop/account/account-google.functions";
-import { ACCOUNT_SIGN_IN_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import { linkedHref } from "@/lib/site/shop/account/account-settings";
 import { ACCOUNT_GENERIC_MESSAGE } from "@/lib/site/shop/account/account-types";
 
@@ -16,6 +16,7 @@ const CODE_FIELD_NAME = "link-code";
 const CODE_FIELD_ID = `checkout-${CODE_FIELD_NAME}`;
 
 export function LinkGoogleForm({ maskedEmail }: { maskedEmail: string }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const { busy, error, run } = useAccountRun();
   const finishSignIn = useFinishSignIn();
@@ -38,7 +39,7 @@ export function LinkGoogleForm({ maskedEmail }: { maskedEmail: string }) {
     run(async () => {
       const outcome = await verifyGoogleLinkCode({ data: { code } });
       if (outcome.ok) {
-        await finishSignIn(linkedHref());
+        await finishSignIn(linkedHref(lang));
         return null;
       }
       const pending = await getGoogleLinkPending().catch(() => null);
@@ -65,7 +66,7 @@ export function LinkGoogleForm({ maskedEmail }: { maskedEmail: string }) {
         error={error ?? undefined}
         autoFocus
       >
-        <a href={accountHref(ACCOUNT_SIGN_IN_PATH)} className={shopMutedLinkClass}>
+        <a href={accountPath(lang, AccountRoute.SignIn)} className={shopMutedLinkClass}>
           {texts.state.backToSignIn}
         </a>
       </CodeEntry>

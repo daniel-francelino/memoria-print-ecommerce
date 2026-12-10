@@ -13,7 +13,7 @@ import {
   shopLinkClass,
   shopRadioClass,
 } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { Label } from "@/components/shared/ui/label";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
@@ -85,6 +85,7 @@ const initialCategory = (search: SupportNewSearch): SupportCategory =>
   search.category ?? (search.order ? SupportCategory.Order : SupportCategory.Other);
 
 export function SupportNewForm({ search }: { search: SupportNewSearch }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().support;
   const [category, setCategory] = useState<SupportCategory>(() => initialCategory(search));
   const [kind, setKind] = useState<SupportRequestKind | null>(search.kind ?? null);

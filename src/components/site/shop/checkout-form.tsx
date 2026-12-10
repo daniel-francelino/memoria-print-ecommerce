@@ -13,6 +13,7 @@ import {
   prefillOnlyOtherCountries,
   prefillTitleOf,
 } from "@/lib/site/shop/checkout-prefill";
+import type { Language } from "@/lib/shared/content/types";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {

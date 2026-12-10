@@ -7,7 +7,7 @@ import { useSessionExpiry } from "@/components/site/shop/account/use-session-exp
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { SupportRow } from "@/components/site/shop/support/support-row";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { listSupportTickets } from "@/lib/site/shop/support/support.functions";
@@ -17,6 +17,7 @@ const LOAD_FAILED = "account_support_list_load_failed";
 const ROW_ATTRIBUTE = "data-support-row";
 
 export function SupportList() {
+  const lang = useShopLanguage();
   const shopTexts = useShopTexts();
   const texts = shopTexts.support;
   const listRef = useRef<HTMLUListElement>(null);

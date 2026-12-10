@@ -13,13 +13,13 @@ import {
   shopSecondaryButtonClass,
 } from "@/components/site/shop/shop-styles";
 import { TrackingOrderView } from "@/components/site/shop/tracking-order-view";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { getAccountOrder } from "@/lib/site/shop/account/account-orders.functions";
 import { supportOrderSubject } from "@/lib/site/shop/support/support-view";
 import { isOrderNumber } from "@/lib/site/shop/account/account-area";
-import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
+import { trackPath } from "@/lib/shared/content/store-paths";
 
 const LOAD_FAILED = "account_order_load_failed";
 
@@ -31,6 +31,7 @@ const lookup = async (number: string) => {
 };
 
 export function OrderDetail({ number }: { number: string }) {
+  const lang = useShopLanguage();
   const shopTexts = useShopTexts();
   const texts = shopTexts.account;
   const supportTexts = shopTexts.support;
@@ -78,7 +79,7 @@ export function OrderDetail({ number }: { number: string }) {
       </div>
       <p className="text-sm text-tinta-suave">
         {texts.orderDetail.codeNote}{" "}
-        <a href={TRACK_PATH} className={shopLinkClass}>
+        <a href={trackPath(lang)} className={shopLinkClass}>
           {texts.orderDetail.codeNoteLink}
         </a>
       </p>

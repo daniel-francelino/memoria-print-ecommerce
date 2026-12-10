@@ -15,12 +15,12 @@ import { PriceDisplay } from "@/components/site/shop/price-display";
 import { useCart, useCartActions } from "@/components/site/shop/use-cart";
 import { setBagDrawerOpen, useBagDrawerOpen } from "@/components/site/shop/use-bag-drawer";
 import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import { CART_MAX_QUANTITY, type CartItem } from "@/lib/site/shop/cart-types";
-import { BAG_PATH, CHECKOUT_PATH } from "@/lib/site/shop/shop-paths";
+import { bagPath, checkoutPath } from "@/lib/shared/content/store-paths";
 
 const QUANTITY_STEP = 1;
 
@@ -132,6 +132,7 @@ function DrawerEmpty() {
 }
 
 function DrawerBody() {
+  const lang = useShopLanguage();
   const texts = useShopTexts();
   const drawer = texts.drawer;
   const query = useCart();
@@ -207,14 +208,14 @@ function DrawerBody() {
           </p>
         ) : null}
         <SheetClose asChild>
-          <a href={BAG_PATH} className={secondaryButton}>
+          <a href={bagPath(lang)} className={secondaryButton}>
             {drawer.viewBag}
           </a>
         </SheetClose>
         {blocked ? null : (
           <SheetClose asChild>
             <a
-              href={CHECKOUT_PATH}
+              href={checkoutPath(lang)}
               className={siteButtonClass(
                 "lg",
                 "flex min-h-11 items-center justify-center text-center",

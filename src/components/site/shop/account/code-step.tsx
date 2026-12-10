@@ -56,6 +56,7 @@ export function CodeStep({
   signUp: boolean;
   stepUpEmail: string | null;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const { busy, error, setError, run } = useAccountRun();
@@ -130,7 +131,7 @@ export function CodeStep({
     const outcome = await verifyStepUp({ data: { code } });
     if (!outcome.ok) return outcome.message;
     clearStepUpRequestedAt();
-    await finishSignIn(destinationAfterStepUp(returnTo));
+    await finishSignIn(destinationAfterStepUp(lang, returnTo));
     return null;
   };
 
@@ -145,7 +146,7 @@ export function CodeStep({
       });
     }
     clearAccountFlowStorage();
-    await finishSignIn(destinationAfterVerify(purpose, outcome.next, returnTo, signUp));
+    await finishSignIn(destinationAfterVerify(lang, purpose, outcome.next, returnTo, signUp));
     return null;
   };
 

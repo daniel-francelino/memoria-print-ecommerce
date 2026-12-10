@@ -32,6 +32,7 @@ export function SignInChooser({
   googleAvailable: boolean;
   notice?: string | undefined;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const navigate = useNavigate();
