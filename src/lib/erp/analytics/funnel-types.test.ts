@@ -5,6 +5,7 @@ import {
   funnelRowsOf,
   funnelReportSchema,
   funnelTotalOf,
+  gateDropOf,
   paidExceedsStartedOf,
   ratioBps,
 } from "@/lib/erp/analytics/funnel-types";
@@ -66,5 +67,36 @@ describe("funnel", () => {
       from: "2027-01-12",
       to: "2027-02-10",
     });
+  });
+});
+
+describe("account gate", () => {
+  it("pivots seen and done per country and totals them", () => {
+    const rows = funnelRowsOf([
+      { country_code: "PT", event: "account_gate_seen", total: 10 },
+      { country_code: "PT", event: "account_gate_done", total: 6 },
+      { country_code: "BR", event: "account_gate_seen", total: 5 },
+    ]);
+    expect(rows.map((row) => [row.countryCode, row.accountGateSeen, row.accountGateDone])).toEqual([
+      ["BR", 5, 0],
+      ["PT", 10, 6],
+    ]);
+    const total = funnelTotalOf(rows);
+    expect([total.accountGateSeen, total.accountGateDone]).toEqual([15, 6]);
+    expect(gateDropOf(total)).toBe(9);
+    expect(ratioBps(gateDropOf(total), total.accountGateSeen)).toBe(6000);
+  });
+
+  it("never reports a negative drop when done is above seen", () => {
+    expect(gateDropOf({ accountGateSeen: 3, accountGateDone: 4 })).toBe(0);
+  });
+
+  it("accepts the gate events in the report schema", () => {
+    expect(
+      funnelReportSchema.safeParse({
+        counters_since: null,
+        rows: [{ country_code: "PT", event: "account_gate_done", total: 1 }],
+      }).success,
+    ).toBe(true);
   });
 });

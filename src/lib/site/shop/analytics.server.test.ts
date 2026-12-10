@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { ANALYTICS_BUDGET_MS } from "@/lib/shared/jobs/analytics-count";
-import { countAddToBag, countAddToBagCountry } from "@/lib/site/shop/analytics.server";
+import {
+  countAccountGate,
+  countAddToBag,
+  countAddToBagCountry,
+} from "@/lib/site/shop/analytics.server";
 import type { CartResult } from "@/lib/site/shop/cart-core.server";
 
 const MARKET = "11111111-1111-4111-8111-111111111111";
@@ -139,5 +143,28 @@ describe("countAddToBag", () => {
     vi.useRealTimers();
     process.off("unhandledRejection", unhandled);
     expect(unhandled).not.toHaveBeenCalled();
+  });
+});
+
+describe("countAccountGate", () => {
+  it.each(["account_gate_seen", "account_gate_done"] as const)(
+    "counts %s by market only, no product, no language",
+    async (event) => {
+      const rpc = vi.fn(async () => undefined);
+      await countAccountGate(event, MARKET, rpc);
+      expect(rpc).toHaveBeenCalledWith("shop_analytics_count", {
+        p_event: event,
+        p_market: MARKET,
+        p_product: null,
+        p_language: null,
+      });
+    },
+  );
+
+  it("never throws when the rpc rejects", async () => {
+    const rpc = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await expect(countAccountGate("account_gate_seen", MARKET, rpc)).resolves.toBeUndefined();
   });
 });

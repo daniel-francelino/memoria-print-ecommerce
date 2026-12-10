@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Funnel } from "lucide-react";
+import { cellOf } from "@/components/erp/analytics/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import {
   Table,
@@ -15,11 +16,13 @@ import {
   FUNNEL_DAYS,
   abandonedOf,
   funnelRowsOf,
+  gateDropOf,
   funnelTotalOf,
   paidExceedsStartedOf,
   ratioBps,
   type FunnelRow,
 } from "@/lib/erp/analytics/funnel-types";
+import { isSmallCell } from "@/lib/erp/analytics/derive";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -31,6 +34,14 @@ const LOAD_ERROR = "Não foi possível carregar o funil da loja.";
 const EMPTY = "Sem dados no período.";
 const NOTE =
   "Visualizações não são contadas (sem consentimento): a loja não registra eventos do navegador antes de um aviso de consentimento. Checkouts iniciados e pagos vêm dos checkouts da loja criados no período (mesma população): pago é o checkout que está pago agora. Abandonados = iniciados menos pagos e inclui checkouts aguardando pagamento.";
+const GATE_TITLE = "Conta obrigatória no checkout";
+const GATE_NOTE =
+  'Visitantes sem conta enviados do checkout para o login e quem concluiu o login e chegou ao checkout. Contagens do servidor por navegador, sem identificar ninguém; um mesmo visitante pode contar mais de uma vez e quem conclui o login em outra aba ou aparelho não é contado. Células abaixo de 5 aparecem como "< 5".';
+const GATE_COUNTRY = "País";
+const GATE_SEEN = "Enviados ao login";
+const GATE_DONE = "Login concluído";
+const GATE_DROP = "Saíram no login";
+const GATE_DROP_RATE = "Queda no login";
 const COUNTERS_SINCE_PREFIX = "Contagem de adições à sacola desde";
 const COUNTERS_NONE = "Ainda não há adições à sacola contadas.";
 const QUALITY_FLAG =
@@ -102,6 +113,50 @@ function FunnelTable({ rows }: { rows: FunnelRow[] }) {
   );
 }
 
+function GateLine({ label, row }: { label: string; row: FunnelRow }) {
+  const visible = !isSmallCell(row.accountGateSeen) && !isSmallCell(row.accountGateDone);
+  const drop = gateDropOf(row);
+  return (
+    <TableRow>
+      <TableCell>{label}</TableCell>
+      <TableCell className="text-right">{cellOf(row.accountGateSeen)}</TableCell>
+      <TableCell className="text-right">{cellOf(row.accountGateDone)}</TableCell>
+      <TableCell className="text-right">{visible ? drop : NO_VALUE}</TableCell>
+      <TableCell className="text-right">
+        {visible ? percentOfBps(ratioBps(drop, row.accountGateSeen)) : NO_VALUE}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function GateTable({ rows }: { rows: FunnelRow[] }) {
+  const gated = rows.filter((row) => row.accountGateSeen > 0 || row.accountGateDone > 0);
+  if (gated.length === 0) return null;
+  return (
+    <div className="mt-6">
+      <h3 className="mb-1 text-sm font-medium">{GATE_TITLE}</h3>
+      <p className="mb-2 text-xs text-muted-foreground">{GATE_NOTE}</p>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{GATE_COUNTRY}</TableHead>
+            <TableHead className="text-right">{GATE_SEEN}</TableHead>
+            <TableHead className="text-right">{GATE_DONE}</TableHead>
+            <TableHead className="text-right">{GATE_DROP}</TableHead>
+            <TableHead className="text-right">{GATE_DROP_RATE}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {gated.map((row) => (
+            <GateLine key={row.countryCode} label={row.countryCode} row={row} />
+          ))}
+          {gated.length > 1 ? <GateLine label={TOTAL_LABEL} row={funnelTotalOf(gated)} /> : null}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 const countersNoteOf = (since: string | null) =>
   since === null ? COUNTERS_NONE : `${COUNTERS_SINCE_PREFIX} ${since}.`;
 
@@ -119,12 +174,14 @@ export function ShopFunnelPanel() {
     if (query.isPending) return <p className="text-sm text-muted-foreground">{LOADING}</p>;
     if (query.isError) return <p className="text-sm text-destructive">{LOAD_ERROR}</p>;
     if (!query.data.ok) return <p className="text-sm text-destructive">{query.data.message}</p>;
+    const rows = funnelRowsOf(query.data.report.rows);
     return (
       <>
         <p className="mb-4 text-xs text-muted-foreground">
           {countersNoteOf(query.data.report.counters_since)}
         </p>
-        <FunnelTable rows={funnelRowsOf(query.data.report.rows)} />
+        <FunnelTable rows={rows} />
+        <GateTable rows={rows} />
       </>
     );
   };

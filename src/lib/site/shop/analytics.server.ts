@@ -4,6 +4,9 @@ import { countSafely, type AnalyticsRpc } from "@/lib/shared/jobs/analytics-coun
 import { ServiceRpc, serviceRpc } from "@/lib/shared/supabase/service.server";
 import type { CartResult } from "@/lib/site/shop/cart-core.server";
 
+export type AccountGateEvent =
+  typeof AnalyticsEvent.AccountGateSeen | typeof AnalyticsEvent.AccountGateDone;
+
 const defaultRpc: AnalyticsRpc = (name, args) => serviceRpc(name, args);
 
 export const countAddToBagCountry = async (
@@ -15,6 +18,23 @@ export const countAddToBagCountry = async (
     if (!result.ok || !result.cart) return;
     await countSafely(rpc, ServiceRpc.ShopBagCountryCount, {
       p_country: classifyCountry(rawCountry),
+    });
+  } catch {
+    return undefined;
+  }
+};
+
+export const countAccountGate = async (
+  event: AccountGateEvent,
+  marketId: string,
+  rpc: AnalyticsRpc = defaultRpc,
+): Promise<void> => {
+  try {
+    await countSafely(rpc, ServiceRpc.ShopAnalyticsCount, {
+      p_event: event,
+      p_market: marketId,
+      p_product: null,
+      p_language: null,
     });
   } catch {
     return undefined;

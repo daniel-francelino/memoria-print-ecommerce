@@ -101,10 +101,26 @@ export const getPublicPage = createServerFn({ method: "GET" })
   });
 
 export type ShopChrome =
-  | { status: "ready"; model: RenderModel; language: Language }
+  | { status: "ready"; model: RenderModel; language: Language; clientAnalytics: boolean }
   | { status: "unavailable"; language: Language };
 
 const CHROME_DEFAULT_LANGUAGE: Language = "pt";
+const CLIENT_FLAG_TTL_MS = 30_000;
+const CLIENT_FLAG_FAILURE_TTL_MS = 5_000;
+let clientFlag: { at: number; ttl: number; value: boolean } | null = null;
+
+const loadClientAnalyticsFlag = async (): Promise<boolean> => {
+  if (clientFlag && Date.now() - clientFlag.at < clientFlag.ttl) return clientFlag.value;
+  try {
+    const { data, error } = await getSupabaseAnonClient().rpc("shop_client_analytics_enabled");
+    clientFlag = error
+      ? { at: Date.now(), ttl: CLIENT_FLAG_FAILURE_TTL_MS, value: false }
+      : { at: Date.now(), ttl: CLIENT_FLAG_TTL_MS, value: data === true };
+  } catch {
+    clientFlag = { at: Date.now(), ttl: CLIENT_FLAG_FAILURE_TTL_MS, value: false };
+  }
+  return clientFlag.value;
+};
 
 const marketCookieLanguage = async (): Promise<Language | null> => {
   try {
@@ -131,10 +147,15 @@ export const getShopChrome = createServerFn({ method: "GET" }).handler(
     const home = read.site.pages.find((page) => page.systemKey === "home");
     const base = home ? renderModelFromPublished(read.site, { pageId: home.id }) : null;
     if (!base) return { status: "unavailable", language };
-    const model = withSlugs(base, await loadProductSlugs());
+    const [slugs, clientAnalytics] = await Promise.all([
+      loadProductSlugs(),
+      loadClientAnalyticsFlag(),
+    ]);
+    const model = withSlugs(base, slugs);
     return {
       status: "ready",
       language,
+      clientAnalytics,
       model: {
         page: { ...model.page, blocks: [] },
         site: {

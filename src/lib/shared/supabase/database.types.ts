@@ -10044,6 +10044,43 @@ export type Database = {
           },
         ];
       };
+      shop_client_event_daily: {
+        Row: {
+          collection_id: string | null;
+          country_code: string;
+          day: string;
+          event: string;
+          language: string;
+          origin: string;
+          product_id: string | null;
+          rule_version: number;
+          total: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id?: string | null;
+          country_code: string;
+          day: string;
+          event: string;
+          language?: string;
+          origin?: string;
+          product_id?: string | null;
+          rule_version: number;
+          total?: number;
+        };
+        Update: {
+          collection_id?: string | null;
+          country_code?: string;
+          day?: string;
+          event?: string;
+          language?: string;
+          origin?: string;
+          product_id?: string | null;
+          rule_version?: number;
+          total?: number;
+        };
+        Relationships: [];
+      };
       shop_economics_log: {
         Row: {
           actor_id: string | null;
@@ -10380,6 +10417,7 @@ export type Database = {
           account_session_max_days: number;
           account_step_up_minutes: number;
           analytics_city_enabled: boolean;
+          analytics_client_enabled: boolean;
           analytics_render_enabled: boolean;
           cart_ttl_days: number;
           checkout_retention_active: boolean;
@@ -10426,6 +10464,7 @@ export type Database = {
           account_session_max_days?: number;
           account_step_up_minutes?: number;
           analytics_city_enabled?: boolean;
+          analytics_client_enabled?: boolean;
           analytics_render_enabled?: boolean;
           cart_ttl_days?: number;
           checkout_retention_active?: boolean;
@@ -10471,6 +10510,7 @@ export type Database = {
           account_session_max_days?: number;
           account_step_up_minutes?: number;
           analytics_city_enabled?: boolean;
+          analytics_client_enabled?: boolean;
           analytics_render_enabled?: boolean;
           cart_ttl_days?: number;
           checkout_retention_active?: boolean;
@@ -16917,7 +16957,23 @@ export type Database = {
         Args: { p_country: string | null; p_from: string | null; p_to: string | null };
         Returns: Json;
       };
+      shop_client_event_count: {
+        Args: {
+          p_country: string | null;
+          p_event: string | null;
+          p_id: string | null;
+          p_language: string | null;
+          p_origin: string | null;
+          p_rule_version: number | null;
+        };
+        Returns: undefined;
+      };
+      shop_client_events_report: {
+        Args: { p_from: string | null; p_to: string | null };
+        Returns: Json;
+      };
       shop_currencies_public: { Args: Record<PropertyKey, never>; Returns: Json };
+      shop_client_analytics_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       shop_current_terms: { Args: { p_locales: string[] | null }; Returns: Json };
       shop_email_enqueue: {
         Args: { p_dedupe: string | null; p_payload: Json | null };

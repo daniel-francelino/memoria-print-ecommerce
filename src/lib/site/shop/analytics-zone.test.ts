@@ -63,7 +63,7 @@ describe("ZN-02 no analytics in checkout, webhooks, client or root", () => {
   });
 
   it(
-    "only start.ts and cart.functions.ts import the server-only analytics modules",
+    "only start.ts, cart.functions.ts and checkout-gate.functions.ts import the server-only analytics modules",
     () => {
       const importers = sources("src")
         .filter((f) => /render-count\.server|analytics\.server|background\.server/.test(read(f)))
@@ -72,7 +72,11 @@ describe("ZN-02 no analytics in checkout, webhooks, client or root", () => {
           (f) => !/\/(render-count\.server|analytics\.server|background\.server)\.ts$/.test(f),
         )
         .sort();
-      expect(importers).toEqual(["src/lib/site/shop/cart.functions.ts", "src/start.ts"]);
+      expect(importers).toEqual([
+        "src/lib/site/shop/cart.functions.ts",
+        "src/lib/site/shop/checkout-gate.functions.ts",
+        "src/start.ts",
+      ]);
     },
     SCAN_TIMEOUT_MS,
   );
@@ -99,6 +103,57 @@ describe("PR-09 no ip, visitor or cookie APIs in analytics files", () => {
         /cf-connecting-ip|x-forwarded-for|x-real-ip|IP_HASH_SECRET|ipHashOf|mp_visitor|setCookie|getCookie|set-cookie|document\.cookie/i,
       );
   });
+});
+
+describe("CS-01 consent files are confined", () => {
+  const consentFiles = [
+    ...sources("src/components/site/consent"),
+    ...sources("src/lib/shared/consent"),
+  ].map(slash);
+  const STORE_FILE = "src/lib/shared/consent/consent-store.ts";
+  const UI_FILES = [
+    "src/components/site/consent/consent-banner.tsx",
+    "src/components/site/consent/consent-context.ts",
+    "src/components/site/consent/consent-footer-button.tsx",
+    "src/components/site/consent/consent-provider.tsx",
+  ];
+
+  it("never reference checkout, cart, payment or webhook code", () => {
+    expect(consentFiles.length).toBeGreaterThan(UI_FILES.length);
+    for (const file of consentFiles)
+      expect(read(file), file).not.toMatch(
+        /checkout|cart\.functions|webhook|stripe|gelato|payments?\//i,
+      );
+  });
+
+  it("write and read document.cookie in the store only", () => {
+    expect(read(STORE_FILE)).toMatch(/document\.cookie/);
+    for (const file of consentFiles.filter((f) => f !== STORE_FILE))
+      expect(read(file), file).not.toMatch(/document\.cookie|setCookie|getCookie|set-cookie/i);
+  });
+
+  it("use no web storage, ip, visitor or user agent", () => {
+    for (const file of consentFiles)
+      expect(read(file), file).not.toMatch(
+        /localStorage|sessionStorage|indexedDB|readStored|writeStored|cf-connecting-ip|x-forwarded-for|mp_visitor|navigator\.userAgent|user-agent/i,
+      );
+  });
+
+  it("the banner, footer and provider never import the tracker or an analytics module", () => {
+    for (const file of UI_FILES)
+      expect(read(file), file).not.toMatch(
+        /client-event|use-client-event|recordClientEvent|shared\/analytics|erp\/analytics/,
+      );
+  });
+
+  it(
+    "the tracker is reached only through a dynamic import",
+    () => {
+      const staticImport = /^\s*import\s+(?!type\b)[^;]*from\s+["'][^"']*client-event-tracker["']/m;
+      for (const file of sources("src")) expect(read(file), file).not.toMatch(staticImport);
+    },
+    SCAN_TIMEOUT_MS,
+  );
 });
 
 describe("C1 country comes from the cf-ipcountry constant only", () => {
@@ -214,7 +269,7 @@ describe("NB-06 add to bag is not awaited", () => {
     );
     expect(text).not.toMatch(/await\s+countAddToBag/);
     expect(text).not.toMatch(/await\s+runInBackground/);
-    expect(text.match(/runInBackground\(/g)).toHaveLength(1);
+    expect(text.match(/runInBackground\(/g)).toHaveLength(2);
     expect(text.match(/countAddToBag\(/g)).toHaveLength(1);
     expect(text.match(/countAddToBagCountry\(/g)).toHaveLength(1);
   });
@@ -222,6 +277,28 @@ describe("NB-06 add to bag is not awaited", () => {
     expect(text).toMatch(
       /const requestOrNull[\s\S]*?try \{\s*return getRequest\(\);\s*\} catch \{\s*return null;/,
     );
+  });
+});
+
+describe("NB-09 account gate counters are background only", () => {
+  const cart = read("src/lib/site/shop/cart.functions.ts");
+  const gate = read("src/lib/site/shop/checkout-gate.functions.ts");
+  it("done is counted in the background inside the claim, after the claim outcome", () => {
+    expect(cart).toMatch(
+      /data\.viaGate && outcome\.ok && outcome\.cart[\s\S]*?runInBackground\(\s*\(\)\s*=>\s*countAccountGate\(AnalyticsEvent\.AccountGateDone/,
+    );
+    expect(cart).not.toMatch(/await\s+countAccountGate/);
+  });
+  it("seen runs in the background, same origin, with a rate limit, and is never awaited", () => {
+    expect(gate).toMatch(/isSameOrigin\(\)/);
+    expect(gate).toMatch(/runInBackground\(async \(\) => \{/);
+    expect(gate).toMatch(/allowed\(/);
+    expect(gate.match(/runInBackground\(/g)).toHaveLength(1);
+    expect(gate).not.toMatch(/await\s+runInBackground/);
+  });
+  it("neither touches checkout start, webhooks or an identifier", () => {
+    for (const text of [cart, gate]) expect(text).not.toMatch(/startCheckout|webhook/i);
+    expect(gate).not.toMatch(/account-cookie|readAccountToken|sessionHash|userAgent|user-agent/i);
   });
 });
 

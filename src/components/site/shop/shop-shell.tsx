@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode } from "react";
+import { ConsentFooterButton } from "@/components/site/consent/consent-footer-button";
+import { ConsentProvider } from "@/components/site/consent/consent-provider";
 import { RenderProvider } from "@/components/site/render/context";
 import { LayoutView } from "@/components/site/render/layouts";
 import { useInternalLinkClick } from "@/components/site/render/use-internal-links";
@@ -96,13 +98,16 @@ export function ShopShell({
         onLanguageChange={onLanguageChange}
         preferences={<PreferencesMenu onLanguageChange={onLanguageChange} />}
       >
-        <div className={frame} onClick={onClick}>
-          {header ? <LayoutView layout={header} /> : null}
-          {minimalHeader ? null : <CountryBar />}
-          {minimalHeader ? null : <ShopBreadcrumbs />}
-          <main className={body}>{children}</main>
-          {footer ? <LayoutView layout={footer} /> : null}
-        </div>
+        <ConsentProvider enabled={chrome.clientAnalytics}>
+          <div className={frame} onClick={onClick}>
+            {header ? <LayoutView layout={header} /> : null}
+            {minimalHeader ? null : <CountryBar />}
+            {minimalHeader ? null : <ShopBreadcrumbs />}
+            <main className={body}>{children}</main>
+            {footer ? <LayoutView layout={footer} /> : null}
+            <ConsentFooterButton />
+          </div>
+        </ConsentProvider>
       </RenderProvider>
     </ShopLanguageContext.Provider>
   );

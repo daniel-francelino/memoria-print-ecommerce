@@ -97,6 +97,16 @@ export interface ShopTexts {
     error: string;
   };
   state: { loading: string; retry: string; emptyTitle: string; emptyLead: string; home: string };
+  consent: {
+    title: string;
+    purpose: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+    footerLink: string;
+    savedGranted: string;
+    savedDenied: string;
+  };
   errors: {
     catalog: string;
     product: string;
@@ -838,6 +848,17 @@ const pt: ShopTexts = {
     remove: (name) => `Retirar ${name} da sacola`,
     unavailable: "Indisponível de momento.",
     error: "Não foi possível atualizar a sacola. Tente novamente.",
+  },
+  consent: {
+    title: "Estatísticas de visita",
+    purpose:
+      "Com a sua autorização, contamos de forma anónima as páginas vistas e as adições à sacola, para melhorarmos a loja. Não ligamos estes dados a si. A loja funciona da mesma forma se recusar.",
+    accept: "Aceitar",
+    reject: "Recusar",
+    privacy: "Política de privacidade",
+    footerLink: "Preferências de cookies",
+    savedGranted: "Preferência guardada: estatísticas aceites.",
+    savedDenied: "Preferência guardada: estatísticas recusadas.",
   },
   state: {
     loading: "A carregar…",
@@ -1747,6 +1768,17 @@ const en: ShopTexts = {
     unavailable: "Not available right now.",
     error: "We could not update your bag. Please try again.",
   },
+  consent: {
+    title: "Visit statistics",
+    purpose:
+      "With your permission, we anonymously count the pages viewed and the items added to the bag, so we can improve the store. We do not link this data to you. The store works the same way if you decline.",
+    accept: "Accept",
+    reject: "Decline",
+    privacy: "Privacy policy",
+    footerLink: "Cookie preferences",
+    savedGranted: "Preference saved: statistics accepted.",
+    savedDenied: "Preference saved: statistics declined.",
+  },
   state: {
     loading: "Loading…",
     retry: "Try again",
@@ -2642,6 +2674,17 @@ const es: ShopTexts = {
     remove: (name) => `Quitar ${name} de la cesta`,
     unavailable: "No disponible por ahora.",
     error: "No pudimos actualizar la cesta. Inténtalo de nuevo.",
+  },
+  consent: {
+    title: "Estadísticas de visita",
+    purpose:
+      "Con su permiso, contamos de forma anónima las páginas vistas y los artículos añadidos a la bolsa, para mejorar la tienda. No vinculamos estos datos con usted. La tienda funciona igual si rechaza.",
+    accept: "Aceptar",
+    reject: "Rechazar",
+    privacy: "Política de privacidad",
+    footerLink: "Preferencias de cookies",
+    savedGranted: "Preferencia guardada: estadísticas aceptadas.",
+    savedDenied: "Preferencia guardada: estadísticas rechazadas.",
   },
   state: {
     loading: "Cargando…",

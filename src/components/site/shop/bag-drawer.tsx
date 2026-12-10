@@ -1,5 +1,7 @@
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
+import { useViewEvent } from "@/components/site/consent/use-client-event";
+import { ClientEvent } from "@/lib/shared/consent/consent-constants";
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
@@ -270,6 +272,7 @@ function DrawerBody() {
 
 export function BagDrawer({ children }: { children: ReactNode }) {
   const open = useBagDrawerOpen();
+  useViewEvent(ClientEvent.BagView, undefined, open);
   useEffect(() => () => setBagDrawerOpen(false), []);
   const drawer = useShopTexts().drawer;
   return (

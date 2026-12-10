@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { AnalyticsEvent } from "@/lib/shared/analytics/events";
 import { RENDER_COUNTRY_HEADER } from "@/lib/shared/analytics/render-constants";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
 import { denied, type Result } from "@/lib/shared/server-utils";
@@ -14,12 +15,17 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import { clearCartToken, isSameOrigin, readCartToken } from "@/lib/site/shop/cart-cookie";
 import {
   cartAddSchema,
+  cartClaimSchema,
   cartRemoveSchema,
   cartSetCurrencySchema,
   cartSetQuantitySchema,
 } from "@/lib/site/shop/cart-types";
 import { allowed } from "@/lib/site/shop/rate-limit";
-import { countAddToBag, countAddToBagCountry } from "@/lib/site/shop/analytics.server";
+import {
+  countAccountGate,
+  countAddToBag,
+  countAddToBagCountry,
+} from "@/lib/site/shop/analytics.server";
 import {
   addMutation,
   callCart,
@@ -109,8 +115,9 @@ export const clearCart = createServerFn({ method: "POST" }).handler(() =>
   mutate({ name: ServiceRpc.ShopCartClear, args: {} }),
 );
 
-export const claimCart = createServerFn({ method: "POST" }).handler(
-  async (): Promise<CartClaimResult> => {
+export const claimCart = createServerFn({ method: "POST" })
+  .validator(cartClaimSchema)
+  .handler(async ({ data }): Promise<CartClaimResult> => {
     if (!isSameOrigin()) return denied;
     const sessionToken = readAccountToken();
     if (!sessionToken) return accountRequired;
@@ -124,6 +131,12 @@ export const claimCart = createServerFn({ method: "POST" }).handler(
       return { ok: false, code: tooMany.code, message: tooMany.message };
     }
     const { outcome } = await claimForSession(sessionToken);
+    if (data.viaGate && outcome.ok && outcome.cart) {
+      const marketId = outcome.cart.marketId;
+      runInBackground(
+        () => countAccountGate(AnalyticsEvent.AccountGateDone, marketId),
+        requestOrNull(),
+      );
+    }
     return toClaimResult(outcome);
-  },
-);
+  });

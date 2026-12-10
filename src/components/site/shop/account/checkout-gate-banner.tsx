@@ -1,13 +1,20 @@
+import { useEffect } from "react";
 import { LegalLink } from "@/components/site/shop/legal-link";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { LegalPage } from "@/lib/shared/legal-paths";
+import { noteCheckoutGate } from "@/lib/site/shop/checkout-gate.functions";
 import { isCheckoutReturnTo } from "@/lib/site/shop/account/account-paths";
+import { markCheckoutGate } from "@/lib/site/shop/account/checkout-gate-flag";
 
 export function CheckoutGateBanner({ returnTo }: { returnTo: string | undefined }) {
   const texts = useShopTexts();
   const gate = texts.checkoutGate;
   const terms = texts.account.terms;
-  if (!isCheckoutReturnTo(returnTo)) return null;
+  const gated = isCheckoutReturnTo(returnTo);
+  useEffect(() => {
+    if (gated && markCheckoutGate()) void noteCheckoutGate().catch(() => undefined);
+  }, [gated]);
+  if (!gated) return null;
   return (
     <div
       role="status"

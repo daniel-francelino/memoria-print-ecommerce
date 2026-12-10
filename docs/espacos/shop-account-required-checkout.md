@@ -118,3 +118,14 @@ Browser: guest add, continue, sign up by code, land on checkout same language/cu
 4. Terms/privacy wording at sign-up (jurist).
 5. Raise the global code-request cap?
 6. Later: merge CRM `customers` rows per account (settle creates one per order today).
+
+## 12. Implementation status (TypeScript/UI, after review fixes)
+
+Implemented: claim after every sign-in path (code, password, Google callback, Google link verify) and on checkout mount; `startCheckout` limits per IP, per account (session hash) before the claim, then per account cart (no cart id is exposed, key = session hash + market); claim that merged or dropped items fails with `cart_changed` so the shopper re-confirms on the refreshed summary; submit blocked until the mount claim settles; localised pt-PT/en/es texts for `account_required`, `cart_not_claimed`, `cart_handle_limit`, `cart_token_conflict`, `cart_changed`, `checkout_in_progress`; code-request and Google start/callback global caps now count only requests that passed per-IP, per-/64 and (code) per-e-mail limits, so one IP cannot exhaust them.
+
+Accepted risks and limits:
+- The bag stays readable by cookie after the session expires without sign-out.
+- The claim does not rotate the cart token (`__Host-` cookie mitigates in production).
+- A checkout in `processing` blocks the claim until settled.
+- Erasure leaves e-mail-based order visibility as before.
+- Known limitation: the merged/dropped notice rarely shows, because the sign-in claim discards the counts. The counts are not passed through on purpose.

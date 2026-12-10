@@ -77,10 +77,10 @@ Funnel steps and current routes:
 | 2 Collection | `/<lang>/colecao` | Edge / client |
 | 3 Product | `/<lang>/print/<productId>` | Edge / client |
 | 4 Add to bag | Cart server fn | Server |
-| 5 Bag | `/sacola` | Server (cart read) |
-| 6 Checkout | `/pagamento` | Server (checkout created) |
+| 5 Bag | `/<lang>/sacola` (`bag`, `bolsa`) | Server (cart read) |
+| 6 Checkout | `/<lang>/pagamento` (`checkout`, `pago`) | Server (checkout created) |
 | 7 Payment | Stripe hosted page, then webhook | Server (webhook) |
-| 8 Thanks / track | `/obrigado`, `/acompanhar` | Order status, not browser visit |
+| 8 Thanks / track | `/<lang>/obrigado`, `/<lang>/acompanhar` | Order status, not browser visit |
 
 Events (source: **S** server, **C** client, **E** edge log, **D** derived from DB):
 

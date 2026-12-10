@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ANALYTICS_COUNTER_EVENTS } from "@/lib/shared/analytics/events";
+import { ClientEvent, ClientEventOrigin } from "@/lib/shared/consent/consent-constants";
+import { ACCOUNT_GATE_EVENTS, ANALYTICS_COUNTER_EVENTS } from "@/lib/shared/analytics/events";
 import {
   CITY_CAP_PER_COUNTRY_DAY,
   CITY_MAX_LENGTH,
@@ -391,6 +392,120 @@ describe("shop city hardening migration", () => {
     );
     expect(hardeningSql).toContain(
       "revoke all on function public.shop_city_report(date, date, text) from public, anon, service_role;",
+    );
+  });
+});
+
+describe("account gate counters migration", () => {
+  const gateSql = readFileSync(
+    "supabase/migrations/20270212000400_account_gate_counters.sql",
+    "utf8",
+  ).replace(/^--.*$/gm, "");
+
+  it("allowlists exactly the base events plus the two gate events in the table and the function", () => {
+    const list = [...ANALYTICS_COUNTER_EVENTS, ...ACCOUNT_GATE_EVENTS]
+      .map((event) => `'${event}'`)
+      .join(", ");
+    expect(gateSql).toContain(`check (event in (${list}))`);
+    expect(gateSql).toContain(`p_event not in (${list})`);
+  });
+
+  it("adds no column, no identifier and keeps the grants", () => {
+    expect(gateSql).not.toMatch(/add column|create table/i);
+    expect(gateSql).not.toMatch(/\b(ip|cookie|agent|visitor|session|customer|email)\b/i);
+    expect(gateSql).toContain(
+      "revoke all on function public.shop_analytics_count(text, uuid, uuid, text) from public, anon, authenticated;",
+    );
+    expect(gateSql).toContain(
+      "grant execute on function public.shop_analytics_count(text, uuid, uuid, text) to service_role;",
+    );
+  });
+});
+
+const clientSql = stripComments(
+  readFileSync("supabase/migrations/20270213000100_shop_client_events.sql", "utf8"),
+);
+const clientReportSql = stripComments(
+  readFileSync("supabase/migrations/20270213000200_shop_client_events_report.sql", "utf8"),
+);
+const clientTable = clientSql.slice(
+  clientSql.indexOf("create table public.shop_client_event_daily"),
+  clientSql.indexOf("create unique index"),
+);
+const clientColumns = [...clientTable.matchAll(/^ {2}([a-z_]+) {2,}/gm)].map((match) => match[1]);
+const quoted = (values: Record<string, string>) =>
+  Object.values(values)
+    .map((value) => `'${value}'`)
+    .join(", ");
+
+describe("shop client events migration", () => {
+  it("stores only the contract columns and none that identify or locate a person", () => {
+    expect(clientColumns).toEqual([
+      "day",
+      "event",
+      "origin",
+      "product_id",
+      "collection_id",
+      "language",
+      "country_code",
+      "rule_version",
+      "total",
+    ]);
+    for (const column of clientColumns)
+      expect(column).not.toMatch(
+        /ip|agent|visitor|session|cookie|url|query|path|referrer|utm|order|customer|email|actor|city|token/,
+      );
+  });
+
+  it("keeps the kill switch off by default and mirrors the TypeScript constants", () => {
+    expect(clientSql).toContain(
+      "add column analytics_client_enabled boolean not null default false;",
+    );
+    expect(clientTable).toContain(`check (event in (${quoted(ClientEvent)}))`);
+    expect(clientTable).toContain(`check (origin in ('', ${quoted(ClientEventOrigin)}))`);
+    const fn = clientSql.slice(clientSql.indexOf("create function public.shop_client_event_count"));
+    expect(fn.indexOf("analytics_client_enabled")).toBeLessThan(fn.indexOf("analytics_invalid"));
+    expect(fn).toContain(`p_event not in (${quoted(ClientEvent)})`);
+    expect(fn).toContain(`v_origin not in ('', ${quoted(ClientEventOrigin)})`);
+  });
+
+  it("has RLS with no grants and a service_role-only writer", () => {
+    expect(clientSql).toContain(
+      "alter table public.shop_client_event_daily enable row level security;",
+    );
+    expect(clientSql).toContain(
+      "revoke all on table public.shop_client_event_daily from public, anon, authenticated, service_role;",
+    );
+    expect(clientSql).not.toMatch(/grant [a-z, ]+ on table/);
+    const signature = "shop_client_event_count(text, text, uuid, text, text, smallint)";
+    expect(clientSql).toContain(
+      `revoke all on function public.${signature} from public, anon, authenticated;`,
+    );
+    expect(clientSql).toContain(`grant execute on function public.${signature} to service_role;`);
+    expect(clientSql).not.toContain("has_action");
+  });
+
+  it("purges the client table last with the same signature and grants", () => {
+    expect(clientSql).toContain(
+      "create or replace function public.shop_analytics_purge(p_limit int)",
+    );
+    expect(clientSql.indexOf("delete from public.shop_render_city_daily")).toBeLessThan(
+      clientSql.indexOf("delete from public.shop_client_event_daily"),
+    );
+    expect(clientSql).toContain("interval '13 months'");
+    expect(clientSql).toContain(
+      "grant execute on function public.shop_analytics_purge(int) to service_role;",
+    );
+  });
+
+  it("gates the report by shop.view and grants it to authenticated only", () => {
+    expect(clientReportSql.match(/has_action\('shop\.view'\)/g)).toHaveLength(1);
+    expect(clientReportSql).toContain("shop_analytics_window(p_from, p_to)");
+    expect(clientReportSql).toContain(
+      "grant execute on function public.shop_client_events_report(date, date) to authenticated;",
+    );
+    expect(clientReportSql).toContain(
+      "revoke all on function public.shop_client_events_report(date, date) from public, anon, service_role;",
     );
   });
 });

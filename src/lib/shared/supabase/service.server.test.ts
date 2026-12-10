@@ -179,6 +179,7 @@ describe("service rpc allowlist", () => {
       "shop_checkout_settle",
       "shop_checkouts_expire_due",
       "shop_city_count",
+      "shop_client_event_count",
       "shop_funnel_record",
       "shop_render_count",
       "shop_tracking_code_live",

@@ -41,6 +41,8 @@ export const cartAddSchema = z.object({
   quantity: quantitySchema,
 });
 
+export const cartClaimSchema = z.object({ viaGate: z.boolean() });
+
 export const cartSetQuantitySchema = z.object({
   variantId: z.string().uuid(),
   quantity: quantitySchema,

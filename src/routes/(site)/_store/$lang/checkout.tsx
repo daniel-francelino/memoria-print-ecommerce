@@ -18,6 +18,7 @@ import { claimCart } from "@/lib/site/shop/cart.functions";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
 import { guardCheckout } from "@/lib/site/shop/account/account-public-guard";
 import { checkoutSignInHref } from "@/lib/site/shop/account/account-paths";
+import { takeCheckoutGate } from "@/lib/site/shop/account/checkout-gate-flag";
 import type { CheckoutStart } from "@/lib/site/shop/checkout-types";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getCurrentTerms } from "@/lib/site/shop/terms.functions";
@@ -51,7 +52,7 @@ function CheckoutPage() {
     retry: false,
     refetchOnWindowFocus: false,
     queryFn: async () => {
-      const result = await claimCart();
+      const result = await claimCart({ data: { viaGate: takeCheckoutGate() } });
       if (result.ok) queryClient.setQueryData([QueryKey.ShopCart], result.cart);
       else if (result.code === "account_required")
         window.location.assign(checkoutSignInHref(language));

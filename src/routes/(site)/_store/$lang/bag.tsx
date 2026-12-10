@@ -1,3 +1,5 @@
+import { useViewEvent } from "@/components/site/consent/use-client-event";
+import { ClientEvent } from "@/lib/shared/consent/consent-constants";
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
@@ -64,6 +66,7 @@ function EmptyBag() {
 
 function CartPage() {
   const { payment } = Route.useSearch();
+  useViewEvent(ClientEvent.BagView);
   const checkoutHref = checkoutPath(useShopLanguage());
   const texts = useShopTexts();
   const query = useCart();

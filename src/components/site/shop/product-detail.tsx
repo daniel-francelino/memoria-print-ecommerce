@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useClientEvent, useViewEvent } from "@/components/site/consent/use-client-event";
 import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
 import { FavoriteButton } from "@/components/site/shop/favorite-button";
 import { PreviousPrice, PreviousPriceLabel } from "@/components/site/shop/previous-price";
@@ -8,6 +9,7 @@ import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { VariantPicker } from "@/components/site/shop/variant-picker";
+import { ClientEvent, ClientEventOrigin } from "@/lib/shared/consent/consent-constants";
 import type { JsonValue } from "@/lib/shared/content/types";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
@@ -32,6 +34,8 @@ export function ProductDetail({
   onAdd: (variantId: string, quantity: number) => Promise<AddOutcome>;
 }) {
   const texts = useShopTexts();
+  const trackEvent = useClientEvent();
+  useViewEvent(ClientEvent.ProductView, productId);
   const [picked, setPicked] = useState(variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const selected = variants.find((variant) => variant.id === picked) ?? variants[0];
@@ -92,7 +96,13 @@ export function ProductDetail({
               key={selected.id}
               className="min-w-0 flex-1"
               quantity={quantity}
-              onAdd={(count) => onAdd(selected.id, count)}
+              onAdd={(count) => {
+                trackEvent(ClientEvent.AddToBagClick, {
+                  id: productId,
+                  origin: ClientEventOrigin.ProductPage,
+                });
+                return onAdd(selected.id, count);
+              }}
             />
           </div>
         </div>

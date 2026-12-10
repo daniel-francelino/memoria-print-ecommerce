@@ -11,6 +11,8 @@ const eventSchema = z.enum([
   AnalyticsEvent.AddToBag,
   AnalyticsEvent.CheckoutBegin,
   AnalyticsEvent.Paid,
+  AnalyticsEvent.AccountGateSeen,
+  AnalyticsEvent.AccountGateDone,
 ]);
 
 export const funnelReportSchema = z.object({
@@ -36,6 +38,8 @@ export type FunnelRow = {
   addToBag: number;
   checkoutBegin: number;
   paid: number;
+  accountGateSeen: number;
+  accountGateDone: number;
 };
 
 const FIELD_OF: Record<AnalyticsEventValue, keyof Omit<FunnelRow, "countryCode">> = {
@@ -43,6 +47,8 @@ const FIELD_OF: Record<AnalyticsEventValue, keyof Omit<FunnelRow, "countryCode">
   [AnalyticsEvent.AddToBag]: "addToBag",
   [AnalyticsEvent.CheckoutBegin]: "checkoutBegin",
   [AnalyticsEvent.Paid]: "paid",
+  [AnalyticsEvent.AccountGateSeen]: "accountGateSeen",
+  [AnalyticsEvent.AccountGateDone]: "accountGateDone",
 };
 
 const emptyRow = (countryCode: string): FunnelRow => ({
@@ -51,6 +57,8 @@ const emptyRow = (countryCode: string): FunnelRow => ({
   addToBag: 0,
   checkoutBegin: 0,
   paid: 0,
+  accountGateSeen: 0,
+  accountGateDone: 0,
 });
 
 export const funnelRowsOf = (report: FunnelReportRows): FunnelRow[] => {
@@ -71,6 +79,8 @@ export const funnelTotalOf = (rows: readonly FunnelRow[]): FunnelRow =>
       addToBag: sum.addToBag + row.addToBag,
       checkoutBegin: sum.checkoutBegin + row.checkoutBegin,
       paid: sum.paid + row.paid,
+      accountGateSeen: sum.accountGateSeen + row.accountGateSeen,
+      accountGateDone: sum.accountGateDone + row.accountGateDone,
     }),
     emptyRow(""),
   );
@@ -83,6 +93,9 @@ export const paidExceedsStartedOf = (row: Pick<FunnelRow, "checkoutBegin" | "pai
 
 export const abandonedOf = (row: Pick<FunnelRow, "checkoutBegin" | "paid">) =>
   Math.max(0, row.checkoutBegin - row.paid);
+
+export const gateDropOf = (row: Pick<FunnelRow, "accountGateSeen" | "accountGateDone">) =>
+  Math.max(0, row.accountGateSeen - row.accountGateDone);
 
 export const funnelRangeOf = (now: Date) => {
   const day = (value: number) => new Date(value).toISOString().slice(0, DATE_LENGTH);

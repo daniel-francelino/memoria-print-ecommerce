@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useViewEvent } from "@/components/site/consent/use-client-event";
+import { ClientEvent } from "@/lib/shared/consent/consent-constants";
 import { CatalogSkeleton } from "@/components/site/shop/catalog-skeleton";
 import { ProductCard } from "@/components/site/shop/product-card";
 import { ShopError } from "@/components/site/shop/shop-states";
@@ -253,6 +255,9 @@ export function CatalogView({
   const texts = useShopTexts();
   const language = useShopLanguage();
   const { open, pending, failed, retry } = useOpenListingState({});
+  const viewedCollectionId =
+    open && slug ? open.listing.collections.find((item) => item.slug === slug)?.id : undefined;
+  useViewEvent(ClientEvent.CollectionView, viewedCollectionId, viewedCollectionId !== undefined);
 
   const heading = (title: string, lead: string) => (
     <header className="flex max-w-2xl flex-col gap-2">

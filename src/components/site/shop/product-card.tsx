@@ -3,11 +3,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Check, Loader2, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useClientEvent } from "@/components/site/consent/use-client-event";
 import { FavoriteButton } from "@/components/site/shop/favorite-button";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { PreviousPrice } from "@/components/site/shop/previous-price";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { ClientEvent, ClientEventOrigin } from "@/lib/shared/consent/consent-constants";
 import { formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
@@ -37,6 +39,7 @@ export function ProductCard({
   const texts = useShopTexts();
   const lang = useShopLanguage();
   const queryClient = useQueryClient();
+  const trackEvent = useClientEvent();
   const { requestCurrency } = useSelectedCurrency();
   const [state, setState] = useState<QuickAddState>(QuickAddState.Idle);
   const singleVariant = item.variantCount === 1;
@@ -58,6 +61,7 @@ export function ProductCard({
   const quickAdd = async () => {
     if (state === QuickAddState.Busy) return;
     clearReset();
+    trackEvent(ClientEvent.AddToBagClick, { id: item.id, origin: ClientEventOrigin.Card });
     setState(QuickAddState.Busy);
     try {
       const detail = await queryClient.fetchQuery(
