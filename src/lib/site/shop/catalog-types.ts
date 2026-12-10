@@ -89,6 +89,7 @@ export const catalogItemSchema = z.object({
   slug: z.string().min(1),
   slugs: productSlugsSchema,
   fromPriceCents: centsSchema,
+  previousPriceCents: centsSchema.nullable().default(null),
   variantCount: z.number().int().min(1),
   image: shopImageSchema.nullable().default(null),
 });
@@ -106,6 +107,7 @@ export const productVariantSchema = z.object({
   id: z.string().uuid(),
   sku: z.string(),
   priceCents: centsSchema,
+  previousPriceCents: centsSchema.nullable().default(null),
   leadTimeDays: z.number().int().nullable(),
   options: z.array(z.object({ attribute: z.string(), option: z.string() })),
 });
@@ -171,6 +173,7 @@ export type ListingRequest = z.infer<typeof listingRequestSchema>;
 
 export const listingBuyableSchema = z.object({
   fromPriceCents: centsSchema,
+  previousPriceCents: centsSchema.nullable().default(null),
   variantCount: z.number().int().min(1),
 });
 

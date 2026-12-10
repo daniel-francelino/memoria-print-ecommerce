@@ -156,6 +156,7 @@ function CardOf({
         slug,
         slugs: site.links.productSlugs[entry.id] ?? {},
         fromPriceCents: entry.buyable.fromPriceCents,
+        previousPriceCents: entry.buyable.previousPriceCents,
         variantCount: entry.buyable.variantCount,
         image: entry.image,
       }}

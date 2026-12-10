@@ -5,6 +5,7 @@ import { Check, Loader2, ShoppingBag } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { FavoriteButton } from "@/components/site/shop/favorite-button";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
+import { PreviousPrice } from "@/components/site/shop/previous-price";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
@@ -138,6 +139,12 @@ export function ProductCard({
         <p className="font-semibold text-terracota-escura">
           <span className="mr-1 text-sm font-normal text-tinta-suave">{texts.product.from}</span>
           {formatMoney(item.fromPriceCents, currency)}
+          <PreviousPrice
+            previousCents={item.previousPriceCents}
+            currentCents={item.fromPriceCents}
+            currency={currency}
+            className="ml-2"
+          />
         </p>
         <p
           role="status"

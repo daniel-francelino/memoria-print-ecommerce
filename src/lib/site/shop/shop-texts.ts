@@ -188,6 +188,7 @@ export interface ShopTexts {
     leadTime: (days: number) => string;
     variantLegend: string;
     from: string;
+    previousPrice: string;
     quantity: string;
     add: string;
     adding: string;
@@ -925,6 +926,7 @@ const pt: ShopTexts = {
     leadTime: (days) => `Produzido por encomenda, em cerca de ${days} dias.`,
     variantLegend: "Escolha o formato",
     from: "A partir de",
+    previousPrice: "Preço anterior",
     quantity: "Quantidade",
     add: "Levar para a sacola",
     adding: "A adicionar…",
@@ -1800,6 +1802,7 @@ const en: ShopTexts = {
     leadTime: (days) => `Made to order, in about ${days} days.`,
     variantLegend: "Choose the size",
     from: "From",
+    previousPrice: "Previous price",
     quantity: "Quantity",
     add: "Add to bag",
     adding: "Adding…",
@@ -2665,6 +2668,7 @@ const es: ShopTexts = {
     leadTime: (days) => `Fabricado bajo pedido, en unos ${days} días.`,
     variantLegend: "Elige el formato",
     from: "Desde",
+    previousPrice: "Precio anterior",
     quantity: "Cantidad",
     add: "Añadir a la cesta",
     adding: "Añadiendo…",

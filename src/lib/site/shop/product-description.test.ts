@@ -137,7 +137,16 @@ describe("same description on available and unavailable pages", () => {
       slugs: { pt: "t" },
       description: "ERP text ignored",
       images: [],
-      variants: [{ id: IMAGE_ID, sku: "s", priceCents: 100, leadTimeDays: null, options: [] }],
+      variants: [
+        {
+          id: IMAGE_ID,
+          sku: "s",
+          priceCents: 100,
+          previousPriceCents: null,
+          leadTimeDays: null,
+          options: [],
+        },
+      ],
     },
   };
   const unavailable: ShopProduct = {

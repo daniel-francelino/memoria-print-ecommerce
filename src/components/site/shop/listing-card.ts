@@ -14,6 +14,7 @@ export const catalogItemOf = (
         slug: productRefFor(productSlugs, item.productId, language),
         slugs: productSlugs[item.productId] ?? {},
         fromPriceCents: item.buyable.fromPriceCents,
+        previousPriceCents: item.buyable.previousPriceCents,
         variantCount: item.buyable.variantCount,
         image: item.image,
       }

@@ -10348,6 +10348,7 @@ export type Database = {
           pii_retention_days: number | null;
           pii_retention_months: number | null;
           pod_auto_send: boolean;
+          previous_price_display: boolean;
           singleton: boolean;
           store_paused: boolean;
           tracking_code_ttl_minutes: number;
@@ -10393,6 +10394,7 @@ export type Database = {
           pii_retention_days?: number | null;
           pii_retention_months?: number | null;
           pod_auto_send?: boolean;
+          previous_price_display?: boolean;
           singleton?: boolean;
           store_paused?: boolean;
           tracking_code_ttl_minutes?: number;
@@ -10437,6 +10439,7 @@ export type Database = {
           pii_retention_days?: number | null;
           pii_retention_months?: number | null;
           pod_auto_send?: boolean;
+          previous_price_display?: boolean;
           singleton?: boolean;
           store_paused?: boolean;
           tracking_code_ttl_minutes?: number;
@@ -17072,6 +17075,15 @@ export type Database = {
       };
       shop_tracking_view: { Args: { p_order: string | null }; Returns: Json };
       shop_traffic_report: { Args: { p_from: string | null; p_to: string | null }; Returns: Json };
+      shop_variant_previous_price: {
+        Args: {
+          p_at: string | null;
+          p_currency: string | null;
+          p_market: string | null;
+          p_variant: string | null;
+        };
+        Returns: number;
+      };
       shop_variant_public_price:
         | { Args: { p_market: string | null; p_variant: string | null }; Returns: number }
         | {

@@ -112,7 +112,11 @@ export const buildListing = (
         showcasePriceCents: product.price?.fromCents ?? null,
         image: imageOf(site, product),
         buyable: offer
-          ? { fromPriceCents: offer.fromPriceCents, variantCount: offer.variantCount }
+          ? {
+              fromPriceCents: offer.fromPriceCents,
+              previousPriceCents: offer.previousPriceCents,
+              variantCount: offer.variantCount,
+            }
           : null,
       };
     });

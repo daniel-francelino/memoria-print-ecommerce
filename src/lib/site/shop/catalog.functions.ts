@@ -25,6 +25,7 @@ import {
   type SitemapProductSlugs,
 } from "@/lib/site/shop/catalog-types";
 import { readCached } from "@/lib/site/public/published-read";
+import { gateCatalogPage, gateShopProduct } from "@/lib/site/shop/previous-price";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
 import { buildListing, withCatalogImages, withProductImages } from "@/lib/site/shop/showcase-join";
@@ -113,7 +114,10 @@ export const getShopCatalog = createServerFn({ method: "GET" })
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(catalogPageSchema, raw, UNAVAILABLE_MESSAGE);
         return parsed.ok
-          ? { ok: true, catalog: withCatalogImages(parsed.value, await publishedSite()) }
+          ? {
+              ok: true,
+              catalog: withCatalogImages(gateCatalogPage(parsed.value), await publishedSite()),
+            }
           : parsed;
       },
     );
@@ -142,7 +146,11 @@ export const getShopProduct = createServerFn({ method: "GET" })
         return parsed.ok
           ? {
               ok: true,
-              detail: withProductImages(parsed.value, await publishedSite(), data.productId),
+              detail: withProductImages(
+                gateShopProduct(parsed.value),
+                await publishedSite(),
+                data.productId,
+              ),
             }
           : parsed;
       },
@@ -203,7 +211,7 @@ const openCatalog = async (
       return null;
     }
     currency = parsed.value.currency;
-    items.push(...parsed.value.items);
+    items.push(...gateCatalogPage(parsed.value).items);
     if (items.length >= parsed.value.total || parsed.value.items.length === 0) break;
   }
   return currency ? { currency, items } : null;
