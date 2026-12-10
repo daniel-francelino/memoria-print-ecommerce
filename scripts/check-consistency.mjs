@@ -207,6 +207,8 @@ const CHECKED_COLUMNS = [
   ["shop_render_item_daily", "actor", "RenderActor"],
   ["shop_render_city_daily", "actor", "RenderActor"],
   ["shop_analytics_daily", "event", "AnalyticsCounterEvent"],
+  ["shop_client_event_daily", "event", "ClientEvent"],
+  ["shop_client_event_daily", "origin", "ClientEventOrigin"],
   ["shop_checkouts", "state", "CheckoutState"],
   ["pod_store_products", "state", "PodStoreState"],
   ["pod_store_products", "op", "PodStoreOp"],
