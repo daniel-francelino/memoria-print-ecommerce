@@ -1,17 +1,25 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowRight, Heart, ShoppingBag, X } from "lucide-react";
+import { AccountEmptyState } from "@/components/site/shop/account/account-empty-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopMutedLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopMutedLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import type { Language } from "@/lib/shared/language";
 import { formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
   FAVORITE_BAG_QUANTITY,
@@ -125,19 +133,24 @@ function FavoritesItems({ marketId }: { marketId: string }) {
   );
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-col gap-3">
         {liveRegion}
-        <h2
-          id={EMPTY_HEADING_ID}
-          tabIndex={-1}
-          className="font-display text-xl text-tinta outline-none"
-        >
-          {texts.empty}
-        </h2>
-        <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
-        <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
-          {texts.emptyCta}
-        </Link>
+        <AccountEmptyState
+          icon={Heart}
+          title={texts.empty}
+          body={texts.emptyHint}
+          headingId={EMPTY_HEADING_ID}
+          action={
+            <Link
+              to="/$lang/collection"
+              params={{ lang: language }}
+              className={siteButtonClass("md", shopButtonContentClass)}
+            >
+              {texts.emptyCta}
+              <ArrowRight className={shopButtonIconClass} aria-hidden />
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -156,13 +169,16 @@ function FavoritesItems({ marketId }: { marketId: string }) {
         </button>
       ) : null}
       {liveRegion}
-      <ul className="flex flex-col">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {items.map((item, index) => {
           const status = results.get(item.productId);
           const variantId = favoriteBagVariant(item);
           const neighbor = items[index + 1] ?? items[index - 1] ?? null;
           return (
-            <li key={item.productId} className="flex gap-4 border-b border-borda py-4">
+            <li
+              key={item.productId}
+              className="flex gap-4 rounded-2xl border border-borda bg-areia-clara p-4"
+            >
               <Link
                 to="/$lang/product/$productId"
                 params={{ lang: language, productId: productRefOf(item, language) }}
@@ -190,8 +206,9 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                     disabled={busy}
                     aria-label={texts.addToBagFor(item.name)}
                     onClick={() => void run([item])}
-                    className={shopSecondaryButtonClass}
+                    className={cn(shopSecondaryButtonClass, "gap-2")}
                   >
+                    <ShoppingBag className={shopButtonIconClass} aria-hidden />
                     {texts.addToBag}
                   </button>
                 ) : (
@@ -212,8 +229,9 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                   disabled={busy || removing}
                   aria-label={texts.remove(item.name)}
                   onClick={() => void remove(item, neighbor ? neighbor.productId : null)}
-                  className={shopMutedLinkClass}
+                  className={cn(shopMutedLinkClass, "gap-2 no-underline")}
                 >
+                  <X className={shopButtonIconClass} aria-hidden />
                   {texts.removeButton}
                 </button>
                 {status === FavoriteBagStatus.Failed ? (

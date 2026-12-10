@@ -5,8 +5,10 @@ import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { ACCOUNT_ROBOTS_NOINDEX } from "@/lib/site/shop/account/account-settings-paths";
 import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
+import { AccountChrome } from "@/lib/site/shop/account/account-chrome";
 
 export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/settings/sessions")({
+  staticData: { accountChrome: AccountChrome.None },
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).account.sessions.title },

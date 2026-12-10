@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Send } from "lucide-react";
+import { shopButtonContentClass, shopButtonIconClass } from "@/components/site/shop/shop-styles";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
@@ -50,8 +52,9 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined 
           ref={continueRef}
           type="button"
           onClick={enterCode}
-          className={cn(siteButtonClass("md"), "w-full")}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
         >
+          <ArrowRight className={shopButtonIconClass} aria-hidden />
           {texts.submit}
         </button>
       ) : (
@@ -68,7 +71,12 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined 
             onChange={(event) => setEmail(event.target.value)}
             required
           />
-          <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+          <button
+            type="submit"
+            disabled={busy}
+            className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+          >
+            <Send className={shopButtonIconClass} aria-hidden />
             {busy ? texts.busy : texts.submit}
           </button>
           <AccountMessage message={error} kind={AccountMessageKind.Error} />

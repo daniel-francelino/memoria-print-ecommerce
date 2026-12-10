@@ -1,11 +1,17 @@
 import { Link, useRouter } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
 import { AccountMessageKind } from "@/components/site/shop/account-message";
 import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
-import { shopLinkClass, shopRadioClass } from "@/components/site/shop/shop-styles";
+import {
+  shopAccountCardClass,
+  shopButtonIconClass,
+  shopLinkClass,
+  shopRadioClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
@@ -90,7 +96,7 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
 
   return (
     <AccountShell heading={copy.heading} lead={copy.lead} width={AccountShellWidth.App}>
-      <section className="flex flex-col gap-2">
+      <section className={cn(shopAccountCardClass, "flex flex-col gap-2")}>
         <h2 className="font-display text-xl text-tinta">{copy.deletesTitle}</h2>
         <ul className="list-disc pl-5 text-tinta">
           {copy.deletes.map((item) => (
@@ -98,7 +104,7 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
           ))}
         </ul>
       </section>
-      <section className="flex flex-col gap-2">
+      <section className={cn(shopAccountCardClass, "flex flex-col gap-2")}>
         <h2 className="font-display text-xl text-tinta">{copy.keepsTitle}</h2>
         <ul className="list-disc pl-5 text-tinta">
           {copy.keeps.map((item) => (
@@ -107,7 +113,11 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
         </ul>
         <p className="text-sm text-tinta-suave">{copy.reentry}</p>
       </section>
-      <form method="post" onSubmit={submit} className="flex flex-col gap-4">
+      <form
+        method="post"
+        onSubmit={submit}
+        className={cn(shopAccountCardClass, "flex flex-col gap-4 border-terracota-escura/40")}
+      >
         <label htmlFor={confirmId} className="flex min-h-11 items-start gap-3 text-tinta">
           <input
             id={confirmId}
@@ -130,7 +140,8 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
           >
             {busy ? texts.busy : copy.submit}
           </button>
-          <a href={accountPath(lang, AccountRoute.Settings)} className={shopLinkClass}>
+          <a href={accountPath(lang, AccountRoute.Settings)} className={cn(shopLinkClass, "gap-1")}>
+            <ChevronLeft className={shopButtonIconClass} aria-hidden />
             {copy.back}
           </a>
         </div>

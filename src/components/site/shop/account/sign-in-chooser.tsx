@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Mail } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { GoogleButton } from "@/components/site/shop/account/google-button";
 import { NewsletterConsentField } from "@/components/site/shop/account/newsletter-consent-field";
@@ -7,7 +8,11 @@ import { requestCodeFor } from "@/components/site/shop/account/email-code-reques
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { LegalLink } from "@/components/site/shop/legal-link";
-import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopMutedLinkClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -84,7 +89,12 @@ export function SignInChooser({
         {isSignUp ? (
           <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
         ) : null}
-        <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+        <button
+          type="submit"
+          disabled={busy}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+        >
+          <Mail className={shopButtonIconClass} aria-hidden />
           {busy ? texts.busy : texts.method.code}
         </button>
         {isSignUp ? (

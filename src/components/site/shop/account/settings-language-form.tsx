@@ -1,6 +1,20 @@
 import { useId, useState, type FormEvent } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopControlClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { Check, Languages } from "lucide-react";
+import { AccountCard } from "@/components/site/shop/account/account-card";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shared/ui/select";
+import { cn } from "@/lib/shared/utils";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { Label } from "@/components/shared/ui/label";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -15,9 +29,10 @@ export function SettingsLanguageForm({
   version: number;
 }) {
   const texts = useShopTexts().account.settings.language;
-  const headingId = useId();
+  const formId = useId();
   const fieldId = useId();
   const [value, setValue] = useState(preferenceLocaleOf(locale));
+  const [savedValue, setSavedValue] = useState(value);
   const [currentVersion, setCurrentVersion] = useState(version);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -37,6 +52,7 @@ export function SettingsLanguageForm({
       });
       if (outcome.ok) {
         setCurrentVersion(outcome.version);
+        setSavedValue(value);
         setStatus(texts.saved);
       } else if (outcome.conflict) {
         setConflict(true);
@@ -50,31 +66,42 @@ export function SettingsLanguageForm({
     setBusy(false);
   };
 
+  const unchanged = value === savedValue;
+
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-4 border-t border-borda pt-6">
-      <h2 id={headingId} className="font-display text-2xl text-tinta">
-        {texts.heading}
-      </h2>
-      <form method="post" onSubmit={submit} className="flex flex-col gap-4 sm:max-w-sm">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={fieldId}>{texts.label}</Label>
-          <select
-            id={fieldId}
-            name="locale"
-            value={value}
-            onChange={(event) => setValue(preferenceLocaleOf(event.target.value))}
-            className={shopControlClass}
-          >
-            {PREFERENCE_LOCALES.map((option) => (
-              <option key={option} value={option}>
-                {texts.options[option]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button type="submit" disabled={busy || conflict} className={siteButtonClass("md")}>
+    <AccountCard
+      title={texts.heading}
+      icon={Languages}
+      index={1}
+      footer={
+        <button
+          type="submit"
+          form={formId}
+          disabled={busy || conflict || unchanged}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full sm:w-auto")}
+        >
+          <Check className={shopButtonIconClass} aria-hidden />
           {busy ? texts.saving : texts.save}
         </button>
+      }
+    >
+      <form id={formId} method="post" onSubmit={submit} className="flex flex-col gap-2 sm:max-w-xs">
+        <Label htmlFor={fieldId}>{texts.label}</Label>
+        <Select value={value} onValueChange={(next) => setValue(preferenceLocaleOf(next))}>
+          <SelectTrigger
+            id={fieldId}
+            className="h-11 rounded-md border-borda bg-areia-clara px-3 text-base text-tinta focus:ring-2"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="border-borda bg-areia-clara">
+            {PREFERENCE_LOCALES.map((option) => (
+              <SelectItem key={option} value={option}>
+                {texts.options[option]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </form>
       <AccountMessage message={status} />
       <AccountMessage message={error} kind={AccountMessageKind.Error} />
@@ -87,6 +114,6 @@ export function SettingsLanguageForm({
           {texts.reload}
         </button>
       ) : null}
-    </section>
+    </AccountCard>
   );
 }

@@ -1,4 +1,9 @@
 import type { UseQueryResult } from "@tanstack/react-query";
+import {
+  AccountCard,
+  AccountCardElement,
+  AccountCardTone,
+} from "@/components/site/shop/account/account-card";
 import { ShopError } from "@/components/site/shop/shop-states";
 import { shopSkeletonClass } from "@/components/site/shop/shop-styles";
 import { SupportLink } from "@/components/site/shop/support-link";
@@ -12,7 +17,7 @@ function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
   const texts = useShopTexts();
   const custom = texts.account.customOrders;
   return (
-    <li className="flex flex-col gap-2 border-b border-borda py-4">
+    <li className="flex flex-col gap-2 rounded-2xl border border-borda bg-areia-clara p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="flex flex-col gap-1">
           <span className="font-display text-xl text-tinta">{order.number}</span>
@@ -63,7 +68,11 @@ export function CustomOrdersSection({
     return <ShopError message={custom.loadError} onRetry={() => void query.refetch()} />;
   }
   if (query.data.length === 0) {
-    return ordersEmpty ? <p className="text-sm text-tinta-suave">{custom.hint}</p> : null;
+    return ordersEmpty ? (
+      <AccountCard as={AccountCardElement.Div} tone={AccountCardTone.Notice} className="p-4 sm:p-4">
+        <p className="max-w-prose text-sm text-tinta-suave">{custom.hint}</p>
+      </AccountCard>
+    ) : null;
   }
   return (
     <section className="flex flex-col gap-2" aria-labelledby="custom-orders-heading">
@@ -71,7 +80,7 @@ export function CustomOrdersSection({
         {custom.heading}
       </h2>
       <p className="text-sm text-tinta-suave">{custom.hint}</p>
-      <ul aria-label={custom.listLabel} className="flex flex-col">
+      <ul aria-label={custom.listLabel} className="flex flex-col gap-3">
         {query.data.map((order) => (
           <CustomOrderRow key={order.number} order={order} />
         ))}

@@ -1,5 +1,9 @@
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect, useMatches } from "@tanstack/react-router";
+import { AccountHeader } from "@/components/site/shop/account/account-header";
 import { AccountNav } from "@/components/site/shop/account/account-nav";
+import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
+import { AccountChrome, accountChromeOf } from "@/lib/site/shop/account/account-chrome";
+import { cn } from "@/lib/shared/utils";
 import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getAccountSession } from "@/lib/site/shop/account/account.functions";
@@ -26,10 +30,24 @@ export const Route = createFileRoute("/(site)/_store/$lang/account/_auth")({
 });
 
 function AccountLayout() {
-  return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <AccountNav />
+  const matches = useMatches();
+  const chrome = accountChromeOf(matches);
+  const { session } = Route.useRouteContext();
+  const panel = (
+    <div className="min-w-0">
       <Outlet />
+    </div>
+  );
+  if (chrome === AccountChrome.None) {
+    return <div className="mx-auto w-full max-w-xl">{panel}</div>;
+  }
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <aside className={cn("hidden min-w-0 flex-col gap-3 lg:sticky lg:flex", shopStickyTopClass)}>
+        {session.signedIn ? <AccountHeader email={session.email} /> : null}
+        <AccountNav />
+      </aside>
+      {panel}
     </div>
   );
 }

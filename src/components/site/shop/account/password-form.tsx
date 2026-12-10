@@ -1,9 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { ArrowRight, KeyRound } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { PasswordField } from "@/components/site/shop/account/password-field";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -103,9 +108,6 @@ export function PasswordForm({
 
   return (
     <form method="post" onSubmit={submit} className="flex flex-col gap-4">
-      <p id={hintId} className="text-sm text-tinta-suave">
-        {texts.policy.hint}
-      </p>
       <PasswordField
         name={NEW_PASSWORD_NAME}
         label={texts.newPassword}
@@ -117,6 +119,9 @@ export function PasswordForm({
         errorId={errorId}
         aria-describedby={hintId}
       />
+      <p id={hintId} className="-mt-2 text-sm text-tinta-suave">
+        {texts.policy.hint}
+      </p>
       <PasswordField
         name={CONFIRM_PASSWORD_NAME}
         label={texts.confirmPassword}
@@ -128,12 +133,18 @@ export function PasswordForm({
         errorId={errorId}
       />
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button type="submit" disabled={busy} className={siteButtonClass("md")}>
+        <button
+          type="submit"
+          disabled={busy}
+          className={siteButtonClass("md", shopButtonContentClass)}
+        >
+          <KeyRound className={shopButtonIconClass} aria-hidden />
           {busy ? texts.busy : texts.submit}
         </button>
         {canSkip ? (
-          <a href={accountRootPath(lang)} className={shopSecondaryButtonClass}>
+          <a href={accountRootPath(lang)} className={cn(shopSecondaryButtonClass, "gap-2")}>
             {texts.skip}
+            <ArrowRight className={shopButtonIconClass} aria-hidden />
           </a>
         ) : null}
       </div>

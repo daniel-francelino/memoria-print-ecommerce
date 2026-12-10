@@ -286,7 +286,7 @@ describe("NB-09 account gate counters are background only", () => {
   const gate = read("src/lib/site/shop/checkout-gate.functions.ts");
   it("done is counted in the background inside the claim, after the claim outcome", () => {
     expect(cart).toMatch(
-      /data\.viaGate && outcome\.ok && outcome\.cart[\s\S]*?runInBackground\(\s*\(\)\s*=>\s*countAccountGate\(AnalyticsEvent\.AccountGateDone/,
+      /data\.viaGate && cartToken && outcome\.ok && outcome\.cart[\s\S]*?runInBackground\(\s*async\s*\(\)\s*=>\s*countAccountGateDone\(/,
     );
     expect(cart).not.toMatch(/await\s+countAccountGate/);
   });

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { ShoppingBag } from "lucide-react";
 import { LegalLink } from "@/components/site/shop/legal-link";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { LegalPage } from "@/lib/shared/legal-paths";
@@ -18,18 +19,21 @@ export function CheckoutGateBanner({ returnTo }: { returnTo: string | undefined 
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-md border border-borda bg-areia-clara p-4 text-sm text-tinta-suave"
+      className="flex gap-3 rounded-xl border border-borda bg-areia p-4 text-sm text-tinta-suave"
     >
-      <p className="font-medium text-tinta">{gate.heading}</p>
-      <p>{gate.lead}</p>
-      <p>{gate.bagKept}</p>
-      <p>
-        {gate.termsNote}
-        <LegalLink page={LegalPage.Terms}>{terms.terms}</LegalLink>
-        {terms.join}
-        <LegalLink page={LegalPage.Privacy}>{terms.privacy}</LegalLink>
-        {terms.end}
-      </p>
+      <ShoppingBag className="mt-0.5 size-5 shrink-0 text-tinta" aria-hidden />
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="font-medium text-tinta">{gate.heading}</p>
+        <p>{gate.lead}</p>
+        <p className="text-xs">{gate.bagKept}</p>
+        <p className="text-xs">
+          {gate.termsNote}
+          <LegalLink page={LegalPage.Terms}>{terms.terms}</LegalLink>
+          {terms.join}
+          <LegalLink page={LegalPage.Privacy}>{terms.privacy}</LegalLink>
+          {terms.end}
+        </p>
+      </div>
     </div>
   );
 }

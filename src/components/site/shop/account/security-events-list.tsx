@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
+import { shopAccountCardClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDateTime } from "@/lib/shared/format";
+import { cn } from "@/lib/shared/utils";
 import { listSecurityEvents } from "@/lib/site/shop/account/account-security.functions";
 import { securityEventLabel } from "@/lib/site/shop/account/account-security-view";
 import { AccountQuery } from "@/lib/site/shop/account/account-settings-paths";
@@ -19,7 +21,10 @@ export function SecurityEventsList() {
   });
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section
+      aria-labelledby={headingId}
+      className={cn(shopAccountCardClass, "flex flex-col gap-3")}
+    >
       <h2 id={headingId} className="font-display text-xl text-tinta">
         {texts.heading}
       </h2>

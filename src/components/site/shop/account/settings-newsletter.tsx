@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Newspaper } from "lucide-react";
+import { AccountCard } from "@/components/site/shop/account/account-card";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { NewsletterConsentField } from "@/components/site/shop/account/newsletter-consent-field";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
@@ -18,7 +20,6 @@ type SectionState = (typeof SectionState)[keyof typeof SectionState];
 
 export function SettingsNewsletter() {
   const texts = useShopTexts().newsletterAccount;
-  const headingId = useId();
   const noteId = useId();
   const [state, setState] = useState<SectionState>(SectionState.Loading);
   const [on, setOn] = useState(false);
@@ -82,10 +83,7 @@ export function SettingsNewsletter() {
   };
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 border-t border-borda pt-6">
-      <h2 id={headingId} className="font-display text-2xl text-tinta">
-        {texts.heading}
-      </h2>
+    <AccountCard title={texts.heading} icon={Newspaper} index={2}>
       {state === SectionState.Loading ? (
         <p role="status" className="text-sm text-tinta-suave">
           {texts.loading}
@@ -116,6 +114,6 @@ export function SettingsNewsletter() {
           <AccountMessage message={error} kind={AccountMessageKind.Error} />
         </>
       ) : null}
-    </section>
+    </AccountCard>
   );
 }

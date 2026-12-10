@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,8 +10,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shared/ui/alert-dialog";
+import { KeyRound, Link2, Mail, Unlink } from "lucide-react";
+import { AccountCard } from "@/components/site/shop/account/account-card";
+import { AccountSettingRow } from "@/components/site/shop/account/account-setting-row";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { shopActionButtonClass, shopButtonIconClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { removeCredential } from "@/lib/site/shop/account/account.functions";
 import { startGoogleAuth } from "@/lib/site/shop/account/account-google.functions";
@@ -26,9 +29,6 @@ import {
   type SignInMethods,
 } from "@/lib/site/shop/account/account-settings";
 import { AccountActionReason, AccountCredentialKind } from "@/lib/site/shop/account/account-types";
-import { cn } from "@/lib/shared/utils";
-
-const ROW_CLASS = "flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between";
 
 export function SettingsSignInMethods({
   methods,
@@ -43,7 +43,6 @@ export function SettingsSignInMethods({
 }) {
   const lang = useShopLanguage();
   const texts = useShopTexts().account.settings;
-  const headingId = useId();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -116,56 +115,53 @@ export function SettingsSignInMethods({
   const rows = texts.methods;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 border-t border-borda pt-6">
-      <h2 id={headingId} className="font-display text-2xl text-tinta">
-        {rows.heading}
-      </h2>
-      <ul className="flex flex-col divide-y divide-borda">
-        <li className={ROW_CLASS}>
-          <span className="flex flex-col">
-            <span className="text-tinta">{rows.code}</span>
-            <span className="text-sm text-tinta-suave">{rows.codeState}</span>
-          </span>
-        </li>
-        <li className={ROW_CLASS}>
-          <span className="flex flex-col">
-            <span className="text-tinta">{rows.password}</span>
-            <span className="text-sm text-tinta-suave">
-              {methods.password ? rows.passwordSet : rows.passwordNotSet}
-            </span>
-          </span>
-          <Link to="/$lang/account/reset-password" params={{ lang }} className={shopLinkClass}>
-            {methods.password ? rows.changePassword : rows.setPassword}
-          </Link>
-        </li>
-        <li className={ROW_CLASS}>
-          <span className="flex flex-col">
-            <span className="text-tinta">{rows.google}</span>
-            <span className="text-sm text-tinta-suave">
-              {methods.google ? rows.googleLinked : rows.googleNotLinked}
-            </span>
-          </span>
-          {methods.google ? (
-            <button
-              type="button"
-              onClick={askUnlink}
-              disabled={busy}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+    <AccountCard title={rows.heading} icon={KeyRound} index={0} className="xl:col-span-2">
+      <div className="flex flex-col">
+        <AccountSettingRow icon={Mail} label={rows.code} state={rows.codeState} />
+        <AccountSettingRow
+          icon={KeyRound}
+          label={rows.password}
+          state={methods.password ? rows.passwordSet : rows.passwordNotSet}
+          action={
+            <Link
+              to="/$lang/account/reset-password"
+              params={{ lang }}
+              className={shopActionButtonClass}
             >
-              {rows.unlink}
-            </button>
-          ) : googleAvailable ? (
-            <button
-              type="button"
-              onClick={() => void linkGoogle()}
-              disabled={busy}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
-            >
-              {rows.linkGoogle}
-            </button>
-          ) : null}
-        </li>
-      </ul>
+              <KeyRound className={shopButtonIconClass} aria-hidden />
+              {methods.password ? rows.changePassword : rows.setPassword}
+            </Link>
+          }
+        />
+        <AccountSettingRow
+          icon={Link2}
+          label={rows.google}
+          state={methods.google ? rows.googleLinked : rows.googleNotLinked}
+          action={
+            methods.google ? (
+              <button
+                type="button"
+                onClick={askUnlink}
+                disabled={busy}
+                className={shopActionButtonClass}
+              >
+                <Unlink className={shopButtonIconClass} aria-hidden />
+                {rows.unlink}
+              </button>
+            ) : googleAvailable ? (
+              <button
+                type="button"
+                onClick={() => void linkGoogle()}
+                disabled={busy}
+                className={shopActionButtonClass}
+              >
+                <Link2 className={shopButtonIconClass} aria-hidden />
+                {rows.linkGoogle}
+              </button>
+            ) : null
+          }
+        />
+      </div>
       {stepUpActive ? null : <p className="text-sm text-tinta-suave">{rows.stepUpHint}</p>}
       <AccountMessage message={status} />
       <AccountMessage message={error} kind={AccountMessageKind.Error} />
@@ -183,6 +179,6 @@ export function SettingsSignInMethods({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </AccountCard>
   );
 }

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
 import { ShoppingBag, User } from "lucide-react";
+import { AccountMenu } from "@/components/site/shop/account/account-menu";
 import { BagDrawer } from "@/components/site/shop/bag-drawer";
 import { BAG_PULSE_CLASS, useBagPulse } from "@/components/site/shop/use-bag-pulse";
 import { useCart } from "@/components/site/shop/use-cart";
@@ -12,7 +13,6 @@ import {
   AccountRoute,
   StoreRoute,
   accountPath,
-  accountRootPath,
   bagPath,
   isStoreRoute,
 } from "@/lib/shared/content/store-paths";
@@ -82,11 +82,14 @@ function AccountLink() {
     retry: false,
     refetchOnWindowFocus: false,
   });
-  const signedIn = session.data?.signedIn === true;
+  const view = session.data;
+  if (view?.signedIn === true) {
+    return <AccountMenu email={view.email} triggerClassName={bagButtonClass} />;
+  }
   return (
     <a
-      href={signedIn ? accountRootPath(lang) : accountPath(lang, AccountRoute.SignIn)}
-      aria-label={signedIn ? texts.nav.account : texts.nav.signIn}
+      href={accountPath(lang, AccountRoute.SignIn)}
+      aria-label={texts.nav.signIn}
       data-testid="account-link"
       className={bagButtonClass}
     >

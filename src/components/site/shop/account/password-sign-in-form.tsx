@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { LogIn, Mail } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { GoogleButton } from "@/components/site/shop/account/google-button";
@@ -7,7 +8,12 @@ import { PasswordField } from "@/components/site/shop/account/password-field";
 import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-in";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
-import { shopMutedLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopMutedLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -111,7 +117,12 @@ export function PasswordSignInForm({
         onChange={(event) => setPassword(event.target.value)}
         required
       />
-      <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+      <button
+        type="submit"
+        disabled={busy}
+        className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+      >
+        <LogIn className={shopButtonIconClass} aria-hidden />
         {busy ? texts.busy : texts.method.password}
       </button>
       <AccountMessage
@@ -123,8 +134,9 @@ export function PasswordSignInForm({
           type="button"
           onClick={sendCode}
           disabled={busy}
-          className={cn(shopSecondaryButtonClass, "w-full")}
+          className={cn(shopSecondaryButtonClass, "w-full gap-2")}
         >
+          <Mail className={shopButtonIconClass} aria-hidden />
           {texts.password.useCode}
         </button>
       ) : null}

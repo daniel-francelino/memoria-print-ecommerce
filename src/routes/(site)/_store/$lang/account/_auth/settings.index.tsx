@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AccountSignOutButton } from "@/components/site/shop/account/account-sign-out";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { SettingsLanguageForm } from "@/components/site/shop/account/settings-language-form";
 import { SettingsNewsletter } from "@/components/site/shop/account/settings-newsletter";
@@ -38,16 +37,17 @@ function SettingsPage() {
   if (!session.signedIn) return null;
   return (
     <AccountShell heading={texts.heading} lead={texts.lead} width={AccountShellWidth.App}>
-      <SettingsSignInMethods
-        methods={signInMethodsOf(session.credentials)}
-        stepUpActive={session.stepUpActive}
-        googleAvailable={google.available}
-        notice={notice === SettingsNotice.GoogleLinked ? texts.linkedNotice : null}
-      />
-      <SettingsLanguageForm locale={session.locale} version={session.version} />
-      <SettingsNewsletter />
-      <SettingsMoreLinks email={session.email} />
-      <AccountSignOutButton />
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <SettingsSignInMethods
+          methods={signInMethodsOf(session.credentials)}
+          stepUpActive={session.stepUpActive}
+          googleAvailable={google.available}
+          notice={notice === SettingsNotice.GoogleLinked ? texts.linkedNotice : null}
+        />
+        <SettingsLanguageForm locale={session.locale} version={session.version} />
+        <SettingsNewsletter />
+        <SettingsMoreLinks email={session.email} />
+      </div>
     </AccountShell>
   );
 }

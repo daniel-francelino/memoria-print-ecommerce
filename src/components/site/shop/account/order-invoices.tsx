@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { shopAccountCardClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate } from "@/lib/shared/format";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import {
   getAccountInvoiceUrl,
@@ -64,7 +65,10 @@ export function OrderInvoices({ number }: { number: string }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="order-invoices-heading">
+    <section
+      className={cn(shopAccountCardClass, "flex flex-col gap-2")}
+      aria-labelledby="order-invoices-heading"
+    >
       <h2 id="order-invoices-heading" className="font-display text-xl text-tinta">
         {texts.heading}
       </h2>

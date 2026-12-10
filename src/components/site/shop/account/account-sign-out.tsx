@@ -1,9 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { signOutAccount } from "@/lib/site/shop/account/account.functions";
 import { clearAccountFlowStorage } from "@/lib/site/shop/account/account-flow-storage";
@@ -20,9 +18,8 @@ const ACCOUNT_QUERY_KEYS = [
   QueryKey.AccountSupportTicket,
 ];
 
-export function AccountSignOutButton() {
+export function useAccountSignOut() {
   const lang = useShopLanguage();
-  const texts = useShopTexts().account;
   const router = useRouter();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -47,21 +44,5 @@ export function AccountSignOutButton() {
     await router.navigate({ href: signInHref(lang, null) });
   };
 
-  return (
-    <div className="flex flex-col items-start gap-2 border-t border-borda pt-6">
-      <button
-        type="button"
-        onClick={() => void signOut()}
-        disabled={busy}
-        aria-busy={busy}
-        className={shopSecondaryButtonClass}
-      >
-        {busy ? texts.nav.signingOut : texts.nav.signOut}
-      </button>
-      <AccountMessage
-        message={failed ? texts.signOutFailed : null}
-        kind={AccountMessageKind.Error}
-      />
-    </div>
-  );
+  return { signOut, busy, failed };
 }

@@ -1,8 +1,17 @@
-import type { ClipboardEvent, FormEvent, ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { Check } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { CheckoutField } from "@/components/site/shop/checkout-field";
-import { shopCodeInputClass, shopPrimaryDisabledClass } from "@/components/site/shop/shop-styles";
+import { InputOTP } from "@/components/shared/ui/input-otp";
+import { Label } from "@/components/shared/ui/label";
+import { CodeSlots } from "@/components/site/shop/code-slots";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopPrimaryDisabledClass,
+} from "@/components/site/shop/shop-styles";
 import { siteButtonClass } from "@/lib/site/button-class";
+import { cn } from "@/lib/shared/utils";
 import { CODE_LENGTH, isCompleteCode, normalizeCode } from "@/lib/site/shop/code-entry";
 
 export function CodeEntry({
@@ -28,40 +37,42 @@ export function CodeEntry({
   autoFocus?: boolean | undefined;
   children?: ReactNode;
 }) {
-  const errorId = `checkout-${name}-error`;
+  const fieldId = `checkout-${name}`;
+  const errorId = `${fieldId}-error`;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
   };
 
-  const paste = (event: ClipboardEvent<HTMLInputElement>) => {
-    event.preventDefault();
-    onChange(normalizeCode(event.clipboardData.getData("text")));
-  };
-
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
-      <CheckoutField
-        name={name}
-        label={label}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        inputClassName={shopCodeInputClass}
-        maxLength={CODE_LENGTH}
-        onPaste={paste}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern="[0-9]*"
-        autoFocus={autoFocus}
-        value={value}
-        onChange={(event) => onChange(normalizeCode(event.target.value))}
-        required
-      />
+      <div className="flex flex-col gap-2">
+        <Label htmlFor={fieldId}>{label}</Label>
+        <InputOTP
+          id={fieldId}
+          name={name}
+          maxLength={CODE_LENGTH}
+          pattern={REGEXP_ONLY_DIGITS}
+          pasteTransformer={normalizeCode}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          autoFocus={autoFocus}
+          value={value}
+          onChange={(next) => onChange(normalizeCode(next))}
+          aria-label={label}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          containerClassName="w-full"
+        >
+          <CodeSlots invalid={Boolean(error)} />
+        </InputOTP>
+      </div>
       <button
         type="submit"
         disabled={busy || !isCompleteCode(value)}
-        className={siteButtonClass("md", shopPrimaryDisabledClass)}
+        className={siteButtonClass("md", cn(shopButtonContentClass, shopPrimaryDisabledClass))}
       >
+        <Check className={shopButtonIconClass} aria-hidden />
         {submitLabel}
       </button>
       <AccountMessage id={errorId} message={error} kind={AccountMessageKind.Error} />

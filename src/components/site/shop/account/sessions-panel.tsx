@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { SecurityEventsList } from "@/components/site/shop/account/security-events-list";
@@ -7,8 +8,14 @@ import { SessionsRow } from "@/components/site/shop/account/sessions-row";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopAccountCardClass,
+  shopButtonIconClass,
+  shopLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
 import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
@@ -92,8 +99,8 @@ export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
     });
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
+      <section className={cn(shopAccountCardClass, "flex flex-col gap-4")}>
         {query.isPending ? <ShopLoading /> : null}
         {query.isError ? (
           <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />
@@ -155,7 +162,11 @@ export function SessionsPanel({ stepUpActive }: { stepUpActive: boolean }) {
         ) : null}
       </section>
       <SecurityEventsList />
-      <a href={accountPath(lang, AccountRoute.Settings)} className={shopLinkClass}>
+      <a
+        href={accountPath(lang, AccountRoute.Settings)}
+        className={cn(shopLinkClass, "gap-1 self-start")}
+      >
+        <ChevronLeft className={shopButtonIconClass} aria-hidden />
         {texts.back}
       </a>
     </div>

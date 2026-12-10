@@ -33,6 +33,7 @@ function AccountOrdersPage() {
     <AccountShell
       heading={texts.orders.heading}
       lead={session.signedIn ? texts.orders.signedInAs(session.email) : undefined}
+      leadClassName="lg:sr-only"
       width={AccountShellWidth.App}
     >
       <AccountMessage message={search.passwordSaved ? texts.passwordSaved : null} />

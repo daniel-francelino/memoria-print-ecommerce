@@ -8,11 +8,11 @@ export function OrderRow({ order }: { order: OrderSummary }) {
   const lang = useShopLanguage();
   const texts = useShopTexts();
   return (
-    <li className="border-b border-borda">
+    <li>
       <Link
         to="/$lang/account/orders/$number"
         params={{ lang, number: order.number }}
-        className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-borda bg-areia-clara p-4 transition-colors duration-150 motion-reduce:transition-none hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex flex-col gap-1">
           <span className="font-display text-xl text-tinta">{order.number}</span>

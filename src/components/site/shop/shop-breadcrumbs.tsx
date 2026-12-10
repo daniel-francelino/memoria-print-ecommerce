@@ -26,7 +26,6 @@ const ROUTE_COLLECTION = "/(site)/_store/$lang/collection/$slug";
 const ROUTE_PRODUCT = "/(site)/_store/$lang/product/$productId";
 const ROUTE_BAG = "/(site)/_store/$lang/bag";
 const ROUTE_TRACK = "/(site)/_store/$lang/track";
-const ROUTE_ACCOUNT_PREFIX = "/(site)/_store/$lang/account";
 
 type Crumb = { label: string; href?: string };
 
@@ -77,7 +76,6 @@ export function ShopBreadcrumbs() {
     if (routeId === ROUTE_BAG) return [home, { label: texts.nav.bag, href: bagPath(language) }];
     if (routeId === ROUTE_TRACK)
       return [home, { label: texts.track.title, href: trackPath(language) }];
-    if (routeId.startsWith(ROUTE_ACCOUNT_PREFIX)) return [home, { label: texts.nav.account }];
     return null;
   })();
 

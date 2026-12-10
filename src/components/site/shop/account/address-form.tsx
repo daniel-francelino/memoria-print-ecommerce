@@ -144,7 +144,7 @@ export function AddressForm({
       noValidate
       onSubmit={submit}
       aria-label={heading}
-      className="flex flex-col gap-4 rounded-md border border-borda p-4"
+      className="flex flex-col gap-4 rounded-2xl border border-borda bg-areia-clara p-5 sm:p-6"
     >
       <h2 className="font-display text-xl text-tinta">{heading}</h2>
       {field(FieldName.Label, texts.fields.label, {

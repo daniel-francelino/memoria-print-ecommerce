@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ChevronLeft, MapPin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -16,8 +17,14 @@ import { AddressForm } from "@/components/site/shop/account/address-form";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopAccountCardClass,
+  shopButtonIconClass,
+  shopLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -152,7 +159,7 @@ export function AddressesList() {
     <div className="flex flex-col gap-6">
       {status}
       {items.length === 0 && !formOpen ? (
-        <div className="flex flex-col items-start gap-1">
+        <div className={cn(shopAccountCardClass, "flex flex-col items-start gap-1")}>
           <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
           <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
         </div>
@@ -162,16 +169,22 @@ export function AddressesList() {
           <p className="text-sm text-tinta-suave">
             {texts.count(items.length, ACCOUNT_ADDRESSES_MAX)}
           </p>
-          <ul aria-label={texts.listLabel} className="flex flex-col">
+          <ul aria-label={texts.listLabel} className="flex flex-col gap-3">
             {items.map((item) => {
               const title = item.label ?? item.name;
               return (
                 <li
                   key={item.id}
-                  className="flex flex-col gap-3 border-b border-borda py-4 sm:flex-row sm:items-start sm:justify-between"
+                  className={cn(
+                    shopAccountCardClass,
+                    "flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-4",
+                  )}
                 >
                   <div className="flex flex-col gap-1">
-                    <p className="font-display text-lg text-tinta">{title}</p>
+                    <p className="flex items-center gap-2 font-display text-lg text-tinta">
+                      <MapPin className={shopButtonIconClass} aria-hidden />
+                      {title}
+                    </p>
                     {item.label ? <p className="text-tinta">{item.name}</p> : null}
                     <p className="text-sm text-tinta-suave">{lineOf(item)}</p>
                   </div>
@@ -224,7 +237,12 @@ export function AddressesList() {
         </div>
       )}
       <p className="text-sm text-tinta-suave">{texts.privacy}</p>
-      <Link to="/$lang/account/settings" params={{ lang }} className={shopLinkClass}>
+      <Link
+        to="/$lang/account/settings"
+        params={{ lang }}
+        className={cn(shopLinkClass, "gap-1 self-start")}
+      >
+        <ChevronLeft className={shopButtonIconClass} aria-hidden />
         {texts.back}
       </Link>
       <AlertDialog

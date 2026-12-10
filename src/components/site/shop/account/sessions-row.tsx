@@ -14,7 +14,7 @@ export function SessionsRow({
 }) {
   const texts = useShopTexts().account.sessions;
   return (
-    <li className="flex flex-col gap-3 border-b border-borda py-4 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-3 border-b border-borda py-4 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-center gap-2 text-tinta">
           <span className="font-display text-lg">{row.label}</span>

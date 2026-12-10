@@ -696,6 +696,7 @@ export interface ShopTexts {
       signingOut: string;
     };
     signOutFailed: string;
+    header: { greeting: string };
     state: {
       title: Record<AccountStateKey, string>;
       body: Record<AccountStateKey, string>;
@@ -708,6 +709,8 @@ export interface ShopTexts {
     settings: {
       heading: string;
       lead: string;
+      manage: string;
+      danger: { heading: string; body: string };
       linkedNotice: string;
       unlinkedNotice: string;
       failed: string;
@@ -1579,6 +1582,7 @@ const pt: ShopTexts = {
       signingOut: "A sair…",
     },
     signOutFailed: "Não foi possível terminar a sessão agora. Tente novamente.",
+    header: { greeting: "Olá" },
     state: {
       title: {
         expired: "A sessão terminou",
@@ -1605,6 +1609,11 @@ const pt: ShopTexts = {
     settings: {
       heading: "Definições",
       lead: "Gira a forma como entra e as suas preferências.",
+      manage: "Gerir",
+      danger: {
+        heading: "Apagar conta",
+        body: "Remove a sua conta e os métodos de entrada. Pedimos um código de confirmação antes.",
+      },
       linkedNotice: "Google ligado à sua conta.",
       unlinkedNotice: "Google desligado da sua conta.",
       failed: "Não foi possível concluir agora. Tente novamente.",
@@ -2487,6 +2496,7 @@ const en: ShopTexts = {
       signingOut: "Signing out…",
     },
     signOutFailed: "We could not sign you out right now. Please try again.",
+    header: { greeting: "Hello" },
     state: {
       title: {
         expired: "Your session ended",
@@ -2513,6 +2523,11 @@ const en: ShopTexts = {
     settings: {
       heading: "Settings",
       lead: "Manage how you sign in and your preferences.",
+      manage: "Manage",
+      danger: {
+        heading: "Delete account",
+        body: "Removes your account and sign-in methods. We ask for a confirmation code first.",
+      },
       linkedNotice: "Google is now linked to your account.",
       unlinkedNotice: "Google was unlinked from your account.",
       failed: "We could not finish that now. Try again.",
@@ -3399,6 +3414,7 @@ const es: ShopTexts = {
       signingOut: "Cerrando sesión…",
     },
     signOutFailed: "No se pudo cerrar la sesión ahora. Inténtalo de nuevo.",
+    header: { greeting: "Hola" },
     state: {
       title: {
         expired: "Tu sesión terminó",
@@ -3426,6 +3442,11 @@ const es: ShopTexts = {
     settings: {
       heading: "Ajustes",
       lead: "Gestione cómo entra y sus preferencias.",
+      manage: "Gestionar",
+      danger: {
+        heading: "Eliminar cuenta",
+        body: "Elimina tu cuenta y los métodos de acceso. Antes te pedimos un código de confirmación.",
+      },
       linkedNotice: "Google quedó vinculado a su cuenta.",
       unlinkedNotice: "Google se desvinculó de su cuenta.",
       failed: "No se pudo completar ahora. Inténtelo de nuevo.",

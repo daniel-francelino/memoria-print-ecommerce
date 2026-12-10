@@ -26,8 +26,19 @@ export const siteFocusRingClass =
 export const shopFieldFocusClass =
   "focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-1 focus-visible:ring-offset-areia-clara aria-[invalid=true]:border-terracota-escura";
 
-export const shopCodeInputClass =
-  "text-center text-2xl font-semibold tabular-nums tracking-[0.5em] pointer-fine:text-2xl";
+export const shopCodeGroupClass = "flex w-full justify-center gap-2";
+
+export const shopCodeSlotClass =
+  "h-12 min-w-11 max-w-14 flex-1 rounded-md border border-borda bg-areia-clara text-2xl font-semibold tabular-nums text-tinta shadow-none transition-colors";
+
+export const shopCodeSlotInvalidClass = "border-terracota-escura";
+
+export const shopCodeSlotActiveClass =
+  "z-10 border-tinta ring-2 ring-tinta ring-offset-1 ring-offset-areia-clara";
+
+export const shopButtonIconClass = "size-4 shrink-0";
+
+export const shopButtonContentClass = "inline-flex min-h-11 items-center justify-center gap-2";
 
 export const shopGhostButtonClass =
   "inline-flex min-h-11 items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-tinta-suave underline underline-offset-4 transition-colors hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-1 focus-visible:ring-offset-areia-clara disabled:cursor-not-allowed disabled:opacity-60";
@@ -50,3 +61,13 @@ export const shopCheckoutButtonClass =
 
 export const shopCheckoutArrowClass =
   "size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1";
+
+export const shopAccountCardClass = "rounded-2xl border border-borda bg-areia-clara p-5 sm:p-6";
+
+export const shopActionButtonClass =
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-borda px-4 py-3 text-center text-sm font-semibold text-tinta transition-colors duration-150 motion-reduce:transition-none hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 sm:w-40";
+
+export const shopNavItemClass =
+  "inline-flex h-9 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm text-tinta-suave transition-colors duration-150 motion-reduce:transition-none hover:bg-areia-escura hover:text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-10 lg:w-full lg:rounded-md";
+
+export const shopNavItemActiveClass = "bg-areia-escura font-semibold text-tinta";

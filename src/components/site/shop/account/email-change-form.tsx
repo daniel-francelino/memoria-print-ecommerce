@@ -1,13 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { ArrowLeft, RotateCw, Send } from "lucide-react";
 import { AccountMessageKind } from "@/components/site/shop/account-message";
 import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { CodeEntry } from "@/components/site/shop/code-entry";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cn } from "@/lib/shared/utils";
@@ -98,8 +104,9 @@ export function EmailChangeForm() {
       <AccountShell heading={copy.doneHeading} lead={copy.done} width={AccountShellWidth.Auth}>
         <a
           href={accountPath(lang, AccountRoute.Settings)}
-          className={cn(siteButtonClass("md"), "self-start")}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "self-start")}
         >
+          <ArrowLeft className={shopButtonIconClass} aria-hidden />
           {copy.back}
         </a>
       </AccountShell>
@@ -130,16 +137,18 @@ export function EmailChangeForm() {
               type="button"
               disabled={busy}
               onClick={() => void request(address)}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+              className={cn(shopSecondaryButtonClass, "w-full gap-2 sm:w-auto")}
             >
+              <RotateCw className={shopButtonIconClass} aria-hidden />
               {copy.resend}
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={chooseAnotherAddress}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+              className={cn(shopSecondaryButtonClass, "w-full gap-2 sm:w-auto")}
             >
+              <ArrowLeft className={shopButtonIconClass} aria-hidden />
               {copy.another}
             </button>
           </div>
@@ -165,11 +174,17 @@ export function EmailChangeForm() {
           required
         />
         <ReservedMessage message={error} kind={AccountMessageKind.Error} />
-        <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+        <button
+          type="submit"
+          disabled={busy}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+        >
+          <Send className={shopButtonIconClass} aria-hidden />
           {busy ? texts.busy : copy.send}
         </button>
       </form>
-      <a href={accountPath(lang, AccountRoute.Settings)} className={shopLinkClass}>
+      <a href={accountPath(lang, AccountRoute.Settings)} className={cn(shopLinkClass, "gap-2")}>
+        <ArrowLeft className={shopButtonIconClass} aria-hidden />
         {copy.back}
       </a>
     </AccountShell>

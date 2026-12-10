@@ -1,10 +1,12 @@
 import { useRouter } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { Download } from "lucide-react";
+import { useState } from "react";
 import { AccountMessageKind } from "@/components/site/shop/account-message";
 import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
+import { AccountSettingRow } from "@/components/site/shop/account/account-setting-row";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
+import { shopActionButtonClass, shopButtonIconClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { siteButtonClass } from "@/lib/site/button-class";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
 import { exportAccountData } from "@/lib/site/shop/account/account-data-export.functions";
 import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
@@ -30,7 +32,6 @@ export function DataExportPanel() {
   const copy = useShopTexts().dataExport;
   const router = useRouter();
   const { busy, error, run } = useAccountRun();
-  const headingId = useId();
   const [done, setDone] = useState(false);
 
   const start = () =>
@@ -50,25 +51,27 @@ export function DataExportPanel() {
     });
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 pt-4">
-      <h3 id={headingId} className="font-display text-xl text-tinta">
-        {copy.heading}
-      </h3>
-      <p className="text-sm text-tinta-suave">{copy.body}</p>
-      <div className="flex items-start">
+    <AccountSettingRow
+      icon={Download}
+      label={copy.heading}
+      description={copy.body}
+      action={
         <button
           type="button"
           onClick={() => void start()}
           disabled={busy}
-          className={siteButtonClass("md")}
+          aria-busy={busy}
+          className={shopActionButtonClass}
         >
+          <Download className={shopButtonIconClass} aria-hidden />
           {busy ? copy.busy : copy.button}
         </button>
-      </div>
+      }
+    >
       <ReservedMessage
         message={error ?? (done ? copy.done : null)}
         kind={error ? AccountMessageKind.Error : AccountMessageKind.Info}
       />
-    </section>
+    </AccountSettingRow>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Mail, RotateCw } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
@@ -7,6 +8,8 @@ import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { CodeEntry } from "@/components/site/shop/code-entry";
 import {
+  shopButtonContentClass,
+  shopButtonIconClass,
   shopCodeActionsClass,
   shopCodePlaceholderClass,
   shopGhostButtonClass,
@@ -214,7 +217,12 @@ export function CodeStep({
             onChange={(event) => setDraft(event.target.value)}
             required
           />
-          <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+          <button
+            type="submit"
+            disabled={busy}
+            className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+          >
+            <Mail className={shopButtonIconClass} aria-hidden />
             {busy ? texts.busy : texts.method.code}
           </button>
           <AccountMessage message={error} kind={AccountMessageKind.Error} />
@@ -251,18 +259,20 @@ export function CodeStep({
             disabled={!canResend}
             className={cn(
               shopSecondaryButtonClass,
-              "w-full sm:w-auto",
+              "w-full gap-2 sm:w-auto",
               "disabled:opacity-100 disabled:text-tinta-suave",
             )}
           >
+            <RotateCw className={shopButtonIconClass} aria-hidden />
             {cooldown > 0 ? texts.code.resendIn(cooldown) : texts.code.resend}
           </button>
           {stepUpEmail ? null : (
             <button
               type="button"
               onClick={useAnotherEmail}
-              className={cn(shopGhostButtonClass, "w-full sm:w-auto")}
+              className={cn(shopGhostButtonClass, "w-full gap-2 sm:w-auto")}
             >
+              <ArrowLeft className={shopButtonIconClass} aria-hidden />
               {texts.code.another}
             </button>
           )}
