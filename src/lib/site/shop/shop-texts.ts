@@ -615,6 +615,7 @@ export interface ShopTexts {
       confirm: string;
       resend: string;
       resendIn: (seconds: number) => string;
+      resendReady: string;
       another: string;
       invalid: string;
       expired: string;
@@ -1448,6 +1449,7 @@ const pt: ShopTexts = {
       confirm: "Confirmar",
       resend: "Reenviar código",
       resendIn: (seconds) => `Reenviar em ${seconds} s`,
+      resendReady: "Já pode reenviar o código.",
       another: "Usar outro e-mail",
       invalid: "Esse código não funcionou. Confirme-o ou peça um novo.",
       expired: "O código expirou. Peça um novo.",
@@ -2313,6 +2315,7 @@ const en: ShopTexts = {
       confirm: "Confirm",
       resend: "Resend code",
       resendIn: (seconds) => `Resend in ${seconds} s`,
+      resendReady: "You can now resend the code.",
       another: "Use another email",
       invalid: "That code did not work. Check it or ask for a new one.",
       expired: "The code expired. Ask for a new one.",
@@ -3181,6 +3184,7 @@ const es: ShopTexts = {
       confirm: "Confirmar",
       resend: "Reenviar código",
       resendIn: (seconds) => `Reenviar en ${seconds} s`,
+      resendReady: "Ya puedes reenviar el código.",
       another: "Usar otro correo",
       invalid: "Ese código no funcionó. Revísalo o pide uno nuevo.",
       expired: "El código caducó. Pide uno nuevo.",

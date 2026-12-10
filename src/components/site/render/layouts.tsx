@@ -137,8 +137,6 @@ function HeaderStandard({ content }: { content: BlockContent }) {
               ),
             )}
           </nav>
-          <ShopAccountLink />
-          <ShopBagLink />
           {content["languageSwitcher"] !== false
             ? (preferences ?? (
                 <LanguageSwitcher
@@ -148,6 +146,8 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 />
               ))
             : null}
+          <ShopAccountLink />
+          <ShopBagLink />
           {cta && ctaLabel ? (
             <MotionLink
               href={cta.href}

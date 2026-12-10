@@ -22,3 +22,19 @@ export const shopInlineLinkClass =
 
 export const siteFocusRingClass =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+export const shopFieldFocusClass =
+  "focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-1 focus-visible:ring-offset-areia-clara aria-[invalid=true]:border-terracota-escura";
+
+export const shopCodeInputClass =
+  "text-center text-2xl font-semibold tabular-nums tracking-[0.5em] pointer-fine:text-2xl";
+
+export const shopGhostButtonClass =
+  "inline-flex min-h-11 items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-tinta-suave underline underline-offset-4 transition-colors hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-1 focus-visible:ring-offset-areia-clara disabled:cursor-not-allowed disabled:opacity-60";
+
+export const shopPrimaryDisabledClass =
+  "disabled:opacity-80 disabled:hover:bg-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tinta focus-visible:ring-offset-2 focus-visible:ring-offset-areia-clara";
+
+export const shopCodeActionsClass = "flex flex-col gap-2 sm:flex-row sm:items-center";
+
+export const shopCodePlaceholderClass = "flex flex-col gap-4";

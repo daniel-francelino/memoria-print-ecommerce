@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes } from "react";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
+import { shopFieldFocusClass } from "@/components/site/shop/shop-styles";
 import { cn } from "@/lib/shared/utils";
 
 export function CheckoutField({
@@ -8,12 +9,14 @@ export function CheckoutField({
   label,
   error,
   wrapperClassName,
+  inputClassName,
   ...rest
 }: {
   name: string;
   label: string;
   error?: string | undefined;
   wrapperClassName?: string | undefined;
+  inputClassName?: string | undefined;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "name">) {
   const id = `checkout-${name}`;
   const errorId = `${id}-error`;
@@ -22,7 +25,7 @@ export function CheckoutField({
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
-        className="min-h-11"
+        className={cn("min-h-11", shopFieldFocusClass, inputClassName)}
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}

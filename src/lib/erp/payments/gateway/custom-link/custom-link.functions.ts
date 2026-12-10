@@ -3,7 +3,7 @@ import { getRequestUrl } from "@tanstack/react-start/server";
 import { Action } from "@/lib/shared/auth/actions";
 import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { thanksPath } from "@/lib/shared/content/store-paths";
-import { DEFAULT_SHOP_LANGUAGE } from "@/lib/site/shop/shop-texts";
+import { DEFAULT_LANGUAGE_CODE } from "@/lib/shared/language";
 import { logError } from "@/lib/shared/logger";
 import { resolveExpectedLivemode } from "@/lib/shared/payments/stripe/environment";
 import { createStripeGateway } from "@/lib/shared/payments/stripe/stripe-gateway";
@@ -14,7 +14,7 @@ import { customAttachInput, customLinkInput } from "./custom-link-types";
 
 const SITE_URL_ENV = "SITE_URL";
 const IS_PROD = import.meta.env.PROD;
-const SUCCESS_PATH = thanksPath(DEFAULT_SHOP_LANGUAGE);
+const SUCCESS_PATH = thanksPath(DEFAULT_LANGUAGE_CODE);
 const CANCEL_PATH = "/";
 const ATTACH_ERROR = "Não foi possível vincular a encomenda ao pedido.";
 

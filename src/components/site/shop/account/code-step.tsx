@@ -6,7 +6,13 @@ import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { CodeEntry } from "@/components/site/shop/code-entry";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopCodeActionsClass,
+  shopCodePlaceholderClass,
+  shopGhostButtonClass,
+  shopSecondaryButtonClass,
+  shopSkeletonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -110,7 +116,18 @@ export function CodeStep({
       : texts.lead.signIn;
   const title = signUp ? texts.code.title.signUp : texts.code.title[purpose];
 
-  if (!ready) return <AccountShell heading={title}>{null}</AccountShell>;
+  if (!ready) {
+    return (
+      <AccountShell heading={title}>
+        <div className={shopCodePlaceholderClass} aria-hidden="true">
+          <div className={cn(shopSkeletonClass, "h-4 w-24")} />
+          <div className={cn(shopSkeletonClass, "h-11 w-full")} />
+          <div className={cn(shopSkeletonClass, "h-12 w-full rounded-full")} />
+          <div className={cn(shopSkeletonClass, "h-11 w-full rounded-full")} />
+        </div>
+      </AccountShell>
+    );
+  }
 
   const requestFor = (address: string) =>
     run(async () => {
@@ -207,6 +224,7 @@ export function CodeStep({
   }
 
   const canResend = cooldown <= 0 && !busy;
+  const resendAnnouncement = cooldown <= 0 ? texts.code.resendReady : null;
 
   return (
     <AccountShell
@@ -225,12 +243,17 @@ export function CodeStep({
         autoFocus
       >
         <AccountMessage message={notice} />
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <AccountMessage message={resendAnnouncement} className="sr-only" />
+        <div className={shopCodeActionsClass}>
           <button
             type="button"
             onClick={() => void requestFor(email)}
             disabled={!canResend}
-            className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+            className={cn(
+              shopSecondaryButtonClass,
+              "w-full sm:w-auto",
+              "disabled:opacity-100 disabled:text-tinta-suave",
+            )}
           >
             {cooldown > 0 ? texts.code.resendIn(cooldown) : texts.code.resend}
           </button>
@@ -238,7 +261,7 @@ export function CodeStep({
             <button
               type="button"
               onClick={useAnotherEmail}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+              className={cn(shopGhostButtonClass, "w-full sm:w-auto")}
             >
               {texts.code.another}
             </button>

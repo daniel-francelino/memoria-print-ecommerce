@@ -166,24 +166,31 @@ type Direction = "internal" | "public";
 
 type Translation = { parts: string[]; found: boolean };
 
+type Step = { segment: string; found: boolean; stop: boolean };
+
+const accountStep = (language: Language, direction: Direction, segment: string): Step => {
+  const table = ACCOUNT_SEGMENTS[language];
+  if (direction === "public") {
+    return isKey(accountRoutes, segment)
+      ? { segment: table[segment], found: true, stop: false }
+      : { segment, found: true, stop: true };
+  }
+  const route = keyOf(table, accountRoutes, segment);
+  if (route) return { segment: route, found: true, stop: false };
+  return { segment, found: !isKey(accountRoutes, segment), stop: true };
+};
+
 const translateAccount = (
   parts: string[],
   language: Language,
   direction: Direction,
 ): Translation => {
   const next = [...parts];
-  const table = ACCOUNT_SEGMENTS[language];
   for (let index = ACCOUNT_CHILD_PART; index < next.length; index += 1) {
-    const segment = next[index] ?? "";
-    if (direction === "internal") {
-      const route = keyOf(table, accountRoutes, segment);
-      if (route) next[index] = route;
-      else if (isKey(accountRoutes, segment)) return { parts: next, found: false };
-      else break;
-    } else {
-      if (isKey(accountRoutes, segment)) next[index] = table[segment];
-      else break;
-    }
+    const step = accountStep(language, direction, next[index] ?? "");
+    next[index] = step.segment;
+    if (!step.found) return { parts: next, found: false };
+    if (step.stop) break;
   }
   return { parts: next, found: true };
 };
