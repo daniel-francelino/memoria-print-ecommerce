@@ -96,3 +96,12 @@ New text keys (pt, en, es; follow the existing triple in `shop-texts.ts` type at
 5. Hide the `AccountShell` H1 inside the chat card or keep it as the page title above the card?
 6. Should staff replies appear without reload (polling/realtime)? Not in scope today.
 7. Which brand-soft token for customer bubbles (confirm in `src/styles.css`).
+
+## Implementation notes
+
+- Keyboard (WhatsApp/ChatGPT style): on `(hover: hover) and (pointer: fine)` Enter sends and Shift+Enter breaks the line; on touch Enter breaks the line. Ctrl/Cmd+Enter sends everywhere. IME composition (`isComposing`, keyCode 229) never sends. The send tooltip shows the matching shortcut.
+- No "Reabrir" button: a reply within 30 days still reopens; a closed-reopenable thread shows a "Pedido fechado" note above the composer.
+- Customer bubble `bg-terracota/15` (no dedicated soft token exists); staff bubble `bg-areia-escura` + `border-borda`. Subject stays as the page H1 above the card; the number is not rendered.
+- Sending: values snapshotted on click, a pending customer bubble (spinner, 70% opacity) appears at once; it is hidden as soon as the refetch returns more messages than at send time, so it never duplicates. On failure the bubble shows "Não enviada" with "Tentar novamente" and "Descartar"; text and images stay in the composer. Retry reuses the composer values.
+- "Novas mensagens" pill when new content arrives while scrolled up (>120px from the bottom); `visualViewport` resize caps the card height when the soft keyboard opens.
+- Removed unused texts: `replyHeading`, `replySubmit`, `replyDone`, `attachmentView`.
