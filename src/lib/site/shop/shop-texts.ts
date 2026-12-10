@@ -98,7 +98,6 @@ export interface ShopTexts {
   };
   state: { loading: string; retry: string; emptyTitle: string; emptyLead: string; home: string };
   consent: {
-    title: string;
     purpose: string;
     accept: string;
     reject: string;
@@ -242,8 +241,9 @@ export interface ShopTexts {
     chooseOptions: string;
     failedItem: string;
     addSummary: (added: number, total: number) => string;
-    unavailableNote: string;
-    removeButton: string;
+    unavailable: string;
+    unavailableName: string;
+    removeTooltip: string;
     addToBagFor: (name: string) => string;
     removedMessage: (name: string) => string;
   };
@@ -669,7 +669,6 @@ export interface ShopTexts {
       listLabel: string;
       signedInAs: (email: string) => string;
       empty: string;
-      emptyHint: string;
       emptyCta: string;
       total: string;
       items: (count: number) => string;
@@ -680,7 +679,6 @@ export interface ShopTexts {
     customOrders: {
       heading: string;
       listLabel: string;
-      hint: string;
       due: (date: string) => string;
       awaitingApproval: string;
       withLink: string;
@@ -853,9 +851,7 @@ const pt: ShopTexts = {
     error: "Não foi possível atualizar a sacola. Tente novamente.",
   },
   consent: {
-    title: "Estatísticas de visita",
-    purpose:
-      "Com a sua autorização, contamos de forma anónima as páginas vistas e as adições à sacola, para melhorarmos a loja. Não ligamos estes dados a si. A loja funciona da mesma forma se recusar.",
+    purpose: "Usamos medição anónima para melhorar a loja.",
     accept: "Aceitar",
     reject: "Recusar",
     privacy: "Política de privacidade",
@@ -1003,7 +999,7 @@ const pt: ShopTexts = {
     heading: "Os seus favoritos",
     lead: "Os prints que guardou para ver mais tarde.",
     add: (name) => `Guardar ${name} nos favoritos`,
-    remove: (name) => `Retirar ${name} dos favoritos`,
+    remove: (name) => `Remover ${name} dos favoritos`,
     signIn: (name) => `Entrar para guardar ${name} nos favoritos`,
     saveFailed: "Não foi possível atualizar os favoritos. Tente novamente.",
     limit: "Atingiu o limite de favoritos. Retire algum para guardar outro.",
@@ -1019,8 +1015,9 @@ const pt: ShopTexts = {
     chooseOptions: "Escolher opções",
     failedItem: "Não foi possível adicionar. Tente novamente.",
     addSummary: (added, total) => `${added} de ${total} adicionados à sacola.`,
-    unavailableNote: "Os prints que deixaram de estar disponíveis não aparecem nesta lista.",
-    removeButton: "Retirar",
+    unavailable: "Indisponível",
+    unavailableName: "Print indisponível",
+    removeTooltip: "Remover dos favoritos",
     addToBagFor: (name) => `Adicionar à sacola: ${name}`,
     removedMessage: (name) => `${name} foi retirado dos favoritos.`,
   },
@@ -1549,7 +1546,6 @@ const pt: ShopTexts = {
       listLabel: "Lista de encomendas",
       signedInAs: (email) => `Sessão iniciada como ${email}`,
       empty: "Ainda não tem encomendas nesta conta.",
-      emptyHint: "As encomendas feitas com outro e-mail não aparecem aqui.",
       emptyCta: "Ver os prints",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
@@ -1560,7 +1556,6 @@ const pt: ShopTexts = {
     customOrders: {
       heading: "Encomendas personalizadas",
       listLabel: "Lista de encomendas personalizadas",
-      hint: "As encomendas personalizadas são acompanhadas e aprovadas através da ligação da nossa equipa.",
       due: (date) => `Entrega prevista: ${date}`,
       awaitingApproval: "Aguarda a sua aprovação",
       withLink:
@@ -1778,9 +1773,7 @@ const en: ShopTexts = {
     error: "We could not update your bag. Please try again.",
   },
   consent: {
-    title: "Visit statistics",
-    purpose:
-      "With your permission, we anonymously count the pages viewed and the items added to the bag, so we can improve the store. We do not link this data to you. The store works the same way if you decline.",
+    purpose: "We use anonymous analytics to improve the store.",
     accept: "Accept",
     reject: "Decline",
     privacy: "Privacy policy",
@@ -1942,8 +1935,9 @@ const en: ShopTexts = {
     chooseOptions: "Choose options",
     failedItem: "We could not add it. Please try again.",
     addSummary: (added, total) => `${added} of ${total} added to your bag.`,
-    unavailableNote: "Prints that are no longer available do not appear in this list.",
-    removeButton: "Remove",
+    unavailable: "Unavailable",
+    unavailableName: "Unavailable print",
+    removeTooltip: "Remove from favorites",
     addToBagFor: (name) => `Add to bag: ${name}`,
     removedMessage: (name) => `${name} was removed from favorites.`,
   },
@@ -2463,7 +2457,6 @@ const en: ShopTexts = {
       listLabel: "Order list",
       signedInAs: (email) => `Signed in as ${email}`,
       empty: "You have no orders in this account yet.",
-      emptyHint: "Orders placed with another email are not shown here.",
       emptyCta: "Browse the prints",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
@@ -2474,7 +2467,6 @@ const en: ShopTexts = {
     customOrders: {
       heading: "Custom orders",
       listLabel: "Custom order list",
-      hint: "Custom orders are followed and approved through our team's link.",
       due: (date) => `Expected delivery: ${date}`,
       awaitingApproval: "Waiting for your approval",
       withLink:
@@ -2691,9 +2683,7 @@ const es: ShopTexts = {
     error: "No pudimos actualizar la cesta. Inténtalo de nuevo.",
   },
   consent: {
-    title: "Estadísticas de visita",
-    purpose:
-      "Con su permiso, contamos de forma anónima las páginas vistas y los artículos añadidos a la bolsa, para mejorar la tienda. No vinculamos estos datos con usted. La tienda funciona igual si rechaza.",
+    purpose: "Usamos medición anónima para mejorar la tienda.",
     accept: "Aceptar",
     reject: "Rechazar",
     privacy: "Política de privacidad",
@@ -2856,8 +2846,9 @@ const es: ShopTexts = {
     chooseOptions: "Elegir opciones",
     failedItem: "No pudimos añadirlo. Inténtalo de nuevo.",
     addSummary: (added, total) => `${added} de ${total} añadidos a la cesta.`,
-    unavailableNote: "Los prints que ya no están disponibles no aparecen en esta lista.",
-    removeButton: "Quitar",
+    unavailable: "No disponible",
+    unavailableName: "Print no disponible",
+    removeTooltip: "Quitar de favoritos",
     addToBagFor: (name) => `Añadir a la cesta: ${name}`,
     removedMessage: (name) => `${name} se quitó de favoritos.`,
   },
@@ -3381,7 +3372,6 @@ const es: ShopTexts = {
       listLabel: "Lista de pedidos",
       signedInAs: (email) => `Sesión iniciada como ${email}`,
       empty: "Todavía no tienes pedidos en esta cuenta.",
-      emptyHint: "Los pedidos hechos con otro correo no aparecen aquí.",
       emptyCta: "Ver los prints",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
@@ -3392,7 +3382,6 @@ const es: ShopTexts = {
     customOrders: {
       heading: "Pedidos personalizados",
       listLabel: "Lista de pedidos personalizados",
-      hint: "Los pedidos personalizados se siguen y se aprueban con el enlace de nuestro equipo.",
       due: (date) => `Entrega prevista: ${date}`,
       awaitingApproval: "A la espera de tu aprobación",
       withLink:

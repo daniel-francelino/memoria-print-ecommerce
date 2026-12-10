@@ -10,7 +10,6 @@ import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/sh
 import {
   shopButtonContentClass,
   shopButtonIconClass,
-  shopMutedLinkClass,
   shopSecondaryButtonClass,
 } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
@@ -19,6 +18,12 @@ import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-t
 import type { Language } from "@/lib/shared/language";
 import { formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -40,6 +45,9 @@ const EMPTY_HEADING_ID = "favorites-empty-heading";
 const productRefOf = (item: FavoriteItem, language: Language) =>
   item.slugs[language] || item.slugs.pt || item.productId;
 const removeButtonId = (productId: string) => `favorite-remove-${productId}`;
+const removeButtonClass =
+  "absolute right-0.5 top-0.5 inline-flex size-11 items-center justify-center rounded-full text-tinta-suave transition-colors hover:bg-areia-escura hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
+const compactButtonClass = cn(shopSecondaryButtonClass, "min-h-10 gap-2 px-4 py-2");
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 export function FavoritesList() {
@@ -100,7 +108,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
     }
   };
 
-  const remove = async (item: FavoriteItem, neighborId: string | null) => {
+  const remove = async (item: FavoriteItem, name: string, neighborId: string | null) => {
     if (busy || removing) return;
     setRemoving(true);
     setLiveMessage("");
@@ -112,7 +120,7 @@ function FavoritesItems({ marketId }: { marketId: string }) {
       }
       await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountFavoriteIds] });
       await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountFavorites] });
-      setLiveMessage(texts.removedMessage(item.name));
+      setLiveMessage(texts.removedMessage(name));
       focusId(neighborId ? removeButtonId(neighborId) : EMPTY_HEADING_ID);
     } catch {
       setLiveMessage(texts.saveFailed);
@@ -156,92 +164,122 @@ function FavoritesItems({ marketId }: { marketId: string }) {
   }
   const buyable = items.filter((item) => favoriteBagVariant(item) !== null);
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-tinta-suave">{texts.unavailableNote}</p>
-      {buyable.length > 1 ? (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void run(items)}
-          className={shopSecondaryButtonClass}
-        >
-          {busy ? texts.adding : texts.addAll}
-        </button>
-      ) : null}
-      {liveRegion}
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {items.map((item, index) => {
-          const status = results.get(item.productId);
-          const variantId = favoriteBagVariant(item);
-          const neighbor = items[index + 1] ?? items[index - 1] ?? null;
-          return (
-            <li
-              key={item.productId}
-              className="flex gap-4 rounded-2xl border border-borda bg-areia-clara p-4"
-            >
-              <Link
-                to="/$lang/product/$productId"
-                params={{ lang: language, productId: productRefOf(item, language) }}
-                aria-hidden="true"
-                tabIndex={-1}
-                className="block w-24 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    <TooltipProvider delayDuration={200}>
+      <div className="flex flex-col gap-4">
+        {buyable.length > 1 ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void run(items)}
+            className={shopSecondaryButtonClass}
+          >
+            {busy ? texts.adding : texts.addAll}
+          </button>
+        ) : null}
+        {liveRegion}
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((item, index) => {
+            const status = results.get(item.productId);
+            const variantId = favoriteBagVariant(item);
+            const neighbor = items[index + 1] ?? items[index - 1] ?? null;
+            const name = item.available ? item.name : texts.unavailableName;
+            const removeButton = (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    id={removeButtonId(item.productId)}
+                    disabled={busy || removing}
+                    aria-label={texts.remove(name)}
+                    onClick={() => void remove(item, name, neighbor ? neighbor.productId : null)}
+                    className={removeButtonClass}
+                  >
+                    <X className={shopButtonIconClass} aria-hidden />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="bg-tinta text-areia-clara">
+                  {texts.removeTooltip}
+                </TooltipContent>
+              </Tooltip>
+            );
+            if (!item.available) {
+              return (
+                <li
+                  key={item.productId}
+                  className="relative flex gap-3 rounded-2xl border border-borda bg-areia-clara p-3"
+                >
+                  <div className="w-20 shrink-0 opacity-50" aria-hidden="true">
+                    <ProductImage image={null} name={name} />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 pr-9">
+                    <p className="font-display text-base text-tinta-suave">{name}</p>
+                    <span className="inline-flex rounded-full border border-borda px-2.5 py-0.5 text-xs font-semibold text-tinta-suave">
+                      {texts.unavailable}
+                    </span>
+                  </div>
+                  {removeButton}
+                </li>
+              );
+            }
+            return (
+              <li
+                key={item.productId}
+                className="relative flex gap-3 rounded-2xl border border-borda bg-areia-clara p-3"
               >
-                <ProductImage image={item.image} name={item.name} />
-              </Link>
-              <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
                 <Link
                   to="/$lang/product/$productId"
                   params={{ lang: language, productId: productRefOf(item, language) }}
-                  className="font-display text-lg text-tinta hover:text-terracota-escura"
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className="block w-20 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {item.name}
+                  <ProductImage image={item.image} name={item.name} />
                 </Link>
-                <p className="font-semibold text-terracota-escura">
-                  <span className="mr-1 text-sm font-normal text-tinta-suave">{texts.from}</span>
-                  {formatMoney(item.fromPriceCents, currency ?? "")}
-                </p>
-                {variantId ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    aria-label={texts.addToBagFor(item.name)}
-                    onClick={() => void run([item])}
-                    className={cn(shopSecondaryButtonClass, "gap-2")}
-                  >
-                    <ShoppingBag className={shopButtonIconClass} aria-hidden />
-                    {texts.addToBag}
-                  </button>
-                ) : (
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 pr-9">
                   <Link
                     to="/$lang/product/$productId"
                     params={{ lang: language, productId: productRefOf(item, language) }}
-                    className={shopSecondaryButtonClass}
+                    className="font-display text-base text-tinta hover:text-terracota-escura"
                   >
-                    {texts.chooseOptions}
+                    {item.name}
                   </Link>
-                )}
-                {status === FavoriteBagStatus.Added ? (
-                  <p className="text-sm text-tinta-suave">{texts.added}</p>
-                ) : null}
-                <button
-                  type="button"
-                  id={removeButtonId(item.productId)}
-                  disabled={busy || removing}
-                  aria-label={texts.remove(item.name)}
-                  onClick={() => void remove(item, neighbor ? neighbor.productId : null)}
-                  className={cn(shopMutedLinkClass, "gap-2 no-underline")}
-                >
-                  <X className={shopButtonIconClass} aria-hidden />
-                  {texts.removeButton}
-                </button>
-                {status === FavoriteBagStatus.Failed ? (
-                  <AccountMessage message={texts.failedItem} kind={AccountMessageKind.Error} />
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                  <p className="text-sm font-semibold text-terracota-escura">
+                    <span className="mr-1 text-xs font-normal text-tinta-suave">{texts.from}</span>
+                    {formatMoney(item.fromPriceCents, currency ?? "")}
+                  </p>
+                  {variantId ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label={texts.addToBagFor(item.name)}
+                      onClick={() => void run([item])}
+                      className={compactButtonClass}
+                    >
+                      <ShoppingBag className={shopButtonIconClass} aria-hidden />
+                      {texts.addToBag}
+                    </button>
+                  ) : (
+                    <Link
+                      to="/$lang/product/$productId"
+                      params={{ lang: language, productId: productRefOf(item, language) }}
+                      className={compactButtonClass}
+                    >
+                      {texts.chooseOptions}
+                    </Link>
+                  )}
+                  {status === FavoriteBagStatus.Added ? (
+                    <p className="text-sm text-tinta-suave">{texts.added}</p>
+                  ) : null}
+                  {status === FavoriteBagStatus.Failed ? (
+                    <AccountMessage message={texts.failedItem} kind={AccountMessageKind.Error} />
+                  ) : null}
+                </div>
+                {removeButton}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </TooltipProvider>
   );
 }

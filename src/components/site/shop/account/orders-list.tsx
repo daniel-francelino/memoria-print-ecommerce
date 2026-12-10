@@ -28,14 +28,13 @@ function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> })
   const language = useShopLanguage();
   const customHasItems = custom.isSuccess && custom.data.length > 0;
   if (custom.isPending || customHasItems) {
-    return <CustomOrdersSection ordersEmpty query={custom} />;
+    return <CustomOrdersSection query={custom} />;
   }
   return (
     <div className="flex flex-col gap-4">
       <AccountEmptyState
         icon={Package}
         title={texts.empty}
-        body={texts.emptyHint}
         action={
           <Link
             to="/$lang/collection"
@@ -48,7 +47,7 @@ function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> })
         }
         secondary={<SupportLink />}
       />
-      <CustomOrdersSection ordersEmpty query={custom} />
+      <CustomOrdersSection query={custom} />
     </div>
   );
 }
@@ -80,7 +79,7 @@ export function OrdersList() {
   if (items.length === 0) return <OrdersEmpty custom={custom} />;
   return (
     <div className="flex flex-col gap-4">
-      <CustomOrdersSection ordersEmpty={false} query={custom} />
+      <CustomOrdersSection query={custom} />
       <ul aria-label={texts.listLabel} className="flex flex-col gap-3">
         {items.map((order) => (
           <OrderRow key={order.number} order={order} />

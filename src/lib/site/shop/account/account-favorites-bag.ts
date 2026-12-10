@@ -12,14 +12,16 @@ export type FavoriteBagResult = { productId: string; status: FavoriteBagStatus }
 export const FAVORITE_BAG_QUANTITY = 1;
 
 export const favoriteBagVariant = (item: FavoriteItem): string | null =>
-  item.variantCount === 1 ? item.variantId : null;
+  item.available && item.variantCount === 1 ? item.variantId : null;
+
+export const favoriteIsAvailable = (item: FavoriteItem): boolean => item.available;
 
 export const addFavoritesToBag = async (
   items: FavoriteItem[],
   add: (variantId: string) => Promise<boolean>,
 ): Promise<FavoriteBagResult[]> => {
   const results: FavoriteBagResult[] = [];
-  for (const item of items) {
+  for (const item of items.filter(favoriteIsAvailable)) {
     const variantId = favoriteBagVariant(item);
     if (!variantId) {
       results.push({ productId: item.productId, status: FavoriteBagStatus.ChooseOptions });

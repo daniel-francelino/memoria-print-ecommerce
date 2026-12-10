@@ -30,6 +30,7 @@ const MARKET = "44444444-4444-4444-8444-444444444444";
 
 const row = (productId: string, variantCount: number, variantId: string | null) => ({
   productId,
+  available: true as const,
   name: "Print",
   fromPriceCents: 1990,
   variantCount,
@@ -37,6 +38,13 @@ const row = (productId: string, variantCount: number, variantId: string | null) 
 });
 const item = (productId: string, variantCount: number, variantId: string | null): FavoriteItem => ({
   ...row(productId, variantCount, variantId),
+  image: null,
+  slugs: {},
+});
+
+const goneRow = (productId: string) => ({ productId, available: false as const });
+const goneItem = (productId: string): FavoriteItem => ({
+  ...goneRow(productId),
   image: null,
   slugs: {},
 });
@@ -226,5 +234,53 @@ describe("addFavoritesToBag", () => {
       throw new Error("net");
     });
     expect(results[0]?.status).toBe(FavoriteBagStatus.Failed);
+  });
+});
+
+describe("unavailable favorites", () => {
+  it("keeps an unavailable row with only its id and flag", async () => {
+    const { deps } = makeDeps({
+      status: "ok",
+      currency: "EUR",
+      items: [goneRow(OTHER), row(PRODUCT, 1, VARIANT)],
+    });
+    const out = await runListAccountFavorites(deps, IP, "tok", { marketId: MARKET });
+    expect(out).toEqual({
+      ok: true,
+      currency: "EUR",
+      items: [goneItem(OTHER), item(PRODUCT, 1, VARIANT)],
+    });
+  });
+
+  it("accepts a list with only unavailable rows and a null currency", async () => {
+    const { deps } = makeDeps({ status: "ok", currency: null, items: [goneRow(OTHER)] });
+    const out = await runListAccountFavorites(deps, IP, "tok", { marketId: MARKET });
+    expect(out).toEqual({ ok: true, currency: null, items: [goneItem(OTHER)] });
+  });
+
+  it("rejects an unavailable row that carries product data", async () => {
+    const { deps } = makeDeps({
+      status: "ok",
+      currency: null,
+      items: [{ ...goneRow(OTHER), name: "Secret draft" }],
+    });
+    const out = await runListAccountFavorites(deps, IP, "tok", { marketId: MARKET });
+    expect(out.ok).toBe(false);
+  });
+
+  it("never exposes an image or slugs for an unavailable item", () => {
+    expect(
+      withFavoriteSlugs([goneItem(OTHER)], [{ product_id: OTHER, locale: "pt", slug: "x" }])[0]
+        ?.slugs,
+    ).toEqual({});
+    expect(withFavoriteImages([goneItem(OTHER)], null)[0]?.image).toBeNull();
+  });
+
+  it("has no bag variant and is skipped when adding to the bag", async () => {
+    expect(favoriteBagVariant(goneItem(OTHER))).toBeNull();
+    const add = vi.fn(async () => true);
+    const results = await addFavoritesToBag([goneItem(OTHER), item(PRODUCT, 1, VARIANT)], add);
+    expect(results).toEqual([{ productId: PRODUCT, status: FavoriteBagStatus.Added }]);
+    expect(add).toHaveBeenCalledTimes(1);
   });
 });

@@ -144,7 +144,10 @@ export const withFavoriteSlugs = (
     if (!SLUG_LOCALES.some((locale) => locale === row.locale)) continue;
     byProduct.set(row.product_id, { ...byProduct.get(row.product_id), [row.locale]: row.slug });
   }
-  return items.map((item) => ({ ...item, slugs: byProduct.get(item.productId) ?? {} }));
+  return items.map((item) => ({
+    ...item,
+    slugs: item.available ? (byProduct.get(item.productId) ?? {}) : {},
+  }));
 };
 
 export const withFavoriteImages = (
@@ -154,7 +157,7 @@ export const withFavoriteImages = (
   if (!site) return items;
   const products = new Map(site.showcase.products.map((product) => [product.id, product]));
   return items.map((item) => {
-    const product = products.get(item.productId);
+    const product = item.available ? products.get(item.productId) : undefined;
     return { ...item, image: product ? imageOf(site, product) : null };
   });
 };

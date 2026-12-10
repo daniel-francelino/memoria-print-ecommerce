@@ -42,22 +42,38 @@ export const favoriteIdsAnswerSchema = z.union([
   z.object({ status: z.literal(AccountFavoritesStatus.None) }),
 ]);
 
-export const favoriteRowSchema = z
+export const favoriteAvailableRowSchema = z
   .object({
     productId: z.string().uuid(),
+    available: z.literal(true),
     name: z.string(),
     fromPriceCents: z.number().int().min(1),
     variantCount: z.number().int().min(1),
     variantId: z.string().uuid().nullable(),
   })
   .strict();
+export const favoriteUnavailableRowSchema = z
+  .object({
+    productId: z.string().uuid(),
+    available: z.literal(false),
+  })
+  .strict();
+export const favoriteRowSchema = z.discriminatedUnion("available", [
+  favoriteAvailableRowSchema,
+  favoriteUnavailableRowSchema,
+]);
 export type FavoriteRow = z.infer<typeof favoriteRowSchema>;
 
-export const favoriteItemSchema = favoriteRowSchema.extend({
+const favoriteItemExtras = {
   image: shopImageSchema.nullable(),
   slugs: productSlugsSchema,
-});
+};
+export const favoriteItemSchema = z.discriminatedUnion("available", [
+  favoriteAvailableRowSchema.extend(favoriteItemExtras),
+  favoriteUnavailableRowSchema.extend(favoriteItemExtras),
+]);
 export type FavoriteItem = z.infer<typeof favoriteItemSchema>;
+export type AvailableFavoriteItem = Extract<FavoriteItem, { available: true }>;
 
 export const favoriteListAnswerSchema = z.union([
   z.object({
