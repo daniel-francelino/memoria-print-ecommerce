@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { shopInlineLinkClass } from "@/components/site/shop/shop-styles";
-import { legalSlug, type LegalPage } from "@/lib/shared/legal-paths";
+import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
+import { localizedLegalSlug, type LegalPage } from "@/lib/shared/legal-paths";
 
 export function LegalLink({
   page,
@@ -12,10 +13,11 @@ export function LegalLink({
   children: ReactNode;
   newTab?: boolean;
 }) {
+  const language = useShopLanguage();
   return (
     <Link
       to="/$"
-      params={{ _splat: legalSlug(page) }}
+      params={{ _splat: localizedLegalSlug(language, page) }}
       className={shopInlineLinkClass}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >

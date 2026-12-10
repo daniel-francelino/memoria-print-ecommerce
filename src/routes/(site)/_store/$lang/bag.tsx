@@ -1,6 +1,6 @@
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { CartLine } from "@/components/site/shop/cart-line";
 import { OrderSummary, OrderSummaryVariant } from "@/components/site/shop/order-summary";
@@ -15,6 +15,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
+  AlertDialogTrigger,
 } from "@/components/shared/ui/alert-dialog";
 import {
   shopCheckoutArrowClass,
@@ -63,7 +64,6 @@ function EmptyBag() {
 
 function CartPage() {
   const { payment } = Route.useSearch();
-  const catalogHref = useCollectionIndexPath();
   const checkoutHref = checkoutPath(useShopLanguage());
   const texts = useShopTexts();
   const query = useCart();
@@ -77,12 +77,24 @@ function CartPage() {
   const subtotal = filled ? subtotalOf(filled.items) : null;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const focusHeading = () => headingRef.current?.focus();
+  const focusLine = (variantId: string) =>
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-variant-id="${CSS.escape(variantId)}"] button`)
+      ?.focus();
+  const [notice, setNotice] = useState("");
+  const [amountNotice, setAmountNotice] = useState("");
   const clear = useDeferredAction(busy, () =>
-    actions.clear.mutate(undefined, { onSuccess: focusHeading }),
+    actions.clear.mutate(undefined, {
+      onSuccess: () => {
+        setAmountNotice("");
+        setNotice(texts.cart.liveCleared);
+        focusHeading();
+      },
+    }),
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [live, setLive] = useState("");
-  const removedName = useRef<string | null>(null);
+  const confirmed = useRef(false);
+  const listRef = useRef<HTMLUListElement>(null);
   const previousSubtotal = useRef<number | null>(null);
   const currency = filled?.currency;
 
@@ -92,18 +104,15 @@ function CartPage() {
       return;
     }
     if (previousSubtotal.current !== null && previousSubtotal.current !== subtotal) {
-      const amount = texts.cart.liveSubtotal(formatMoney(subtotal, currency));
-      const name = removedName.current;
-      setLive(name === null ? amount : `${texts.cart.liveRemoved(name)} ${amount}`);
+      setAmountNotice(texts.cart.liveSubtotal(formatMoney(subtotal, currency)));
     }
-    removedName.current = null;
     previousSubtotal.current = subtotal;
   }, [subtotal, currency, texts.cart]);
 
   return (
     <div className="mx-auto flex w-full flex-col gap-6">
       <p role="status" aria-live="polite" className="sr-only">
-        {live}
+        {notice} {amountNotice}
       </p>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h1
@@ -115,24 +124,38 @@ function CartPage() {
         </h1>
         {filled && filled.items.length > SINGLE_ITEM ? (
           <>
-            <button
-              type="button"
-              aria-disabled={busy}
-              onClick={() => setConfirmOpen(true)}
-              className={cn(shopGhostButtonClass, "gap-2")}
-            >
-              <Trash2 className="size-4" aria-hidden />
-              {texts.cart.clear}
-            </button>
             <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-              <AlertDialogContent>
+              <AlertDialogTrigger asChild>
+                <button
+                  type="button"
+                  aria-disabled={busy}
+                  className={cn(shopGhostButtonClass, "gap-2")}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                  {texts.cart.clear}
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent
+                onCloseAutoFocus={(event) => {
+                  if (!confirmed.current) return;
+                  confirmed.current = false;
+                  event.preventDefault();
+                }}
+              >
                 <AlertDialogHeader>
                   <AlertDialogTitle>{texts.cart.clearTitle}</AlertDialogTitle>
                   <AlertDialogDescription>{texts.cart.clearBody}</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                   <AlertDialogCancel>{texts.cart.clearCancel}</AlertDialogCancel>
-                  <AlertDialogAction onClick={clear}>{texts.cart.clearConfirm}</AlertDialogAction>
+                  <AlertDialogAction
+                    onClick={() => {
+                      confirmed.current = true;
+                      clear();
+                    }}
+                  >
+                    {texts.cart.clearConfirm}
+                  </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
@@ -154,30 +177,32 @@ function CartPage() {
           {failed ? <ShopError message={texts.errors.cartAction} /> : null}
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className="flex flex-col gap-4">
-              <ul className="border-t border-borda">
-                {filled.items.map((item) => (
+              <ul ref={listRef} className="border-t border-borda">
+                {filled.items.map((item, index) => (
                   <CartLine
                     key={item.variantId}
                     item={item}
                     currency={filled.currency}
                     busy={busy}
                     failed={failed}
-                    onQuantity={(quantity) =>
-                      actions.setQuantity.mutate({ variantId: item.variantId, quantity })
-                    }
+                    onQuantity={(quantity) => {
+                      setNotice("");
+                      actions.setQuantity.mutate({ variantId: item.variantId, quantity });
+                    }}
                     onRemove={() => {
-                      removedName.current = item.productName;
-                      actions.remove.mutate(item.variantId, { onSuccess: focusHeading });
+                      setAmountNotice("");
+                      actions.remove.mutate(item.variantId, {
+                        onSuccess: () => {
+                          setNotice(texts.cart.liveRemoved(item.productName));
+                          const neighbour = filled.items[index + 1] ?? filled.items[index - 1];
+                          if (neighbour) focusLine(neighbour.variantId);
+                          else focusHeading();
+                        },
+                      });
                     }}
                   />
                 ))}
               </ul>
-              <div>
-                <a href={catalogHref} className={cn(shopGhostButtonClass, "gap-2 pl-0")}>
-                  <ArrowLeft className="size-4" aria-hidden />
-                  {texts.cart.continueShopping}
-                </a>
-              </div>
             </div>
             <div className={cn("lg:sticky", shopStickyTopClass)}>
               <OrderSummary

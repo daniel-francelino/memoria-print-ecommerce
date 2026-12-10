@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CheckoutGateBanner } from "@/components/site/shop/account/checkout-gate-banner";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
 import { SignInChooser, SignInChooserMode } from "@/components/site/shop/account/sign-in-chooser";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -30,6 +31,7 @@ function SignUpPage() {
   const google = Route.useLoaderData();
   return (
     <AccountShell heading={texts.heading.signUp} lead={texts.lead.signUp}>
+      <CheckoutGateBanner returnTo={returnTo} />
       <SignInChooser
         mode={SignInChooserMode.SignUp}
         returnTo={returnTo}

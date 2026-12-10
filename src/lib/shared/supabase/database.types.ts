@@ -9707,6 +9707,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      shop_cart_handles: {
+        Row: {
+          cart_id: string;
+          created_at: string;
+          token_hash: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cart_id: string;
+          created_at?: string;
+          token_hash: string;
+        };
+        Update: {
+          cart_id?: string;
+          created_at?: string;
+          token_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "shop_cart_handles_cart_id_fkey";
+            columns: ["cart_id"];
+            isOneToOne: false;
+            referencedRelation: "shop_carts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       shop_cart_items: {
         Row: {
           added_price_cents: number;
@@ -9755,6 +9782,7 @@ export type Database = {
       };
       shop_carts: {
         Row: {
+          account_id: string | null;
           country_code: string;
           created_at: string;
           currency: string;
@@ -9768,6 +9796,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          account_id?: string | null;
           country_code: string;
           created_at?: string;
           currency: string;
@@ -9780,6 +9809,7 @@ export type Database = {
           token_hash: string;
         };
         Update: {
+          account_id?: string | null;
           country_code?: string;
           created_at?: string;
           currency?: string;
@@ -9792,6 +9822,13 @@ export type Database = {
           token_hash?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "shop_carts_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_accounts";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "shop_carts_currency_fkey";
             columns: ["currency"];
@@ -9810,6 +9847,7 @@ export type Database = {
       };
       shop_checkouts: {
         Row: {
+          account_id: string | null;
           cart_id: string | null;
           client_ip_hash: string | null;
           created_at: string;
@@ -9849,6 +9887,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          account_id?: string | null;
           cart_id?: string | null;
           client_ip_hash?: string | null;
           created_at?: string;
@@ -9887,6 +9926,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          account_id?: string | null;
           cart_id?: string | null;
           client_ip_hash?: string | null;
           created_at?: string;
@@ -9925,6 +9965,13 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "shop_checkouts_account_id_fkey";
+            columns: ["account_id"];
+            isOneToOne: false;
+            referencedRelation: "customer_accounts";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "shop_checkouts_cart_id_fkey";
             columns: ["cart_id"];
@@ -16704,6 +16751,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      shop_cart_claim: {
+        Args: {
+          p_new_token_hash: string | null;
+          p_session_hash: string | null;
+          p_token_hash: string | null;
+        };
+        Returns: Json;
+      };
       shop_cart_clear: { Args: { p_token_hash: string | null }; Returns: Json };
       shop_cart_create:
         | { Args: { p_market: string | null; p_token_hash: string | null }; Returns: Json }
@@ -16717,9 +16772,14 @@ export type Database = {
           };
       shop_cart_gate: { Args: { p_market: string | null }; Returns: undefined };
       shop_cart_get: { Args: { p_token_hash: string | null }; Returns: Json };
+      shop_cart_line_price: {
+        Args: { p_currency: string | null; p_market: string | null; p_variant: string | null };
+        Returns: Record<string, unknown>;
+      };
       shop_cart_load: {
         Args: { p_token_hash: string | null };
         Returns: {
+          account_id: string | null;
           country_code: string;
           created_at: string;
           currency: string;
@@ -16800,6 +16860,22 @@ export type Database = {
           p_idem: string | null;
           p_ip_hash?: string | null;
           p_revision: number | null;
+          p_ship_to: Json | null;
+          p_shipment_method?: string | null;
+          p_terms_accepted: boolean | null;
+          p_terms_version: string | null;
+          p_token_hash: string | null;
+        };
+        Returns: Json;
+      };
+      shop_checkout_begin_account: {
+        Args: {
+          p_customer: Json | null;
+          p_expected_shipping_cents?: number | null;
+          p_idem: string | null;
+          p_ip_hash?: string | null;
+          p_revision: number | null;
+          p_session_hash: string | null;
           p_ship_to: Json | null;
           p_shipment_method?: string | null;
           p_terms_accepted: boolean | null;

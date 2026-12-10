@@ -1,3 +1,5 @@
+import type { Language } from "@/lib/shared/language";
+
 export const LegalPage = { Privacy: "privacy", Terms: "terms" } as const;
 export type LegalPage = (typeof LegalPage)[keyof typeof LegalPage];
 
@@ -14,3 +16,7 @@ const LEGAL_SLUGS: Record<LegalPage, string> = {
 
 export const legalSlug = (page: LegalPage) => LEGAL_SLUGS[page];
 export const legalPath = (page: LegalPage) => `/${legalSlug(page)}`;
+export const localizedLegalSlug = (language: Language, page: LegalPage) =>
+  `${language}/${legalSlug(page)}`;
+export const localizedLegalPath = (language: Language, page: LegalPage) =>
+  `/${localizedLegalSlug(language, page)}`;

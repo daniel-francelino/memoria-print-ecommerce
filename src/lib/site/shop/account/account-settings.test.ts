@@ -82,6 +82,7 @@ describe("readPendingLink", () => {
       verifier: "",
       nonce: "",
       email: "daniel@gmail.com",
+      next: "",
     });
     expect(await readPendingLink(SECRET, raw)).toEqual({
       pending: true,
@@ -95,6 +96,7 @@ describe("readPendingLink", () => {
       verifier: VERIFIER,
       nonce: NONCE,
       email: "",
+      next: "",
     });
     expect(await readPendingLink(SECRET, started)).toEqual({ pending: false });
     expect(await readPendingLink("t".repeat(40), started)).toEqual({ pending: false });

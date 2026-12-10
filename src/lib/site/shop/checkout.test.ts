@@ -40,6 +40,7 @@ const snapshot = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const request: CheckoutRequest = {
+  sessionHash: "\\x" + "22".repeat(32),
   tokenHash: "\\x" + "11".repeat(32),
   revision: 3,
   idem: "idem-1",
@@ -68,7 +69,7 @@ const setup = (begun: unknown, failure?: FakeFailure) => {
   const calls: { name: string; args: ServiceRpcArgs }[] = [];
   const rpc = async (name: string, args: ServiceRpcArgs) => {
     calls.push({ name, args });
-    return name === ServiceRpc.ShopCheckoutBegin ? begun : {};
+    return name === ServiceRpc.ShopCheckoutBeginAccount ? begun : {};
   };
   const deps = {
     rpc,
@@ -93,7 +94,7 @@ describe("runCheckout", () => {
     expect(lines + (sent?.shipping?.amountCents ?? 0)).toBe(stored.totalCents);
     expect(sent?.currency).toBe(stored.currency);
     expect(calls.map((c) => c.name)).toEqual([
-      ServiceRpc.ShopCheckoutBegin,
+      ServiceRpc.ShopCheckoutBeginAccount,
       ServiceRpc.ShopCheckoutAttach,
     ]);
     expect(calls[1]?.args).toMatchObject({ p_checkout: ID });
@@ -107,11 +108,52 @@ describe("runCheckout", () => {
       "p_idem",
       "p_ip_hash",
       "p_revision",
+      "p_session_hash",
       "p_ship_to",
       "p_terms_accepted",
       "p_terms_version",
       "p_token_hash",
     ]);
+  });
+
+  it("never sends the client e-mail to begin and shows the checkout e-mail to the gateway", async () => {
+    const { gateway, deps, calls } = setup(snapshot({ customerEmail: "account@b.pt" }));
+    const hostile = {
+      ...request,
+      input: {
+        ...request.input,
+        customer: { email: "other@evil.pt", name: "Ana", phone: "+351123" },
+      },
+    };
+    await runCheckout(deps, hostile);
+    expect(calls[0]?.args["p_customer"]).toEqual({ name: "Ana", phone: "+351123" });
+    expect(JSON.stringify(calls[0]?.args)).not.toContain("other@evil.pt");
+    expect(calls[0]?.args["p_session_hash"]).toBe(request.sessionHash);
+    expect(gateway.captured[0]?.customerEmail).toBe("account@b.pt");
+  });
+
+  it.each([
+    ["account_required", "Entre na sua conta"],
+    ["cart_not_claimed", "não está associado"],
+    ["checkout_in_progress", "pagamento em andamento"],
+    ["checkout_idempotency_conflict", "outro carrinho"],
+    ["checkout_customer_invalid", "nome e o e-mail"],
+  ])("maps the begin error %s to a user message without a session", async (code, text) => {
+    const { gateway, calls } = setup(snapshot());
+    const failing = {
+      rpc: async () => {
+        throw new Error(code);
+      },
+      gateway,
+      now: () => new Date(0),
+      successUrl: "https://shop.test/a",
+      cancelUrl: "https://shop.test/b",
+    };
+    const outcome = await runCheckout(failing, request);
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect(outcome.message).toContain(text);
+    expect(gateway.sessionCount).toBe(0);
+    expect(calls).toEqual([]);
   });
 
   it("refuses a snapshot whose lines do not add up to the total", async () => {
@@ -132,7 +174,7 @@ describe("runCheckout", () => {
     const { deps, calls } = setup(snapshot(), FakeFailure.Timeout);
     const outcome = await runCheckout(deps, request);
     expect(outcome.ok).toBe(false);
-    expect(calls.map((c) => c.name)).toEqual([ServiceRpc.ShopCheckoutBegin]);
+    expect(calls.map((c) => c.name)).toEqual([ServiceRpc.ShopCheckoutBeginAccount]);
   });
 
   it("marks the session failed only on a definitive gateway rejection", async () => {
@@ -181,6 +223,6 @@ describe("runCheckout", () => {
     };
     const outcome = await runCheckout(failing, request);
     expect(outcome.ok).toBe(false);
-    expect(calls.map((c) => c.name)).toEqual([ServiceRpc.ShopCheckoutBegin]);
+    expect(calls.map((c) => c.name)).toEqual([ServiceRpc.ShopCheckoutBeginAccount]);
   });
 });

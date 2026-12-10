@@ -35,6 +35,8 @@ export const GLOBAL_REQUEST_KEY = "acct-req:all";
 export const GLOBAL_VERIFY_FAIL_KEY = "acct-vfail:all";
 const REQUEST_PER_IP = 10;
 const REQUEST_PER_EMAIL = 5;
+export const REQUEST_PER_BLOCK = 40;
+export const BLOCK_SEGMENT = "blk";
 export const REQUEST_GLOBAL_PER_HOUR = 600;
 const VERIFY_PER_IP = 30;
 const VERIFY_PER_EMAIL = 20;
@@ -169,6 +171,15 @@ export const withinLimits = async (
   return deps.allowed(`${scope}:em:${emailKey}`, perEmail, HOUR);
 };
 
+export const withinBlock = async (
+  deps: AccountDeps,
+  scope: string,
+  caller: AccountCaller,
+  perBlock: number,
+) =>
+  caller.ipBlockHash === null ||
+  deps.allowed(`${scope}:${BLOCK_SEGMENT}:${caller.ipBlockHash}`, perBlock, HOUR);
+
 const requestArgs = (
   email: string,
   purpose: AccountCodePurpose,
@@ -239,13 +250,21 @@ export const runAccountCodeRequest = (
       return answer();
     };
 
-    if (!(await deps.allowed(GLOBAL_REQUEST_KEY, REQUEST_GLOBAL_PER_HOUR, HOUR))) {
-      deps.fail(AccountFailure.RequestGlobalCap);
+    if (
+      !(await withinLimits(
+        deps,
+        SCOPE_REQUEST,
+        caller,
+        email,
+        REQUEST_PER_IP,
+        REQUEST_PER_EMAIL,
+      )) ||
+      !(await withinBlock(deps, SCOPE_REQUEST, caller, REQUEST_PER_BLOCK))
+    ) {
       return probe();
     }
-    if (
-      !(await withinLimits(deps, SCOPE_REQUEST, caller, email, REQUEST_PER_IP, REQUEST_PER_EMAIL))
-    ) {
+    if (!(await deps.allowed(GLOBAL_REQUEST_KEY, REQUEST_GLOBAL_PER_HOUR, HOUR))) {
+      deps.fail(AccountFailure.RequestGlobalCap);
       return probe();
     }
     const secretProblem = deps.secretProblem();

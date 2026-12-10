@@ -116,6 +116,7 @@ export const QueryKey = {
   Sales: "sales",
   Share: "share",
   ShopCart: "shop-cart",
+  ShopCartClaim: "shop-cart-claim",
   ShopCurrencies: "shop-currencies",
   ShopCatalog: "shop-catalog",
   ShopCities: "shop-cities",

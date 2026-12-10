@@ -84,10 +84,17 @@ const makeDeps = (
   return { deps, rpc, exchangeCode, fail };
 };
 
-const startCookie = () =>
-  signGoogleCookie(SECRET, { state: STATE, verifier: VERIFIER, nonce: NONCE, email: "" });
-const pendingCookie = () =>
-  signGoogleCookie(SECRET, { state: STATE, verifier: "", nonce: "", email: "ana@example.pt" });
+const CHECKOUT = "/pt/pagamento";
+const startCookie = (next = "") =>
+  signGoogleCookie(SECRET, { state: STATE, verifier: VERIFIER, nonce: NONCE, email: "", next });
+const pendingCookie = (next = "") =>
+  signGoogleCookie(SECRET, {
+    state: STATE,
+    verifier: "",
+    nonce: "",
+    email: "ana@example.pt",
+    next,
+  });
 const params = { code: "auth-code", state: STATE, error: null };
 const signedIn = { status: "signed_in", sessionExpiresAt: EXPIRES, newAccount: false };
 
@@ -128,12 +135,34 @@ describe("google cookie", () => {
       verifier: VERIFIER,
       nonce: NONCE,
       email: "",
+      next: "",
     });
     const pending = await pendingCookie();
     expect((await readGoogleCookie(SECRET, pending))?.email).toBe("ana@example.pt");
     expect(await readGoogleCookie("other".repeat(10), started)).toBeNull();
     expect(await readGoogleCookie(SECRET, started.replace(STATE, "A".repeat(43)))).toBeNull();
     expect(await readGoogleCookie(SECRET, null)).toBeNull();
+  });
+
+  it("round trips returnTo in both phases", async () => {
+    expect((await readGoogleCookie(SECRET, await startCookie(CHECKOUT)))?.next).toBe(CHECKOUT);
+    expect((await readGoogleCookie(SECRET, await pendingCookie(CHECKOUT)))?.next).toBe(CHECKOUT);
+  });
+
+  it("rejects a tampered returnTo", async () => {
+    const parts = (await startCookie(CHECKOUT)).split(".");
+    parts[4] = Buffer.from("/pt/conta").toString("base64url");
+    expect(await readGoogleCookie(SECRET, parts.join("."))).toBeNull();
+  });
+
+  it("drops an unsafe returnTo even when correctly signed", async () => {
+    const cookie = await startCookie("https://evil.example");
+    expect((await readGoogleCookie(SECRET, cookie))?.next).toBe("");
+  });
+
+  it("rejects the old five part format", async () => {
+    const parts = (await startCookie()).split(".");
+    expect(await readGoogleCookie(SECRET, [...parts.slice(0, 4), parts[5]].join("."))).toBeNull();
   });
 });
 
@@ -377,5 +406,89 @@ describe("runGoogleLinkVerify", () => {
     ).toBe(false);
     expect(start.rpc).not.toHaveBeenCalled();
     expect(limited.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("returnTo propagation", () => {
+  const pending = {
+    status: "pending",
+    ttlMinutes: 10,
+    codeId: CODE_ID,
+    expiresAt: EXPIRES,
+    locale: "pt",
+  };
+
+  it("start stores a safe returnTo in the cookie and ignores others", async () => {
+    const good = makeDeps({ status: "ok" });
+    const started = await runGoogleStart(good.deps, caller, null, {
+      intent: GoogleIntent.SignIn,
+      returnTo: CHECKOUT,
+    });
+    if (!started.ok) throw new Error("start failed");
+    expect((await readGoogleCookie(SECRET, started.cookie))?.next).toBe(CHECKOUT);
+    for (const returnTo of ["/pt/pagamento?x=1", "https://evil.example", "//evil.example"]) {
+      const bad = makeDeps({ status: "ok" });
+      const result = await runGoogleStart(bad.deps, caller, null, {
+        intent: GoogleIntent.SignIn,
+        returnTo,
+      });
+      if (!result.ok) throw new Error("start failed");
+      expect((await readGoogleCookie(SECRET, result.cookie))?.next).toBe("");
+    }
+  });
+
+  it("callback returns the cookie returnTo on sign in", async () => {
+    const { deps } = makeDeps(signedIn);
+    const result = await runGoogleCallback(deps, caller, params, await startCookie(CHECKOUT), null);
+    expect(result).toMatchObject({ kind: "signed_in", next: CHECKOUT });
+  });
+
+  it("keeps returnTo through the e-mail clash link step", async () => {
+    const clash = makeDeps(pending);
+    const result = await runGoogleCallback(
+      clash.deps,
+      caller,
+      params,
+      await startCookie(CHECKOUT),
+      null,
+    );
+    if (result.kind !== "pending") throw new Error("expected pending");
+    expect((await readGoogleCookie(SECRET, result.cookie))?.next).toBe(CHECKOUT);
+    const verify = makeDeps({ status: "ok", sessionExpiresAt: EXPIRES });
+    expect(
+      await runGoogleLinkVerify(verify.deps, caller, result.cookie, "123456", null),
+    ).toMatchObject({ ok: true, next: CHECKOUT });
+  });
+});
+
+describe("google global caps", () => {
+  const perIpOnly = (deps: GoogleDeps) => {
+    const counts = new Map<string, number>();
+    deps.allowed = vi.fn(async (key: string, limit: number) => {
+      const next = (counts.get(key) ?? 0) + 1;
+      counts.set(key, next);
+      return next <= limit;
+    });
+    return counts;
+  };
+
+  it("does not count start requests refused by the per-IP limit against the global key", async () => {
+    const { deps } = makeDeps({ status: "ok" });
+    const counts = perIpOnly(deps);
+    for (let index = 0; index < 200; index += 1) {
+      await runGoogleStart(deps, caller, null, { intent: GoogleIntent.SignIn });
+    }
+    expect(counts.get("acct-gstart:all")).toBeLessThanOrEqual(20);
+    expect(deps.fail).not.toHaveBeenCalledWith(GoogleFailure.StartGlobalCap);
+  });
+
+  it("does not count callbacks refused by the per-IP limit against the global key", async () => {
+    const { deps } = makeDeps(signedIn);
+    const counts = perIpOnly(deps);
+    for (let index = 0; index < 200; index += 1) {
+      await runGoogleCallback(deps, caller, params, null, null);
+    }
+    expect(counts.get("acct-gcb:all")).toBeLessThanOrEqual(20);
+    expect(deps.fail).not.toHaveBeenCalledWith(GoogleFailure.CallbackGlobalCap);
   });
 });

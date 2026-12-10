@@ -1,5 +1,11 @@
-import { AccountRoute, accountPath, publicAccountLocation } from "@/lib/shared/content/store-paths";
+import {
+  AccountRoute,
+  accountPath,
+  checkoutPath,
+  publicAccountLocation,
+} from "@/lib/shared/content/store-paths";
 import type { Language } from "@/lib/shared/content/types";
+import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 
 export const accountOrderPath = (language: Language, number: string) =>
   `${accountPath(language, AccountRoute.Orders)}/${encodeURIComponent(number)}`;
@@ -16,6 +22,13 @@ const hasUnsafeCharacter = (value: string): boolean =>
     return character === BACKSLASH || code <= LAST_CONTROL_CODE || code === DELETE_CODE;
   });
 const PATH_SEPARATOR = "/";
+const CHECKOUT_PATHS: ReadonlySet<string> = new Set(SUPPORTED_LANGUAGES.map(checkoutPath));
+
+export const checkoutSignInHref = (language: Language): string =>
+  `${accountPath(language, AccountRoute.SignIn)}?returnTo=${encodeURIComponent(checkoutPath(language))}`;
+
+export const isCheckoutReturnTo = (value: string | null | undefined): boolean =>
+  value !== null && value !== undefined && CHECKOUT_PATHS.has(value);
 
 export const safeReturnTo = (value: unknown): string | null => {
   if (typeof value !== "string") return null;
@@ -29,6 +42,7 @@ export const safeReturnTo = (value: unknown): string | null => {
     return null;
   }
   if (parsed.origin !== PLACEHOLDER_ORIGIN) return null;
+  if (CHECKOUT_PATHS.has(value)) return value;
   const location = publicAccountLocation(parsed.pathname);
   if (!location) return null;
   return location.rest[0] === AccountRoute.SignIn ? null : `${parsed.pathname}${parsed.search}`;

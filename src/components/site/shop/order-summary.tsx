@@ -48,7 +48,6 @@ export function OrderSummary({
     return (
       <section className="flex flex-col gap-4 rounded-md border border-borda bg-areia-clara p-5 motion-safe:lg:animate-in motion-safe:lg:fade-in-0 motion-safe:lg:slide-in-from-bottom-2 motion-safe:lg:duration-300">
         <h2 className="font-display text-xl text-tinta">{texts.summary.title}</h2>
-        <p className="text-sm text-tinta-suave">{texts.summary.items(count)}</p>
         <dl className="flex flex-col gap-2 text-sm">
           {subtotal === null ? null : (
             <div className="flex items-baseline justify-between gap-4">

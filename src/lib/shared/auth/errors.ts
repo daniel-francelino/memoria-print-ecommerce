@@ -633,6 +633,11 @@ const messages: Record<string, string> = {
   waitlist_purge_invalid: "O limite da limpeza da lista de espera não é válido.",
   cart_purge_invalid: "O limite da limpeza de carrinhos não é válido.",
   cart_immutable: "A identificação do carrinho não pode ser alterada.",
+  account_required: "Entre na sua conta para continuar.",
+  cart_not_claimed: "O carrinho ainda não está associado à sua conta. Tente novamente.",
+  cart_handle_limit: "O carrinho atingiu o máximo de dispositivos associados.",
+  cart_token_conflict: "A identificação do carrinho já está em uso.",
+  cart_token_invalid: "A identificação do carrinho não é válida.",
   product_slug_immutable: "O endereço do produto não pode ser alterado nem removido.",
   product_slug_locale_invalid: "O idioma do endereço do produto não é válido.",
   cart_market_mismatch: "O país do carrinho não corresponde ao mercado.",
@@ -682,7 +687,28 @@ export const dbErrorMessage = (raw: string, fallback = "Não foi possível salva
 };
 
 export type ErrorCode =
-  "denied" | "not_found" | "conflict" | "in_use" | "invalid" | "unavailable" | "unknown";
+  | "denied"
+  | "not_found"
+  | "conflict"
+  | "in_use"
+  | "invalid"
+  | "unavailable"
+  | "account_required"
+  | "cart_not_claimed"
+  | "cart_handle_limit"
+  | "cart_token_conflict"
+  | "cart_changed"
+  | "checkout_in_progress"
+  | "unknown";
+
+const PASSTHROUGH_CODES: readonly string[] = [
+  "account_required",
+  "cart_not_claimed",
+  "cart_handle_limit",
+  "cart_token_conflict",
+  "cart_changed",
+  "checkout_in_progress",
+];
 
 const deniedKeys = [
   "forbidden",
@@ -695,6 +721,7 @@ const deniedKeys = [
 export const dbErrorCode = (raw: string): ErrorCode => {
   const key = Object.keys(messages).find((candidate) => raw.includes(candidate));
   if (!key) return raw.includes("foreign key") ? "in_use" : "unknown";
+  if (PASSTHROUGH_CODES.includes(key)) return key as ErrorCode;
   if (deniedKeys.some((denied) => key.includes(denied))) return "denied";
   if (key.endsWith("_not_found")) return "not_found";
   if (key === "version_conflict" || key.endsWith("_uniq") || key.endsWith("_key")) {

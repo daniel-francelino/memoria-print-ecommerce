@@ -89,7 +89,7 @@ function HeaderStandard({ content }: { content: BlockContent }) {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3 sm:py-4">
         <Logo />
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <nav
             aria-label="Menu principal"
             className="mr-3 hidden items-center gap-8 text-sm font-medium text-tinta-suave md:mr-5 md:flex"

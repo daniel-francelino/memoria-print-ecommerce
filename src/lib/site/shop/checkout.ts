@@ -56,6 +56,7 @@ export type CheckoutDeps = {
 };
 
 export type CheckoutRequest = {
+  sessionHash: string;
   tokenHash: string;
   revision: number;
   idem: string;
@@ -101,12 +102,16 @@ const isUsable = (snapshot: CheckoutSnapshot) =>
 const begin = async (deps: CheckoutDeps, request: CheckoutRequest) => {
   const { input } = request;
   try {
-    const raw = await deps.rpc(ServiceRpc.ShopCheckoutBegin, {
+    const raw = await deps.rpc(ServiceRpc.ShopCheckoutBeginAccount, {
+      p_session_hash: request.sessionHash,
       p_token_hash: request.tokenHash,
       p_revision: request.revision,
       p_idem: request.idem,
       p_ship_to: input.shipTo,
-      p_customer: input.customer,
+      p_customer: {
+        name: input.customer.name,
+        ...(input.customer.phone ? { phone: input.customer.phone } : {}),
+      },
       p_terms_version: input.termsVersionId,
       p_terms_accepted: input.termsAccepted,
       p_ip_hash: request.ipHash,

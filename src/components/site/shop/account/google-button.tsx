@@ -3,7 +3,10 @@ import { AccountMessage, AccountMessageKind } from "@/components/site/shop/accou
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { startGoogleAuth } from "@/lib/site/shop/account/account-google.functions";
-import { GOOGLE_SIGN_IN_INTENT } from "@/lib/site/shop/account/account-auth-flow";
+import {
+  GOOGLE_SIGN_IN_INTENT,
+  searchWithReturnTo,
+} from "@/lib/site/shop/account/account-auth-flow";
 import { rememberLanguage } from "@/lib/shared/language";
 import { cn } from "@/lib/shared/utils";
 
@@ -30,7 +33,7 @@ function GoogleIcon() {
   );
 }
 
-export function GoogleButton() {
+export function GoogleButton({ returnTo }: { returnTo?: string | undefined }) {
   const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const [busy, setBusy] = useState(false);
@@ -42,7 +45,9 @@ export function GoogleButton() {
     setError(null);
     try {
       rememberLanguage(lang);
-      const result = await startGoogleAuth({ data: { intent: GOOGLE_SIGN_IN_INTENT } });
+      const result = await startGoogleAuth({
+        data: { intent: GOOGLE_SIGN_IN_INTENT, ...searchWithReturnTo(returnTo) },
+      });
       if (result.ok) {
         window.location.assign(result.url);
         return;

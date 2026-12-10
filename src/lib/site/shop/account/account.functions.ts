@@ -41,7 +41,8 @@ import {
   finishRotation,
   refused,
 } from "@/lib/site/shop/account/account-server.server";
-import { isSameOrigin } from "@/lib/site/shop/cart-cookie";
+import { clearCartToken, isSameOrigin } from "@/lib/site/shop/cart-cookie";
+import { claimAfterSignIn } from "@/lib/site/shop/cart-claim.server";
 
 const LOG_TAG = "account";
 const COOKIE_NOT_WRITTEN = "account_cookie_not_written";
@@ -67,6 +68,7 @@ export const verifyAccountCode = createServerFn({ method: "POST" })
       logError(LOG_TAG, COOKIE_NOT_WRITTEN);
       return { ok: false, message: ACCOUNT_GENERIC_MESSAGE };
     }
+    await claimAfterSignIn(result.token);
     return { ok: true, next: result.next };
   });
 
@@ -85,6 +87,7 @@ export const signOutAccount = createServerFn({ method: "POST" }).handler(
     if (!isSameOrigin()) return { ok: false };
     const result = await runAccountSignOut(buildDeps(), readAccountToken());
     clearAccountToken();
+    clearCartToken();
     return result;
   },
 );
@@ -101,6 +104,7 @@ export const signInWithPassword = createServerFn({ method: "POST" })
       logError(LOG_TAG, COOKIE_NOT_WRITTEN);
       return { ok: false, message: ACCOUNT_PASSWORD_INVALID_MESSAGE };
     }
+    await claimAfterSignIn(result.token);
     return { ok: true };
   });
 

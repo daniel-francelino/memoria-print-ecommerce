@@ -39,7 +39,7 @@ export function LinkGoogleForm({ maskedEmail }: { maskedEmail: string }) {
     run(async () => {
       const outcome = await verifyGoogleLinkCode({ data: { code } });
       if (outcome.ok) {
-        await finishSignIn(linkedHref(lang));
+        await finishSignIn(outcome.next || linkedHref(lang));
         return null;
       }
       const pending = await getGoogleLinkPending().catch(() => null);

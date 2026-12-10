@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { AccountRoute, accountPath, accountRootPath } from "@/lib/shared/content/store-paths";
 import type { Language } from "@/lib/shared/content/types";
-import { safeReturnTo } from "@/lib/site/shop/account/account-paths";
+import { isCheckoutReturnTo, safeReturnTo } from "@/lib/site/shop/account/account-paths";
 import { AccountCodePurpose, AccountNext } from "@/lib/site/shop/account/account-types";
 
 export const RESEND_COOLDOWN_SECONDS = 60;
@@ -122,10 +122,14 @@ export const destinationAfterVerify = (
   returnTo: string | undefined,
   signUp = false,
 ): string => {
+  const target = safeReturnTo(returnTo);
+  if (target && isCheckoutReturnTo(target) && (purpose === AccountCodeFlow.Login || signUp)) {
+    return target;
+  }
   if (purpose === AccountCodeFlow.Reset || next === AccountNext.SetPassword) {
     return passwordStepHref(language, returnTo, signUp && purpose === AccountCodeFlow.Reset);
   }
-  return safeReturnTo(returnTo) ?? accountRootPath(language);
+  return target ?? accountRootPath(language);
 };
 
 export const destinationAfterSignUpPassword = (

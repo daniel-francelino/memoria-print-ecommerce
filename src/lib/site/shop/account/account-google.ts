@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AccountRoute, accountPath, accountRootPath } from "@/lib/shared/content/store-paths";
 import type { Language } from "@/lib/shared/content/types";
+import { safeReturnTo } from "@/lib/site/shop/account/account-paths";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
   ACCOUNT_MIN_MS,
@@ -11,6 +12,7 @@ import {
   enqueueAccountCode,
   normalizeEmail,
   withFloor,
+  withinBlock,
   type AccountCaller,
   type AccountDeps,
 } from "@/lib/site/shop/account/account";
@@ -58,7 +60,9 @@ const SCOPE_LINK = "acct-glink";
 const START_GLOBAL_KEY = "acct-gstart:all";
 const CALLBACK_GLOBAL_KEY = "acct-gcb:all";
 const START_PER_IP = 20;
+const START_PER_BLOCK = 60;
 const CALLBACK_PER_IP = 20;
+const CALLBACK_PER_BLOCK = 60;
 const LINK_PER_IP = 30;
 const LINK_PER_FLOW = 20;
 const GLOBAL_PER_HOUR = 600;
@@ -85,7 +89,13 @@ export type GoogleDeps = AccountDeps & {
   cookieSecret: () => string | null;
 };
 
-export type GoogleCookie = { state: string; verifier: string; nonce: string; email: string };
+export type GoogleCookie = {
+  state: string;
+  verifier: string;
+  nonce: string;
+  email: string;
+  next: string;
+};
 
 const base64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes))
@@ -134,9 +144,9 @@ const sameText = (left: string, right: string) => {
 export const pkceChallenge = async (verifier: string) =>
   base64Url(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(verifier))));
 
-const encodeEmail = (email: string) => base64Url(encoder.encode(email));
+const encodeText = (text: string) => base64Url(encoder.encode(text));
 
-const decodeEmail = (value: string): string | null => {
+const decodeText = (value: string): string | null => {
   try {
     const padded = value.replace(/-/g, "+").replace(/_/g, "/");
     const binary = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
@@ -147,9 +157,13 @@ const decodeEmail = (value: string): string | null => {
 };
 
 export const signGoogleCookie = async (secret: string, cookie: GoogleCookie) => {
-  const payload = [cookie.state, cookie.verifier, cookie.nonce, encodeEmail(cookie.email)].join(
-    COOKIE_SEPARATOR,
-  );
+  const payload = [
+    cookie.state,
+    cookie.verifier,
+    cookie.nonce,
+    encodeText(cookie.email),
+    encodeText(cookie.next),
+  ].join(COOKIE_SEPARATOR);
   return `${payload}${COOKIE_SEPARATOR}${await sign(secret, payload)}`;
 };
 
@@ -159,21 +173,27 @@ export const readGoogleCookie = async (
 ): Promise<GoogleCookie | null> => {
   if (!raw) return null;
   const parts = raw.split(COOKIE_SEPARATOR);
-  if (parts.length !== 5) return null;
-  const [state, verifier, nonce, emailPart, mac] = parts as [
+  if (parts.length !== 6) return null;
+  const [state, verifier, nonce, emailPart, nextPart, mac] = parts as [
+    string,
     string,
     string,
     string,
     string,
     string,
   ];
-  const expected = await sign(secret, [state, verifier, nonce, emailPart].join(COOKIE_SEPARATOR));
+  const expected = await sign(
+    secret,
+    [state, verifier, nonce, emailPart, nextPart].join(COOKIE_SEPARATOR),
+  );
   if (!sameText(mac, expected) || !STATE_PATTERN.test(state)) return null;
-  const email = decodeEmail(emailPart);
-  if (email === null) return null;
+  const email = decodeText(emailPart);
+  const nextRaw = decodeText(nextPart);
+  if (email === null || nextRaw === null) return null;
+  const next = safeReturnTo(nextRaw) ?? "";
   const pending = verifier === "" && nonce === "" && email !== "";
   const started = STATE_PATTERN.test(verifier) && STATE_PATTERN.test(nonce) && email === "";
-  return pending || started ? { state, verifier, nonce, email } : null;
+  return pending || started ? { state, verifier, nonce, email, next } : null;
 };
 
 const claimsSchema = z.object({
@@ -316,13 +336,16 @@ export const runGoogleStart = async (
   deps: GoogleDeps,
   caller: AccountCaller,
   sessionToken: string | null,
-  input: { intent: GoogleIntent },
+  input: { intent: GoogleIntent; returnTo?: string | undefined },
 ): Promise<GoogleStartResult> => {
-  if (!(await deps.allowed(START_GLOBAL_KEY, GLOBAL_PER_HOUR, HOUR))) {
-    deps.fail(GoogleFailure.StartGlobalCap);
+  if (
+    !(await deps.allowed(`${SCOPE_START}:ip:${caller.ipHash}`, START_PER_IP, HOUR)) ||
+    !(await withinBlock(deps, SCOPE_START, caller, START_PER_BLOCK))
+  ) {
     return startRefused();
   }
-  if (!(await deps.allowed(`${SCOPE_START}:ip:${caller.ipHash}`, START_PER_IP, HOUR))) {
+  if (!(await deps.allowed(START_GLOBAL_KEY, GLOBAL_PER_HOUR, HOUR))) {
+    deps.fail(GoogleFailure.StartGlobalCap);
     return startRefused();
   }
   if (input.intent === GoogleIntent.Link && !sessionToken) return startRefused();
@@ -362,12 +385,18 @@ export const runGoogleStart = async (
   return {
     ok: true,
     url: buildGoogleAuthUrl(config, { state, nonce, challenge: await pkceChallenge(verifier) }),
-    cookie: await signGoogleCookie(secret, { state, verifier, nonce, email: "" }),
+    cookie: await signGoogleCookie(secret, {
+      state,
+      verifier,
+      nonce,
+      email: "",
+      next: input.intent === GoogleIntent.SignIn ? (safeReturnTo(input.returnTo) ?? "") : "",
+    }),
   };
 };
 
 export type GoogleCallbackResult =
-  | { kind: "signed_in"; token: string; expiresAt: string }
+  | { kind: "signed_in"; token: string; expiresAt: string; next: string }
   | { kind: "linked" }
   | { kind: "pending"; cookie: string }
   | { kind: "error" };
@@ -387,11 +416,14 @@ export const runGoogleCallback = async (
   rawCookie: string | null,
   sessionToken: string | null,
 ): Promise<GoogleCallbackResult> => {
-  if (!(await deps.allowed(CALLBACK_GLOBAL_KEY, GLOBAL_PER_HOUR, HOUR))) {
-    deps.fail(GoogleFailure.CallbackGlobalCap);
+  if (
+    !(await deps.allowed(`${SCOPE_CALLBACK}:ip:${caller.ipHash}`, CALLBACK_PER_IP, HOUR)) ||
+    !(await withinBlock(deps, SCOPE_CALLBACK, caller, CALLBACK_PER_BLOCK))
+  ) {
     return callbackError;
   }
-  if (!(await deps.allowed(`${SCOPE_CALLBACK}:ip:${caller.ipHash}`, CALLBACK_PER_IP, HOUR))) {
+  if (!(await deps.allowed(CALLBACK_GLOBAL_KEY, GLOBAL_PER_HOUR, HOUR))) {
+    deps.fail(GoogleFailure.CallbackGlobalCap);
     return callbackError;
   }
   const { code, state, error } = params;
@@ -447,7 +479,7 @@ export const runGoogleCallback = async (
     if (!parsed.success) return callbackError;
     const answer = parsed.data;
     if (answer.status === "signed_in") {
-      return { kind: "signed_in", token, expiresAt: answer.sessionExpiresAt };
+      return { kind: "signed_in", token, expiresAt: answer.sessionExpiresAt, next: cookie.next };
     }
     if (answer.status === "linked") return { kind: "linked" };
     if (answer.status === "pending") {
@@ -465,6 +497,7 @@ export const runGoogleCallback = async (
           verifier: "",
           nonce: "",
           email: identity.email,
+          next: cookie.next,
         }),
       };
     }
@@ -475,7 +508,7 @@ export const runGoogleCallback = async (
 };
 
 export type GoogleLinkVerifyResult =
-  { ok: true; token: string; expiresAt: string } | { ok: false; message: string };
+  { ok: true; token: string; expiresAt: string; next: string } | { ok: false; message: string };
 
 export const runGoogleLinkVerify = (
   deps: GoogleDeps,
@@ -526,7 +559,12 @@ export const runGoogleLinkVerify = (
           }),
         );
         if (parsed.success && parsed.data.status === AccountStatus.Ok) {
-          return { ok: true as const, token, expiresAt: parsed.data.sessionExpiresAt };
+          return {
+            ok: true as const,
+            token,
+            expiresAt: parsed.data.sessionExpiresAt,
+            next: cookie.next,
+          };
         }
         if (parsed.success && "capped" in parsed.data && parsed.data.capped) {
           deps.fail(AccountFailure.VerifyGuarded);

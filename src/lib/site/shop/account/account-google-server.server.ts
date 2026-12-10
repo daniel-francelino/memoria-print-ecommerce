@@ -26,6 +26,7 @@ import {
   readOauthCookie,
   writeOauthCookie,
 } from "@/lib/site/shop/account/account-google-cookie";
+import { claimAfterSignIn } from "@/lib/site/shop/cart-claim.server";
 import { DEFAULT_SHOP_LANGUAGE } from "@/lib/site/shop/shop-texts";
 import { redirectLocation } from "@/lib/site/shop/account/account-redirect";
 import {
@@ -114,7 +115,8 @@ export const handleGoogleCallback = async (request: Request): Promise<Response> 
   }
   if (result.kind === "signed_in") {
     clearOauthCookie();
-    return redirectTo(origin, googleDonePath(language));
+    await claimAfterSignIn(result.token);
+    return redirectTo(origin, result.next || googleDonePath(language));
   }
   if (result.kind === "linked") {
     clearOauthCookie();

@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { Input } from "@/components/shared/ui/input";
 import { Label } from "@/components/shared/ui/label";
 import { shopFieldFocusClass } from "@/components/site/shop/shop-styles";
@@ -10,6 +10,7 @@ export function CheckoutField({
   error,
   wrapperClassName,
   inputClassName,
+  hint,
   ...rest
 }: {
   name: string;
@@ -17,6 +18,7 @@ export function CheckoutField({
   error?: string | undefined;
   wrapperClassName?: string | undefined;
   inputClassName?: string | undefined;
+  hint?: ReactNode;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "name">) {
   const id = `checkout-${name}`;
   const errorId = `${id}-error`;
@@ -31,6 +33,7 @@ export function CheckoutField({
         aria-describedby={error ? errorId : undefined}
         {...rest}
       />
+      {hint}
       {error ? (
         <p id={errorId} className="text-sm text-terracota-escura">
           {error}

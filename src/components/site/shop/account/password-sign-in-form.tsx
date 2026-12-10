@@ -135,7 +135,7 @@ export function PasswordSignInForm({
             <span>{texts.method.or}</span>
             <span className="h-px flex-1 bg-borda" aria-hidden />
           </div>
-          <GoogleButton />
+          <GoogleButton returnTo={returnTo} />
         </div>
       ) : null}
       <nav className="flex flex-col items-start">

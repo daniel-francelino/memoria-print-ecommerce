@@ -1,13 +1,9 @@
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PriceDisplay } from "@/components/site/shop/price-display";
-import {
-  shopControlClass,
-  shopIconButtonClass,
-  shopPopInClass,
-} from "@/components/site/shop/shop-styles";
+import { shopControlClass, shopPopInClass } from "@/components/site/shop/shop-styles";
 import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
@@ -52,9 +48,18 @@ export function CartLine({
   const [leaving, setLeaving] = useState(false);
   const removeNow = useDeferredAction(busy, onRemove);
 
+  const leaveTimer = useRef<number | null>(null);
+
   useEffect(() => {
     if (failed) setLeaving(false);
   }, [failed]);
+
+  useEffect(
+    () => () => {
+      if (leaveTimer.current !== null) window.clearTimeout(leaveTimer.current);
+    },
+    [],
+  );
 
   const remove = () => {
     if (leaving) return;
@@ -64,8 +69,10 @@ export function CartLine({
       return;
     }
     setLeaving(true);
-    window.setTimeout(removeNow, LEAVE_MS);
+    leaveTimer.current = window.setTimeout(removeNow, LEAVE_MS);
   };
+
+  const lastUnit = item.quantity <= 1;
 
   const commit = () => {
     if (!valid) return setDraft(String(item.quantity));
@@ -74,6 +81,7 @@ export function CartLine({
 
   return (
     <li
+      data-variant-id={item.variantId}
       className={cn(
         "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300",
         leaving ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
@@ -108,9 +116,7 @@ export function CartLine({
             )}
           </div>
           {item.available ? null : (
-            <p role="alert" className="text-sm text-terracota-escura">
-              {texts.cart.unavailable}
-            </p>
+            <p className="text-sm text-terracota-escura">{texts.cart.unavailable}</p>
           )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div
@@ -120,12 +126,20 @@ export function CartLine({
             >
               <button
                 type="button"
-                aria-label={texts.line.decrease(item.productName)}
-                aria-disabled={busy || item.quantity <= 1}
-                onClick={() => change(item.quantity - 1)}
-                className={stepButtonClass}
+                aria-label={
+                  lastUnit
+                    ? texts.line.remove(item.productName)
+                    : texts.line.decrease(item.productName)
+                }
+                aria-disabled={busy}
+                onClick={lastUnit ? remove : () => change(item.quantity - 1)}
+                className={cn(stepButtonClass, lastUnit && "hover:text-terracota-escura")}
               >
-                <Minus className="size-4" aria-hidden />
+                {lastUnit ? (
+                  <Trash2 className="size-4" aria-hidden />
+                ) : (
+                  <Minus className="size-4" aria-hidden />
+                )}
               </button>
               <label htmlFor={inputId} className="sr-only">
                 {texts.product.quantity}
@@ -158,15 +172,6 @@ export function CartLine({
                 <Plus className="size-4" aria-hidden />
               </button>
             </div>
-            <button
-              type="button"
-              aria-disabled={busy}
-              aria-label={texts.line.remove(item.productName)}
-              onClick={remove}
-              className={cn(shopIconButtonClass, "ml-auto hover:text-terracota-escura")}
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </button>
           </div>
         </div>
       </div>

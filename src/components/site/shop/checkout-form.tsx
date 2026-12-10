@@ -167,6 +167,7 @@ const FULL_WIDTH_FIELDS: ReadonlySet<FieldName> = new Set([
 ]);
 const SECTION_CLASS = "bg-areia-clara pt-4";
 const GRID_CLASS = "grid gap-4 sm:grid-cols-2";
+const EMAIL_HINT_ID = "checkout-email-hint";
 const SAVED_ADDRESS_ID = "checkout-saved-address";
 const NO_ADDRESSES: readonly AccountAddress[] = [];
 
@@ -175,19 +176,23 @@ export function CheckoutForm({
   countryName,
   terms,
   savedAddresses = NO_ADDRESSES,
+  accountEmail,
+  submitBlocked = false,
   onSubmit,
 }: {
   country: string;
   countryName: string;
   terms: CurrentTerms | null;
   savedAddresses?: readonly AccountAddress[];
+  accountEmail: string;
+  submitBlocked?: boolean;
   onSubmit: (input: CheckoutStart) => Promise<CheckoutOutcome>;
 }) {
   const allTexts = useShopTexts();
   const language = useShopLanguage();
   const texts = allTexts.checkout;
   const flow = allTexts.payFlow;
-  const [values, setValues] = useState<Values>(EMPTY_VALUES);
+  const [values, setValues] = useState<Values>({ ...EMPTY_VALUES, email: accountEmail });
   const [accepted, setAccepted] = useState(false);
   const [acceptedTermsId, setAcceptedTermsId] = useState(terms?.id ?? null);
   if ((terms?.id ?? null) !== acceptedTermsId) {
@@ -221,7 +226,7 @@ export function CheckoutForm({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || submitBlocked) return;
     setMessage(null);
     if (!terms) return setMessage(texts.termsUnavailable);
     setTermsError(accepted ? null : texts.termsRequired);
@@ -254,27 +259,45 @@ export function CheckoutForm({
     }
   };
 
-  const fieldOf = (name: FieldName) => (
-    <CheckoutField
-      key={name}
-      name={name}
-      wrapperClassName={FULL_WIDTH_FIELDS.has(name) ? "sm:col-span-2" : undefined}
-      label={texts.fields[name]}
-      type={FIELD_TYPE[name]}
-      inputMode={INPUT_MODE[name]}
-      enterKeyHint={ENTER_KEY_HINT[name]}
-      autoComplete={AUTOCOMPLETE[name]}
-      required={!OPTIONAL_FIELDS.has(name)}
-      value={values[name]}
-      error={errors[name]}
-      onChange={(event) => {
-        setValues({ ...values, [name]: event.target.value });
-        const nextPicked = pickedAfterEdit(pickedAddress, name);
-        if (pickedAddress && !nextPicked) setAddressNote(allTexts.checkoutAddresses.reverted);
-        setPickedAddress(nextPicked);
-      }}
-    />
-  );
+  const fieldOf = (name: FieldName) =>
+    name === "email" ? (
+      <CheckoutField
+        key={name}
+        name={name}
+        wrapperClassName="sm:col-span-2"
+        label={texts.fields.email}
+        type="email"
+        autoComplete="email"
+        value={accountEmail}
+        readOnly
+        aria-describedby={EMAIL_HINT_ID}
+        hint={
+          <p id={EMAIL_HINT_ID} className="text-sm text-tinta-suave">
+            {texts.emailFromAccount}
+          </p>
+        }
+      />
+    ) : (
+      <CheckoutField
+        key={name}
+        name={name}
+        wrapperClassName={FULL_WIDTH_FIELDS.has(name) ? "sm:col-span-2" : undefined}
+        label={texts.fields[name]}
+        type={FIELD_TYPE[name]}
+        inputMode={INPUT_MODE[name]}
+        enterKeyHint={ENTER_KEY_HINT[name]}
+        autoComplete={AUTOCOMPLETE[name]}
+        required={!OPTIONAL_FIELDS.has(name)}
+        value={values[name]}
+        error={errors[name]}
+        onChange={(event) => {
+          setValues({ ...values, [name]: event.target.value });
+          const nextPicked = pickedAfterEdit(pickedAddress, name);
+          if (pickedAddress && !nextPicked) setAddressNote(allTexts.checkoutAddresses.reverted);
+          setPickedAddress(nextPicked);
+        }}
+      />
+    );
 
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-col gap-6" noValidate>
@@ -381,7 +404,11 @@ export function CheckoutForm({
         </div>
       ) : null}
       <p className="text-sm text-tinta-suave">{flow.trust}</p>
-      <button type="submit" disabled={busy || !terms} className={siteButtonClass("lg")}>
+      <button
+        type="submit"
+        disabled={busy || submitBlocked || !terms}
+        className={siteButtonClass("lg")}
+      >
         {busy ? texts.sending : texts.submit}
       </button>
     </form>

@@ -3,6 +3,8 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
   ACCOUNT_MIN_MS,
   AccountFailure,
+  GLOBAL_REQUEST_KEY,
+  REQUEST_GLOBAL_PER_HOUR,
   codeHmacHex,
   generateCode,
   runAccountCodeRequest,
@@ -176,6 +178,34 @@ describe("runAccountCodeRequest", () => {
     expect(capped.deps.fail).toHaveBeenCalledWith(AccountFailure.RequestGlobalCap);
     expect(JSON.stringify(vi.mocked(capped.deps.fail).mock.calls)).not.toContain("ana@");
     expect(capped.rpc.mock.calls.some(([name]) => name === ServiceRpc.JobsEnqueue)).toBe(false);
+  });
+
+  it("does not let one hammering IP exhaust the global request counter", async () => {
+    const counts = new Map<string, number>();
+    const allowed = vi.fn(async (key: string, limit: number) => {
+      const next = (counts.get(key) ?? 0) + 1;
+      counts.set(key, next);
+      return next <= limit;
+    });
+    const { deps } = makeDeps(stored, { allowed });
+    for (let index = 0; index < REQUEST_GLOBAL_PER_HOUR; index += 1) {
+      await runAccountCodeRequest(deps, caller, { ...request, email: `u${index}@example.pt` });
+    }
+    expect(counts.get(GLOBAL_REQUEST_KEY)).toBeLessThanOrEqual(10);
+    expect(deps.fail).not.toHaveBeenCalledWith(AccountFailure.RequestGlobalCap);
+
+    const other = { ...caller, ipHash: "cd".repeat(32) };
+    const outcome = await runAccountCodeRequest(deps, other, request);
+    expect(outcome.ok).toBe(true);
+    expect(deps.fail).not.toHaveBeenCalledWith(AccountFailure.RequestGlobalCap);
+  });
+
+  it("applies the per-block limit before the global counter", async () => {
+    const block = { ...caller, ipBlockHash: "blk-1" };
+    const allowed = vi.fn(async (key: string) => !key.includes(":blk:"));
+    const { deps } = makeDeps(skipped, { allowed });
+    await runAccountCodeRequest(deps, block, request);
+    expect(allowed.mock.calls.some(([key]) => key === GLOBAL_REQUEST_KEY)).toBe(false);
   });
 
   it("logs a missing or short secret and still answers normally", async () => {

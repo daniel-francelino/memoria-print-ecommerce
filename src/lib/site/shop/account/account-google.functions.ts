@@ -16,6 +16,7 @@ import {
   readOauthCookie,
   writeOauthCookie,
 } from "@/lib/site/shop/account/account-google-cookie";
+import { claimAfterSignIn } from "@/lib/site/shop/cart-claim.server";
 import { callerOf } from "@/lib/site/shop/account/account-server.server";
 import { buildGoogleDeps, configOf } from "@/lib/site/shop/account/account-google-server.server";
 import {
@@ -25,6 +26,7 @@ import {
 
 const LOG_TAG = "account";
 const COOKIE_NOT_WRITTEN = "account_cookie_not_written";
+const RETURN_TO_MAX = 512;
 const CODE_PATTERN = /^[0-9]{6}$/;
 export const getGoogleAvailability = createServerFn({ method: "POST" }).handler(
   async (): Promise<{ available: boolean }> => {
@@ -35,6 +37,7 @@ export const getGoogleAvailability = createServerFn({ method: "POST" }).handler(
 
 const startGoogleSchema = z.object({
   intent: z.enum([GoogleIntent.SignIn, GoogleIntent.Link]),
+  returnTo: z.string().max(RETURN_TO_MAX).optional(),
 });
 
 export const startGoogleAuth = createServerFn({ method: "POST" })
@@ -61,22 +64,25 @@ const verifyGoogleLinkSchema = z.object({ code: z.string().trim().regex(CODE_PAT
 
 export const verifyGoogleLinkCode = createServerFn({ method: "POST" })
   .validator(verifyGoogleLinkSchema)
-  .handler(async ({ data }): Promise<{ ok: true } | { ok: false; message: string }> => {
-    markNoStore();
-    const caller = await callerOf();
-    if (!caller) return { ok: false, message: ACCOUNT_GENERIC_MESSAGE };
-    const result = await runGoogleLinkVerify(
-      buildGoogleDeps(),
-      caller,
-      readOauthCookie(),
-      data.code,
-      readAccountToken(),
-    );
-    if (!result.ok) return { ok: false, message: result.message };
-    if (!writeAccountToken(result.token, result.expiresAt)) {
-      logError(LOG_TAG, COOKIE_NOT_WRITTEN);
-      return { ok: false, message: ACCOUNT_GENERIC_MESSAGE };
-    }
-    clearOauthCookie();
-    return { ok: true };
-  });
+  .handler(
+    async ({ data }): Promise<{ ok: true; next: string } | { ok: false; message: string }> => {
+      markNoStore();
+      const caller = await callerOf();
+      if (!caller) return { ok: false, message: ACCOUNT_GENERIC_MESSAGE };
+      const result = await runGoogleLinkVerify(
+        buildGoogleDeps(),
+        caller,
+        readOauthCookie(),
+        data.code,
+        readAccountToken(),
+      );
+      if (!result.ok) return { ok: false, message: result.message };
+      if (!writeAccountToken(result.token, result.expiresAt)) {
+        logError(LOG_TAG, COOKIE_NOT_WRITTEN);
+        return { ok: false, message: ACCOUNT_GENERIC_MESSAGE };
+      }
+      clearOauthCookie();
+      await claimAfterSignIn(result.token);
+      return { ok: true, next: result.next };
+    },
+  );

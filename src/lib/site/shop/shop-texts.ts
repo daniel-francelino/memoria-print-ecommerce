@@ -97,7 +97,19 @@ export interface ShopTexts {
     error: string;
   };
   state: { loading: string; retry: string; emptyTitle: string; emptyLead: string; home: string };
-  errors: { catalog: string; product: string; cart: string; checkout: string; cartAction: string };
+  errors: {
+    catalog: string;
+    product: string;
+    cart: string;
+    checkout: string;
+    cartAction: string;
+    accountRequired: string;
+    cartNotClaimed: string;
+    cartHandleLimit: string;
+    cartTokenConflict: string;
+    cartChanged: string;
+    checkoutInProgress: string;
+  };
   status: Record<BlockedStatus, string>;
   index: {
     title: string;
@@ -357,12 +369,12 @@ export interface ShopTexts {
     update: string;
     unavailable: string;
     sku: string;
-    continueShopping: string;
     clearTitle: string;
     clearBody: string;
     clearCancel: string;
     clearConfirm: string;
     liveRemoved: (name: string) => string;
+    liveCleared: string;
     liveSubtotal: (amount: string) => string;
   };
   checkout: {
@@ -387,8 +399,17 @@ export interface ShopTexts {
     formInvalid: string;
     termsText: string;
     termsVersion: string;
+    emailFromAccount: string;
     country: string;
     fields: Record<CheckoutFieldKey, string>;
+  };
+  checkoutGate: {
+    heading: string;
+    lead: string;
+    bagKept: string;
+    termsNote: string;
+    mergedNotice: (count: number) => string;
+    droppedNotice: (count: number) => string;
   };
   checkoutAddresses: {
     label: string;
@@ -404,6 +425,7 @@ export interface ShopTexts {
     note: string;
     track: string;
     catalog: string;
+    accountOrders: string;
   };
   support: {
     link: string;
@@ -830,6 +852,14 @@ const pt: ShopTexts = {
     cart: "Não foi possível carregar a sacola neste momento.",
     checkout: "Não foi possível carregar o pagamento neste momento.",
     cartAction: "Não foi possível atualizar a sacola. Confirme os artigos e tente novamente.",
+    accountRequired: "Entre na sua conta para continuar. A sua sacola foi mantida.",
+    cartNotClaimed: "A sacola ainda não está associada à sua conta. Tente novamente.",
+    cartHandleLimit:
+      "A sacola atingiu o máximo de dispositivos associados. Tente novamente mais tarde.",
+    cartTokenConflict: "Não foi possível associar a sacola a este dispositivo. Tente novamente.",
+    cartChanged: "A sua sacola mudou. Confira os artigos e o resumo e volte a confirmar.",
+    checkoutInProgress:
+      "Há um pagamento em curso para esta sacola. Aguarde a confirmação antes de tentar de novo.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "A loja ainda não envia para o seu país.",
@@ -1106,12 +1136,12 @@ const pt: ShopTexts = {
     update: "Atualizar",
     unavailable: "Este print não está disponível de momento. Retire-o da sacola para continuar.",
     sku: "Ref.",
-    continueShopping: "Continuar a escolher",
     clearTitle: "Esvaziar a sacola?",
     clearBody: "Os prints saem da sacola. Pode voltar a escolhê-los quando quiser.",
     clearCancel: "Manter",
     clearConfirm: "Esvaziar",
     liveRemoved: (name) => `${name} saiu da sacola.`,
+    liveCleared: "A sacola foi esvaziada.",
     liveSubtotal: (amount) => `Subtotal atualizado: ${amount}.`,
   },
   checkout: {
@@ -1137,6 +1167,7 @@ const pt: ShopTexts = {
     formInvalid: "Reveja os campos assinalados antes de continuar.",
     termsText: "Li e aceito os termos de compra",
     termsVersion: "versão",
+    emailFromAccount: "Usamos o e-mail da sua conta para enviar a confirmação e a fatura.",
     country: "País de entrega",
     fields: {
       email: "E-mail",
@@ -1148,6 +1179,20 @@ const pt: ShopTexts = {
       city: "Localidade",
       region: "Distrito ou região (opcional)",
     },
+  },
+  checkoutGate: {
+    heading: "Entre para finalizar a compra",
+    lead: "Para pagar precisa de uma conta. Leva cerca de um minuto e pode entrar com um código enviado por e-mail.",
+    bagKept: "A sua sacola fica guardada.",
+    termsNote: "Ao criar conta ou entrar, aplicam-se os ",
+    mergedNotice: (count) =>
+      count === 1
+        ? "Juntámos 1 artigo da sua sacola anterior à sacola da sua conta."
+        : `Juntámos ${count} artigos da sua sacola anterior à sacola da sua conta.`,
+    droppedNotice: (count) =>
+      count === 1
+        ? "1 artigo deixou de estar disponível e foi retirado da sacola."
+        : `${count} artigos deixaram de estar disponíveis e foram retirados da sacola.`,
   },
   checkoutAddresses: {
     label: "Usar morada guardada",
@@ -1163,6 +1208,7 @@ const pt: ShopTexts = {
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
     track: "Acompanhar uma encomenda",
     catalog: "Voltar aos prints",
+    accountOrders: "Ver as minhas encomendas",
   },
   support: {
     link: "Fale connosco",
@@ -1309,8 +1355,8 @@ const pt: ShopTexts = {
     error: "Não foi possível preparar o ficheiro. Tente novamente mais tarde.",
   },
   claim: {
-    heading: "Guarde as suas encomendas",
-    body: "Crie uma conta para ver esta e as próximas encomendas num só lugar.",
+    heading: "As suas encomendas ficam na conta",
+    body: "Entre na sua conta para ver esta e as próximas encomendas num só lugar.",
     signUp: "Criar conta",
     signIn: "Já tem conta? Entrar",
   },
@@ -1714,6 +1760,13 @@ const en: ShopTexts = {
     cart: "We could not load your bag right now.",
     checkout: "We could not load the payment step right now.",
     cartAction: "We could not update your bag. Please check the items and try again.",
+    accountRequired: "Sign in to your account to continue. Your bag has been kept.",
+    cartNotClaimed: "Your bag is not linked to your account yet. Please try again.",
+    cartHandleLimit: "Your bag has reached the maximum number of linked devices. Try again later.",
+    cartTokenConflict: "We could not link your bag to this device. Please try again.",
+    cartChanged: "Your bag has changed. Check the items and the summary, then confirm again.",
+    checkoutInProgress:
+      "A payment is already pending for this bag. Wait for the confirmation before trying again.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "The shop does not ship to your country yet.",
@@ -1989,12 +2042,12 @@ const en: ShopTexts = {
     update: "Update",
     unavailable: "This print is not available right now. Remove it from your bag to continue.",
     sku: "Ref.",
-    continueShopping: "Keep browsing",
     clearTitle: "Empty your bag?",
     clearBody: "The prints will leave your bag. You can choose them again whenever you like.",
     clearCancel: "Keep",
     clearConfirm: "Empty",
     liveRemoved: (name) => `${name} was removed from your bag.`,
+    liveCleared: "Your bag was emptied.",
     liveSubtotal: (amount) => `Subtotal updated: ${amount}.`,
   },
   checkout: {
@@ -2020,6 +2073,7 @@ const en: ShopTexts = {
     formInvalid: "Please review the highlighted fields before continuing.",
     termsText: "I have read and accept the terms of purchase",
     termsVersion: "version",
+    emailFromAccount: "We use your account email to send the confirmation and the invoice.",
     country: "Delivery country",
     fields: {
       email: "Email",
@@ -2031,6 +2085,20 @@ const en: ShopTexts = {
       city: "City",
       region: "State or region (optional)",
     },
+  },
+  checkoutGate: {
+    heading: "Sign in to complete your purchase",
+    lead: "You need an account to pay. It takes about a minute and you can sign in with a code sent by email.",
+    bagKept: "Your bag is kept safe.",
+    termsNote: "By creating an account or signing in, the ",
+    mergedNotice: (count) =>
+      count === 1
+        ? "We added 1 item from your previous bag to your account bag."
+        : `We added ${count} items from your previous bag to your account bag.`,
+    droppedNotice: (count) =>
+      count === 1
+        ? "1 item is no longer available and was removed from your bag."
+        : `${count} items are no longer available and were removed from your bag.`,
   },
   checkoutAddresses: {
     label: "Use a saved address",
@@ -2046,6 +2114,7 @@ const en: ShopTexts = {
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
     track: "Track an order",
     catalog: "Back to prints",
+    accountOrders: "View my orders",
   },
   support: {
     link: "Contact us",
@@ -2187,8 +2256,8 @@ const en: ShopTexts = {
     error: "We could not prepare the file. Please try again later.",
   },
   claim: {
-    heading: "Keep your orders",
-    body: "Create an account to see this and future orders in one place.",
+    heading: "Your orders live in your account",
+    body: "Sign in to see this and future orders in one place.",
     signUp: "Create account",
     signIn: "Already have an account? Sign in",
   },
@@ -2587,6 +2656,14 @@ const es: ShopTexts = {
     cart: "No se pudo cargar la cesta en este momento.",
     checkout: "No se pudo cargar el pago en este momento.",
     cartAction: "No se pudo actualizar la cesta. Revisa los artículos e inténtalo de nuevo.",
+    accountRequired: "Inicia sesión en tu cuenta para continuar. Tu cesta se ha conservado.",
+    cartNotClaimed: "Tu cesta aún no está asociada a tu cuenta. Inténtalo de nuevo.",
+    cartHandleLimit:
+      "Tu cesta ha alcanzado el máximo de dispositivos asociados. Inténtalo más tarde.",
+    cartTokenConflict: "No se pudo asociar la cesta a este dispositivo. Inténtalo de nuevo.",
+    cartChanged: "Tu cesta ha cambiado. Revisa los artículos y el resumen y confirma de nuevo.",
+    checkoutInProgress:
+      "Hay un pago en curso para esta cesta. Espera la confirmación antes de intentarlo de nuevo.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "La tienda todavía no envía a tu país.",
@@ -2864,12 +2941,12 @@ const es: ShopTexts = {
     update: "Actualizar",
     unavailable: "Este print no está disponible por ahora. Quítalo de la cesta para continuar.",
     sku: "Ref.",
-    continueShopping: "Seguir eligiendo",
     clearTitle: "¿Vaciar la cesta?",
     clearBody: "Los prints saldrán de la cesta. Puedes volver a elegirlos cuando quieras.",
     clearCancel: "Mantener",
     clearConfirm: "Vaciar",
     liveRemoved: (name) => `${name} salió de la cesta.`,
+    liveCleared: "La cesta se ha vaciado.",
     liveSubtotal: (amount) => `Subtotal actualizado: ${amount}.`,
   },
   checkout: {
@@ -2894,6 +2971,7 @@ const es: ShopTexts = {
     formInvalid: "Revisa los campos marcados antes de continuar.",
     termsText: "He leído y acepto los términos de compra",
     termsVersion: "versión",
+    emailFromAccount: "Usamos el e-mail de tu cuenta para enviar la confirmación y la factura.",
     country: "País de entrega",
     fields: {
       email: "Email",
@@ -2905,6 +2983,20 @@ const es: ShopTexts = {
       city: "Ciudad",
       region: "Provincia o región (opcional)",
     },
+  },
+  checkoutGate: {
+    heading: "Inicia sesión para finalizar la compra",
+    lead: "Para pagar necesitas una cuenta. Lleva cerca de un minuto y puedes entrar con un código enviado por e-mail.",
+    bagKept: "Tu cesta queda guardada.",
+    termsNote: "Al crear una cuenta o iniciar sesión, se aplican los ",
+    mergedNotice: (count) =>
+      count === 1
+        ? "Hemos añadido 1 artículo de tu cesta anterior a la cesta de tu cuenta."
+        : `Hemos añadido ${count} artículos de tu cesta anterior a la cesta de tu cuenta.`,
+    droppedNotice: (count) =>
+      count === 1
+        ? "1 artículo ya no está disponible y se ha retirado de la cesta."
+        : `${count} artículos ya no están disponibles y se han retirado de la cesta.`,
   },
   checkoutAddresses: {
     label: "Usar una dirección guardada",
@@ -2920,6 +3012,7 @@ const es: ShopTexts = {
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
     track: "Seguir un pedido",
     catalog: "Volver a los prints",
+    accountOrders: "Ver mis pedidos",
   },
   support: {
     link: "Habla con nosotros",
@@ -3062,10 +3155,10 @@ const es: ShopTexts = {
     error: "No pudimos preparar el archivo. Inténtalo de nuevo más tarde.",
   },
   claim: {
-    heading: "Guarda tus pedidos",
-    body: "Crea una cuenta para ver este y los próximos pedidos en un solo lugar.",
+    heading: "Tus pedidos están en tu cuenta",
+    body: "Inicia sesión para ver este y los próximos pedidos en un solo lugar.",
     signUp: "Crear cuenta",
-    signIn: "¿Ya tienes cuenta? Entrar",
+    signIn: "¿Ya tienes cuenta? Iniciar sesión",
   },
   track: {
     title: "Seguir pedido | Memoria Print",

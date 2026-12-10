@@ -8,7 +8,13 @@ import {
   decideCodeRoute,
   passwordStepHref,
 } from "@/lib/site/shop/account/account-auth-flow";
-import { resolveReturnTo } from "@/lib/site/shop/account/account-paths";
+import { decideCheckoutGate } from "@/lib/site/shop/checkout-gate";
+import {
+  checkoutSignInHref,
+  isCheckoutReturnTo,
+  resolveReturnTo,
+  safeReturnTo,
+} from "@/lib/site/shop/account/account-paths";
 
 export const redirectWhenSignedIn = async (
   language: Language,
@@ -34,12 +40,21 @@ export const guardCodeRoute = async (
       purpose === AccountCodeFlow.Reset
         ? accountPath(language, AccountRoute.ResetPassword)
         : accountRootPath(language);
-    const target = signUp
-      ? passwordStepHref(language, returnTo, true)
-      : resolveReturnTo(returnTo, fallback);
+    const target =
+      signUp && !isCheckoutReturnTo(safeReturnTo(returnTo))
+        ? passwordStepHref(language, returnTo, true)
+        : resolveReturnTo(returnTo, fallback);
     throw redirect({ href: target });
   }
   const stepUpEmail =
     decision === CodeRouteDecision.StepUp && session.signedIn ? session.email : null;
   return { stepUpEmail };
+};
+
+export const guardCheckout = async (language: Language): Promise<{ accountEmail: string }> => {
+  const session = await getAccountSession().catch(() => null);
+  if (!session?.signedIn || !decideCheckoutGate(session).allow) {
+    throw redirect({ href: checkoutSignInHref(language) });
+  }
+  return { accountEmail: session.email };
 };

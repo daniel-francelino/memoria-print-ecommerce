@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CheckoutGateBanner } from "@/components/site/shop/account/checkout-gate-banner";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
 import { PasswordSignInForm } from "@/components/site/shop/account/password-sign-in-form";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -30,6 +31,7 @@ function SignInPage() {
   const google = Route.useLoaderData();
   return (
     <AccountShell heading={texts.heading.signIn} lead={texts.lead.signIn}>
+      <CheckoutGateBanner returnTo={returnTo} />
       <PasswordSignInForm
         returnTo={returnTo}
         googleAvailable={google.available}

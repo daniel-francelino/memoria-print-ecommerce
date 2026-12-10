@@ -141,7 +141,7 @@ describe("destinationAfterVerify", () => {
     );
     expect(
       destinationAfterVerify("pt", AccountCodeFlow.Login, AccountNext.Done, "/pt/pagamento"),
-    ).toBe(HOME);
+    ).toBe("/pt/pagamento");
     expect(
       destinationAfterVerify("pt", AccountCodeFlow.Login, AccountNext.Done, "/pt/conta/pedidos/1"),
     ).toBe("/pt/conta/pedidos/1");
