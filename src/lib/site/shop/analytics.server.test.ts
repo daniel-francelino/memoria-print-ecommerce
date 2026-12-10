@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ANALYTICS_BUDGET_MS } from "@/lib/shared/jobs/analytics-count";
 import {
   countAccountGate,
+  countAccountGateDone,
   countAddToBag,
   countAddToBagCountry,
 } from "@/lib/site/shop/analytics.server";
@@ -166,5 +167,47 @@ describe("countAccountGate", () => {
       throw new Error("boom");
     });
     await expect(countAccountGate("account_gate_seen", MARKET, rpc)).resolves.toBeUndefined();
+  });
+});
+
+describe("countAccountGateDone", () => {
+  const HASH = "\\xabc123";
+
+  it("counts once per cart token hash using a one-per-day key", async () => {
+    const rpc = vi.fn(async () => undefined);
+    const hits = new Set<string>();
+    const allow = vi.fn(async (key: string, limit: number, window: string) => {
+      expect(limit).toBe(1);
+      expect(window).toBe("1 day");
+      if (hits.has(key)) return false;
+      hits.add(key);
+      return true;
+    });
+    await countAccountGateDone(HASH, MARKET, { allow, rpc });
+    await countAccountGateDone(HASH, MARKET, { allow, rpc });
+    expect(allow).toHaveBeenCalledWith(`gate:done:${HASH}`, 1, "1 day");
+    expect(rpc).toHaveBeenCalledTimes(1);
+    await countAccountGateDone("\\xdef456", MARKET, { allow, rpc });
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not count without a cart token, so gate_seen was never possible", async () => {
+    const rpc = vi.fn(async () => undefined);
+    const allow = vi.fn(async () => true);
+    await countAccountGateDone(null, MARKET, { allow, rpc });
+    expect(allow).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("does not count when the limiter denies or fails", async () => {
+    const rpc = vi.fn(async () => undefined);
+    await countAccountGateDone(HASH, MARKET, { allow: async () => false, rpc });
+    await countAccountGateDone(HASH, MARKET, {
+      allow: async () => {
+        throw new Error("boom");
+      },
+      rpc,
+    });
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

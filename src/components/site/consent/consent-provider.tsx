@@ -42,8 +42,7 @@ export function ConsentProvider({
 
   const reopen = useCallback(() => dispatch({ type: ConsentActionType.Reopen }), []);
   const onChoose = useCallback((status: ConsentStatus) => {
-    setConsent(status);
-    dispatch({ type: ConsentActionType.Choose, status });
+    dispatch({ type: ConsentActionType.Choose, status: setConsent(status) });
   }, []);
   const onDismiss = useCallback(() => dispatch({ type: ConsentActionType.Dismiss }), []);
 

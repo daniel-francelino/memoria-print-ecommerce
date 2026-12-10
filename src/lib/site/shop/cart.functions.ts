@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { AnalyticsEvent } from "@/lib/shared/analytics/events";
 import { RENDER_COUNTRY_HEADER } from "@/lib/shared/analytics/render-constants";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
 import { denied, type Result } from "@/lib/shared/server-utils";
@@ -22,7 +21,7 @@ import {
 } from "@/lib/site/shop/cart-types";
 import { allowed } from "@/lib/site/shop/rate-limit";
 import {
-  countAccountGate,
+  countAccountGateDone,
   countAddToBag,
   countAddToBagCountry,
 } from "@/lib/site/shop/analytics.server";
@@ -130,11 +129,12 @@ export const claimCart = createServerFn({ method: "POST" })
     ) {
       return { ok: false, code: tooMany.code, message: tooMany.message };
     }
+    const cartToken = data.viaGate ? readCartToken() : null;
     const { outcome } = await claimForSession(sessionToken);
-    if (data.viaGate && outcome.ok && outcome.cart) {
+    if (data.viaGate && cartToken && outcome.ok && outcome.cart) {
       const marketId = outcome.cart.marketId;
       runInBackground(
-        () => countAccountGate(AnalyticsEvent.AccountGateDone, marketId),
+        async () => countAccountGateDone(await hashOf(cartToken), marketId, { allow: allowed }),
         requestOrNull(),
       );
     }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { useConsentControls } from "@/components/site/consent/consent-context";
 import { useShopLanguage } from "@/components/site/shop/use-shop-texts";
 import type { ClientEvent, ClientEventOrigin } from "@/lib/shared/consent/consent-constants";
 import { isConsentGranted } from "@/lib/shared/consent/consent-store";
@@ -9,9 +10,10 @@ export type ClientEventTarget = { id?: string; origin?: ClientEventOrigin };
 export const trackClientEvent = (
   event: ClientEvent,
   language: Language,
-  target: ClientEventTarget = {},
+  target: ClientEventTarget,
+  enabled: boolean,
 ): void => {
-  if (!isConsentGranted()) return;
+  if (!enabled || !isConsentGranted()) return;
   void import("@/components/site/consent/client-event-tracker")
     .then((module) => module.track(event, { language, ...target }))
     .catch(() => undefined);
@@ -19,9 +21,11 @@ export const trackClientEvent = (
 
 export const useClientEvent = () => {
   const language = useShopLanguage();
+  const enabled = useConsentControls()?.enabled === true;
   return useCallback(
-    (event: ClientEvent, target?: ClientEventTarget) => trackClientEvent(event, language, target),
-    [language],
+    (event: ClientEvent, target: ClientEventTarget = {}) =>
+      trackClientEvent(event, language, target, enabled),
+    [language, enabled],
   );
 };
 

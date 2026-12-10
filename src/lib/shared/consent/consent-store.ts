@@ -15,10 +15,17 @@ let loaded = false;
 const cookieHeader = (): string | null =>
   typeof document === "undefined" ? null : document.cookie;
 
+export const isGlobalPrivacyControl = (): boolean =>
+  typeof navigator !== "undefined" &&
+  (navigator as { globalPrivacyControl?: unknown }).globalPrivacyControl === true;
+
+const effective = (status: ConsentStatus | null): ConsentStatus | null =>
+  isGlobalPrivacyControl() ? ConsentStatus.Denied : status;
+
 const load = () => {
   if (loaded || typeof document === "undefined") return;
   loaded = true;
-  current = readConsentFromCookieHeader(cookieHeader());
+  current = effective(readConsentFromCookieHeader(cookieHeader()));
 };
 
 const publish = () => {
@@ -40,14 +47,16 @@ export const refreshConsent = (): ConsentStatus | null => {
   return current;
 };
 
-export const setConsent = (status: ConsentStatus): void => {
-  if (typeof document === "undefined") return;
+export const setConsent = (requested: ConsentStatus): ConsentStatus => {
+  const status = effective(requested) ?? requested;
+  if (typeof document === "undefined") return status;
   document.cookie = serializeConsentCookie(status, {
     secure: window.location.protocol === SECURE_PROTOCOL,
   });
   loaded = true;
   current = status;
   publish();
+  return status;
 };
 
 export const subscribeConsent = (listener: Listener): (() => void) => {

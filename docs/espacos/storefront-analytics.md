@@ -1,18 +1,19 @@
 # Storefront analytics
 
-Status: aggregate funnel (S9/S9b) applied in production (migration `20270202002800`, verified with the Supabase CLI migration list). MVP scope and decisions (sections 10, 11, 15) decided by the product owner under owner delegation; owner to confirm; provisional items need jurist review · Owner: product owner · Date: 2026-12-06
+Status (2026-12-10): aggregate funnel (S9/S9b), render counters (section 17), visitor country (section 20) and city with drill-down (section 21) are applied in production (migrations `20270202002800`, `20270204000100/200`, `20270205000100/200/300/400/500`). In production `analytics_render_enabled` and `analytics_city_enabled` are both TRUE (verified read-only 2026-12-10). The jurist answers (Q3, 21.9) are still pending, so counting is live ahead of the legal gate: see section 22. Account gate counters (section 22) are implemented locally, not applied in production. Consent banner and browser events are planned in `storefront-consent-banner.md`. MVP scope and decisions (sections 10, 11, 15) decided by the product owner under owner delegation; owner to confirm · Owner: product owner · Date: 2026-12-06 (updated 2026-12-10)
 Labels: **[E]** evidence in repo (file path), **[H]** hypothesis to verify, **[D]** owner/legal decision.
 
 ## Implemented: aggregate funnel (S9/S9b)
 
-Migration `20270202002800_shop_analytics.sql` (applied in production; its header saying "not executed" is stale), ERP panel `ShopFunnelPanel` and `ops_panel_conversion`.
+Migration `20270202002800_shop_analytics.sql` (applied in production; its header saying "not executed" is stale), ERP panel `ShopFunnelPanel` and `ops_panel_conversion`. Since then, also applied in production and live: server render counters and the Analytics ERP page (section 17, `20270204000100/200`), visitor country and add-to-bag by country (section 20, `20270205000100/200`), city with country drill-down (section 21, `20270205000300` to `500`, hardening in 21.12). Both switches (`analytics_render_enabled`, `analytics_city_enabled`) are TRUE in production.
 
 | Step | Source | How |
 |---|---|---|
-| Add to bag | Counter `shop_analytics_daily` | Server, after a successful cart add, product id from the server cart. Code today awaits the write with a 300 ms budget (`cart.functions.ts:47`), so it can delay the response by up to 300 ms; WP2 (section 17) moves it to the background (section 15, X1). Failure swallowed. Counts events (repeat adds count again). Counts exist only from the first day the counter ran; the panel shows "Contagem de adições à sacola desde <data>" |
+| Add to bag | Counter `shop_analytics_daily` | Server, after a successful cart add, product id from the server cart. Written through `runInBackground` (`cart.functions.ts`, `addToCart`), never awaited, so the response is not delayed (the old 300 ms await is gone; the 300 ms is now only the write budget inside the background task). Failure swallowed. Counts events (repeat adds count again). Counts exist only from the first day the counter ran; the panel shows "Contagem de adições à sacola desde <data>" |
 | Checkout started | Derived from `shop_checkouts` | Checkouts created in the window, by market country |
 | Paid | Derived from `shop_checkouts` | The same checkouts whose state is `paid` now (a cohort: numerator is a subset of the denominator, so paid is never above started). A checkout paid after the window end still counts; `review` is not counted as paid |
 | Abandoned | Derived | Started minus paid. Includes checkouts still awaiting payment (until the session expires) |
+| Account gate | Counters `account_gate_seen` and `account_gate_done` in `shop_analytics_daily` | Guest sent from checkout to sign-in, and sign-in from that gate reaching checkout. Background, aggregate, no consent (section 22). Local only until applied |
 | Product view | Not counted from the client | Client event needs consent (D21). MVP counts product renders on the server instead (section 10, A5). The `product_view` counter stays 0 and is not used |
 
 - No analytics call runs on the Stripe webhook or on the checkout path. Payment truth is untouched.
@@ -21,7 +22,7 @@ Migration `20270202002800_shop_analytics.sql` (applied in production; its header
 - A started checkout is an attempt, not a person: one visitor can start several.
 - History: `shop_checkouts` are never deleted (delete trigger; `checkout_retention_days` is a setting with no job using it today), so started and paid have the full history. If a retention job is added later, it limits this range. Counters keep 13 months and the report range is limited to the same 13 months.
 - Data quality: if paid is above started the panels show a visible flag (it cannot happen with the cohort query, so it signals a bug).
-- Not done: consent banner, client events, visitor counts, sources, product and collection renders (MVP, section 10).
+- Not done: consent banner, client events and visitor counts (planned in `storefront-consent-banner.md`). Sources, product and collection renders, country and city are done (sections 17, 20, 21).
 
 ## 1. Problem and value
 
@@ -370,7 +371,7 @@ Builds on the applied `20270202002800` (`shop_analytics_daily`, `shop_analytics_
 | # | Finding | Evidence | Consequence |
 |---|---|---|---|
 | 1 | Start exposes no `waitUntil`. Nitro `cloudflare-module` sets `req.waitUntil` on the request; h3 `H3Event.waitUntil` exists. [H] the request seen by middleware is that same object | `node_modules/nitro/dist/presets/cloudflare/runtime/_module-handler.mjs:86`; `h3.d.mts:891`; `start-server-core request-response.d.ts` (no waitUntil) | `runInBackground`: use `request.waitUntil` if it is a function, else detached promise (never awaited, write may be lost). Confirm once in a preview deploy (counter moves after the response). Not blocking |
-| 1b | Add-to-bag count is awaited (300 ms budget), contrary to the "Implemented" table | `cart.functions.ts:47`, `analytics-count.ts:4` | WP2 fixes it |
+| 1b | Add-to-bag count is awaited (300 ms budget), contrary to the "Implemented" table | `cart.functions.ts:47`, `analytics-count.ts:4` | Obsolete: fixed, add-to-bag now uses `runInBackground` |
 | 2 | The app sets no `Cache-Control` on storefront HTML. Only account routes, `/o`, `/s` send `no-store`; robots and sitemap `max-age=300`. Cloudflare does not cache HTML by default, but Cache Rules or Lovable settings are not visible to agents | grep `Cache-Control` in `src`; `start.ts` | Treat render counts as a lower bound until Ops confirms no HTML cache rule (with Q14). No header change in MVP |
 | 3 | Stored checkout `lines` carry `variantId` (plus sku, name, cents); `product_variants.product_id` maps it. Same shape in the pending `20270203000300` | `20270105000100_shop_checkout.sql:249-260`, `0300:203` | Per-product started and paid are feasible in SQL; count distinct checkouts containing the product |
 | 4 | Unknown paths run in the Worker: root `notFoundComponent` and splat route `(site)/$.tsx` (`throw notFound()`) are SSR | `__root.tsx:122`, `(site)/$.tsx` | 404 renders countable (kind `not_found`, from response status) |
@@ -471,7 +472,7 @@ Order: WP1 (contract, migrations, types) first; WP2 and WP3 in parallel once WP1
 | WP2 Recording | `src/lib/shared/analytics/render-rules.ts`, `render-classify.ts` (+ tests); `src/lib/shared/jobs/background.server.ts` (+ test); `src/lib/site/shop/render-count.server.ts` (+ test); `src/start.ts`; `src/lib/site/shop/analytics.server.ts` and `.test.ts`; `src/lib/site/shop/cart.functions.ts` | Classifier table (18) passes; P1, P2, P4-P8; with the RPC hanging 10 s, response timing and status unchanged; webhook and server functions exit before any await; add-to-bag no longer awaited; typecheck and lint pass |
 | WP3 ERP reports | `src/lib/erp/analytics/traffic-types.ts`, `traffic.functions.ts`, `derive.ts`, `analytics-texts.ts` (+ tests); `src/components/erp/analytics/*`; `src/routes/admin/_app/(erp)/analytics/index.tsx` and generated `routeTree.gen.ts`; ERP nav entry file; `src/components/erp/orders/order-ops-panels.tsx` | Without `shop.view` denied; zod parse failure shows the load error, not a crash; derived numbers per 18 (arithmetic, "< 5", minimum volume, exit step); visitors column gone; all strings pt-BR; no edit to `funnel-*` files |
 
-Release gates (not code): Q3 jurist, Q14 served-HTML check, Ops cache check, preview check of `waitUntil`; then flip `analytics_render_enabled`.
+Release gates (not code): Q3 jurist, Q14 served-HTML check, Ops cache check, preview check of `waitUntil`; then flip `analytics_render_enabled`. Status 2026-12-10: the flag was flipped while Q3 is still pending (section 22).
 
 ## 18. Test plan (for `test-designer` to expand)
 
@@ -575,9 +576,9 @@ Views (ERP, pt-BR):
 5. Search keywords: Search Console (owner account, outside the product). Cheap, external, no code.
 6. Day boundary: UTC days versus Portugal local day. Show the rule in the UI footer. Low.
 
-### 19.8 City of the visitor (separate option): deferred, not in MVP
+### 19.8 City of the visitor (separate option): deferred, not in MVP (superseded by section 21, implemented)
 
-Decision D7: no city now. Phase B or later, only after a jurist decision (provisional) and a volume threshold. Reasons:
+Decision D7 (superseded by section 21, owner decision 2026-12-06): no city now. Phase B or later, only after a jurist decision (provisional) and a volume threshold. Reasons:
 - Availability: Cloudflare can give city on the Worker request geo object, or as a header only if a managed transform is enabled (dashboard, not visible to agents: [confirmar]). Not used in the repo today [E].
 - Accuracy is low on mobile and VPN; city is finer than country, so the estimate is weaker and more often wrong.
 - Re-identification: city plus day plus a small store can point to a person. Legal risk is higher than country.
@@ -682,7 +683,7 @@ Order: WP1 first, but a small contract commit (`render-constants.ts` buckets and
 
 ## 21. Design: visitor city with country drill-down (architect, 2026-12-06)
 
-Status: owner decided "store country and city; report by country with drill-down into its cities". PO defaults accepted. This supersedes D7 and 19.8 ("not in MVP") for storage; the flag stays OFF by default. Builds on applied-or-pending `20270205000100/0200` (never edited). Nothing here is implemented. Highest SQL test today is `L91`; highest migration `20270205000200`.
+Status: owner decided "store country and city; report by country with drill-down into its cities". PO defaults accepted. This supersedes D7 and 19.8 ("not in MVP") for storage. Implemented and applied in production (`20270205000300` to `500`); `analytics_city_enabled` is TRUE in production (verified 2026-12-10) although 21.9 is unanswered. Builds on `20270205000100/0200` (never edited). Text below is the original design; 21.12 wins where they differ.
 
 ### 21.1 Source of the city [E] / [confirmar]
 
@@ -855,8 +856,29 @@ Real flaws found: none that block. Costs accepted: (1) hot-row serialisation per
 
 - Source: only `request.cf.city`; the `cf-ipcity` header and `RENDER_CITY_HEADER` are gone (a client can send the header when the Managed Transform is off). No city gives `~unknown`. 21.1 (c) and (d) no longer apply.
 - Constraints on `cities`: values are positive integers, only `~unknown` and `~other` start with `~`, at most 25 non-sentinel keys (jsonpath CHECKs). The 21.2 remark that a CHECK cannot enforce this is obsolete.
-- Key rule in `shop_city_count`: allowlist (letters, marks, space, apostrophe, period, hyphen; first character a letter or mark), equal to `classifyCity`; the mark ranges are listed in the SQL because `[[:alpha:]]` does not match marks under `en_US.UTF-8`. Length counts code points in SQL, TS and zod. [confirmar] the production collation gives the same `[[:alpha:]]` result (SQL test L92 on the production image).
+- Key rule in `shop_city_count`: allowlist (letters, marks, space, apostrophe, period, hyphen; first character a letter or mark), equal to `classifyCity`; the mark ranges are listed in the SQL because `[[:alpha:]]` does not match marks under `en_US.UTF-8`. Length counts code points in SQL, TS and zod. Resolved 2026-12-10 (read-only): production `datcollate` and `datctype` are `en_US.UTF-8`, and the exact city-key regex of `20270205000500` gave identical results locally and in production on 25 samples (accents, non-Latin scripts, combining marks, rejects).
 - Report masking in SQL: window of at least 7 days (`analytics_invalid` below). Counts are per `(city, column)`, `column` is `person` or `bots`. A cell below 5 is never returned: small cells and `~other` fold into the `~other` row of their column; a remainder of 1 to 4 is topped up with the smallest visible city of the column; a remainder that still cannot reach 5 is dropped. A withheld cell next to a visible cell of the other column has `total: null` (shown "—"); a city with no visible cell is not named. Overlapping windows (7, 30, 90, 365 days) can still be differenced; tell the jurist (21.9).
 - The extra `shop_city_count` call per render stays: no settings read exists in the render path, and the flag is read inside the SQL function. A read in the path would cost the same round trip.
 - The redundant `day` index is dropped (the primary key starts with `day`).
 - Concurrency: `supabase/tests/pgbench/city-concurrency.sh` (local stack only) runs 100 parallel calls on one key and 30 parallel new cities and checks the totals and the cap.
+
+## 22. Account gate counters, status and pending (2026-12-10)
+
+### 22.1 Account gate counters (implemented locally, not applied in production)
+
+Context: checkout needs an account (`shop-account-required-checkout.md`), so "checkout started" now counts signed-in shoppers only. Two aggregate counters make the drop at the gate visible.
+
+- Migration `20270212000400_account_gate_counters.sql`: `shop_analytics_daily.event` and `shop_analytics_count` accept `account_gate_seen` and `account_gate_done`. Same table, same market country, product null, language `und`, no identifier. `shop_analytics_report` already returns every event by country, and purge is by day, so neither changed. SQL test `L100`.
+- Same rules as add-to-bag: server write in `runInBackground` (300 ms budget, failure swallowed), no consent, not on `startCheckout` or the webhooks.
+- Recording points (simplest correct, and why):
+  - Seen: when the sign-in page shows the checkout gate banner (`CheckoutGateBanner`), once per tab session, through `noteCheckoutGate`. Not in `guardCheckout`: a route guard also runs on link preload and on SSR retries, which would inflate the count. Needs a cart (market comes from the server cart read by cookie); an empty bag is not counted.
+  - Done: the claim on checkout mount (`claimCart`) when the tab session flag set by the banner is present. The flag lives in `sessionStorage` (never sent to the server, no cookie), is consumed once, and the server counts only after a successful claim with a cart. So done is never above seen from one tab.
+- Limits: sign-in finished in another tab or device (mail app, new tab) is not counted as done, so the drop is an upper bound; a shopper who returns later in the same tab session without completing counts seen once until done; the request is client-triggered, so it is rate limited (30 per minute per IP hash) and the counters are aggregate best effort, not audit data.
+- ERP: `ShopFunnelPanel` shows "Conta obrigatória no checkout" per country: enviados ao login, login concluído, saíram no login and queda. Cells below 5 show "< 5" and the drop is shown only when both cells are visible.
+
+### 22.2 Pending
+
+- Consent banner and browser events: being planned in `storefront-consent-banner.md`.
+- Risk: `analytics_render_enabled` and `analytics_city_enabled` are TRUE in production while jurist Q3 and the city questions in 21.9 are unanswered. If the jurist says no, switch both off (kill switches; funnel from checkouts stays) and review what is stored.
+- Remaining release gates: Q3 and 21.9 (jurist), Q14 served-HTML check, Ops cache check, preview check of `waitUntil`, preview check of `request.cf.city` presence.
+- Apply `20270212000400` in production only after the account-required checkout is released.

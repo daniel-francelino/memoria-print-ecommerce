@@ -1,5 +1,6 @@
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
+import { CartProductLink } from "@/components/site/shop/cart-product-link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PriceDisplay } from "@/components/site/shop/price-display";
@@ -89,12 +90,16 @@ export function CartLine({
     >
       <div className="flex min-h-0 gap-4 overflow-hidden border-b border-borda py-5">
         <div className="w-20 shrink-0 sm:w-24">
-          <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
+          <CartProductLink productId={item.productId} decorative>
+            <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
+          </CartProductLink>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="font-display text-lg text-tinta">{item.productName}</p>
+              <p className="font-display text-lg text-tinta">
+                <CartProductLink productId={item.productId}>{item.productName}</CartProductLink>
+              </p>
               <p className="text-sm text-tinta-suave">
                 {item.options.length > 0
                   ? item.options.map((entry) => entry.option).join(" · ")

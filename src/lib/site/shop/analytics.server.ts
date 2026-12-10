@@ -41,6 +41,28 @@ export const countAccountGate = async (
   }
 };
 
+export const GATE_DONE_LIMIT = 1;
+export const GATE_DONE_WINDOW = "1 day";
+
+export type GateDoneDeps = {
+  allow: (key: string, limit: number, window: string) => Promise<boolean>;
+  rpc?: AnalyticsRpc;
+};
+
+export const countAccountGateDone = async (
+  cartHash: string | null,
+  marketId: string,
+  deps: GateDoneDeps,
+): Promise<void> => {
+  try {
+    if (!cartHash) return;
+    if (!(await deps.allow(`gate:done:${cartHash}`, GATE_DONE_LIMIT, GATE_DONE_WINDOW))) return;
+    await countAccountGate(AnalyticsEvent.AccountGateDone, marketId, deps.rpc);
+  } catch {
+    return undefined;
+  }
+};
+
 export const countAddToBag = async (
   marketId: string,
   variantId: string,

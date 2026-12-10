@@ -21,6 +21,7 @@ import { marketLanguage } from "@/lib/site/shop/market-language";
 import { MARKET_COOKIE } from "@/lib/site/shop/market-store";
 import { selectOpenMarket } from "@/lib/site/shop/open-market";
 import { getShopSitemapEntries } from "@/lib/site/shop/seo.functions";
+import { loadClientAnalyticsFlag } from "@/lib/site/shop/client-analytics-flag.server";
 import { mergeSitemapEntries } from "@/lib/site/shop/seo";
 
 const visitorLanguage = (): Language | null => {
@@ -105,23 +106,6 @@ export type ShopChrome =
   | { status: "unavailable"; language: Language };
 
 const CHROME_DEFAULT_LANGUAGE: Language = "pt";
-const CLIENT_FLAG_TTL_MS = 30_000;
-const CLIENT_FLAG_FAILURE_TTL_MS = 5_000;
-let clientFlag: { at: number; ttl: number; value: boolean } | null = null;
-
-const loadClientAnalyticsFlag = async (): Promise<boolean> => {
-  if (clientFlag && Date.now() - clientFlag.at < clientFlag.ttl) return clientFlag.value;
-  try {
-    const { data, error } = await getSupabaseAnonClient().rpc("shop_client_analytics_enabled");
-    clientFlag = error
-      ? { at: Date.now(), ttl: CLIENT_FLAG_FAILURE_TTL_MS, value: false }
-      : { at: Date.now(), ttl: CLIENT_FLAG_TTL_MS, value: data === true };
-  } catch {
-    clientFlag = { at: Date.now(), ttl: CLIENT_FLAG_FAILURE_TTL_MS, value: false };
-  }
-  return clientFlag.value;
-};
-
 const marketCookieLanguage = async (): Promise<Language | null> => {
   try {
     const result = await getShopMarkets();

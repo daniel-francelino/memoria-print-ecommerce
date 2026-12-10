@@ -21,15 +21,20 @@ const context = (over: Partial<ClientEventContext> = {}): ClientEventContext => 
   cookieHeader: GRANTED,
   userAgent: HUMAN,
   country: "PT",
+  gpc: null,
   ...over,
 });
 
-const harness = (allow = true) => {
+const harness = (allow = true, enabled = true, admit = true) => {
   const rpc = vi.fn(async () => undefined);
+  const allowFn = vi.fn(async () => allow);
+  const enabledFn = vi.fn(async () => enabled);
   const tasks: Array<() => Promise<unknown>> = [];
   const deps: ClientEventDeps = {
+    enabled: enabledFn,
+    admit: () => admit,
     rpc,
-    allow: async () => allow,
+    allow: allowFn,
     defer: (task) => {
       tasks.push(task);
     },
@@ -37,7 +42,7 @@ const harness = (allow = true) => {
   const flush = async () => {
     for (const task of tasks) await task();
   };
-  return { rpc, deps, flush, tasks };
+  return { rpc, deps, flush, tasks, allowFn, enabledFn };
 };
 
 const view = clientEventSchema.parse({ event: "product_view", id: ID, language: "pt" });
@@ -154,6 +159,37 @@ describe("handleClientEvent", () => {
       await h.flush();
       expect(h.rpc).not.toHaveBeenCalled();
     }
+  });
+
+  it("does nothing, not even the rate limit, when the kill switch is off", async () => {
+    const h = harness(true, false);
+    handleClientEvent(view, context(), h.deps);
+    await h.flush();
+    expect(h.enabledFn).toHaveBeenCalledTimes(1);
+    expect(h.allowFn).not.toHaveBeenCalled();
+    expect(h.rpc).not.toHaveBeenCalled();
+  });
+
+  it("drops the event before any async work when the local bucket is empty", async () => {
+    const h = harness(true, true, false);
+    expect(handleClientEvent(view, context(), h.deps)).toBe(false);
+    await h.flush();
+    expect(h.tasks).toHaveLength(0);
+    expect(h.enabledFn).not.toHaveBeenCalled();
+    expect(h.allowFn).not.toHaveBeenCalled();
+    expect(h.rpc).not.toHaveBeenCalled();
+  });
+
+  it("treats Sec-GPC: 1 as denied even with a granted cookie", async () => {
+    for (const gpc of ["1", " 1 "]) {
+      const h = harness();
+      expect(handleClientEvent(view, context({ gpc }), h.deps)).toBe(false);
+      await h.flush();
+      expect(h.tasks).toHaveLength(0);
+      expect(h.rpc).not.toHaveBeenCalled();
+    }
+    const h = harness();
+    expect(handleClientEvent(view, context({ gpc: "0" }), h.deps)).toBe(true);
   });
 
   it("drops the write when the rate limit denies", async () => {

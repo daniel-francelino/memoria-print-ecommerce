@@ -95,4 +95,27 @@ describe("consent store", () => {
     expect(store.refreshConsent()).toBe(ConsentStatus.Denied);
     expect(seen).toEqual([ConsentStatus.Denied]);
   });
+
+  it("treats Global Privacy Control as denied despite a granted cookie", async () => {
+    vi.stubGlobal("navigator", { globalPrivacyControl: true });
+    jar.value = `${CONSENT_COOKIE_NAME}=v1.granted`;
+    const store = await load();
+    expect(store.getConsent()).toBe(ConsentStatus.Denied);
+    expect(store.isConsentGranted()).toBe(false);
+  });
+
+  it("stores denied when a grant is requested under Global Privacy Control", async () => {
+    vi.stubGlobal("navigator", { globalPrivacyControl: true });
+    const store = await load();
+    expect(store.setConsent(ConsentStatus.Granted)).toBe(ConsentStatus.Denied);
+    expect(store.isConsentGranted()).toBe(false);
+    expect(jar.writes[0]).toContain("v1.denied");
+  });
+
+  it("ignores a non-true globalPrivacyControl value", async () => {
+    vi.stubGlobal("navigator", { globalPrivacyControl: false });
+    const store = await load();
+    expect(store.setConsent(ConsentStatus.Granted)).toBe(ConsentStatus.Granted);
+    expect(store.isConsentGranted()).toBe(true);
+  });
 });

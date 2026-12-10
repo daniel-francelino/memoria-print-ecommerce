@@ -1,5 +1,6 @@
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
+import { CartProductLink } from "@/components/site/shop/cart-product-link";
 import { useViewEvent } from "@/components/site/consent/use-client-event";
 import { ClientEvent } from "@/lib/shared/consent/consent-constants";
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
@@ -91,11 +92,24 @@ function DrawerLine({
     >
       <div className="flex min-h-0 gap-3 overflow-hidden border-b border-borda py-4">
         <div className="w-16 shrink-0">
-          <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
+          <CartProductLink
+            productId={item.productId}
+            decorative
+            onNavigate={() => setBagDrawerOpen(false)}
+          >
+            <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
+          </CartProductLink>
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-start justify-between gap-3">
-            <p className="min-w-0 font-display text-base text-tinta">{item.productName}</p>
+            <p className="min-w-0 font-display text-base text-tinta">
+              <CartProductLink
+                productId={item.productId}
+                onNavigate={() => setBagDrawerOpen(false)}
+              >
+                {item.productName}
+              </CartProductLink>
+            </p>
             {item.lineCents === null ? null : (
               <span key={item.lineCents} className={shopPopInClass}>
                 <PriceDisplay cents={item.lineCents} currency={currency} as="span" />

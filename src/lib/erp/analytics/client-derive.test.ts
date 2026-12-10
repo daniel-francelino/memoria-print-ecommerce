@@ -6,6 +6,7 @@ import {
   clientEventsViewOf,
   type ClientNames,
 } from "./client-derive";
+import { REMOVED_ITEM } from "./analytics-texts";
 import { clientEventsReportSchema, type ClientEventsReport } from "./client-types";
 
 const P1 = "11111111-1111-4111-8111-111111111111";
@@ -104,6 +105,19 @@ describe("clientEventsViewOf", () => {
     );
     expect(view.products[0]?.name).toBe(REMOVED);
     expect(view.collections[0]?.name).toBe(REMOVED);
+  });
+
+  it("shows Item removido when the items report has no names at all", () => {
+    expect(REMOVED_ITEM).toBe("Item removido");
+    const view = clientEventsViewOf(
+      report([
+        row({ event: ClientEvent.ProductView, product_id: P1, total: 8 }),
+        row({ event: ClientEvent.CollectionView, collection_id: C1, total: 8 }),
+      ]),
+      { products: new Map(), collections: new Map(), removed: REMOVED_ITEM },
+    );
+    expect(view.products[0]?.name).toBe(REMOVED_ITEM);
+    expect(view.collections[0]?.name).toBe(REMOVED_ITEM);
   });
 
   it("orders products by views then clicks and days ascending", () => {

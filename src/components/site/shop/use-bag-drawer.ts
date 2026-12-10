@@ -22,9 +22,10 @@ const apply = (next: boolean, byAutomation: boolean) => {
 };
 
 export const setBagDrawerOpen = (next: boolean) => {
-  if (open === next) return;
   apply(next, false);
 };
+
+export const readBagDrawerState = () => ({ open, automatic });
 
 export const openBagDrawerAutomatically = () => {
   if (open) return;
