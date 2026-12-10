@@ -24,7 +24,7 @@ import {
 import { checkoutStartSchema, type CheckoutStart } from "@/lib/site/shop/checkout-types";
 import type { CheckoutOutcome } from "@/lib/site/shop/checkout";
 import type { CurrentTerms } from "@/lib/site/shop/terms.functions";
-import { TERMS_PATH } from "@/lib/shared/legal-paths";
+import { LegalPage, localizedLegalPath } from "@/lib/shared/legal-paths";
 import { thanksPath } from "@/lib/shared/content/store-paths";
 
 const TERMS_ERROR_ID = "checkout-terms-error";
@@ -368,7 +368,7 @@ export function CheckoutForm({
             {texts.termsText}
             {terms ? ` (${texts.termsVersion} ${terms.versionLabel})` : ""}{" "}
             <a
-              href={TERMS_PATH}
+              href={localizedLegalPath(language, LegalPage.Terms)}
               target="_blank"
               rel="noopener noreferrer"
               className={shopInlineLinkClass}
