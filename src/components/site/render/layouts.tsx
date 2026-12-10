@@ -57,13 +57,13 @@ function Logo() {
     ? resolve({ kind: "page", pageId: site.links.homePageId })
     : null;
   return (
-    <a href={home?.href ?? "/"} className={cn("flex items-center", siteFocusRingClass)}>
+    <a href={home?.href ?? "/"} className={cn("flex shrink-0 items-center", siteFocusRingClass)}>
       <img
         src={logoMemoria}
         alt="Memoria Print"
         width={LOGO_WIDTH}
         height={LOGO_HEIGHT}
-        className="h-12 w-auto sm:h-14"
+        className="h-12 w-auto min-w-20 shrink-0 object-contain sm:h-14"
       />
     </a>
   );

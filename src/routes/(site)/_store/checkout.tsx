@@ -2,7 +2,7 @@ import { useCollectionIndexPath } from "@/components/site/shop/use-collection-in
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckoutForm } from "@/components/site/shop/checkout-form";
-import { OrderSummary } from "@/components/site/shop/order-summary";
+import { CheckoutSummaryToggle } from "@/components/site/shop/checkout-summary-toggle";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { shopLinkClass, shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { useCart } from "@/components/site/shop/use-cart";
@@ -102,7 +102,7 @@ function CheckoutPage() {
             onSubmit={(input) => startCheckout({ data: input })}
           />
           <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>
-            <OrderSummary showLines items={filled.items} currency={filled.currency} />
+            <CheckoutSummaryToggle items={filled.items} currency={filled.currency} />
           </div>
         </div>
       ) : null}

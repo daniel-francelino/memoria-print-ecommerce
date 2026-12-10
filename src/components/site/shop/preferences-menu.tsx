@@ -35,18 +35,18 @@ export function PreferencesMenu({
       <PopoverTrigger
         className={cn(
           siteFocusRingClass,
-          "flex min-h-11 items-center gap-2 rounded-full border border-borda px-3 py-1.5 text-sm font-medium text-tinta-suave transition-colors hover:border-terracota hover:text-terracota",
+          "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-borda px-2.5 py-1.5 text-sm font-medium text-tinta-suave transition-colors hover:border-terracota hover:text-terracota sm:gap-2 sm:px-3",
         )}
         aria-label={`${texts.trigger}: ${triggerText}`}
       >
         <CountryFlag code={SHOP_LANGUAGE_FLAGS[language]} />
         {language.toUpperCase()}
         {currency ? (
-          <>
+          <span className="hidden items-center gap-2 sm:flex">
             <span aria-hidden>·</span>
             {triggerCurrencyFlag ? <CountryFlag code={triggerCurrencyFlag} /> : null}
             {currency.code}
-          </>
+          </span>
         ) : null}
         <ChevronDown aria-hidden className="size-3.5" />
       </PopoverTrigger>

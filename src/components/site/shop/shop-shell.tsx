@@ -31,13 +31,17 @@ function UnavailableFrame({ children }: { children: ReactNode }) {
     <div className={frame}>
       <header className="border-b border-borda/70">
         <div className="mx-auto flex max-w-6xl items-center px-6 py-3 sm:py-4">
-          <a href={HOME_PATH} aria-label={texts.state.home} className="flex min-h-11 items-center">
+          <a
+            href={HOME_PATH}
+            aria-label={texts.state.home}
+            className="flex min-h-11 shrink-0 items-center"
+          >
             <img
               src={logoMemoria}
               alt="Memoria Print"
               width={LOGO_WIDTH}
               height={LOGO_HEIGHT}
-              className="h-12 w-auto sm:h-14"
+              className="h-12 w-auto min-w-20 shrink-0 object-contain sm:h-14"
             />
           </a>
         </div>

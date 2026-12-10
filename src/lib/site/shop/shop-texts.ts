@@ -368,6 +368,11 @@ export interface ShopTexts {
     sending: string;
     invalidField: string;
     emailInvalid: string;
+    required: string;
+    emailRequired: string;
+    postalCodeRequired: string;
+    postalCodeInvalid: string;
+    phoneInvalid: string;
     termsRequired: string;
     termsUnavailable: string;
     genericError: string;
@@ -554,12 +559,7 @@ export interface ShopTexts {
     contactTitle: string;
     deliveryTitle: string;
     termsTitle: string;
-    beforePayTitle: string;
-    pay: string;
-    card: string;
-    confirmation: string;
-    withdrawal: string;
-    secure: string;
+    trust: string;
   };
   pdp: {
     addToBag: string;
@@ -1101,13 +1101,19 @@ const pt: ShopTexts = {
   checkout: {
     title: "Pagamento | Memoria Print",
     heading: "Para onde levamos os seus prints?",
-    lead: "Confirme os seus dados. O pagamento é feito num ambiente seguro, no passo seguinte.",
+    lead: "Indique os dados de contacto e de entrega.",
     empty: "A sua sacola está vazia.",
     backToBag: "Voltar à sacola",
     submit: "Ir para o pagamento",
     sending: "A abrir o pagamento…",
     invalidField: "Confirme este campo.",
     emailInvalid: "Confirme o e-mail: tem de ter o formato nome@exemplo.com.",
+    required: "Preencha este campo.",
+    emailRequired: "Indique o seu e-mail.",
+    postalCodeRequired: "Indique o código postal.",
+    postalCodeInvalid: "O código postal não parece válido. Confirme-o.",
+    phoneInvalid:
+      "O telefone não parece válido. Use apenas números, com indicativo se for estrangeiro.",
     termsRequired: "Para continuar, aceite os termos de compra.",
     termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
     genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
@@ -1337,13 +1343,7 @@ const pt: ShopTexts = {
     contactTitle: "Os seus dados",
     deliveryTitle: "Entrega",
     termsTitle: "Termos de compra",
-    beforePayTitle: "Antes de pagar",
-    pay: "Vai pagar o total calculado por nós, com os portes, que lhe mostramos na página de pagamento da Stripe antes de confirmar.",
-    card: "Os dados do cartão são tratados pela Stripe. Não passam pelos nossos servidores.",
-    confirmation:
-      "O pagamento só fica confirmado quando o recebemos da Stripe, e não pela página a que regressa.",
-    withdrawal: "Consulte os termos de compra para as condições de devolução e de livre resolução.",
-    secure: "A seguir, será levado para o ambiente seguro da Stripe.",
+    trust: "Pagamento seguro pela Stripe. Os dados do cartão não passam pelos nossos servidores.",
   },
   pdp: {
     addToBag: "Adicionar à sacola",
@@ -1975,13 +1975,19 @@ const en: ShopTexts = {
   checkout: {
     title: "Payment | Memoria Print",
     heading: "Where should we send your prints?",
-    lead: "Confirm your details. Payment happens in a secure environment, in the next step.",
+    lead: "Enter your contact and delivery details.",
     empty: "Your bag is empty.",
     backToBag: "Back to bag",
     submit: "Go to payment",
     sending: "Opening payment…",
     invalidField: "Please check this field.",
     emailInvalid: "Please check the email: it must look like name@example.com.",
+    required: "Please fill in this field.",
+    emailRequired: "Enter your email.",
+    postalCodeRequired: "Enter the postal code.",
+    postalCodeInvalid: "The postal code does not look valid. Please check it.",
+    phoneInvalid:
+      "The phone number does not look valid. Use digits only, with the country code if abroad.",
     termsRequired: "To continue, accept the terms of purchase.",
     termsUnavailable: "The terms of purchase are not available right now. Please try later.",
     genericError: "We could not open the payment. Please try again; your bag was kept.",
@@ -2206,13 +2212,7 @@ const en: ShopTexts = {
     contactTitle: "Your details",
     deliveryTitle: "Delivery",
     termsTitle: "Terms of purchase",
-    beforePayTitle: "Before you pay",
-    pay: "You will pay the total calculated by us, with shipping, shown on the Stripe payment page before you confirm.",
-    card: "Card details are handled by Stripe. They never pass through our servers.",
-    confirmation:
-      "The payment is only confirmed when we receive it from Stripe, not by the page you return to.",
-    withdrawal: "See the terms of purchase for the return and withdrawal conditions.",
-    secure: "Next, you will be taken to Stripe's secure environment.",
+    trust: "Secure payment by Stripe. Card details never pass through our servers.",
   },
   pdp: {
     addToBag: "Add to bag",
@@ -2841,13 +2841,18 @@ const es: ShopTexts = {
   checkout: {
     title: "Pago | Memoria Print",
     heading: "¿Adónde llevamos tus prints?",
-    lead: "Confirma tus datos. El pago se hace en un entorno seguro, en el paso siguiente.",
+    lead: "Indica tus datos de contacto y de entrega.",
     empty: "Tu cesta está vacía.",
     backToBag: "Volver a la cesta",
     submit: "Ir al pago",
     sending: "Abriendo el pago…",
     invalidField: "Revisa este campo.",
     emailInvalid: "Revisa el email: debe tener el formato nombre@ejemplo.com.",
+    required: "Rellena este campo.",
+    emailRequired: "Indica tu email.",
+    postalCodeRequired: "Indica el código postal.",
+    postalCodeInvalid: "El código postal no parece válido. Revísalo.",
+    phoneInvalid: "El teléfono no parece válido. Usa solo números, con prefijo si es extranjero.",
     termsRequired: "Para continuar, acepta los términos de compra.",
     termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
     genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
@@ -3072,14 +3077,7 @@ const es: ShopTexts = {
     contactTitle: "Tus datos",
     deliveryTitle: "Entrega",
     termsTitle: "Términos de compra",
-    beforePayTitle: "Antes de pagar",
-    pay: "Pagarás el total calculado por nosotros, con el envío, que te mostramos en la página de pago de Stripe antes de confirmar.",
-    card: "Los datos de la tarjeta los gestiona Stripe. No pasan por nuestros servidores.",
-    confirmation:
-      "El pago solo queda confirmado cuando lo recibimos de Stripe, y no por la página a la que vuelves.",
-    withdrawal:
-      "Consulta los términos de compra para las condiciones de devolución y desistimiento.",
-    secure: "A continuación, irás al entorno seguro de Stripe.",
+    trust: "Pago seguro con Stripe. Los datos de la tarjeta no pasan por nuestros servidores.",
   },
   pdp: {
     addToBag: "Añadir a la cesta",
