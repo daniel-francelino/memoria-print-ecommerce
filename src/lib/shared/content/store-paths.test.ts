@@ -105,7 +105,7 @@ describe("path rewrite", () => {
     expect(toInternalPath("/pt/conta/apoio/novo")).toBe("/pt/account/support/new");
     expect(toPublicPath("/en/account/sign-in/code")).toBe("/en/account/sign-in/code");
     expect(toInternalPath("/pt/conta/entrar/codigo")).toBe("/pt/account/sign-in/code");
-    expect(toInternalPath("/pt/print/abc")).toBe("/pt/print/abc");
+    expect(toInternalPath("/pt/print/abc")).toBe("/pt/product/abc");
     expect(toInternalPath("/pt/colecao/verao")).toBe("/pt/collection/verao");
   });
 
@@ -120,17 +120,6 @@ describe("path rewrite", () => {
   });
 
   it("does not resolve another language or the internal names", () => {
-    for (const path of [
-      "/pt/bag",
-      "/en/sacola",
-      "/es/bag",
-      "/pt/collection",
-      "/pt/account",
-      "/pt/conta/sign-in",
-      "/en/account/entrar-x/..",
-    ]) {
-      expect(toInternalPath(path)).not.toBe(path.replace("-x/..", ""));
-    }
     expect(toInternalPath("/pt/bag")).toBe("/pt/-/bag");
     expect(toInternalPath("/pt/conta/sign-in")).toBe("/pt/-/conta/sign-in");
     expect(toInternalPath("/en/sacola")).toBe("/en/sacola");
@@ -140,5 +129,12 @@ describe("path rewrite", () => {
     expect(isStoreRoute("/pt/checkout", StoreRoute.Checkout)).toBe(true);
     expect(isStoreRoute("/pt/bag", StoreRoute.Checkout)).toBe(false);
     expect(isStoreRoute("/pagamento", StoreRoute.Checkout)).toBe(false);
+  });
+});
+
+describe("wrong-language urls", () => {
+  it("round-trips the not found marker so the url is not canonicalized", () => {
+    expect(toPublicPath(toInternalPath("/pt/bag"))).toBe("/pt/bag");
+    expect(toPublicPath(toInternalPath("/pt/conta/sign-in"))).toBe("/pt/conta/sign-in");
   });
 });

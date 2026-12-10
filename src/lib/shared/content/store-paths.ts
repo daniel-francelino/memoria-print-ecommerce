@@ -193,6 +193,9 @@ const translate = (pathname: string, direction: Direction): string => {
   const language = parts[FIRST_PART];
   const segment = parts[ROUTE_PART];
   if (!isLanguage(language) || segment === undefined) return pathname;
+  if (direction === "public" && segment === NOT_FOUND_SEGMENT) {
+    return [...parts.slice(0, ROUTE_PART), ...parts.slice(ROUTE_PART + 1)].join(PATH_SEPARATOR);
+  }
   const table = STORE_SEGMENTS[language];
   const route =
     direction === "internal"

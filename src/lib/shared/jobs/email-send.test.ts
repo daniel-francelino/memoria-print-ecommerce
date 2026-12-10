@@ -669,7 +669,7 @@ describe("email.send handler, order cancelled", () => {
     expect(sender.sent).toHaveLength(1);
     const mail = sender.sent[0];
     expect(mail?.subject).toBe("A sua encomenda OS-2027-0009 foi cancelada");
-    expect(mail?.text).toContain("https://shop.example/account/orders/OS-2027-0009");
+    expect(mail?.text).toContain("https://shop.example/pt/conta/pedidos/OS-2027-0009");
     expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/SECRET|1999|19[,.]99|\u20AC/);
     expect(mail?.tags).toEqual({ template: EmailTemplate.OrderCancelled });
     expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {

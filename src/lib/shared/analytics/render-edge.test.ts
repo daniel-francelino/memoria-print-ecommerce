@@ -190,15 +190,15 @@ describe("PR-12 ids and slugs", () => {
     expect(render({ url: `${SITE}/?utm_source=google&utm_source=<x>` }).utmSource).toBe("google");
   });
   it("nulls an 81-char slug and keeps 80", () => {
-    expect(kind(`/pt/collection/${"a".repeat(81)}`).collectionSlug).toBeNull();
-    expect(kind(`/pt/collection/${"a".repeat(80)}`).collectionSlug).toBe("a".repeat(80));
+    expect(kind(`/pt/colecao/${"a".repeat(81)}`).collectionSlug).toBeNull();
+    expect(kind(`/pt/colecao/${"a".repeat(80)}`).collectionSlug).toBe("a".repeat(80));
   });
   it("lower-cases an upper-case uuid", () => {
     expect(kind(`/pt/print/${PRODUCT.toUpperCase()}`).productId).toBe(PRODUCT);
   });
   it("nulls ids on traversal and empty product paths", () => {
     for (const path of [
-      "/pt/collection/%2e%2e",
+      "/pt/colecao/%2e%2e",
       "/pt/print/",
       "/pt/print/%2e%2e",
       "/pt/print/..%2f",

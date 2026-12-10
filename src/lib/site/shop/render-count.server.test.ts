@@ -378,7 +378,7 @@ describe("static privacy and zone checks", () => {
     const guarded = [
       "src/routes/api/webhooks/stripe.ts",
       "src/routes/api/webhooks/gelato.ts",
-      "src/routes/(site)/_store/checkout.tsx",
+      "src/routes/(site)/_store/$lang/checkout.tsx",
       "src/routes/__root.tsx",
     ];
     for (const file of guarded) {

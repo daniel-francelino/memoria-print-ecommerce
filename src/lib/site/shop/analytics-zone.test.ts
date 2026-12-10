@@ -39,7 +39,7 @@ describe("ZN-02 no analytics in checkout, webhooks, client or root", () => {
     "src/lib/site/shop/checkout.ts",
     "src/routes/api/webhooks/stripe.ts",
     "src/routes/api/webhooks/gelato.ts",
-    "src/routes/(site)/_store/checkout.tsx",
+    "src/routes/(site)/_store/$lang/checkout.tsx",
     "src/routes/__root.tsx",
   ];
   const guardedDirs = [

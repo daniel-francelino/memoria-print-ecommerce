@@ -76,6 +76,8 @@ function HeaderStandard({ content }: { content: BlockContent }) {
   const { site, language, setLanguage, resolve, preferences } = useRender();
   const [open, setOpen] = useState(false);
   const menu = useMenu(content["menuId"]);
+  const cta = resolve(content["ctaLink"] as never);
+  const ctaLabel = text(content["ctaLabel"], language);
   const sticky = content["sticky"] !== false;
 
   return (
@@ -146,7 +148,16 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 />
               ))
             : null}
-          {menu.length > 0 ? (
+          {cta && ctaLabel ? (
+            <MotionLink
+              href={cta.href}
+              {...linkProps(cta)}
+              className={siteButtonClass("sm", cn("hidden sm:inline-block", siteFocusRingClass))}
+            >
+              {ctaLabel}
+            </MotionLink>
+          ) : null}
+          {menu.length > 0 || (cta && ctaLabel) ? (
             <button
               type="button"
               aria-expanded={open}
@@ -203,6 +214,20 @@ function HeaderStandard({ content }: { content: BlockContent }) {
                 ) : null}
               </li>
             ))}
+            {cta && ctaLabel ? (
+              <li className="pt-2">
+                <a
+                  href={cta.href}
+                  {...linkProps(cta)}
+                  className={siteButtonClass(
+                    "md",
+                    cn("block px-5 text-center", siteFocusRingClass),
+                  )}
+                >
+                  {ctaLabel}
+                </a>
+              </li>
+            ) : null}
           </ul>
         </nav>
       ) : null}
