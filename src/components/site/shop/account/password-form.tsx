@@ -3,6 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { ArrowRight, KeyRound } from "lucide-react";
 import { cn } from "@/lib/shared/utils";
+import { FieldGroup } from "@/components/shared/admin/field-group";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
+import { useBusyFocusReturn } from "@/components/site/shop/use-busy-focus-return";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { PasswordField } from "@/components/site/shop/account/password-field";
 import {
@@ -54,6 +57,7 @@ export function PasswordForm({
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  useBusyFocusReturn(busy);
 
   const issueText: Record<PasswordFieldIssue, string> = {
     [PasswordFieldIssue.Short]: texts.policy.short,
@@ -108,52 +112,59 @@ export function PasswordForm({
   };
 
   return (
-    <form method="post" onSubmit={submit} className="flex flex-col gap-4">
-      <PasswordField
-        name={NEW_PASSWORD_NAME}
-        label={texts.newPassword}
-        autoComplete="new-password"
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        invalid={issue !== null && !confirmIssue}
-        errorId={errorId}
-        aria-describedby={hintId}
-      />
-      <p id={hintId} className="-mt-2 text-sm text-tinta-suave">
-        {texts.policy.hint}
-      </p>
-      <PasswordField
-        name={CONFIRM_PASSWORD_NAME}
-        label={texts.confirmPassword}
-        autoComplete="new-password"
-        required
-        value={confirm}
-        onChange={(event) => setConfirm(event.target.value)}
-        invalid={confirmIssue}
-        errorId={errorId}
-      />
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="submit"
-          disabled={busy}
-          className={siteButtonClass("md", shopButtonContentClass)}
-        >
-          <KeyRound className={shopButtonIconClass} aria-hidden />
-          {busy ? texts.busy : texts.submit}
-        </button>
-        {canSkip ? (
-          <a href={accountRootPath(lang)} className={cn(shopSecondaryButtonClass, "gap-2")}>
-            {texts.skip}
-            <ArrowRight className={shopButtonIconClass} aria-hidden />
-          </a>
-        ) : null}
-      </div>
-      <AccountMessage
-        id={errorId}
-        message={issueMessage ?? (failed ? texts.state.body.generic : null)}
-        kind={AccountMessageKind.Error}
-      />
+    <form method="post" onSubmit={submit} aria-busy={busy} className="flex flex-col gap-4">
+      <FieldGroup
+        legend={texts.newPassword}
+        hideLegend
+        disabled={busy}
+        bodyClassName="flex flex-col gap-4"
+      >
+        <PasswordField
+          name={NEW_PASSWORD_NAME}
+          label={texts.newPassword}
+          autoComplete="new-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          invalid={issue !== null && !confirmIssue}
+          errorId={errorId}
+          aria-describedby={hintId}
+        />
+        <p id={hintId} className="-mt-2 text-sm text-tinta-suave">
+          {texts.policy.hint}
+        </p>
+        <PasswordField
+          name={CONFIRM_PASSWORD_NAME}
+          label={texts.confirmPassword}
+          autoComplete="new-password"
+          required
+          value={confirm}
+          onChange={(event) => setConfirm(event.target.value)}
+          invalid={confirmIssue}
+          errorId={errorId}
+        />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="submit"
+            disabled={busy}
+            className={siteButtonClass("md", shopButtonContentClass)}
+          >
+            {busy ? <BusySpinner /> : <KeyRound className={shopButtonIconClass} aria-hidden />}
+            {busy ? texts.busy : texts.submit}
+          </button>
+          {canSkip ? (
+            <a href={accountRootPath(lang)} className={cn(shopSecondaryButtonClass, "gap-2")}>
+              {texts.skip}
+              <ArrowRight className={shopButtonIconClass} aria-hidden />
+            </a>
+          ) : null}
+        </div>
+        <AccountMessage
+          id={errorId}
+          message={issueMessage ?? (failed ? texts.state.body.generic : null)}
+          kind={AccountMessageKind.Error}
+        />
+      </FieldGroup>
     </form>
   );
 }

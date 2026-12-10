@@ -2,10 +2,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, RotateCw, Send } from "lucide-react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessageKind } from "@/components/site/shop/account-message";
 import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { CodeEntry } from "@/components/site/shop/code-entry";
 import {
@@ -160,28 +162,35 @@ export function EmailChangeForm() {
   return (
     <AccountShell heading={copy.heading} lead={copy.lead} width={AccountShellWidth.Auth}>
       <p className="text-sm text-tinta-suave">{copy.warning}</p>
-      <form method="post" onSubmit={submitAddress} className="flex flex-col gap-4">
-        <CheckoutField
-          name={NEW_EMAIL_FIELD}
-          label={copy.newEmail}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          autoCapitalize="none"
-          spellCheck={false}
-          value={address}
-          onChange={(event) => setAddress(event.target.value)}
-          required
-        />
-        <ReservedMessage message={error} kind={AccountMessageKind.Error} />
-        <button
-          type="submit"
+      <form method="post" onSubmit={submitAddress} aria-busy={busy} className="flex flex-col gap-4">
+        <FieldGroup
+          legend={copy.heading}
+          hideLegend
           disabled={busy}
-          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+          bodyClassName="flex flex-col gap-4"
         >
-          <Send className={shopButtonIconClass} aria-hidden />
-          {busy ? texts.busy : copy.send}
-        </button>
+          <CheckoutField
+            name={NEW_EMAIL_FIELD}
+            label={copy.newEmail}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            required
+          />
+          <ReservedMessage message={error} kind={AccountMessageKind.Error} />
+          <button
+            type="submit"
+            disabled={busy}
+            className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+          >
+            {busy ? <BusySpinner /> : <Send className={shopButtonIconClass} aria-hidden />}
+            {busy ? texts.busy : copy.send}
+          </button>
+        </FieldGroup>
       </form>
       <a href={accountPath(lang, AccountRoute.Settings)} className={cn(shopLinkClass, "gap-2")}>
         <ArrowLeft className={shopButtonIconClass} aria-hidden />

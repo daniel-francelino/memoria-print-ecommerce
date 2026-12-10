@@ -77,7 +77,7 @@ New tab "Visitantes com consentimento" in `/admin/analytics`: views per day by e
 
 ## 9. Texts, accessibility
 
-- `ShopTexts.consent` in pt (pt-PT), en, es: title, short purpose, "Accept", "Reject", footer link, privacy link, status line. Buttons carry identical wording weight; no dark patterns, no "Accept all" vs "Manage".
+- `ShopTexts.consent` in pt (pt-PT), en, es: one short purpose sentence (no visible title; the region is named by `footerLink` via aria-label), "Accept", "Reject", footer link, privacy link, status line. Buttons carry identical wording weight; no dark patterns, no "Accept all" vs "Manage". The short wording replaces the former long description (what is counted, not linked to the user, store works if declined); that detail now lives only in the privacy policy. Legal review of the short wording is pending.
 - Non-modal `region` with a heading (`aria-labelledby`), placed early in DOM order so keyboard users reach it; no autofocus on first load. Opened from the footer link it moves focus to the heading, Esc closes, focus returns to the link. Buttons `min-h-11`, visible focus ring, text contrast per design system, `prefers-reduced-motion` respected, status announced via a polite live region.
 - 360 px: buttons stacked full width, panel scrolls when taller than about 40 % of the viewport, safe-area padding, no overlap of the bag drawer or checkout actions (z-index checked).
 

@@ -513,17 +513,13 @@ export interface ShopTexts {
     notFoundTitle: string;
     notFoundBody: string;
     attachmentsShown: string;
-    attachmentView: (name: string) => string;
     attachmentLoading: string;
     attachmentError: string;
     attachmentOpen: (name: string) => string;
     attachmentAlt: (name: string) => string;
     attachmentNameless: string;
-    replyHeading: string;
     replyLabel: string;
-    replySubmit: string;
     replySending: string;
-    replyDone: string;
     closedReopen: string;
     closedExpired: string;
     replyUnavailable: string;
@@ -537,6 +533,20 @@ export interface ShopTexts {
     expired: string;
     messageLimit: string;
     attachmentLimit: string;
+    emptyChat: string;
+    today: string;
+    yesterday: string;
+    notSent: string;
+    discard: string;
+    newMessages: string;
+    sendTooltipEnter: string;
+    retry: string;
+    closedBanner: string;
+    sendLabel: string;
+    sendTooltip: string;
+    attachLabel: string;
+    backShort: string;
+    typeMessage: string;
   };
   dataRequest: {
     heading: string;
@@ -1329,17 +1339,13 @@ const pt: ShopTexts = {
     notFoundTitle: "Pedido não encontrado",
     notFoundBody: "Este pedido de apoio não existe ou não pertence a esta conta.",
     attachmentsShown: "Imagens anexadas",
-    attachmentView: (name) => `Ver a imagem ${name}`,
     attachmentLoading: "A carregar a imagem...",
     attachmentError: "Não foi possível abrir a imagem. Tente novamente.",
     attachmentOpen: (name) => `Abrir a imagem ${name} num novo separador`,
     attachmentAlt: (name) => `Imagem anexada: ${name}`,
     attachmentNameless: "imagem",
-    replyHeading: "Responder",
     replyLabel: "A sua resposta",
-    replySubmit: "Enviar resposta",
     replySending: "A enviar…",
-    replyDone: "Resposta enviada.",
     closedReopen:
       "Este pedido está fechado. Se responder nos próximos 30 dias, volta a ser aberto.",
     closedExpired:
@@ -1356,6 +1362,20 @@ const pt: ShopTexts = {
     expired: "Este pedido já não pode ser reaberto. Abra um novo pedido.",
     messageLimit: "Este pedido atingiu o limite de mensagens. Abra um novo pedido.",
     attachmentLimit: "Este pedido atingiu o limite de imagens.",
+    emptyChat: "Ainda não há mensagens.",
+    today: "Hoje",
+    yesterday: "Ontem",
+    notSent: "Não enviada",
+    discard: "Descartar",
+    newMessages: "Novas mensagens",
+    sendTooltipEnter: "Enviar (Enter)",
+    retry: "Tentar novamente",
+    closedBanner: "Pedido fechado",
+    sendLabel: "Enviar",
+    sendTooltip: "Enviar (Ctrl+Enter)",
+    attachLabel: "Anexar imagens",
+    backShort: "Pedidos",
+    typeMessage: "Escreva a sua mensagem",
   },
   dataRequest: {
     heading: "Os seus dados",
@@ -2244,17 +2264,13 @@ const en: ShopTexts = {
     notFoundTitle: "Request not found",
     notFoundBody: "This support request does not exist or does not belong to this account.",
     attachmentsShown: "Attached images",
-    attachmentView: (name) => `View image ${name}`,
     attachmentLoading: "Loading the image...",
     attachmentError: "We could not open the image. Please try again.",
     attachmentOpen: (name) => `Open image ${name} in a new tab`,
     attachmentAlt: (name) => `Attached image: ${name}`,
     attachmentNameless: "image",
-    replyHeading: "Reply",
     replyLabel: "Your reply",
-    replySubmit: "Send reply",
     replySending: "Sending…",
-    replyDone: "Reply sent.",
     closedReopen: "This request is closed. If you reply within 30 days, it will be reopened.",
     closedExpired:
       "This request has been closed too long to be reopened. Please open a new request.",
@@ -2270,6 +2286,20 @@ const en: ShopTexts = {
     expired: "This request can no longer be reopened. Please open a new request.",
     messageLimit: "This request reached its message limit. Please open a new request.",
     attachmentLimit: "This request reached its image limit.",
+    emptyChat: "There are no messages yet.",
+    today: "Today",
+    yesterday: "Yesterday",
+    notSent: "Not sent",
+    discard: "Discard",
+    newMessages: "New messages",
+    sendTooltipEnter: "Send (Enter)",
+    retry: "Try again",
+    closedBanner: "Request closed",
+    sendLabel: "Send",
+    sendTooltip: "Send (Ctrl+Enter)",
+    attachLabel: "Attach images",
+    backShort: "Requests",
+    typeMessage: "Write your message",
   },
   dataRequest: {
     heading: "Your data",
@@ -3155,17 +3185,13 @@ const es: ShopTexts = {
     notFoundTitle: "Solicitud no encontrada",
     notFoundBody: "Esta solicitud de ayuda no existe o no pertenece a esta cuenta.",
     attachmentsShown: "Imágenes adjuntas",
-    attachmentView: (name) => `Ver la imagen ${name}`,
     attachmentLoading: "Cargando la imagen...",
     attachmentError: "No hemos podido abrir la imagen. Inténtalo de nuevo.",
     attachmentOpen: (name) => `Abrir la imagen ${name} en una pestaña nueva`,
     attachmentAlt: (name) => `Imagen adjunta: ${name}`,
     attachmentNameless: "imagen",
-    replyHeading: "Responder",
     replyLabel: "Tu respuesta",
-    replySubmit: "Enviar respuesta",
     replySending: "Enviando…",
-    replyDone: "Respuesta enviada.",
     closedReopen:
       "Esta solicitud está cerrada. Si respondes en los próximos 30 días, se vuelve a abrir.",
     closedExpired:
@@ -3182,6 +3208,20 @@ const es: ShopTexts = {
     expired: "Esta solicitud ya no puede reabrirse. Abre una nueva solicitud.",
     messageLimit: "Esta solicitud alcanzó el límite de mensajes. Abre una nueva solicitud.",
     attachmentLimit: "Esta solicitud alcanzó el límite de imágenes.",
+    emptyChat: "Todavía no hay mensajes.",
+    today: "Hoy",
+    yesterday: "Ayer",
+    notSent: "No enviado",
+    discard: "Descartar",
+    newMessages: "Nuevos mensajes",
+    sendTooltipEnter: "Enviar (Enter)",
+    retry: "Intentar de nuevo",
+    closedBanner: "Solicitud cerrada",
+    sendLabel: "Enviar",
+    sendTooltip: "Enviar (Ctrl+Enter)",
+    attachLabel: "Adjuntar imágenes",
+    backShort: "Solicitudes",
+    typeMessage: "Escribe tu mensaje",
   },
   dataRequest: {
     heading: "Tus datos",

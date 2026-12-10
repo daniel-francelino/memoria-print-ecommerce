@@ -7,11 +7,14 @@ import {
   SupportThreadMode,
   canCloseSupportTicket,
   groupSupportMessages,
+  groupSupportMessagesByDay,
   isSafeSupportUrl,
   isSupportReplyValid,
   mergeSupportPages,
   parseSupportNumberParam,
   supportAuthorLabel,
+  supportDayKey,
+  supportDayLabel,
   supportFailureMessage,
   supportOrderSubject,
   supportStatusHint,
@@ -129,6 +132,54 @@ describe("groupSupportMessages", () => {
 
   it("returns no group for no messages", () => {
     expect(groupSupportMessages([])).toEqual([]);
+  });
+});
+
+const local = (day: number, hour: number, minute = 0): string =>
+  new Date(2026, 11, day, hour, minute).toISOString();
+
+describe("groupSupportMessagesByDay", () => {
+  it("splits an author run at local midnight and keeps order", () => {
+    const days = groupSupportMessagesByDay([
+      message(3, SupportAuthor.Customer, local(2, 9)),
+      message(1, SupportAuthor.Customer, local(1, 23, 59)),
+      message(2, SupportAuthor.Customer, local(2, 0, 0)),
+      message(4, SupportAuthor.Staff, local(2, 10)),
+    ]);
+    expect(days.map((day) => day.dayKey)).toEqual(["2026-12-01", "2026-12-02"]);
+    expect(days.map((day) => day.groups.map((group) => group.messages.map((m) => m.body)))).toEqual(
+      [[["m1"]], [["m2", "m3"], ["m4"]]],
+    );
+  });
+
+  it("keeps different authors on the same day in separate groups", () => {
+    const days = groupSupportMessagesByDay([
+      message(1, SupportAuthor.Customer, local(1, 8)),
+      message(2, SupportAuthor.Staff, local(1, 9)),
+      message(3, SupportAuthor.Customer, local(1, 10)),
+    ]);
+    expect(days).toHaveLength(1);
+    expect(days[0]?.groups.map((group) => group.author)).toEqual([
+      SupportAuthor.Customer,
+      SupportAuthor.Staff,
+      SupportAuthor.Customer,
+    ]);
+  });
+
+  it("returns no day for no messages", () => {
+    expect(groupSupportMessagesByDay([])).toEqual([]);
+  });
+});
+
+describe("supportDayLabel", () => {
+  const texts = shopTexts.pt.support;
+  const now = new Date(2026, 11, 10, 15);
+  const format = (value: string | Date) => `D:${supportDayKey(value)}`;
+
+  it("labels today, yesterday and older days", () => {
+    expect(supportDayLabel(texts, local(10, 1), now, format)).toBe(texts.today);
+    expect(supportDayLabel(texts, local(9, 23, 59), now, format)).toBe(texts.yesterday);
+    expect(supportDayLabel(texts, local(8, 12), now, format)).toBe("D:2026-12-08");
   });
 });
 

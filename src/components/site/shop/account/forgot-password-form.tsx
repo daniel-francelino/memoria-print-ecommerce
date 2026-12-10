@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Send } from "lucide-react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { shopButtonContentClass, shopButtonIconClass } from "@/components/site/shop/shop-styles";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
@@ -58,28 +60,35 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined 
           {texts.submit}
         </button>
       ) : (
-        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
-          <CheckoutField
-            name="email"
-            label={texts.email}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-          <button
-            type="submit"
+        <form method="post" onSubmit={submit} aria-busy={busy} className="flex flex-col gap-4">
+          <FieldGroup
+            legend={texts.submit}
+            hideLegend
             disabled={busy}
-            className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+            bodyClassName="flex flex-col gap-4"
           >
-            <Send className={shopButtonIconClass} aria-hidden />
-            {busy ? texts.busy : texts.submit}
-          </button>
-          <AccountMessage message={error} kind={AccountMessageKind.Error} />
+            <CheckoutField
+              name="email"
+              label={texts.email}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+            >
+              {busy ? <BusySpinner /> : <Send className={shopButtonIconClass} aria-hidden />}
+              {busy ? texts.busy : texts.submit}
+            </button>
+            <AccountMessage message={error} kind={AccountMessageKind.Error} />
+          </FieldGroup>
         </form>
       )}
     </div>

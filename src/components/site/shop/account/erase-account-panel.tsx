@@ -2,12 +2,15 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState, type FormEvent } from "react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessageKind } from "@/components/site/shop/account-message";
 import { ReservedMessage } from "@/components/site/shop/account/reserved-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import {
   shopAccountCardClass,
+  shopButtonContentClass,
   shopButtonIconClass,
   shopLinkClass,
   shopRadioClass,
@@ -116,35 +119,47 @@ export function EraseAccountPanel({ stepUpActive }: { stepUpActive: boolean }) {
       <form
         method="post"
         onSubmit={submit}
+        aria-busy={busy}
         className={cn(shopAccountCardClass, "flex flex-col gap-4 border-terracota-escura/40")}
       >
-        <label htmlFor={confirmId} className="flex min-h-11 items-start gap-3 text-tinta">
-          <input
-            id={confirmId}
-            type="checkbox"
-            checked={confirmed}
-            onChange={(event) => setConfirmed(event.target.checked)}
-            className={cn(shopRadioClass, "mt-0.5")}
-          />
-          <span>{copy.confirm}</span>
-        </label>
-        <ReservedMessage message={error} kind={AccountMessageKind.Error} />
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-          <button
-            type="submit"
-            disabled={busy || !confirmed}
-            className={cn(
-              siteButtonClass("md"),
-              "bg-terracota-escura hover:bg-terracota-escura/90",
-            )}
-          >
-            {busy ? texts.busy : copy.submit}
-          </button>
-          <a href={accountPath(lang, AccountRoute.Settings)} className={cn(shopLinkClass, "gap-1")}>
-            <ChevronLeft className={shopButtonIconClass} aria-hidden />
-            {copy.back}
-          </a>
-        </div>
+        <FieldGroup
+          legend={copy.heading}
+          hideLegend
+          disabled={busy}
+          bodyClassName="flex flex-col gap-4"
+        >
+          <label htmlFor={confirmId} className="flex min-h-11 items-start gap-3 text-tinta">
+            <input
+              id={confirmId}
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+              className={cn(shopRadioClass, "mt-0.5")}
+            />
+            <span>{copy.confirm}</span>
+          </label>
+          <ReservedMessage message={error} kind={AccountMessageKind.Error} />
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <button
+              type="submit"
+              disabled={busy || !confirmed}
+              className={cn(
+                siteButtonClass("md", shopButtonContentClass),
+                "bg-terracota-escura hover:bg-terracota-escura/90",
+              )}
+            >
+              {busy ? <BusySpinner /> : null}
+              {busy ? texts.busy : copy.submit}
+            </button>
+            <a
+              href={accountPath(lang, AccountRoute.Settings)}
+              className={cn(shopLinkClass, "gap-1")}
+            >
+              <ChevronLeft className={shopButtonIconClass} aria-hidden />
+              {copy.back}
+            </a>
+          </div>
+        </FieldGroup>
       </form>
     </AccountShell>
   );

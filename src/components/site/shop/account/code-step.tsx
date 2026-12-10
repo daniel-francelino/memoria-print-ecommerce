@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Mail, RotateCw } from "lucide-react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-in";
@@ -73,7 +75,7 @@ export function CodeStep({
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState<string | null>(stepUpEmail);
   const stepUpRequested = useRef(false);
-  const focusTimer = useRef<number | undefined>(undefined);
+  const refocusCode = useRef(false);
   const [draft, setDraft] = useState("");
   const [code, setCode] = useState("");
   const sentText = stepUpEmail ? texts.stepUpSent(maskEmail(stepUpEmail)) : texts.sent;
@@ -104,7 +106,15 @@ export function CodeStep({
       });
   }, [stepUpEmail, setError, texts.state.body.generic]);
 
-  useEffect(() => () => window.clearTimeout(focusTimer.current), []);
+  useEffect(() => {
+    if (busy || !refocusCode.current) return;
+    refocusCode.current = false;
+    const field = document.getElementById(CODE_FIELD_ID);
+    if (field instanceof HTMLInputElement) {
+      field.focus();
+      field.select();
+    }
+  }, [busy]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -176,14 +186,7 @@ export function CodeStep({
       setNotice(null);
       const failure = await (stepUpEmail ? confirmStepUp() : confirmLogin(email));
       if (failure === null) return null;
-      window.clearTimeout(focusTimer.current);
-      focusTimer.current = window.setTimeout(() => {
-        const field = document.getElementById(CODE_FIELD_ID);
-        if (field instanceof HTMLInputElement) {
-          field.focus();
-          field.select();
-        }
-      }, 0);
+      refocusCode.current = true;
       return failure === ACCOUNT_GENERIC_MESSAGE ? texts.state.body.generic : texts.code.invalid;
     });
   };
@@ -204,28 +207,35 @@ export function CodeStep({
     };
     return (
       <AccountShell heading={title} lead={leadOf}>
-        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
-          <CheckoutField
-            name="email"
-            label={texts.email}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            required
-          />
-          <button
-            type="submit"
+        <form method="post" onSubmit={submit} aria-busy={busy} className="flex flex-col gap-4">
+          <FieldGroup
+            legend={texts.method.code}
+            hideLegend
             disabled={busy}
-            className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+            bodyClassName="flex flex-col gap-4"
           >
-            <Mail className={shopButtonIconClass} aria-hidden />
-            {busy ? texts.busy : texts.method.code}
-          </button>
-          <AccountMessage message={error} kind={AccountMessageKind.Error} />
+            <CheckoutField
+              name="email"
+              label={texts.email}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+            >
+              {busy ? <BusySpinner /> : <Mail className={shopButtonIconClass} aria-hidden />}
+              {busy ? texts.busy : texts.method.code}
+            </button>
+            <AccountMessage message={error} kind={AccountMessageKind.Error} />
+          </FieldGroup>
         </form>
       </AccountShell>
     );

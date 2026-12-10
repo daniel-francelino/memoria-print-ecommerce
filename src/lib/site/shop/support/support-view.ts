@@ -79,6 +79,53 @@ export const groupSupportMessages = (
   return groups;
 };
 
+export type SupportDayGroup = { dayKey: string; groups: SupportMessageGroup[] };
+type DraftGroup = SupportMessageGroup & { source: SupportMessageGroup };
+type DraftDay = { dayKey: string; groups: DraftGroup[] };
+
+const pad = (value: number): string => String(value).padStart(2, "0");
+
+export const supportDayKey = (value: string | Date): string => {
+  const date = new Date(value);
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+export const groupSupportMessagesByDay = (
+  messages: readonly SupportMessageView[],
+): SupportDayGroup[] => {
+  const days: DraftDay[] = [];
+  for (const group of groupSupportMessages(messages)) {
+    for (const message of group.messages) {
+      const dayKey = supportDayKey(message.createdAt);
+      const lastDay = days[days.length - 1];
+      const day = lastDay && lastDay.dayKey === dayKey ? lastDay : { dayKey, groups: [] };
+      if (day !== lastDay) days.push(day);
+      const lastGroup = day.groups[day.groups.length - 1];
+      const target = lastGroup && lastGroup.source === group ? lastGroup : null;
+      if (target) target.messages.push(message);
+      else day.groups.push({ author: group.author, messages: [message], source: group });
+    }
+  }
+  return days.map((day) => ({
+    dayKey: day.dayKey,
+    groups: day.groups.map(({ author, messages: items }) => ({ author, messages: items })),
+  }));
+};
+
+export const supportDayLabel = (
+  texts: Texts,
+  value: string | Date,
+  now: Date,
+  formatDay: (value: string | Date) => string,
+): string => {
+  const key = supportDayKey(value);
+  if (key === supportDayKey(now)) return texts.today;
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (key === supportDayKey(yesterday)) return texts.yesterday;
+  return formatDay(value);
+};
+
 export const supportThreadMode = (
   ticket: { status: SupportStatus; closedAt: string | null; canReply: boolean },
   now: Date,

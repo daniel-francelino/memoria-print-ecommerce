@@ -275,7 +275,12 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
         aria-busy={busy}
         className="flex flex-col gap-5"
       >
-        <fieldset disabled={busy} className="m-0 flex min-w-0 flex-col gap-5 border-0 p-0">
+        <FieldGroup
+          legend={texts.newHeading}
+          hideLegend
+          disabled={busy}
+          bodyClassName="flex flex-col gap-5"
+        >
           <div className="flex flex-col gap-2">
             <Label htmlFor="support-category">{texts.categoryLabel}</Label>
             <Select
@@ -441,7 +446,7 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
               {texts.emailFallback} {EMAIL_ADDRESS}
             </a>
           </div>
-        </fieldset>
+        </FieldGroup>
       </form>
     </AccountShell>
   );

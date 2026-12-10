@@ -1,7 +1,9 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LogIn, Mail } from "lucide-react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { GoogleButton } from "@/components/site/shop/account/google-button";
 import { PasswordField } from "@/components/site/shop/account/password-field";
@@ -52,6 +54,7 @@ export function PasswordSignInForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [failed, setFailed] = useState(false);
+  const refocusPassword = useRef(false);
   const search = searchWithReturnTo(returnTo);
 
   useEffect(() => {
@@ -59,6 +62,12 @@ export function PasswordSignInForm({
     if (stored) setEmail(stored);
     clearFlowEmail();
   }, []);
+
+  useEffect(() => {
+    if (busy || !refocusPassword.current) return;
+    refocusPassword.current = false;
+    document.getElementById(PASSWORD_FIELD_ID)?.focus();
+  }, [busy]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -72,7 +81,7 @@ export function PasswordSignInForm({
       }
       setPassword("");
       setFailed(true);
-      window.setTimeout(() => document.getElementById(PASSWORD_FIELD_ID)?.focus(), 0);
+      refocusPassword.current = true;
       return null;
     });
   };
@@ -96,60 +105,67 @@ export function PasswordSignInForm({
   };
 
   return (
-    <form method="post" onSubmit={submit} className="flex flex-col gap-4">
-      <CheckoutField
-        name="email"
-        label={texts.email}
-        type="email"
-        inputMode="email"
-        autoComplete="username"
-        autoCapitalize="none"
-        spellCheck={false}
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        required
-      />
-      <PasswordField
-        name="password"
-        label={texts.password.label}
-        autoComplete="current-password"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        required
-      />
-      <button
-        type="submit"
+    <form method="post" onSubmit={submit} aria-busy={busy} className="flex flex-col gap-4">
+      <FieldGroup
+        legend={texts.method.password}
+        hideLegend
         disabled={busy}
-        className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+        bodyClassName="flex flex-col gap-4"
       >
-        <LogIn className={shopButtonIconClass} aria-hidden />
-        {busy ? texts.busy : texts.method.password}
-      </button>
-      <AccountMessage
-        message={failed ? texts.password.invalid : (error ?? notice)}
-        kind={AccountMessageKind.Error}
-      />
-      {failed ? (
+        <CheckoutField
+          name="email"
+          label={texts.email}
+          type="email"
+          inputMode="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+        />
+        <PasswordField
+          name="password"
+          label={texts.password.label}
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
+        />
         <button
-          type="button"
-          onClick={sendCode}
+          type="submit"
           disabled={busy}
-          className={cn(shopSecondaryButtonClass, "w-full gap-2")}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
         >
-          <Mail className={shopButtonIconClass} aria-hidden />
-          {texts.password.useCode}
+          {busy ? <BusySpinner /> : <LogIn className={shopButtonIconClass} aria-hidden />}
+          {busy ? texts.busy : texts.method.password}
         </button>
-      ) : null}
-      {googleAvailable ? (
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3 text-sm text-tinta-suave">
-            <span className="h-px flex-1 bg-borda" aria-hidden />
-            <span>{texts.method.or}</span>
-            <span className="h-px flex-1 bg-borda" aria-hidden />
+        <AccountMessage
+          message={failed ? texts.password.invalid : (error ?? notice)}
+          kind={AccountMessageKind.Error}
+        />
+        {failed ? (
+          <button
+            type="button"
+            onClick={sendCode}
+            disabled={busy}
+            className={cn(shopSecondaryButtonClass, "w-full gap-2")}
+          >
+            <Mail className={shopButtonIconClass} aria-hidden />
+            {texts.password.useCode}
+          </button>
+        ) : null}
+        {googleAvailable ? (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3 text-sm text-tinta-suave">
+              <span className="h-px flex-1 bg-borda" aria-hidden />
+              <span>{texts.method.or}</span>
+              <span className="h-px flex-1 bg-borda" aria-hidden />
+            </div>
+            <GoogleButton returnTo={returnTo} />
           </div>
-          <GoogleButton returnTo={returnTo} />
-        </div>
-      ) : null}
+        ) : null}
+      </FieldGroup>
       <nav className="flex flex-col items-start">
         <Link
           to="/$lang/account/forgot-password"

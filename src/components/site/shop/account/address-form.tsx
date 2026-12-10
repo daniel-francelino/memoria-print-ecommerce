@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
+import { useBusyFocusReturn } from "@/components/site/shop/use-busy-focus-return";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -83,6 +89,7 @@ export function AddressForm({
   const [invalid, setInvalid] = useState<ReadonlySet<FieldName>>(new Set());
   const formRef = useRef<HTMLFormElement>(null);
   const heading = address ? texts.editTitle : texts.addTitle;
+  useBusyFocusReturn(busy);
 
   useEffect(() => {
     formRef.current?.querySelector<HTMLInputElement>("input")?.focus();
@@ -144,71 +151,75 @@ export function AddressForm({
       noValidate
       onSubmit={submit}
       aria-label={heading}
+      aria-busy={busy}
       className="flex flex-col gap-4 rounded-2xl border border-borda bg-areia-clara p-5 sm:p-6"
     >
       <h2 className="font-display text-xl text-tinta">{heading}</h2>
-      {field(FieldName.Label, texts.fields.label, {
-        maxLength: ACCOUNT_ADDRESS_LABEL_MAX,
-        autoComplete: "off",
-      })}
-      {field(FieldName.Name, texts.fields.name, {
-        required: true,
-        maxLength: NAME_MAX,
-        autoComplete: "name",
-      })}
-      {field(FieldName.Line1, texts.fields.line1, {
-        required: true,
-        maxLength: NAME_MAX,
-        autoComplete: "address-line1",
-      })}
-      {field(FieldName.Line2, texts.fields.line2, {
-        maxLength: NAME_MAX,
-        autoComplete: "address-line2",
-      })}
-      <div className="grid gap-4 sm:grid-cols-2">
-        {field(FieldName.PostalCode, texts.fields.postalCode, {
+      <FieldGroup legend={heading} hideLegend disabled={busy} bodyClassName="flex flex-col gap-4">
+        {field(FieldName.Label, texts.fields.label, {
+          maxLength: ACCOUNT_ADDRESS_LABEL_MAX,
+          autoComplete: "off",
+        })}
+        {field(FieldName.Name, texts.fields.name, {
           required: true,
-          maxLength: POSTAL_MAX,
-          autoComplete: "postal-code",
+          maxLength: NAME_MAX,
+          autoComplete: "name",
         })}
-        {field(FieldName.City, texts.fields.city, {
+        {field(FieldName.Line1, texts.fields.line1, {
           required: true,
-          maxLength: CITY_MAX,
-          autoComplete: "address-level2",
+          maxLength: NAME_MAX,
+          autoComplete: "address-line1",
         })}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {field(FieldName.Region, texts.fields.region, {
-          maxLength: CITY_MAX,
-          autoComplete: "address-level1",
+        {field(FieldName.Line2, texts.fields.line2, {
+          maxLength: NAME_MAX,
+          autoComplete: "address-line2",
         })}
-        <div className="flex flex-col gap-1">
-          {field(FieldName.Country, texts.fields.country, {
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field(FieldName.PostalCode, texts.fields.postalCode, {
             required: true,
-            maxLength: COUNTRY_LENGTH,
-            autoComplete: "country",
+            maxLength: POSTAL_MAX,
+            autoComplete: "postal-code",
           })}
-          <p className="text-sm text-tinta-suave">{texts.fields.countryHint}</p>
+          {field(FieldName.City, texts.fields.city, {
+            required: true,
+            maxLength: CITY_MAX,
+            autoComplete: "address-level2",
+          })}
         </div>
-      </div>
-      <AccountMessage message={error} kind={AccountMessageKind.Error} />
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <button
-          type="submit"
-          disabled={busy}
-          className={cn(siteButtonClass("md"), "w-full sm:w-auto")}
-        >
-          {busy ? texts.saving : texts.save}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onCancel}
-          className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
-        >
-          {texts.cancel}
-        </button>
-      </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field(FieldName.Region, texts.fields.region, {
+            maxLength: CITY_MAX,
+            autoComplete: "address-level1",
+          })}
+          <div className="flex flex-col gap-1">
+            {field(FieldName.Country, texts.fields.country, {
+              required: true,
+              maxLength: COUNTRY_LENGTH,
+              autoComplete: "country",
+            })}
+            <p className="text-sm text-tinta-suave">{texts.fields.countryHint}</p>
+          </div>
+        </div>
+        <AccountMessage message={error} kind={AccountMessageKind.Error} />
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <button
+            type="submit"
+            disabled={busy}
+            className={cn(siteButtonClass("md", shopButtonContentClass), "w-full sm:w-auto")}
+          >
+            {busy ? <BusySpinner /> : null}
+            {busy ? texts.saving : texts.save}
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+            className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+          >
+            {texts.cancel}
+          </button>
+        </div>
+      </FieldGroup>
     </form>
   );
 }

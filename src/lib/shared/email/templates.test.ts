@@ -143,7 +143,7 @@ describe("support e-mails", () => {
     for (const template of templates) {
       for (const locale of [...Object.values(EmailLocale), "es", "pt"]) {
         const mail = renderEmail(locale, { template, ticketNumber: 42, ticketUrl });
-        expect(`${mail.subject} ${mail.text}`).not.toMatch(/#|42/);
+        expect(`${mail.subject} ${mail.text.replace(ticketUrl, "")}`).not.toMatch(/#|42/);
         expect(mail.text).toContain(ticketUrl);
         expect(mail.text).not.toContain("?");
         expect(`${mail.subject} ${mail.text}`).not.toMatch(

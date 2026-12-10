@@ -8,6 +8,7 @@ const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   dateStyle: "medium",
   timeStyle: "short",
 });
+const timeFormat = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, timeStyle: "short" });
 const moneyFormats = new Map<string, Intl.NumberFormat>();
 const numberFormats = new Map<number, Intl.NumberFormat>();
 const compactFormat = new Intl.NumberFormat(LOCALE, {
@@ -16,6 +17,7 @@ const compactFormat = new Intl.NumberFormat(LOCALE, {
 });
 
 export const formatDate = (value: string | Date) => dateFormat.format(new Date(value));
+export const formatTime = (value: string | Date) => timeFormat.format(new Date(value));
 export const formatDateTime = (value: string | Date) => dateTimeFormat.format(new Date(value));
 
 export const formatNumber = (value: number, maxDecimals = 3) => {

@@ -1,9 +1,14 @@
 import { useRef, useState, type FormEvent, type HTMLAttributes } from "react";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { FieldGroup } from "@/components/shared/admin/field-group";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { Label } from "@/components/shared/ui/label";
-import { shopControlClass, shopInlineLinkClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopControlClass,
+  shopInlineLinkClass,
+} from "@/components/site/shop/shop-styles";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
 import {
   pickAddress,
@@ -300,10 +305,11 @@ export function CheckoutForm({
     );
 
   return (
-    <form onSubmit={submit} className="flex min-w-0 flex-col gap-6" noValidate>
+    <form onSubmit={submit} aria-busy={busy} className="flex min-w-0 flex-col gap-6" noValidate>
       <FieldGroup
         legend={flow.contactTitle}
         variant="boxed"
+        disabled={busy}
         className={SECTION_CLASS}
         bodyClassName={GRID_CLASS}
       >
@@ -312,6 +318,7 @@ export function CheckoutForm({
       <FieldGroup
         legend={flow.deliveryTitle}
         variant="boxed"
+        disabled={busy}
         className={SECTION_CLASS}
         bodyClassName={GRID_CLASS}
       >
@@ -350,7 +357,12 @@ export function CheckoutForm({
           readOnly
         />
       </FieldGroup>
-      <FieldGroup legend={flow.termsTitle} variant="boxed" className={SECTION_CLASS}>
+      <FieldGroup
+        legend={flow.termsTitle}
+        variant="boxed"
+        disabled={busy}
+        className={SECTION_CLASS}
+      >
         <label
           htmlFor={TERMS_FIELD_ID}
           className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-tinta-suave"
@@ -407,8 +419,9 @@ export function CheckoutForm({
       <button
         type="submit"
         disabled={busy || submitBlocked || !terms}
-        className={siteButtonClass("lg")}
+        className={siteButtonClass("lg", shopButtonContentClass)}
       >
+        {busy ? <BusySpinner /> : null}
         {busy ? texts.sending : texts.submit}
       </button>
     </form>

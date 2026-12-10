@@ -1,5 +1,8 @@
 import { useId, useState, type FormEvent } from "react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
+import { useBusyFocusReturn } from "@/components/site/shop/use-busy-focus-return";
 import { Check, Languages } from "lucide-react";
 import { AccountCard } from "@/components/site/shop/account/account-card";
 import {
@@ -38,6 +41,7 @@ export function SettingsLanguageForm({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  useBusyFocusReturn(busy);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -80,28 +84,41 @@ export function SettingsLanguageForm({
           disabled={busy || conflict || unchanged}
           className={cn(siteButtonClass("md", shopButtonContentClass), "w-full sm:w-auto")}
         >
-          <Check className={shopButtonIconClass} aria-hidden />
+          {busy ? <BusySpinner /> : <Check className={shopButtonIconClass} aria-hidden />}
           {busy ? texts.saving : texts.save}
         </button>
       }
     >
-      <form id={formId} method="post" onSubmit={submit} className="flex flex-col gap-2 sm:max-w-xs">
-        <Label htmlFor={fieldId}>{texts.label}</Label>
-        <Select value={value} onValueChange={(next) => setValue(preferenceLocaleOf(next))}>
-          <SelectTrigger
-            id={fieldId}
-            className="h-11 rounded-md border-borda bg-areia-clara px-3 text-base text-tinta focus:ring-2"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="border-borda bg-areia-clara">
-            {PREFERENCE_LOCALES.map((option) => (
-              <SelectItem key={option} value={option}>
-                {texts.options[option]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <form
+        id={formId}
+        method="post"
+        onSubmit={submit}
+        aria-busy={busy}
+        className="flex flex-col gap-2 sm:max-w-xs"
+      >
+        <FieldGroup
+          legend={texts.heading}
+          hideLegend
+          disabled={busy}
+          bodyClassName="flex flex-col gap-2"
+        >
+          <Label htmlFor={fieldId}>{texts.label}</Label>
+          <Select value={value} onValueChange={(next) => setValue(preferenceLocaleOf(next))}>
+            <SelectTrigger
+              id={fieldId}
+              className="h-11 rounded-md border-borda bg-areia-clara px-3 text-base text-tinta focus:ring-2"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="border-borda bg-areia-clara">
+              {PREFERENCE_LOCALES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {texts.options[option]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FieldGroup>
       </form>
       <AccountMessage message={status} />
       <AccountMessage message={error} kind={AccountMessageKind.Error} />
