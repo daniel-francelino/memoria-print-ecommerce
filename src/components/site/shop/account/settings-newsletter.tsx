@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Newspaper } from "lucide-react";
 import { AccountCard } from "@/components/site/shop/account/account-card";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
