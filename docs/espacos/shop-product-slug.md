@@ -1,6 +1,18 @@
 # Shop product slug URLs (per language)
 
-Status: proposal. No code or migration yet.
+Status: implemented (pt slugs live; en and es content pending). Sections 1 to 6 are the original design.
+
+## 0. Shipped
+
+- Slugs are automatic and immutable per locale; `shop_product_ref` resolves uuid, current, other-locale and superseded refs. History is never purged.
+- Route: `product.$productId.tsx`. Refs not matching a uuid or `^[a-z0-9-]{1,80}$` return 404 before any RPC. A resolver failure is a 5xx, never a 404.
+- 301 rule (`decideProductRef`): redirect whenever `ref !== canonical slug` (uuid, other-locale, superseded, uppercase, pt fallback under a locale without slug), query string kept. Serve only when the ref equals the slug. No loops.
+- Flag `TRANSLATED_PRODUCT_CONTENT_READY` (`seo.ts`, `false`): while false, en and es product pages are `noindex,follow` with a self-referential canonical; hreflang lists only pt and x-default (pt); the sitemap and JSON-LD/ItemList urls use pt only. When true, hreflang and sitemap include locales that have their own slug.
+- Sitemap skips products with `sellable = false` when the column exists; limit `SITEMAP_MAX_PRODUCTS` (5000) logs when it truncates.
+- SEO fetch failure yields a minimal head (self canonical, index) instead of noindex; noindex only for confirmed unsellable or unavailable products.
+- The loader passes the resolved id and slug to `getShopSeo` (no second resolver call). Public page slug map is cached per market (30 s, failures 5 s).
+
+Remaining: en and es translated content and slugs, editable slugs, 410 for archived products.
 
 ## 1. Problem and goal
 
