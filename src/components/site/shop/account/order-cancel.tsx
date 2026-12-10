@@ -119,7 +119,8 @@ export function OrderCancel({ number }: { number: string }) {
             <span>
               {texts.previousFailed}{" "}
               <Link
-                to="/account/support/new"
+                to="/$lang/account/support/new"
+                params={{ lang }}
                 search={{ order: number }}
                 className={shopInlineLinkClass}
               >
@@ -136,7 +137,8 @@ export function OrderCancel({ number }: { number: string }) {
                 <>
                   {" "}
                   <Link
-                    to="/account/support/new"
+                    to="/$lang/account/support/new"
+                    params={{ lang }}
                     search={{ order: number }}
                     className={shopInlineLinkClass}
                   >

@@ -16,12 +16,12 @@ import { prefillLoad } from "@/lib/site/shop/checkout-prefill";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getCurrentTerms } from "@/lib/site/shop/terms.functions";
-import { BAG_PATH } from "@/lib/site/shop/shop-paths";
+import { bagPath } from "@/lib/shared/content/store-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 const SAVED_ADDRESSES_SCOPE = "checkout";
 
-export const Route = createFileRoute("/(site)/_store/checkout")({
+export const Route = createFileRoute("/(site)/_store/$lang/checkout")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).checkout.title },
@@ -66,7 +66,7 @@ function CheckoutPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       {empty ? null : (
         <>
-          <a href={BAG_PATH} className={shopLinkClass}>
+          <a href={bagPath(language)} className={shopLinkClass}>
             {texts.checkout.backToBag}
           </a>
           <h1 className="font-display text-3xl text-tinta">{texts.checkout.heading}</h1>

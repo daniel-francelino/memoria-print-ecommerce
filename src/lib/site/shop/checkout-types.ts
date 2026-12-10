@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 import { PaymentSessionState } from "@/lib/shared/payments/records";
 import { CheckoutState } from "@/lib/shared/shop/types";
 
@@ -39,6 +40,7 @@ export const checkoutCustomerSchema = z.object({
 
 export const checkoutStartSchema = z.object({
   attemptId: z.string().uuid(),
+  language: z.enum(SUPPORTED_LANGUAGES),
   termsVersionId: z.string().uuid(),
   termsAccepted: z.literal(true),
   shipTo: checkoutShipToSchema,

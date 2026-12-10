@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { TrackForm } from "@/components/site/shop/track-form";
-import { ACCOUNT_SIGN_IN_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { requestTrackingCode, verifyTrackingCode } from "@/lib/site/shop/tracking.functions";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/track")({
+export const Route = createFileRoute("/(site)/_store/$lang/track")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).track.title },
@@ -19,6 +19,7 @@ export const Route = createFileRoute("/(site)/_store/track")({
 });
 
 function TrackPage() {
+  const language = useShopLanguage();
   const shopTexts = useShopTexts();
   const texts = shopTexts.track;
   const claimTexts = shopTexts.claim;
@@ -30,7 +31,7 @@ function TrackPage() {
         onRequest={(input) => requestTrackingCode({ data: input })}
         onVerify={(input) => verifyTrackingCode({ data: input })}
       />
-      <a href={accountHref(ACCOUNT_SIGN_IN_PATH)} className={shopLinkClass}>
+      <a href={accountPath(language, AccountRoute.SignIn)} className={shopLinkClass}>
         {claimTexts.signIn}
       </a>
     </div>

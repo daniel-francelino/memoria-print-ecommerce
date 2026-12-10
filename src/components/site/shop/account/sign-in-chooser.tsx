@@ -49,7 +49,8 @@ export function SignInChooser({
       writeFlowEmail(email);
       writeNewsletterChoice(email, isSignUp && newsletter);
       await navigate({
-        to: "/account/sign-in/code",
+        to: "/$lang/account/sign-in/code",
+        params: { lang },
         search: {
           purpose,
           ...(isSignUp ? { signUp: true as const } : {}),
@@ -108,13 +109,19 @@ export function SignInChooser({
       ) : null}
       <nav className="flex flex-col items-start">
         {isSignUp ? (
-          <Link to="/account/sign-in" search={search} className={shopMutedLinkClass}>
+          <Link
+            to="/$lang/account/sign-in"
+            params={{ lang }}
+            search={search}
+            className={shopMutedLinkClass}
+          >
             {texts.link.hasAccount}
           </Link>
         ) : (
           <>
             <Link
-              to="/account/sign-in/password"
+              to="/$lang/account/sign-in/password"
+              params={{ lang }}
               search={search}
               onClick={rememberEmail}
               className={shopMutedLinkClass}
@@ -122,14 +129,20 @@ export function SignInChooser({
               {texts.link.usePassword}
             </Link>
             <Link
-              to="/account/forgot-password"
+              to="/$lang/account/forgot-password"
+              params={{ lang }}
               search={search}
               onClick={rememberEmail}
               className={shopMutedLinkClass}
             >
               {texts.link.forgot}
             </Link>
-            <Link to="/account/sign-up" search={search} className={shopMutedLinkClass}>
+            <Link
+              to="/$lang/account/sign-up"
+              params={{ lang }}
+              search={search}
+              className={shopMutedLinkClass}
+            >
               {texts.link.signUp}
             </Link>
           </>

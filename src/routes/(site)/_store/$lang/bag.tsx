@@ -11,17 +11,18 @@ import {
   shopStickyTopClass,
 } from "@/components/site/shop/shop-styles";
 import { useCart, useCartActions } from "@/components/site/shop/use-cart";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { siteButtonClass } from "@/lib/site/button-class";
-import { CHECKOUT_PATH, PAYMENT_NOT_COMPLETED, PAYMENT_PARAM } from "@/lib/site/shop/shop-paths";
+import { checkoutPath } from "@/lib/shared/content/store-paths";
+import { PAYMENT_NOT_COMPLETED, PAYMENT_PARAM } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/bag")({
+export const Route = createFileRoute("/(site)/_store/$lang/bag")({
   head: ({ matches }) => ({
     meta: [{ title: shopTextsOf(matches).cart.title }, { name: "robots", content: ROBOTS_NOINDEX }],
   }),
@@ -47,6 +48,7 @@ function EmptyBag() {
 function CartPage() {
   const { payment } = Route.useSearch();
   const catalogHref = useCollectionIndexPath();
+  const checkoutHref = checkoutPath(useShopLanguage());
   const texts = useShopTexts();
   const query = useCart();
   const actions = useCartActions();
@@ -121,7 +123,7 @@ function CartPage() {
                   </p>
                 ) : (
                   <a
-                    href={CHECKOUT_PATH}
+                    href={checkoutHref}
                     className={cn(siteButtonClass("lg"), "hidden w-full lg:inline-flex")}
                   >
                     {texts.cart.checkout}
@@ -143,7 +145,7 @@ function CartPage() {
                     </>
                   )}
                 </div>
-                <a href={CHECKOUT_PATH} className={siteButtonClass("lg")}>
+                <a href={checkoutHref} className={siteButtonClass("lg")}>
                   {texts.cart.checkout}
                 </a>
               </div>

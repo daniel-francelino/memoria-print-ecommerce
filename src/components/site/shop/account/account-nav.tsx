@@ -42,21 +42,33 @@ export function AccountNav() {
         className="-mx-1 flex snap-x snap-mandatory items-center gap-x-5 overflow-x-auto px-1 py-1"
       >
         <Link
-          to="/account"
+          to="/$lang/account"
+          params={{ lang }}
           activeOptions={{ exact: true }}
           activeProps={activeLinkProps}
           className={itemClass}
         >
           {texts.orders}
         </Link>
-        <Link to="/account/favorites" activeProps={activeLinkProps} className={itemClass}>
+        <Link
+          to="/$lang/account/favorites"
+          params={{ lang }}
+          activeProps={activeLinkProps}
+          className={itemClass}
+        >
           {favoritesLabel}
         </Link>
-        <Link to="/account/support" activeProps={activeLinkProps} className={itemClass}>
+        <Link
+          to="/$lang/account/support"
+          params={{ lang }}
+          activeProps={activeLinkProps}
+          className={itemClass}
+        >
           {supportLabel}
         </Link>
         <Link
-          to="/account/settings"
+          to="/$lang/account/settings"
+          params={{ lang }}
           {...(settingsActive ? activeLinkProps : {})}
           className={cn(itemClass, settingsActive && activeLinkProps.className)}
         >

@@ -1,4 +1,6 @@
-import { getRequestUrl } from "@tanstack/react-start/server";
+import { getCookie, getRequestHeader, getRequestUrl } from "@tanstack/react-start/server";
+import type { Language } from "@/lib/shared/content/types";
+import { LANGUAGE_COOKIE, isSupportedLanguage, languageFromHeader } from "@/lib/shared/language";
 import { logError } from "@/lib/shared/logger";
 import { readProcessEnv } from "@/lib/shared/supabase/service.server";
 import { ACCOUNT_SECRET_MIN_LENGTH } from "@/lib/site/shop/account/account";
@@ -10,11 +12,11 @@ import {
 } from "@/lib/site/shop/account/account-cookie";
 import {
   GOOGLE_CALLBACK_PATH,
-  GOOGLE_DONE_PATH,
-  GOOGLE_ERROR_PATH,
-  GOOGLE_LINK_PATH,
-  GOOGLE_SETTINGS_PATH,
   createGoogleProvider,
+  googleDonePath,
+  googleErrorPath,
+  googleLinkPath,
+  googleSettingsPath,
   runGoogleCallback,
   type GoogleConfig,
   type GoogleDeps,
@@ -24,6 +26,7 @@ import {
   readOauthCookie,
   writeOauthCookie,
 } from "@/lib/site/shop/account/account-google-cookie";
+import { DEFAULT_SHOP_LANGUAGE } from "@/lib/site/shop/shop-texts";
 import { redirectLocation } from "@/lib/site/shop/account/account-redirect";
 import {
   buildDeps,
@@ -70,6 +73,12 @@ export const buildGoogleDeps = (): GoogleDeps => ({
   },
 });
 
+const visitorLanguage = (): Language => {
+  const chosen = getCookie(LANGUAGE_COOKIE);
+  if (chosen && isSupportedLanguage(chosen)) return chosen;
+  return languageFromHeader(getRequestHeader("accept-language")) ?? DEFAULT_SHOP_LANGUAGE;
+};
+
 const redirectTo = (origin: string | null, path: string) =>
   new Response(null, {
     status: REDIRECT_FOUND,
@@ -81,9 +90,10 @@ export const handleGoogleCallback = async (request: Request): Promise<Response> 
   markNoStore();
   const caller = await callerWithoutOriginCheck();
   const url = new URL(request.url);
+  const language = visitorLanguage();
   const fail = () => {
     clearOauthCookie();
-    return redirectTo(origin, GOOGLE_ERROR_PATH);
+    return redirectTo(origin, googleErrorPath(language));
   };
   if (!caller) return fail();
   const result = await runGoogleCallback(
@@ -104,15 +114,15 @@ export const handleGoogleCallback = async (request: Request): Promise<Response> 
   }
   if (result.kind === "signed_in") {
     clearOauthCookie();
-    return redirectTo(origin, GOOGLE_DONE_PATH);
+    return redirectTo(origin, googleDonePath(language));
   }
   if (result.kind === "linked") {
     clearOauthCookie();
-    return redirectTo(origin, GOOGLE_SETTINGS_PATH);
+    return redirectTo(origin, googleSettingsPath(language));
   }
   if (result.kind === "pending") {
     writeOauthCookie(result.cookie);
-    return redirectTo(origin, GOOGLE_LINK_PATH);
+    return redirectTo(origin, googleLinkPath(language));
   }
   return fail();
 };

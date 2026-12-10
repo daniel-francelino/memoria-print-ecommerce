@@ -1,8 +1,6 @@
-import {
-  ACCOUNT_SIGN_IN_CODE_PATH,
-  ACCOUNT_SIGN_IN_PATH,
-  safeReturnTo,
-} from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import type { Language } from "@/lib/shared/content/types";
+import { safeReturnTo } from "@/lib/site/shop/account/account-paths";
 import {
   ACCOUNT_PASSWORD_COMMON_MESSAGE,
   ACCOUNT_PASSWORD_EMAIL_MESSAGE,
@@ -36,20 +34,13 @@ const hrefWith = (path: string, params: Record<string, string | null>): string =
   return text ? `${path}?${text}` : path;
 };
 
-const SIGN_IN_PATH_PATTERN = new RegExp(`^${ACCOUNT_SIGN_IN_PATH}(?:[/?#]|$)`);
-
-const isSignInPath = (path: string | null): boolean =>
-  path !== null && SIGN_IN_PATH_PATTERN.test(path);
-
-export const signInHref = (returnTo: unknown): string => {
-  const safe = safeReturnTo(returnTo);
-  return hrefWith(ACCOUNT_SIGN_IN_PATH, {
-    [RETURN_TO_PARAM]: isSignInPath(safe) ? null : safe,
+export const signInHref = (language: Language, returnTo: unknown): string =>
+  hrefWith(accountPath(language, AccountRoute.SignIn), {
+    [RETURN_TO_PARAM]: safeReturnTo(returnTo),
   });
-};
 
-export const stepUpHref = (returnTo: unknown): string =>
-  hrefWith(ACCOUNT_SIGN_IN_CODE_PATH, {
+export const stepUpHref = (language: Language, returnTo: unknown): string =>
+  hrefWith(accountPath(language, AccountRoute.SignIn, AccountRoute.Code), {
     [PURPOSE_PARAM]: RESET_PURPOSE,
     [RETURN_TO_PARAM]: safeReturnTo(returnTo),
   });

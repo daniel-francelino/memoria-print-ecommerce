@@ -36,7 +36,8 @@ export function ForgotPasswordForm({ returnTo }: { returnTo: string | undefined 
 
   const enterCode = () =>
     void navigate({
-      to: "/account/sign-in/code",
+      to: "/$lang/account/sign-in/code",
+      params: { lang },
       search: { purpose: AccountCodeFlow.Reset, ...searchWithReturnTo(returnTo) },
     });
 

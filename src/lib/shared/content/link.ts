@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BAG_PATH, collectionIndexPath, collectionPath, productPath } from "./store-paths";
+import { bagPath, collectionIndexPath, collectionPath, productPath } from "./store-paths";
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
 
 export type Link =
@@ -161,7 +161,7 @@ export function resolveLink(
         ? { href: productPath(lang, link.productId), newTab: Boolean(link.newTab) }
         : null;
     case "bag":
-      return { href: BAG_PATH, newTab: Boolean(link.newTab) };
+      return { href: bagPath(lang), newTab: Boolean(link.newTab) };
     case "url":
       return link.url
         ? { href: link.url, newTab: Boolean(link.newTab) || link.url.startsWith("https://") }

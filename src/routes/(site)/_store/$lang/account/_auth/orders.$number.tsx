@@ -5,7 +5,7 @@ import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth/orders/$number")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/orders/$number")({
   headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [

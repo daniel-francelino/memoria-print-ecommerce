@@ -9,8 +9,8 @@ export function OrderRow({ order }: { order: OrderSummary }) {
   return (
     <li className="border-b border-borda">
       <Link
-        to="/account/orders/$number"
-        params={{ number: order.number }}
+        to="/$lang/account/orders/$number"
+        params={{ lang, number: order.number }}
         className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex flex-col gap-1">

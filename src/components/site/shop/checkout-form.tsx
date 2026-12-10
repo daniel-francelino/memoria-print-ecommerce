@@ -13,7 +13,7 @@ import {
   prefillOnlyOtherCountries,
   prefillTitleOf,
 } from "@/lib/site/shop/checkout-prefill";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
   CHECKOUT_FIELD_KEYS,
@@ -24,7 +24,7 @@ import { checkoutStartSchema, type CheckoutStart } from "@/lib/site/shop/checkou
 import type { CheckoutOutcome } from "@/lib/site/shop/checkout";
 import type { CurrentTerms } from "@/lib/site/shop/terms.functions";
 import { TERMS_PATH } from "@/lib/shared/legal-paths";
-import { THANKS_PATH } from "@/lib/site/shop/shop-paths";
+import { thanksPath } from "@/lib/shared/content/store-paths";
 
 const TERMS_ERROR_ID = "checkout-terms-error";
 const TERMS_FIELD_ID = "checkout-terms";
@@ -98,8 +98,10 @@ const buildInput = (
   country: string,
   terms: CurrentTerms,
   attemptId: string,
+  language: Language,
 ): unknown => ({
   attemptId,
+  language,
   termsVersionId: terms.id,
   termsAccepted: true,
   customer: { email: values.email, name: values.name, phone: optional(values.phone) },
@@ -181,6 +183,7 @@ export function CheckoutForm({
   onSubmit: (input: CheckoutStart) => Promise<CheckoutOutcome>;
 }) {
   const allTexts = useShopTexts();
+  const language = useShopLanguage();
   const texts = allTexts.checkout;
   const flow = allTexts.payFlow;
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
@@ -223,7 +226,7 @@ export function CheckoutForm({
     setTermsError(accepted ? null : texts.termsRequired);
     const key = JSON.stringify([values, country, terms.id]);
     const parsed = checkoutStartSchema.safeParse(
-      buildInput(values, country, terms, attemptFor(key)),
+      buildInput(values, country, terms, attemptFor(key), language),
     );
     const found = parsed.success ? null : errorsOf(parsed.error, texts, values);
     setErrors(found?.errors ?? {});
@@ -236,7 +239,7 @@ export function CheckoutForm({
     setBusy(true);
     try {
       const outcome = await onSubmit(parsed.data);
-      if (outcome.ok && outcome.url === null) return window.location.assign(THANKS_PATH);
+      if (outcome.ok && outcome.url === null) return window.location.assign(thanksPath(language));
       if (outcome.ok && outcome.url !== null && isStripeUrl(outcome.url)) {
         return window.location.assign(outcome.url);
       }

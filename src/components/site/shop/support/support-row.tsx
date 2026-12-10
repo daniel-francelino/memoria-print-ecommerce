@@ -9,8 +9,8 @@ export function SupportRow({ ticket, index }: { ticket: SupportTicketSummary; in
   return (
     <li className="border-b border-borda">
       <Link
-        to="/account/support/$number"
-        params={{ number: String(ticket.number) }}
+        to="/$lang/account/support/$number"
+        params={{ lang, number: String(ticket.number) }}
         data-support-row={index}
         className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >

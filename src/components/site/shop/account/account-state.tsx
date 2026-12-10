@@ -60,11 +60,11 @@ export function AccountState({
         </button>
       ) : null}
       {toOrders ? (
-        <Link to="/account" className={linkClass}>
+        <Link to="/$lang/account" params={{ lang }} className={linkClass}>
           {texts.backToOrders}
         </Link>
       ) : (
-        <Link to="/account/sign-in" className={linkClass}>
+        <Link to="/$lang/account/sign-in" params={{ lang }} className={linkClass}>
           {texts.backToSignIn}
         </Link>
       )}

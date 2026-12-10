@@ -3,13 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ClaimCta } from "@/components/site/shop/claim-cta";
 import { PaymentNotice } from "@/components/site/shop/payment-notice";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
-import { TRACK_PATH } from "@/lib/site/shop/shop-paths";
+import { trackPath } from "@/lib/shared/content/store-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/thanks")({
+export const Route = createFileRoute("/(site)/_store/$lang/thanks")({
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).thanks.title },
@@ -21,12 +21,13 @@ export const Route = createFileRoute("/(site)/_store/thanks")({
 
 function ThanksPage() {
   const catalogHref = useCollectionIndexPath();
+  const language = useShopLanguage();
   const texts = useShopTexts().thanks;
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
       <PaymentNotice title={texts.heading} lead={texts.lead} note={texts.note} />
       <div className="flex flex-wrap gap-x-6 gap-y-1">
-        <a href={TRACK_PATH} className={shopLinkClass}>
+        <a href={trackPath(language)} className={shopLinkClass}>
           {texts.track}
         </a>
         <a href={catalogHref} className={shopLinkClass}>

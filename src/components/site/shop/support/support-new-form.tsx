@@ -214,8 +214,8 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
           <p className="text-tinta-suave">{texts.successBody}</p>
           {sent.number !== null ? (
             <Link
-              to="/account/support/$number"
-              params={{ number: String(sent.number) }}
+              to="/$lang/account/support/$number"
+              params={{ lang, number: String(sent.number) }}
               className={shopLinkClass}
             >
               {texts.successView}
@@ -285,10 +285,10 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
             ) : null}
             <p className="text-sm text-tinta-suave">{texts.dataHint}</p>
             <div className="flex flex-wrap gap-x-6">
-              <Link to="/account/settings" className={shopLinkClass}>
+              <Link to="/$lang/account/settings" params={{ lang }} className={shopLinkClass}>
                 {texts.dataExportLink}
               </Link>
-              <Link to="/account/settings/delete" className={shopLinkClass}>
+              <Link to="/$lang/account/settings/delete" params={{ lang }} className={shopLinkClass}>
                 {texts.dataEraseLink}
               </Link>
             </div>

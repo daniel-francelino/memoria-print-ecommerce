@@ -7,10 +7,10 @@ import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/sign-in/code")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/sign-in/code")({
   validateSearch: parseCodeSearch,
-  beforeLoad: ({ search }) =>
-    guardCodeRoute(search.purpose, search.returnTo, search.signUp === true),
+  beforeLoad: ({ search, context }) =>
+    guardCodeRoute(context.language, search.purpose, search.returnTo, search.signUp === true),
   headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [

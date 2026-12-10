@@ -65,7 +65,7 @@ export function SupportThread({ number: raw }: { number: string }) {
     return (
       <AccountShell heading={texts.notFoundTitle} width={AccountShellWidth.App}>
         <p className="text-tinta-suave">{texts.notFoundBody}</p>
-        <Link to="/account/support" className={shopLinkClass}>
+        <Link to="/$lang/account/support" params={{ lang }} className={shopLinkClass}>
           {texts.back}
         </Link>
       </AccountShell>
@@ -92,7 +92,7 @@ export function SupportThread({ number: raw }: { number: string }) {
       lead={texts.ticketNumber(ticket.number)}
       width={AccountShellWidth.App}
     >
-      <Link to="/account/support" className={shopMutedLinkClass}>
+      <Link to="/$lang/account/support" params={{ lang }} className={shopMutedLinkClass}>
         {texts.back}
       </Link>
       <div className="flex flex-col gap-2">
@@ -122,7 +122,7 @@ export function SupportThread({ number: raw }: { number: string }) {
       {mode === SupportThreadMode.Expired ? (
         <div className="flex flex-col items-start gap-2 border-t border-borda pt-6">
           <p className="text-tinta-suave">{texts.closedExpired}</p>
-          <Link to="/account/support/new" className={shopLinkClass}>
+          <Link to="/$lang/account/support/new" params={{ lang }} className={shopLinkClass}>
             {texts.newRequest}
           </Link>
         </div>

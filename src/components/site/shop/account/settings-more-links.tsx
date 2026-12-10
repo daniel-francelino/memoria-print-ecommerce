@@ -24,7 +24,8 @@ export function SettingsMoreLinks({ email }: { email: string }) {
           {texts.addressesHeading}
         </h2>
         <Link
-          to="/account/addresses"
+          to="/$lang/account/addresses"
+          params={{ lang }}
           className={`${shopLinkClass} inline-flex min-h-11 items-center`}
         >
           {texts.addressesLink}
@@ -42,14 +43,15 @@ export function SettingsMoreLinks({ email }: { email: string }) {
           <h3 className="font-display text-xl text-tinta">{dataRequest.requestHeading}</h3>
           <p className="text-sm text-tinta-suave">{dataRequest.body}</p>
           <Link
-            to="/account/support/new"
+            to="/$lang/account/support/new"
+            params={{ lang }}
             search={{ category: SupportCategory.DataRequest }}
             className={shopLinkClass}
           >
             {dataRequest.link}
           </Link>
           <p className="pt-2 text-sm text-tinta-suave">{dataRequest.eraseHint}</p>
-          <Link to="/account/settings/delete" className={shopLinkClass}>
+          <Link to="/$lang/account/settings/delete" params={{ lang }} className={shopLinkClass}>
             {texts.erase}
           </Link>
         </div>
@@ -64,12 +66,12 @@ export function SettingsMoreLinks({ email }: { email: string }) {
         <p className="break-all text-sm text-tinta-suave">{email}</p>
         <ul className="flex flex-col divide-y divide-borda">
           <li className="py-1">
-            <Link to="/account/settings/email" className={shopLinkClass}>
+            <Link to="/$lang/account/settings/email" params={{ lang }} className={shopLinkClass}>
               {texts.email}
             </Link>
           </li>
           <li className="py-1">
-            <Link to="/account/settings/sessions" className={shopLinkClass}>
+            <Link to="/$lang/account/settings/sessions" params={{ lang }} className={shopLinkClass}>
               {texts.sessions}
             </Link>
           </li>

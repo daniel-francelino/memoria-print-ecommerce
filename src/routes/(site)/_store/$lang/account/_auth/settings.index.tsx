@@ -17,7 +17,7 @@ import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth/settings/")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/settings/")({
   validateSearch: parseSettingsSearch,
   loader: () => getGoogleAvailability().catch(() => ({ available: false })),
   head: ({ matches }) => ({

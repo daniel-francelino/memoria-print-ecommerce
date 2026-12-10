@@ -131,7 +131,7 @@ export function SettingsSignInMethods({
               {methods.password ? rows.passwordSet : rows.passwordNotSet}
             </span>
           </span>
-          <Link to="/account/reset-password" className={shopLinkClass}>
+          <Link to="/$lang/account/reset-password" params={{ lang }} className={shopLinkClass}>
             {methods.password ? rows.changePassword : rows.setPassword}
           </Link>
         </li>

@@ -10,7 +10,7 @@ import { shopTextsOf } from "@/lib/site/shop/shop-head";
 const ROBOTS_NOINDEX = "noindex";
 const SAVED_VALUE = "1";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth/")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/")({
   validateSearch: (search: Record<string, unknown>): { passwordSaved?: true } =>
     search[PASSWORD_SAVED_PARAM] === SAVED_VALUE || search[PASSWORD_SAVED_PARAM] === 1
       ? { passwordSaved: true }

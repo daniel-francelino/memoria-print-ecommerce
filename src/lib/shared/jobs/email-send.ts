@@ -1,10 +1,10 @@
 import { z } from "zod";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import { DEFAULT_LANGUAGE_CODE, languageFromLocale } from "@/lib/shared/language";
 import {
   renderEmail,
   NEWSLETTER_CONFIRM_PATH,
   NEWSLETTER_UNSUBSCRIBE_PATH,
-  ORDER_PAGE_PATH,
-  SUPPORT_TICKET_PATH,
   WAITLIST_CONFIRM_PATH,
   WAITLIST_FORGET_PATH,
   type TemplateInput,
@@ -49,6 +49,8 @@ export const UNSUBSCRIBE_SECRET_MISSING = "unsubscribe_secret_missing";
 export const EMAIL_PROVIDER_CONFIG_LOG_TAG = "email_provider_config";
 export const EMAIL_SCRUB_FAILED_LOG_TAG = "email_scrub_failed";
 export const EMAIL_SCRUB_FAILED = "email_scrub_failed";
+
+const languageOf = (locale: string) => languageFromLocale(locale) ?? DEFAULT_LANGUAGE_CODE;
 
 const recipient = {
   to: z.string().max(254).email(),
@@ -190,13 +192,13 @@ const inputOf = async (
       return {
         template: payload.template,
         ticketNumber: payload.ticketNumber,
-        ticketUrl: `${siteUrlOf(readEnv)}${SUPPORT_TICKET_PATH}/${payload.ticketNumber}`,
+        ticketUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Support)}/${payload.ticketNumber}`,
       };
     case EmailTemplate.OrderCancelled:
       return {
         template: payload.template,
         orderNumber: payload.orderNumber,
-        orderUrl: `${siteUrlOf(readEnv)}${ORDER_PAGE_PATH}/${encodeURIComponent(payload.orderNumber)}`,
+        orderUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderNumber)}`,
       };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:

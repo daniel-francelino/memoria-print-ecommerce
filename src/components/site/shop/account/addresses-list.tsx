@@ -223,7 +223,7 @@ export function AddressesList() {
         </div>
       )}
       <p className="text-sm text-tinta-suave">{texts.privacy}</p>
-      <Link to="/account/settings" className={shopLinkClass}>
+      <Link to="/$lang/account/settings" params={{ lang }} className={shopLinkClass}>
         {texts.back}
       </Link>
       <AlertDialog

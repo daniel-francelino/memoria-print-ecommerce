@@ -79,7 +79,8 @@ export function PasswordSignInForm({
       if (!sent) return texts.state.body.generic;
       writeFlowEmail(email);
       await navigate({
-        to: "/account/sign-in/code",
+        to: "/$lang/account/sign-in/code",
+        params: { lang },
         search: { purpose: AccountCodeFlow.Login, ...search },
       });
       return null;
@@ -137,14 +138,20 @@ export function PasswordSignInForm({
       ) : null}
       <nav className="flex flex-col items-start">
         <Link
-          to="/account/forgot-password"
+          to="/$lang/account/forgot-password"
+          params={{ lang }}
           search={search}
           onClick={() => writeFlowEmail(email)}
           className={shopMutedLinkClass}
         >
           {texts.password.forgot}
         </Link>
-        <Link to="/account/sign-up" search={search} className={shopMutedLinkClass}>
+        <Link
+          to="/$lang/account/sign-up"
+          params={{ lang }}
+          search={search}
+          className={shopMutedLinkClass}
+        >
           {texts.link.signUp}
         </Link>
       </nav>

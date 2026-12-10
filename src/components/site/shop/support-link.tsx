@@ -19,7 +19,8 @@ export function SupportLink({ orderNumber }: { orderNumber?: string }) {
   return (
     <span className="flex flex-wrap items-center gap-x-4">
       <Link
-        to="/account/support/new"
+        to="/$lang/account/support/new"
+        params={{ lang }}
         {...(orderNumber ? { search: { order: orderNumber } } : {})}
         className={shopLinkClass}
       >

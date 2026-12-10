@@ -54,7 +54,7 @@ export function OrderDetail({ number }: { number: string }) {
   if (!query.data) return <ShopLoading variant={ShopLoadingVariant.Orders} />;
   return (
     <AccountShell heading={query.data.number} width={AccountShellWidth.App}>
-      <Link to="/account" className={shopMutedLinkClass}>
+      <Link to="/$lang/account" params={{ lang }} className={shopMutedLinkClass}>
         {texts.orderDetail.back}
       </Link>
       <TrackingOrderView order={query.data} showNumber={false} />
@@ -62,7 +62,8 @@ export function OrderDetail({ number }: { number: string }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <ReorderButton number={query.data.number} />
         <Link
-          to="/account/support/new"
+          to="/$lang/account/support/new"
+          params={{ lang }}
           search={{ order: query.data.number }}
           className={shopSecondaryButtonClass}
         >

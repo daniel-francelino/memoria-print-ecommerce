@@ -7,10 +7,12 @@ import { signInHref } from "@/lib/site/shop/account/account-area";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth")({
-  beforeLoad: async ({ location }) => {
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth")({
+  beforeLoad: async ({ location, context }) => {
     const session = await getAccountSession();
-    if (!session.signedIn) throw redirect({ href: signInHref(location.href) });
+    if (!session.signedIn) {
+      throw redirect({ href: signInHref(context.language, location.publicHref) });
+    }
     return { session };
   },
   headers: () => ACCOUNT_RESPONSE_HEADERS,

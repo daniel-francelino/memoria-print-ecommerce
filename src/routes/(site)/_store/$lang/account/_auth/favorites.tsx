@@ -1,28 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
-import { SessionsPanel } from "@/components/site/shop/account/sessions-panel";
+import { FavoritesList } from "@/components/site/shop/account/favorites-list";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { ACCOUNT_ROBOTS_NOINDEX } from "@/lib/site/shop/account/account-settings-paths";
 import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
+import { ACCOUNT_ROBOTS_NOINDEX } from "@/lib/site/shop/account/account-settings-paths";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth/settings/sessions")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/favorites")({
+  headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
-      { title: shopTextsOf(matches).account.sessions.title },
+      { title: shopTextsOf(matches).favorites.title },
       { name: "robots", content: ACCOUNT_ROBOTS_NOINDEX },
     ],
   }),
-  headers: () => ACCOUNT_RESPONSE_HEADERS,
-  component: SessionsPage,
+  component: AccountFavoritesPage,
 });
 
-function SessionsPage() {
-  const texts = useShopTexts().account.sessions;
-  const { session } = Route.useRouteContext();
+function AccountFavoritesPage() {
+  const texts = useShopTexts().favorites;
   return (
     <AccountShell heading={texts.heading} lead={texts.lead} width={AccountShellWidth.App}>
-      <SessionsPanel stepUpActive={session.signedIn && session.stepUpActive} />
+      <FavoritesList />
     </AccountShell>
   );
 }

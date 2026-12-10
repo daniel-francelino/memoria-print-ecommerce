@@ -1,4 +1,5 @@
-import { ACCOUNT_PATH, ACCOUNT_SETTINGS_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import type { Language } from "@/lib/shared/content/types";
 import {
   AccountCredentialKind,
   AccountActionReason,
@@ -6,10 +7,6 @@ import {
 } from "@/lib/site/shop/account/account-types";
 import { ACCOUNT_PREFERENCE_LOCALES } from "@/lib/site/shop/account/account-orders-types";
 
-export const ACCOUNT_LINK_PATH = `${ACCOUNT_PATH}/link`;
-export const ACCOUNT_SETTINGS_SESSIONS_PATH = `${ACCOUNT_SETTINGS_PATH}/sessions`;
-export const ACCOUNT_SETTINGS_EMAIL_PATH = `${ACCOUNT_SETTINGS_PATH}/email`;
-export const ACCOUNT_SETTINGS_DELETE_PATH = `${ACCOUNT_SETTINGS_PATH}/delete`;
 export const GOOGLE_LINK_INTENT = "link";
 export const SETTINGS_NOTICE_PARAM = "notice";
 
@@ -27,8 +24,8 @@ export const parseSettingsSearch = (
     ? { notice: SettingsNotice.GoogleLinked }
     : {};
 
-export const linkedHref = (): string =>
-  `${ACCOUNT_SETTINGS_PATH}?${SETTINGS_NOTICE_PARAM}=${SettingsNotice.GoogleLinked}`;
+export const linkedHref = (language: Language): string =>
+  `${accountPath(language, AccountRoute.Settings)}?${SETTINGS_NOTICE_PARAM}=${SettingsNotice.GoogleLinked}`;
 
 export const preferenceLocaleOf = (value: string | null | undefined): PreferenceLocale => {
   const base = (value ?? "").slice(0, 2).toLowerCase();

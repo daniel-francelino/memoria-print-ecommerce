@@ -13,6 +13,8 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 
 export const LANGUAGE_FLAGS: Record<Language, string> = { pt: "BR", en: "GB", es: "ES" };
 
+export const DEFAULT_LANGUAGE_CODE: Language = "pt";
+
 export const LANGUAGE_COOKIE = "memoria-print-language";
 
 export function languageFromHeader(header: string | null | undefined): Language | null {

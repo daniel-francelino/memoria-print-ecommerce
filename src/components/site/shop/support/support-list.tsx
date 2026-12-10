@@ -52,7 +52,7 @@ export function SupportList() {
   };
 
   const action = (
-    <Link to="/account/support/new" className={siteButtonClass("md")}>
+    <Link to="/$lang/account/support/new" params={{ lang }} className={siteButtonClass("md")}>
       {texts.newRequest}
     </Link>
   );
@@ -67,7 +67,7 @@ export function SupportList() {
       <div className="flex flex-col items-start gap-3">
         <h2 className="font-display text-xl text-tinta">{texts.emptyTitle}</h2>
         <p className="text-sm text-tinta-suave">{texts.emptyBody}</p>
-        <Link to="/account/support/new" className={siteButtonClass("md")}>
+        <Link to="/$lang/account/support/new" params={{ lang }} className={siteButtonClass("md")}>
           {texts.emptyCta}
         </Link>
       </div>

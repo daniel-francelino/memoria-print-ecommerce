@@ -10,11 +10,11 @@ import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth/reset-password")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/reset-password")({
   validateSearch: parsePasswordStepSearch,
   beforeLoad: ({ context, location }) => {
     if (!context.session.signedIn || !context.session.stepUpActive) {
-      throw redirect({ href: stepUpHref(location.href) });
+      throw redirect({ href: stepUpHref(context.language, location.publicHref) });
     }
   },
   headers: () => ACCOUNT_RESPONSE_HEADERS,

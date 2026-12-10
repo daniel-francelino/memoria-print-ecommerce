@@ -5,7 +5,7 @@ import { ACCOUNT_ROBOTS_NOINDEX } from "@/lib/site/shop/account/account-settings
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { parseSupportNewSearch } from "@/lib/site/shop/support/support-paths";
 
-export const Route = createFileRoute("/(site)/_store/account/_auth/support/new")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/_auth/support/new")({
   validateSearch: parseSupportNewSearch,
   headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({

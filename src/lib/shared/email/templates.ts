@@ -368,8 +368,6 @@ export const WAITLIST_CONFIRM_PATH = "/shop/waitlist/confirm";
 export const WAITLIST_FORGET_PATH = "/shop/waitlist/forget";
 export const NEWSLETTER_CONFIRM_PATH = "/newsletter/confirm";
 export const NEWSLETTER_UNSUBSCRIBE_PATH = "/newsletter/unsubscribe";
-export const SUPPORT_TICKET_PATH = "/account/support";
-export const ORDER_PAGE_PATH = "/account/orders";
 
 export const resolveEmailLocale = (locale: string): EmailLocale =>
   locale === PORTUGUESE

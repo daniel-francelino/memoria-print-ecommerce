@@ -1,9 +1,7 @@
 import { z } from "zod";
-import {
-  ACCOUNT_ORDERS_PATH,
-  ACCOUNT_RESET_PASSWORD_PATH,
-  safeReturnTo,
-} from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath, accountRootPath } from "@/lib/shared/content/store-paths";
+import type { Language } from "@/lib/shared/content/types";
+import { safeReturnTo } from "@/lib/site/shop/account/account-paths";
 import { AccountCodePurpose, AccountNext } from "@/lib/site/shop/account/account-types";
 
 export const RESEND_COOLDOWN_SECONDS = 60;
@@ -100,31 +98,37 @@ export const decideCodeRoute = (
   return CodeRouteDecision.Redirect;
 };
 
-export const destinationAfterStepUp = (returnTo: string | undefined): string =>
-  safeReturnTo(returnTo) ?? ACCOUNT_RESET_PASSWORD_PATH;
+export const destinationAfterStepUp = (language: Language, returnTo: string | undefined): string =>
+  safeReturnTo(returnTo) ?? accountPath(language, AccountRoute.ResetPassword);
 
-export const passwordStepHref = (returnTo: string | undefined, signUp: boolean): string => {
+export const passwordStepHref = (
+  language: Language,
+  returnTo: string | undefined,
+  signUp: boolean,
+): string => {
   const safe = safeReturnTo(returnTo);
+  const base = accountPath(language, AccountRoute.ResetPassword);
   const params = [
     ...(safe ? [`returnTo=${encodeURIComponent(safe)}`] : []),
     ...(signUp ? [`${SIGN_UP_PARAM}=true`] : []),
   ];
-  return params.length > 0
-    ? `${ACCOUNT_RESET_PASSWORD_PATH}?${params.join("&")}`
-    : ACCOUNT_RESET_PASSWORD_PATH;
+  return params.length > 0 ? `${base}?${params.join("&")}` : base;
 };
 
 export const destinationAfterVerify = (
+  language: Language,
   purpose: AccountCodeFlow,
   next: AccountNext,
   returnTo: string | undefined,
   signUp = false,
 ): string => {
   if (purpose === AccountCodeFlow.Reset || next === AccountNext.SetPassword) {
-    return passwordStepHref(returnTo, signUp && purpose === AccountCodeFlow.Reset);
+    return passwordStepHref(language, returnTo, signUp && purpose === AccountCodeFlow.Reset);
   }
-  return safeReturnTo(returnTo) ?? ACCOUNT_ORDERS_PATH;
+  return safeReturnTo(returnTo) ?? accountRootPath(language);
 };
 
-export const destinationAfterSignUpPassword = (returnTo: string | undefined): string =>
-  safeReturnTo(returnTo) ?? ACCOUNT_ORDERS_PATH;
+export const destinationAfterSignUpPassword = (
+  language: Language,
+  returnTo: string | undefined,
+): string => safeReturnTo(returnTo) ?? accountRootPath(language);

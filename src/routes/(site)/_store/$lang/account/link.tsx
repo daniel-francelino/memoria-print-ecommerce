@@ -8,7 +8,7 @@ import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/link")({
+export const Route = createFileRoute("/(site)/_store/$lang/account/link")({
   loader: () => getGoogleLinkPending().catch(() => NO_PENDING_LINK),
   head: ({ matches }) => ({
     meta: [

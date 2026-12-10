@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { AccountRoute, accountPath, accountRootPath } from "@/lib/shared/content/store-paths";
+import type { Language } from "@/lib/shared/content/types";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
   ACCOUNT_MIN_MS,
@@ -40,10 +42,13 @@ export const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 export const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const GOOGLE_SCOPE = "openid email";
 export const GOOGLE_CALLBACK_PATH = "/account/google/callback";
-export const GOOGLE_ERROR_PATH = "/account/sign-in?error=oauth";
-export const GOOGLE_LINK_PATH = "/account/link";
-export const GOOGLE_DONE_PATH = "/account";
-export const GOOGLE_SETTINGS_PATH = "/account/settings";
+const GOOGLE_ERROR_QUERY = "?error=oauth";
+export const googleErrorPath = (language: Language) =>
+  `${accountPath(language, AccountRoute.SignIn)}${GOOGLE_ERROR_QUERY}`;
+export const googleLinkPath = (language: Language) => accountPath(language, AccountRoute.Link);
+export const googleDonePath = (language: Language) => accountRootPath(language);
+export const googleSettingsPath = (language: Language) =>
+  accountPath(language, AccountRoute.Settings);
 export const GOOGLE_STEP_UP_REQUIRED_MESSAGE = "Confirme a sua identidade antes de continuar.";
 
 const ISSUERS: readonly string[] = ["https://accounts.google.com", "accounts.google.com"];

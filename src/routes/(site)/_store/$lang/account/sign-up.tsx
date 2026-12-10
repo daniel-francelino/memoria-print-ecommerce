@@ -1,39 +1,39 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
-import { PasswordSignInForm } from "@/components/site/shop/account/password-sign-in-form";
+import { SignInChooser, SignInChooserMode } from "@/components/site/shop/account/sign-in-chooser";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { getGoogleAvailability } from "@/lib/site/shop/account/account-google.functions";
-import { OAUTH_ERROR_PARAM, parseSignInSearch } from "@/lib/site/shop/account/account-auth-flow";
+import { parseReturnToSearch } from "@/lib/site/shop/account/account-auth-flow";
 import { redirectWhenSignedIn } from "@/lib/site/shop/account/account-public-guard";
 import { ACCOUNT_RESPONSE_HEADERS } from "@/lib/site/shop/account/account-headers";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 
 const ROBOTS_NOINDEX = "noindex";
 
-export const Route = createFileRoute("/(site)/_store/account/sign-in/")({
-  validateSearch: parseSignInSearch,
-  beforeLoad: ({ search }) => redirectWhenSignedIn(search.returnTo),
+export const Route = createFileRoute("/(site)/_store/$lang/account/sign-up")({
+  validateSearch: parseReturnToSearch,
+  beforeLoad: ({ search, context }) => redirectWhenSignedIn(context.language, search.returnTo),
   loader: () => getGoogleAvailability().catch(() => ({ available: false })),
   headers: () => ACCOUNT_RESPONSE_HEADERS,
   head: ({ matches }) => ({
     meta: [
-      { title: shopTextsOf(matches).account.title.signIn },
+      { title: shopTextsOf(matches).account.title.signUp },
       { name: "robots", content: ROBOTS_NOINDEX },
     ],
   }),
-  component: SignInPage,
+  component: SignUpPage,
 });
 
-function SignInPage() {
+function SignUpPage() {
   const texts = useShopTexts().account;
-  const { returnTo, error } = Route.useSearch();
+  const { returnTo } = Route.useSearch();
   const google = Route.useLoaderData();
   return (
-    <AccountShell heading={texts.heading.signIn} lead={texts.lead.signIn}>
-      <PasswordSignInForm
+    <AccountShell heading={texts.heading.signUp} lead={texts.lead.signUp}>
+      <SignInChooser
+        mode={SignInChooserMode.SignUp}
         returnTo={returnTo}
         googleAvailable={google.available}
-        notice={error === OAUTH_ERROR_PARAM ? texts.error.oauth : undefined}
       />
     </AccountShell>
   );
