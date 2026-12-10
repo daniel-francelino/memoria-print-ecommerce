@@ -143,8 +143,7 @@ export function ProductCard({
           role="status"
           aria-live="polite"
           className={cn(
-            "text-sm",
-            state === QuickAddState.Failed ? "text-terracota-escura" : "text-tinta-suave",
+            state === QuickAddState.Failed ? "text-sm text-terracota-escura" : "sr-only",
           )}
         >
           {state === QuickAddState.Added ? texts.card.added : null}

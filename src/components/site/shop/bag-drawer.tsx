@@ -201,7 +201,6 @@ function DrawerBody() {
             <PriceDisplay cents={subtotal} currency={filled.currency} as="span" />
           </div>
         )}
-        <p className="text-sm text-tinta-suave">{drawer.totalsNote}</p>
         {blocked ? (
           <p role="alert" className="text-sm text-terracota-escura">
             {texts.cart.blockedNote}

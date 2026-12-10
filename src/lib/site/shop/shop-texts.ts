@@ -87,7 +87,6 @@ export interface ShopTexts {
     emptyLead: string;
     browse: string;
     subtotal: string;
-    totalsNote: string;
     viewBag: string;
     checkout: string;
     quantityOf: (quantity: number) => string;
@@ -800,7 +799,6 @@ const pt: ShopTexts = {
     emptyLead: "Quando escolher um print, ele aparece aqui.",
     browse: "Ver os prints",
     subtotal: "Subtotal",
-    totalsNote: "Os portes e o total são calculados no pagamento.",
     viewBag: "Ver sacola",
     checkout: "Continuar",
     quantityOf: (quantity) => `Quantidade: ${quantity}`,
@@ -1676,7 +1674,6 @@ const en: ShopTexts = {
     emptyLead: "When you pick a print, it shows up here.",
     browse: "Browse the prints",
     subtotal: "Subtotal",
-    totalsNote: "Shipping and the total are calculated at payment.",
     viewBag: "View bag",
     checkout: "Continue",
     quantityOf: (quantity) => `Quantity: ${quantity}`,
@@ -2541,7 +2538,6 @@ const es: ShopTexts = {
     emptyLead: "Cuando elijas un print, aparecerá aquí.",
     browse: "Ver los prints",
     subtotal: "Subtotal",
-    totalsNote: "Los gastos de envío y el total se calculan en el pago.",
     viewBag: "Ver cesta",
     checkout: "Continuar",
     quantityOf: (quantity) => `Cantidad: ${quantity}`,
