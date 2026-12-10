@@ -75,6 +75,8 @@ export type UtmMedium = ValueOf<typeof UtmMedium>;
 export const AnalyticsCounterEvent = {
   ProductView: "product_view",
   AddToBag: "add_to_bag",
+  AccountGateSeen: "account_gate_seen",
+  AccountGateDone: "account_gate_done",
 } as const;
 export type AnalyticsCounterEvent = ValueOf<typeof AnalyticsCounterEvent>;
 

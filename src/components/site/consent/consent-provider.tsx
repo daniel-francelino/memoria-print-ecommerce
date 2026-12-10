@@ -13,7 +13,15 @@ import {
 } from "@/lib/shared/consent/consent-state";
 import { refreshConsent, setConsent } from "@/lib/shared/consent/consent-store";
 
-export function ConsentProvider({ enabled, children }: { enabled: boolean; children: ReactNode }) {
+export function ConsentProvider({
+  enabled,
+  docked = true,
+  children,
+}: {
+  enabled: boolean;
+  docked?: boolean;
+  children: ReactNode;
+}) {
   const texts = useShopTexts().consent;
   const [state, dispatch] = useReducer(consentUiReducer, initialConsentUiState);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -60,6 +68,7 @@ export function ConsentProvider({ enabled, children }: { enabled: boolean; child
       ) : null}
       {visible ? (
         <ConsentBanner
+          docked={docked}
           focusHeading={shouldFocusHeading(state)}
           onChoose={onChoose}
           onDismiss={onDismiss}

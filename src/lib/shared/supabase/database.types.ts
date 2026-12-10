@@ -16957,6 +16957,7 @@ export type Database = {
         Args: { p_country: string | null; p_from: string | null; p_to: string | null };
         Returns: Json;
       };
+      shop_client_analytics_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       shop_client_event_count: {
         Args: {
           p_country: string | null;
@@ -16973,7 +16974,6 @@ export type Database = {
         Returns: Json;
       };
       shop_currencies_public: { Args: Record<PropertyKey, never>; Returns: Json };
-      shop_client_analytics_enabled: { Args: Record<PropertyKey, never>; Returns: boolean };
       shop_current_terms: { Args: { p_locales: string[] | null }; Returns: Json };
       shop_email_enqueue: {
         Args: { p_dedupe: string | null; p_payload: Json | null };

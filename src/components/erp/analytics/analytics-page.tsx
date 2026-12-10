@@ -24,6 +24,7 @@ import {
   PAGE_TITLE,
   PERIOD_LABEL,
   PERIOD_NOTE,
+  TAB_CLIENT,
   TAB_COUNTRIES,
   TAB_CRAWLERS,
   TAB_FUNNEL,
@@ -37,6 +38,7 @@ import {
 import { getRenderStatus } from "@/lib/erp/analytics/traffic.functions";
 import { ANALYTICS_PERIOD_DAYS, DEFAULT_ANALYTICS_DAYS } from "@/lib/erp/analytics/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { ClientEventsTab } from "./client-events-tab";
 import { CountriesTab } from "./countries-tab";
 import { CrawlersTab } from "./crawlers-tab";
 import { ItemsTab } from "./items-tab";
@@ -50,6 +52,7 @@ const TabValue = {
   Items: "items",
   Crawlers: "crawlers",
   Countries: "countries",
+  Client: "client",
 } as const;
 
 const PERIOD_ID = "analytics-period";
@@ -117,6 +120,7 @@ export function AnalyticsPage() {
             <TabsTrigger value={TabValue.Funnel}>{TAB_FUNNEL}</TabsTrigger>
             <TabsTrigger value={TabValue.Items}>{TAB_ITEMS}</TabsTrigger>
             <TabsTrigger value={TabValue.Crawlers}>{TAB_CRAWLERS}</TabsTrigger>
+            <TabsTrigger value={TabValue.Client}>{TAB_CLIENT}</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value={TabValue.Traffic}>
@@ -137,6 +141,9 @@ export function AnalyticsPage() {
         </TabsContent>
         <TabsContent value={TabValue.Crawlers}>
           <CrawlersTab days={days} />
+        </TabsContent>
+        <TabsContent value={TabValue.Client}>
+          <ClientEventsTab days={days} />
         </TabsContent>
       </Tabs>
       <SectionCard title={UNKNOWN_TITLE}>

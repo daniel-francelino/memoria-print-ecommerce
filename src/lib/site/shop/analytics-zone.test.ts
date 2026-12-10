@@ -63,7 +63,7 @@ describe("ZN-02 no analytics in checkout, webhooks, client or root", () => {
   });
 
   it(
-    "only start.ts, cart.functions.ts and checkout-gate.functions.ts import the server-only analytics modules",
+    "only start.ts, cart.functions.ts, checkout-gate.functions.ts and client-event.functions.ts import the server-only analytics modules",
     () => {
       const importers = sources("src")
         .filter((f) => /render-count\.server|analytics\.server|background\.server/.test(read(f)))
@@ -75,6 +75,7 @@ describe("ZN-02 no analytics in checkout, webhooks, client or root", () => {
       expect(importers).toEqual([
         "src/lib/site/shop/cart.functions.ts",
         "src/lib/site/shop/checkout-gate.functions.ts",
+        "src/lib/site/shop/client-event.functions.ts",
         "src/start.ts",
       ]);
     },

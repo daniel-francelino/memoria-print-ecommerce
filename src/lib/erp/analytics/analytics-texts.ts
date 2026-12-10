@@ -23,6 +23,7 @@ export const TAB_FUNNEL = "Funil";
 export const TAB_ITEMS = "Produtos e coleções";
 export const TAB_CRAWLERS = "Rastreadores";
 export const TAB_COUNTRIES = "Países";
+export const TAB_CLIENT = "Visitantes com consentimento";
 
 export const LOADING = "Carregando…";
 export const EMPTY = "Sem dados no período.";
@@ -249,3 +250,22 @@ export const UNKNOWN_ITEMS: readonly string[] = [
   "Cancelado ou expirado no pagamento: ainda não são separados.",
   "Dados de países ainda fechados: ficam em zero até a abertura.",
 ];
+
+export const CLIENT_SAMPLE_LABEL = "apenas visitantes que aceitaram; não é o total";
+export const CLIENT_TITLE = "Visitantes com consentimento";
+export const CLIENT_NOTE = `Eventos do navegador de quem aceitou a medição: ${CLIENT_SAMPLE_LABEL}. Não se somam às renderizações do servidor e não há taxa de consentimento. Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}". Dias UTC.`;
+export const CLIENT_OFF_TITLE = "Medição do navegador desligada";
+export const CLIENT_OFF_TEXT =
+  "A opção analytics_client_enabled está desligada: a loja não pede consentimento nem grava eventos do navegador. Só aparece o que foi gravado antes.";
+export const clientSinceOf = (since: string | null) =>
+  since ? `Eventos gravados desde ${since}.` : "Ainda não há eventos gravados.";
+export const CLIENT_DAYS_TITLE = "Por dia";
+export const CLIENT_PRODUCTS_TITLE = "Produtos: visualizações e cliques em adicionar à sacola";
+export const CLIENT_COLLECTIONS_TITLE = "Coleções: visualizações";
+export const COL_CLIENT_PRODUCT_VIEWS = "Visualizações de produto";
+export const COL_CLIENT_COLLECTION_VIEWS = "Visualizações de coleção";
+export const COL_CLIENT_ADD = "Cliques em adicionar à sacola";
+export const COL_CLIENT_BAG_VIEWS = "Aberturas da sacola";
+export const COL_CLIENT_VIEWS = "Visualizações";
+export const COL_CLIENT_CLICKS_PAGE = "Cliques na página do produto";
+export const COL_CLIENT_CLICKS_CARD = "Cliques no cartão";

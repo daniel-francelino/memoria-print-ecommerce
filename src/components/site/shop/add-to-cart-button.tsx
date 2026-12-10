@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { setBagDrawerOpen } from "@/components/site/shop/use-bag-drawer";
+import { openBagDrawerAutomatically } from "@/components/site/shop/use-bag-drawer";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -32,7 +32,7 @@ export function AddToCartButton({
     try {
       const result = await onAdd(quantity);
       setOutcome(result);
-      if (result.ok) setBagDrawerOpen(true);
+      if (result.ok) openBagDrawerAutomatically();
     } catch {
       setOutcome({ ok: false, message: texts.product.addFailed });
     } finally {

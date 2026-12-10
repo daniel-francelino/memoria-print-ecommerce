@@ -21,7 +21,11 @@ import {
   shopPopInClass,
 } from "@/components/site/shop/shop-styles";
 import { useCart, useCartActions } from "@/components/site/shop/use-cart";
-import { setBagDrawerOpen, useBagDrawerOpen } from "@/components/site/shop/use-bag-drawer";
+import {
+  setBagDrawerOpen,
+  useBagDrawerOpen,
+  useBagDrawerOpenedByUser,
+} from "@/components/site/shop/use-bag-drawer";
 import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
@@ -272,7 +276,8 @@ function DrawerBody() {
 
 export function BagDrawer({ children }: { children: ReactNode }) {
   const open = useBagDrawerOpen();
-  useViewEvent(ClientEvent.BagView, undefined, open);
+  const openedByUser = useBagDrawerOpenedByUser();
+  useViewEvent(ClientEvent.BagView, undefined, openedByUser);
   useEffect(() => () => setBagDrawerOpen(false), []);
   const drawer = useShopTexts().drawer;
   return (

@@ -121,6 +121,7 @@ export const QueryKey = {
   ShopCatalog: "shop-catalog",
   ShopCities: "shop-cities",
   ShopFunnel: "shop-funnel",
+  ShopClientEvents: "shop-client-events",
   ShopItems: "shop-items",
   ShopRenderStatus: "shop-render-status",
   ShopSources: "shop-sources",

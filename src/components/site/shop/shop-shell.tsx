@@ -98,7 +98,7 @@ export function ShopShell({
         onLanguageChange={onLanguageChange}
         preferences={<PreferencesMenu onLanguageChange={onLanguageChange} />}
       >
-        <ConsentProvider enabled={chrome.clientAnalytics}>
+        <ConsentProvider enabled={chrome.clientAnalytics} docked={!minimalHeader}>
           <div className={frame} onClick={onClick}>
             {header ? <LayoutView layout={header} /> : null}
             {minimalHeader ? null : <CountryBar />}
