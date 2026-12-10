@@ -1,13 +1,27 @@
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
+import { ArrowLeft, ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { CartLine } from "@/components/site/shop/cart-line";
-import { OrderSummary } from "@/components/site/shop/order-summary";
+import { OrderSummary, OrderSummaryVariant } from "@/components/site/shop/order-summary";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shared/ui/alert-dialog";
+import {
+  shopCheckoutArrowClass,
+  shopCheckoutButtonClass,
+  shopGhostButtonClass,
   shopLinkClass,
-  shopMutedLinkClass,
+  shopPopInClass,
   shopStickyTopClass,
 } from "@/components/site/shop/shop-styles";
 import { useCart, useCartActions } from "@/components/site/shop/use-cart";
@@ -21,6 +35,7 @@ import { checkoutPath } from "@/lib/shared/content/store-paths";
 import { PAYMENT_NOT_COMPLETED, PAYMENT_PARAM } from "@/lib/site/shop/shop-paths";
 
 const ROBOTS_NOINDEX = "noindex";
+const SINGLE_ITEM = 1;
 
 export const Route = createFileRoute("/(site)/_store/$lang/bag")({
   head: ({ matches }) => ({
@@ -36,6 +51,7 @@ function EmptyBag() {
   const texts = useShopTexts().cart;
   return (
     <div className="flex flex-col items-start gap-3">
+      <ShoppingBag className="size-8 text-terracota-escura" aria-hidden />
       <h2 className="font-display text-xl text-tinta">{texts.emptyTitle}</h2>
       <p className="text-tinta-suave">{texts.emptyLead}</p>
       <a href={catalogHref} className={shopLinkClass}>
@@ -64,12 +80,65 @@ function CartPage() {
   const clear = useDeferredAction(busy, () =>
     actions.clear.mutate(undefined, { onSuccess: focusHeading }),
   );
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [live, setLive] = useState("");
+  const removedName = useRef<string | null>(null);
+  const previousSubtotal = useRef<number | null>(null);
+  const currency = filled?.currency;
+
+  useEffect(() => {
+    if (subtotal === null || currency === undefined) {
+      previousSubtotal.current = null;
+      return;
+    }
+    if (previousSubtotal.current !== null && previousSubtotal.current !== subtotal) {
+      const amount = texts.cart.liveSubtotal(formatMoney(subtotal, currency));
+      const name = removedName.current;
+      setLive(name === null ? amount : `${texts.cart.liveRemoved(name)} ${amount}`);
+    }
+    removedName.current = null;
+    previousSubtotal.current = subtotal;
+  }, [subtotal, currency, texts.cart]);
 
   return (
     <div className="mx-auto flex w-full flex-col gap-6">
-      <h1 ref={headingRef} tabIndex={-1} className="font-display text-3xl text-tinta outline-none">
-        {texts.cart.heading}
-      </h1>
+      <p role="status" aria-live="polite" className="sr-only">
+        {live}
+      </p>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-display text-3xl text-tinta outline-none"
+        >
+          {texts.cart.heading}
+        </h1>
+        {filled && filled.items.length > SINGLE_ITEM ? (
+          <>
+            <button
+              type="button"
+              aria-disabled={busy}
+              onClick={() => setConfirmOpen(true)}
+              className={cn(shopGhostButtonClass, "gap-2")}
+            >
+              <Trash2 className="size-4" aria-hidden />
+              {texts.cart.clear}
+            </button>
+            <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{texts.cart.clearTitle}</AlertDialogTitle>
+                  <AlertDialogDescription>{texts.cart.clearBody}</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{texts.cart.clearCancel}</AlertDialogCancel>
+                  <AlertDialogAction onClick={clear}>{texts.cart.clearConfirm}</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </>
+        ) : null}
+      </div>
       {payment === PAYMENT_NOT_COMPLETED ? (
         <p role="status" className="rounded-md border border-borda bg-areia-escura p-4 text-tinta">
           {texts.cart.paymentNotCompleted}
@@ -92,31 +161,30 @@ function CartPage() {
                     item={item}
                     currency={filled.currency}
                     busy={busy}
+                    failed={failed}
                     onQuantity={(quantity) =>
                       actions.setQuantity.mutate({ variantId: item.variantId, quantity })
                     }
-                    onRemove={() =>
-                      actions.remove.mutate(item.variantId, { onSuccess: focusHeading })
-                    }
+                    onRemove={() => {
+                      removedName.current = item.productName;
+                      actions.remove.mutate(item.variantId, { onSuccess: focusHeading });
+                    }}
                   />
                 ))}
               </ul>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                <a href={catalogHref} className={shopLinkClass}>
-                  {texts.cart.backToCatalog}
+              <div>
+                <a href={catalogHref} className={cn(shopGhostButtonClass, "gap-2 pl-0")}>
+                  <ArrowLeft className="size-4" aria-hidden />
+                  {texts.cart.continueShopping}
                 </a>
-                <button
-                  type="button"
-                  aria-disabled={busy}
-                  onClick={clear}
-                  className={shopMutedLinkClass}
-                >
-                  {texts.cart.clear}
-                </button>
               </div>
             </div>
             <div className={cn("lg:sticky", shopStickyTopClass)}>
-              <OrderSummary items={filled.items} currency={filled.currency}>
+              <OrderSummary
+                items={filled.items}
+                currency={filled.currency}
+                variant={OrderSummaryVariant.Bag}
+              >
                 {blocked ? (
                   <p role="alert" className="text-sm text-terracota-escura">
                     {texts.cart.blockedNote}
@@ -124,9 +192,13 @@ function CartPage() {
                 ) : (
                   <a
                     href={checkoutHref}
-                    className={cn(siteButtonClass("lg"), "hidden w-full lg:inline-flex")}
+                    className={siteButtonClass(
+                      "lg",
+                      cn(shopCheckoutButtonClass, "hidden w-full lg:flex"),
+                    )}
                   >
                     {texts.cart.checkout}
+                    <ArrowRight className={shopCheckoutArrowClass} aria-hidden />
                   </a>
                 )}
               </OrderSummary>
@@ -139,14 +211,18 @@ function CartPage() {
                   {subtotal === null ? null : (
                     <>
                       <span className="text-tinta-suave">{texts.summary.subtotal}</span>
-                      <span className="font-semibold text-tinta">
+                      <span
+                        key={subtotal}
+                        className={cn("font-semibold tabular-nums text-tinta", shopPopInClass)}
+                      >
                         {formatMoney(subtotal, filled.currency)}
                       </span>
                     </>
                   )}
                 </div>
-                <a href={checkoutHref} className={siteButtonClass("lg")}>
+                <a href={checkoutHref} className={siteButtonClass("lg", shopCheckoutButtonClass)}>
                   {texts.cart.checkout}
+                  <ArrowRight className={shopCheckoutArrowClass} aria-hidden />
                 </a>
               </div>
             </div>

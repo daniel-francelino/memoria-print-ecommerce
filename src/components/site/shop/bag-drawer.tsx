@@ -12,6 +12,12 @@ import {
   SheetTrigger,
 } from "@/components/shared/ui/sheet";
 import { PriceDisplay } from "@/components/site/shop/price-display";
+import {
+  shopCheckoutArrowClass,
+  shopCheckoutButtonClass,
+  shopIconButtonClass,
+  shopPopInClass,
+} from "@/components/site/shop/shop-styles";
 import { useCart, useCartActions } from "@/components/site/shop/use-cart";
 import { setBagDrawerOpen, useBagDrawerOpen } from "@/components/site/shop/use-bag-drawer";
 import { useDeferredAction } from "@/components/site/shop/use-deferred-action";
@@ -30,12 +36,6 @@ const overlayMotion =
 
 const panelMotion =
   "data-[state=open]:duration-300 data-[state=closed]:duration-200 ease-out motion-reduce:animate-none";
-
-const popIn =
-  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:duration-200";
-
-const iconButton =
-  "flex size-11 shrink-0 items-center justify-center rounded-full border border-borda text-tinta transition motion-safe:active:scale-90 hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
 
 const secondaryButton =
   "group flex min-h-11 items-center justify-center gap-2 rounded-full border border-tinta px-6 py-3 text-center font-semibold text-tinta transition motion-safe:active:scale-[0.98] hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -91,7 +91,7 @@ function DrawerLine({
           <div className="flex items-start justify-between gap-3">
             <p className="min-w-0 font-display text-base text-tinta">{item.productName}</p>
             {item.lineCents === null ? null : (
-              <span key={item.lineCents} className={popIn}>
+              <span key={item.lineCents} className={shopPopInClass}>
                 <PriceDisplay cents={item.lineCents} currency={currency} as="span" />
               </span>
             )}
@@ -112,14 +112,14 @@ function DrawerLine({
               aria-label={drawer.decrease(item.productName)}
               aria-disabled={busy || item.quantity <= QUANTITY_STEP}
               onClick={() => change(item.quantity - QUANTITY_STEP)}
-              className={iconButton}
+              className={shopIconButtonClass}
             >
               <Minus className="size-4" aria-hidden />
             </button>
             <span
               key={item.quantity}
               aria-label={drawer.quantityOf(item.quantity)}
-              className={cn("min-w-8 text-center", popIn)}
+              className={cn("min-w-8 text-center", shopPopInClass)}
             >
               {item.quantity}
             </span>
@@ -128,7 +128,7 @@ function DrawerLine({
               aria-label={drawer.increase(item.productName)}
               aria-disabled={busy || item.quantity >= CART_MAX_QUANTITY}
               onClick={() => change(item.quantity + QUANTITY_STEP)}
-              className={iconButton}
+              className={shopIconButtonClass}
             >
               <Plus className="size-4" aria-hidden />
             </button>
@@ -137,7 +137,7 @@ function DrawerLine({
               aria-label={drawer.remove(item.productName)}
               aria-disabled={busy}
               onClick={remove}
-              className={cn(iconButton, "ml-auto")}
+              className={cn(shopIconButtonClass, "ml-auto")}
             >
               <Trash2 className="size-4" aria-hidden />
             </button>
@@ -239,7 +239,7 @@ function DrawerBody() {
         {subtotal === null ? null : (
           <div className="flex items-center justify-between gap-4">
             <span className="text-tinta-suave">{drawer.subtotal}</span>
-            <span key={subtotal} className={popIn}>
+            <span key={subtotal} className={shopPopInClass}>
               <PriceDisplay cents={subtotal} currency={filled.currency} as="span" />
             </span>
           </div>
@@ -257,18 +257,9 @@ function DrawerBody() {
         </SheetClose>
         {blocked ? null : (
           <SheetClose asChild>
-            <a
-              href={checkoutPath(lang)}
-              className={siteButtonClass(
-                "lg",
-                "group flex min-h-11 items-center justify-center gap-2 text-center motion-safe:active:scale-[0.98]",
-              )}
-            >
+            <a href={checkoutPath(lang)} className={siteButtonClass("lg", shopCheckoutButtonClass)}>
               {drawer.checkout}
-              <ArrowRight
-                className="size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1"
-                aria-hidden
-              />
+              <ArrowRight className={shopCheckoutArrowClass} aria-hidden />
             </a>
           </SheetClose>
         )}

@@ -38,3 +38,15 @@ export const shopPrimaryDisabledClass =
 export const shopCodeActionsClass = "flex flex-col gap-2 sm:flex-row sm:items-center";
 
 export const shopCodePlaceholderClass = "flex flex-col gap-4";
+
+export const shopPopInClass =
+  "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:duration-200";
+
+export const shopIconButtonClass =
+  "flex size-11 shrink-0 items-center justify-center rounded-full border border-borda text-tinta transition motion-safe:active:scale-90 hover:text-terracota focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+
+export const shopCheckoutButtonClass =
+  "group flex min-h-11 items-center justify-center gap-2 text-center motion-safe:active:scale-[0.98]";
+
+export const shopCheckoutArrowClass =
+  "size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1";

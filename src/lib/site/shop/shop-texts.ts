@@ -355,9 +355,15 @@ export interface ShopTexts {
     blockedNote: string;
     paymentNotCompleted: string;
     update: string;
-    remove: string;
     unavailable: string;
     sku: string;
+    continueShopping: string;
+    clearTitle: string;
+    clearBody: string;
+    clearCancel: string;
+    clearConfirm: string;
+    liveRemoved: (name: string) => string;
+    liveSubtotal: (amount: string) => string;
   };
   checkout: {
     title: string;
@@ -548,6 +554,7 @@ export interface ShopTexts {
     atPayment: string;
     totalAtPayment: string;
     note: string;
+    shippingUnknown: string;
   };
   line: {
     decrease: (name: string) => string;
@@ -1097,9 +1104,15 @@ const pt: ShopTexts = {
     blockedNote: "Retire da sacola os prints indisponíveis para continuar.",
     paymentNotCompleted: "O pagamento não foi concluído. A sua sacola continua aqui.",
     update: "Atualizar",
-    remove: "Retirar da sacola",
     unavailable: "Este print não está disponível de momento. Retire-o da sacola para continuar.",
     sku: "Ref.",
+    continueShopping: "Continuar a escolher",
+    clearTitle: "Esvaziar a sacola?",
+    clearBody: "Os prints saem da sacola. Pode voltar a escolhê-los quando quiser.",
+    clearCancel: "Manter",
+    clearConfirm: "Esvaziar",
+    liveRemoved: (name) => `${name} saiu da sacola.`,
+    liveSubtotal: (amount) => `Subtotal atualizado: ${amount}.`,
   },
   checkout: {
     title: "Pagamento | Memoria Print",
@@ -1334,6 +1347,7 @@ const pt: ShopTexts = {
     atPayment: "No pagamento",
     totalAtPayment: "Calculado no pagamento",
     note: "Os portes e o total são calculados por nós e mostrados na página de pagamento da Stripe, antes de confirmar.",
+    shippingUnknown: "Portes por calcular",
   },
   line: {
     decrease: (name) => `Diminuir a quantidade de ${name}`,
@@ -1973,9 +1987,15 @@ const en: ShopTexts = {
     blockedNote: "Remove the unavailable prints from your bag to continue.",
     paymentNotCompleted: "The payment was not completed. Your bag is still here.",
     update: "Update",
-    remove: "Remove from bag",
     unavailable: "This print is not available right now. Remove it from your bag to continue.",
     sku: "Ref.",
+    continueShopping: "Keep browsing",
+    clearTitle: "Empty your bag?",
+    clearBody: "The prints will leave your bag. You can choose them again whenever you like.",
+    clearCancel: "Keep",
+    clearConfirm: "Empty",
+    liveRemoved: (name) => `${name} was removed from your bag.`,
+    liveSubtotal: (amount) => `Subtotal updated: ${amount}.`,
   },
   checkout: {
     title: "Payment | Memoria Print",
@@ -2205,6 +2225,7 @@ const en: ShopTexts = {
     atPayment: "At payment",
     totalAtPayment: "Calculated at payment",
     note: "Shipping and the total are calculated by us and shown on the Stripe payment page, before you confirm.",
+    shippingUnknown: "Shipping to be calculated",
   },
   line: {
     decrease: (name) => `Decrease the quantity of ${name}`,
@@ -2841,9 +2862,15 @@ const es: ShopTexts = {
     blockedNote: "Quita de la cesta los prints no disponibles para continuar.",
     paymentNotCompleted: "El pago no se completó. Tu cesta sigue aquí.",
     update: "Actualizar",
-    remove: "Quitar de la cesta",
     unavailable: "Este print no está disponible por ahora. Quítalo de la cesta para continuar.",
     sku: "Ref.",
+    continueShopping: "Seguir eligiendo",
+    clearTitle: "¿Vaciar la cesta?",
+    clearBody: "Los prints saldrán de la cesta. Puedes volver a elegirlos cuando quieras.",
+    clearCancel: "Mantener",
+    clearConfirm: "Vaciar",
+    liveRemoved: (name) => `${name} salió de la cesta.`,
+    liveSubtotal: (amount) => `Subtotal actualizado: ${amount}.`,
   },
   checkout: {
     title: "Pago | Memoria Print",
@@ -3072,6 +3099,7 @@ const es: ShopTexts = {
     atPayment: "En el pago",
     totalAtPayment: "Calculado en el pago",
     note: "Los gastos de envío y el total los calculamos nosotros y se muestran en la página de pago de Stripe, antes de confirmar.",
+    shippingUnknown: "Envío por calcular",
   },
   line: {
     decrease: (name) => `Reducir la cantidad de ${name}`,
