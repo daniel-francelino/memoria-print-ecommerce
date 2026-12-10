@@ -1,6 +1,5 @@
 import type { CatalogPage, ShopProduct } from "@/lib/site/shop/catalog-types";
 
-export const PREVIOUS_PRICE_DISPLAY_READY = false;
 export const PREVIOUS_PRICE_WINDOW_HOURS = 720;
 export const PREVIOUS_PRICE_DISPLAY_DAYS = 30;
 
@@ -10,23 +9,15 @@ export const validPreviousPrice = (
 ): number | null =>
   typeof previousCents === "number" && previousCents > currentCents ? previousCents : null;
 
-export const gateCatalogPage = (
-  page: CatalogPage,
-  ready: boolean = PREVIOUS_PRICE_DISPLAY_READY,
-): CatalogPage => ({
+export const gateCatalogPage = (page: CatalogPage): CatalogPage => ({
   ...page,
   items: page.items.map((item) => ({
     ...item,
-    previousPriceCents: ready
-      ? validPreviousPrice(item.previousPriceCents, item.fromPriceCents)
-      : null,
+    previousPriceCents: validPreviousPrice(item.previousPriceCents, item.fromPriceCents),
   })),
 });
 
-export const gateShopProduct = (
-  detail: ShopProduct,
-  ready: boolean = PREVIOUS_PRICE_DISPLAY_READY,
-): ShopProduct =>
+export const gateShopProduct = (detail: ShopProduct): ShopProduct =>
   detail.product
     ? {
         ...detail,
@@ -34,9 +25,7 @@ export const gateShopProduct = (
           ...detail.product,
           variants: detail.product.variants.map((variant) => ({
             ...variant,
-            previousPriceCents: ready
-              ? validPreviousPrice(variant.previousPriceCents, variant.priceCents)
-              : null,
+            previousPriceCents: validPreviousPrice(variant.previousPriceCents, variant.priceCents),
           })),
         },
       }

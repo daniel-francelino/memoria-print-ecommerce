@@ -16,7 +16,6 @@ import {
 } from "@/lib/site/shop/catalog-types";
 import {
   PREVIOUS_PRICE_DISPLAY_DAYS,
-  PREVIOUS_PRICE_DISPLAY_READY,
   PREVIOUS_PRICE_WINDOW_HOURS,
   gateCatalogPage,
   gateShopProduct,
@@ -112,31 +111,22 @@ describe("previous price schema", () => {
 });
 
 describe("previous price gate", () => {
-  it("ships with the display flag off", () => {
-    expect(PREVIOUS_PRICE_DISPLAY_READY).toBe(false);
-  });
-
   it("mirrors the documented SQL constants", () => {
     expect(PREVIOUS_PRICE_DISPLAY_DAYS).toBe(30);
     expect(PREVIOUS_PRICE_WINDOW_HOURS).toBe(PREVIOUS_PRICE_DISPLAY_DAYS * 24);
   });
 
-  it("drops the value while the flag is off", () => {
-    expect(gateCatalogPage(page(3000)).items[0]?.previousPriceCents).toBeNull();
-    expect(gateShopProduct(detail(3000)).product?.variants[0]?.previousPriceCents).toBeNull();
-  });
-
-  it("keeps only a value above the current price when the flag is on", () => {
-    expect(gateCatalogPage(page(3000), true).items[0]?.previousPriceCents).toBe(3000);
-    expect(gateCatalogPage(page(2499), true).items[0]?.previousPriceCents).toBeNull();
-    expect(gateCatalogPage(page(2000), true).items[0]?.previousPriceCents).toBeNull();
-    expect(gateShopProduct(detail(3000), true).product?.variants[0]?.previousPriceCents).toBe(3000);
-    expect(gateShopProduct(detail(2000), true).product?.variants[0]?.previousPriceCents).toBeNull();
+  it("keeps only a value above the current price", () => {
+    expect(gateCatalogPage(page(3000)).items[0]?.previousPriceCents).toBe(3000);
+    expect(gateCatalogPage(page(2499)).items[0]?.previousPriceCents).toBeNull();
+    expect(gateCatalogPage(page(2000)).items[0]?.previousPriceCents).toBeNull();
+    expect(gateShopProduct(detail(3000)).product?.variants[0]?.previousPriceCents).toBe(3000);
+    expect(gateShopProduct(detail(2000)).product?.variants[0]?.previousPriceCents).toBeNull();
   });
 
   it("never changes current prices", () => {
-    expect(gateCatalogPage(page(3000), true).items[0]?.fromPriceCents).toBe(2499);
-    expect(gateShopProduct(detail(3000), true).product?.variants[0]?.priceCents).toBe(2499);
+    expect(gateCatalogPage(page(3000)).items[0]?.fromPriceCents).toBe(2499);
+    expect(gateShopProduct(detail(3000)).product?.variants[0]?.priceCents).toBe(2499);
   });
 
   it("validates against the current price", () => {
