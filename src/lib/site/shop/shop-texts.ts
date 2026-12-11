@@ -316,7 +316,15 @@ export interface ShopTexts {
       region: string;
       postalCode: string;
       country: string;
-      countryHint: string;
+      countryPlaceholder: string;
+      countryEmpty: string;
+      labelHint: string;
+    };
+    errors: {
+      required: string;
+      tooLong: (max: number) => string;
+      characters: string;
+      country: string;
     };
     save: string;
     saving: string;
@@ -1076,15 +1084,23 @@ const pt: ShopTexts = {
     loadError: "Não foi possível carregar as moradas. Tente novamente.",
     optional: "(opcional)",
     fields: {
-      label: "Etiqueta (por exemplo, Casa)",
+      label: "Etiqueta",
       name: "Nome do destinatário",
       line1: "Morada",
       line2: "Andar, porta ou complemento",
       city: "Localidade",
       region: "Região",
       postalCode: "Código postal",
-      country: "País (2 letras)",
-      countryHint: "Use o código de 2 letras, por exemplo PT.",
+      country: "País",
+      countryPlaceholder: "Escreva ou escolha um país",
+      countryEmpty: "Nenhum país encontrado.",
+      labelHint: "Por exemplo, Casa.",
+    },
+    errors: {
+      required: "Preencha este campo.",
+      tooLong: (max) => `Use no máximo ${max} caracteres.`,
+      characters: "Não use caracteres especiais.",
+      country: "Escolha um país da lista.",
     },
     save: "Guardar morada",
     saving: "A guardar…",
@@ -1989,15 +2005,23 @@ const en: ShopTexts = {
     loadError: "We could not load your addresses. Please try again.",
     optional: "(optional)",
     fields: {
-      label: "Label (for example, Home)",
+      label: "Label",
       name: "Recipient name",
       line1: "Address",
       line2: "Apartment, door or extra details",
       city: "City",
       region: "Region",
       postalCode: "Postal code",
-      country: "Country (2 letters)",
-      countryHint: "Use the 2-letter code, for example PT.",
+      country: "Country",
+      countryPlaceholder: "Type or choose a country",
+      countryEmpty: "No country found.",
+      labelHint: "For example, Home.",
+    },
+    errors: {
+      required: "Fill in this field.",
+      tooLong: (max) => `Use at most ${max} characters.`,
+      characters: "Please avoid special characters.",
+      country: "Choose a country from the list.",
     },
     save: "Save address",
     saving: "Saving…",
@@ -2894,15 +2918,23 @@ const es: ShopTexts = {
     loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
     optional: "(opcional)",
     fields: {
-      label: "Etiqueta (por ejemplo, Casa)",
+      label: "Etiqueta",
       name: "Nombre del destinatario",
       line1: "Dirección",
       line2: "Piso, puerta o complemento",
       city: "Localidad",
       region: "Región",
       postalCode: "Código postal",
-      country: "País (2 letras)",
-      countryHint: "Usa el código de 2 letras, por ejemplo PT.",
+      country: "País",
+      countryPlaceholder: "Escribe o elige un país",
+      countryEmpty: "No se encontró ningún país.",
+      labelHint: "Por ejemplo, Casa.",
+    },
+    errors: {
+      required: "Rellena este campo.",
+      tooLong: (max) => `Usa como máximo ${max} caracteres.`,
+      characters: "No uses caracteres especiales.",
+      country: "Elige un país de la lista.",
     },
     save: "Guardar dirección",
     saving: "Guardando…",

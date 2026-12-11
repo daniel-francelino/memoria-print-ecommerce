@@ -1,4 +1,5 @@
 import { getCountries, type CountryCode } from "libphonenumber-js/min";
+import type { Language } from "@/lib/shared/language";
 
 const FIRST_COUNTRIES: CountryCode[] = ["PT", "BR"];
 
@@ -16,6 +17,23 @@ export const countryList = (): Country[] => {
     .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   list = [...first, ...rest];
   return list;
+};
+
+const REGION_LOCALES: Record<Language, string> = { pt: "pt-PT", en: "en", es: "es" };
+
+const localizedLists = new Map<Language, Country[]>();
+
+export const countryListFor = (language: Language): Country[] => {
+  const cached = localizedLists.get(language);
+  if (cached) return cached;
+  const locale = REGION_LOCALES[language];
+  const names = new Intl.DisplayNames([locale], { type: "region" });
+  const sorted = getCountries()
+    .map((code) => ({ code, name: names.of(code) ?? code }))
+    .filter((item) => item.name !== item.code)
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+  localizedLists.set(language, sorted);
+  return sorted;
 };
 
 const plain = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();

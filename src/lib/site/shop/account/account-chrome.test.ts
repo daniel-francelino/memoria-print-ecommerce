@@ -8,17 +8,13 @@ import {
 } from "@/lib/site/shop/account/account-chrome";
 
 const ROUTE_DIR = "src/routes/(site)/_store/$lang/account/_auth";
-const FLOW_ROUTE_FILES = [
-  "reset-password.tsx",
-  "settings.email.tsx",
-  "settings.sessions.tsx",
-  "settings.delete.tsx",
-];
+const FLOW_ROUTE_FILES = ["reset-password.tsx", "settings.email.tsx", "settings.delete.tsx"];
 const APP_ROUTE_FILES = [
   "index.tsx",
   "favorites.tsx",
   "support.index.tsx",
   "settings.index.tsx",
+  "settings.sessions.tsx",
   "addresses.tsx",
 ];
 const NONE_DECLARATION = "accountChrome: AccountChrome.None";
@@ -72,6 +68,7 @@ describe("accountNavSectionOf", () => {
     expect(accountNavSectionOf("/pt/account/favorites")).toBe(AccountNavSection.Favorites);
     expect(accountNavSectionOf("/en/account/support/new")).toBe(AccountNavSection.Support);
     expect(accountNavSectionOf("/pt/account/settings/email")).toBe(AccountNavSection.Settings);
+    expect(accountNavSectionOf("/pt/account/settings/sessions")).toBe(AccountNavSection.Settings);
     expect(accountNavSectionOf("/pt/account/addresses")).toBe(AccountNavSection.Addresses);
   });
 

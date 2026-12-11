@@ -1,0 +1,19 @@
+import type { ZodIssue } from "zod";
+import type { ShopTexts } from "@/lib/site/shop/shop-texts";
+
+export const ADDRESS_COUNTRY_FIELD = "country";
+const INVALID_CHARACTERS = "invalid_characters";
+
+export type AddressErrorTexts = ShopTexts["addresses"]["errors"];
+
+export const addressIssueMessage = (
+  issue: ZodIssue,
+  texts: AddressErrorTexts,
+  fallback: string,
+): string => {
+  if (issue.path[0] === ADDRESS_COUNTRY_FIELD) return texts.country;
+  if (issue.code === "too_small") return texts.required;
+  if (issue.code === "too_big") return texts.tooLong(Number(issue.maximum));
+  if (issue.code === "custom" && issue.message === INVALID_CHARACTERS) return texts.characters;
+  return fallback;
+};
