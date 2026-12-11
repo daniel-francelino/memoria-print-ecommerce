@@ -116,7 +116,7 @@ export function SettingsSignInMethods({
   const rows = texts.methods;
 
   return (
-    <AccountCard title={rows.heading} icon={KeyRound} index={0} className="xl:col-span-2">
+    <AccountCard title={rows.heading} icon={KeyRound} index={0}>
       <div className="flex flex-col">
         <AccountSettingRow icon={Mail} label={rows.code} state={rows.codeState} />
         <AccountSettingRow

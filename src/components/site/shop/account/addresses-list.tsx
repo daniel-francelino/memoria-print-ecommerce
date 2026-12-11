@@ -1,6 +1,6 @@
-import { MapPin } from "lucide-react";
+import { MapPin, Plus } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,11 +13,13 @@ import {
 } from "@/components/shared/ui/alert-dialog";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { AddressForm } from "@/components/site/shop/account/address-form";
+import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
 import {
   shopAccountCardClass,
+  shopButtonContentClass,
   shopButtonIconClass,
   shopSecondaryButtonClass,
 } from "@/components/site/shop/shop-styles";
@@ -144,15 +146,37 @@ export function AddressesList() {
     />
   );
 
-  if (query.isPending) return <ShopLoading />;
+  const shell = (children: ReactNode, action?: ReactNode) => (
+    <AccountShell
+      heading={texts.heading}
+      lead={texts.lead}
+      headerAction={action}
+      width={AccountShellWidth.App}
+    >
+      {children}
+    </AccountShell>
+  );
+
+  if (query.isPending) return shell(<ShopLoading />);
   if (query.isError || !query.data) {
-    return <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
+    return shell(<ShopError message={texts.loadError} onRetry={() => void query.refetch()} />);
   }
   const items = query.data;
   const full = items.length >= ACCOUNT_ADDRESSES_MAX;
   const formOpen = editing !== Editing.None;
+  const addAction = formOpen ? undefined : (
+    <button
+      type="button"
+      disabled={busy || full}
+      onClick={() => startEdit(Editing.New)}
+      className={siteButtonClass("md", shopButtonContentClass)}
+    >
+      <Plus className={shopButtonIconClass} aria-hidden />
+      {texts.add}
+    </button>
+  );
 
-  return (
+  return shell(
     <div className="flex flex-col gap-6">
       {status}
       {items.length === 0 && !formOpen ? (
@@ -220,20 +244,9 @@ export function AddressesList() {
           onSubmit={(input) => void save(input)}
           onCancel={closeForm}
         />
-      ) : (
-        <div className="flex flex-col items-start gap-2">
-          <button
-            type="button"
-            disabled={busy || full}
-            onClick={() => startEdit(Editing.New)}
-            className={siteButtonClass("md")}
-          >
-            {texts.add}
-          </button>
-          {full ? <p className="text-sm text-tinta-suave">{texts.limit}</p> : null}
-        </div>
-      )}
-      <p className="text-sm text-tinta-suave">{texts.privacy}</p>
+      ) : full ? (
+        <p className="text-sm text-tinta-suave">{texts.limit}</p>
+      ) : null}
       <AlertDialog
         open={deleting !== null}
         onOpenChange={(open) => {
@@ -257,6 +270,7 @@ export function AddressesList() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </div>,
+    addAction,
   );
 }

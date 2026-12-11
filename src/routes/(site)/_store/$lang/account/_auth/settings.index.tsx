@@ -36,7 +36,7 @@ function SettingsPage() {
   if (!session.signedIn) return null;
   return (
     <AccountShell heading={texts.heading} lead={texts.lead} width={AccountShellWidth.App}>
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="flex flex-col gap-4">
         <SettingsSignInMethods
           methods={signInMethodsOf(session.credentials)}
           stepUpActive={session.stepUpActive}

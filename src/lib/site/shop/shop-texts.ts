@@ -337,7 +337,6 @@ export interface ShopTexts {
     conflict: string;
     gone: string;
     invalid: string;
-    privacy: string;
   };
   card: {
     quickAdd: (name: string) => string;
@@ -1101,8 +1100,6 @@ const pt: ShopTexts = {
     conflict: "Esta morada foi alterada noutro dispositivo. Atualizámos a lista; tente de novo.",
     gone: "Esta morada já não existe.",
     invalid: "Verifique os campos da morada.",
-    privacy:
-      "Guardamos estes dados só para si e pode apagá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
   },
   card: {
     quickAdd: (name) => `Adicionar ${name} à sacola`,
@@ -2009,8 +2006,6 @@ const en: ShopTexts = {
       "This address was changed on another device. We refreshed the list; please try again.",
     gone: "This address no longer exists.",
     invalid: "Check the address fields.",
-    privacy:
-      "We keep this data only for you and you can delete it whenever you want. Deleting your account erases the addresses.",
   },
   card: {
     quickAdd: (name) => `Add ${name} to your bag`,
@@ -2910,8 +2905,6 @@ const es: ShopTexts = {
       "Esta dirección se cambió en otro dispositivo. Actualizamos la lista; inténtalo de nuevo.",
     gone: "Esta dirección ya no existe.",
     invalid: "Revisa los campos de la dirección.",
-    privacy:
-      "Guardamos estos datos solo para ti y puedes eliminarlos cuando quieras. Eliminar la cuenta borra las direcciones.",
   },
   card: {
     quickAdd: (name) => `Añadir ${name} a la cesta`,
