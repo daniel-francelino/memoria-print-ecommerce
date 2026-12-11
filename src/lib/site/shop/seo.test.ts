@@ -10,12 +10,12 @@ import {
   absoluteUrl,
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
-  buildHreflangLinks,
   buildItemListJsonLd,
   buildOrganizationJsonLd,
   buildProductAlternates,
   buildProductJsonLd,
   buildShopHead,
+  buildWebSiteJsonLd,
   buildShopSitemapEntries,
   catalogJsonLdDocuments,
   collectionCoverUrl,
@@ -23,6 +23,7 @@ import {
   isProductNoindex,
   mergeSitemapEntries,
   minimalProductSeo,
+  pickProductOwner,
   productSlugOf,
   productUrl,
   resolveBaseUrl,
@@ -50,13 +51,6 @@ const market = (overrides: Partial<PublicMarket>): PublicMarket => ({
 });
 
 const pt = market({});
-const br = market({
-  id: BR_ID,
-  countryCode: "BR",
-  currency: "BRL",
-  defaultLocale: "pt-BR",
-  locales: ["pt-BR"],
-});
 
 describe("resolveBaseUrl", () => {
   it("uses the configured https origin and strips the path", () => {
@@ -85,21 +79,6 @@ describe("shopUrl", () => {
     expect(shopUrl(BASE, { language: "en", productSlug: "blue-beach" })).toBe(
       `${BASE}/en/print/blue-beach`,
     );
-  });
-});
-
-describe("buildHreflangLinks", () => {
-  it("emits language-region pairs per enabled market plus x-default to /pt/colecao", () => {
-    const links = buildHreflangLinks(BASE, [pt, br]);
-    expect(links.map((link) => link.hreflang)).toEqual(["pt-PT", "en-PT", "pt-BR", X_DEFAULT]);
-    expect(links[0]?.href).toBe(`${BASE}/pt/colecao?country=PT`);
-    expect(links[2]?.href).toBe(`${BASE}/pt/colecao?country=BR`);
-    expect(links[3]?.href).toBe(`${BASE}/pt/colecao`);
-  });
-
-  it("returns nothing without markets and ignores invalid locales", () => {
-    expect(buildHreflangLinks(BASE, [])).toEqual([]);
-    expect(buildHreflangLinks(BASE, [market({ locales: ["1"] })])).toEqual([]);
   });
 });
 
@@ -396,6 +375,38 @@ describe("buildOrganizationJsonLd", () => {
     const data = buildOrganizationJsonLd({ name: "Memoria Print", url: BASE, sameAs });
     expect(data["logo"]).toBe(`${BASE}${LOGO_PATH}`);
     expect(data["sameAs"]).toEqual(sameAs);
+  });
+});
+
+describe("buildWebSiteJsonLd", () => {
+  it("declares a search action on the catalog search url", () => {
+    expect(buildWebSiteJsonLd({ name: "Memoria Print", url: `${BASE}/` })).toMatchObject({
+      "@type": "WebSite",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { urlTemplate: `${BASE}/pt/colecao?q={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    });
+  });
+});
+
+describe("pickProductOwner", () => {
+  const owner = (id: string, countryCode: string) => ({ market: { id, countryCode } });
+  const owners = [owner("b", "BR"), owner("p", "PT")];
+
+  it("follows the default market the page renders with when no country is set", () => {
+    expect(pickProductOwner(owners, "p", undefined)).toBe(owners[1]);
+  });
+
+  it("omits the owner when the default market does not sell the product", () => {
+    expect(pickProductOwner([owner("b", "BR")], "p", undefined)).toBeUndefined();
+    expect(pickProductOwner(owners, null, undefined)).toBeUndefined();
+  });
+
+  it("uses the requested country market", () => {
+    expect(pickProductOwner(owners, "p", "BR")).toBe(owners[0]);
+    expect(pickProductOwner(owners, "p", "ES")).toBeUndefined();
   });
 });
 

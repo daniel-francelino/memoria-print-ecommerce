@@ -14,7 +14,7 @@ export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";
 export const ROBOTS_NOINDEX_FOLLOW = "noindex,follow";
 export const TRANSLATED_PRODUCT_CONTENT_READY = false;
-const LANGUAGE_PATTERN = /^[A-Za-z]{2,3}/;
+const SEARCH_TERM_PLACEHOLDER = "search_term_string";
 const SCHEMA_CONTEXT = "https://schema.org";
 const DEFAULT_FRACTION_DIGITS = 2;
 const OG_TYPE_WEBSITE = "website";
@@ -205,30 +205,6 @@ export const catalogJsonLdDocuments = (
   collectionPage: Record<string, unknown>,
 ): Record<string, unknown>[] => (refined ? [] : [breadcrumb, collectionPage]);
 
-export const marketHreflangs = (market: PublicMarket): string[] => {
-  const locales = market.locales.length > 0 ? market.locales : [market.defaultLocale];
-  const languages = locales.flatMap((locale) => {
-    const language = locale ? LANGUAGE_PATTERN.exec(locale)?.[0] : undefined;
-    return language ? [language.toLowerCase()] : [];
-  });
-  return [...new Set(languages)].map((language) => `${language}-${market.countryCode}`);
-};
-
-export const buildHreflangLinks = (base: string, markets: PublicMarket[]): HreflangLink[] => {
-  const seen = new Set<string>();
-  const links: HreflangLink[] = [];
-  for (const market of markets) {
-    const href = shopUrl(base, { country: market.countryCode });
-    for (const hreflang of marketHreflangs(market)) {
-      if (seen.has(hreflang)) continue;
-      seen.add(hreflang);
-      links.push({ hreflang, href });
-    }
-  }
-  if (links.length > 0) links.push({ hreflang: X_DEFAULT, href: shopUrl(base, {}) });
-  return links;
-};
-
 const fractionDigits = (currency: string): number => {
   try {
     return (
@@ -340,7 +316,24 @@ export const buildWebSiteJsonLd = (input: {
   "@type": "WebSite",
   name: input.name,
   url: input.url,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${shopUrl(input.url, {})}?q={${SEARCH_TERM_PLACEHOLDER}}`,
+    },
+    "query-input": `required name=${SEARCH_TERM_PLACEHOLDER}`,
+  },
 });
+
+export const pickProductOwner = <T extends { market: { id: string; countryCode: string } }>(
+  owners: T[],
+  defaultMarketId: string | null,
+  country: string | undefined,
+): T | undefined =>
+  country
+    ? owners.find((owner) => owner.market.countryCode === country)
+    : owners.find((owner) => owner.market.id === defaultMarketId);
 
 export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unknown> | null => {
   if (input.items.length === 0) return null;

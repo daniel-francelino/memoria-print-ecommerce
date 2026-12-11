@@ -75,6 +75,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+const FONTS_LINK_ID = "site-fonts";
+const FONTS_PENDING_MEDIA = "print";
+const FONTS_ACTIVE_MEDIA = "all";
+const FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Caveat:wght@400..700&display=swap";
+const FONTS_ACTIVATE_SCRIPT = `(function(){var l=document.getElementById("${FONTS_LINK_ID}");if(!l)return;function a(){l.media="${FONTS_ACTIVE_MEDIA}"}if(l.sheet){a()}else{l.addEventListener("load",a)}})();`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -112,10 +119,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
+        id: FONTS_LINK_ID,
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Caveat:wght@400..700&display=swap",
+        href: FONTS_HREF,
+        media: FONTS_PENDING_MEDIA,
       },
     ],
+    scripts: [{ children: FONTS_ACTIVATE_SCRIPT }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -129,6 +139,9 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang={language ?? DEFAULT_SHOP_LANGUAGE}>
       <head>
         <HeadContent />
+        <noscript>
+          <link rel="stylesheet" href={FONTS_HREF} />
+        </noscript>
       </head>
       <body>
         {children}

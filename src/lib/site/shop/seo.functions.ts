@@ -37,7 +37,6 @@ import {
   buildBreadcrumbJsonLd,
   buildCatalogAlternates,
   buildCollectionPageJsonLd,
-  buildHreflangLinks,
   buildProductAlternates,
   BRAND_NAME,
   buildItemListJsonLd,
@@ -46,6 +45,7 @@ import {
   buildWebSiteJsonLd,
   buildShopSitemapEntries,
   isProductNoindex,
+  pickProductOwner,
   OgType,
   minimalProductSeo,
   resolveBaseUrl,
@@ -60,11 +60,9 @@ const HOME_ITEM_LIST_MAX = 8;
 const SEO_NAME_LANGUAGE = "pt";
 const SITEMAP_MAX_PRODUCTS = 5000;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
-const MAX_PAGE = 500;
 const CATALOG_SLUG_MAX = 120;
 const FIRST_BATCH = 1;
 const FEATURED_SEARCH: CatalogSearch = {};
-const INDEX_TITLE_PREFIX = "Prints em";
 const PRODUCT_DESCRIPTION_SUFFIX =
   "Print autoral da Memoria Print. Escolha o formato e leve para casa.";
 
@@ -122,7 +120,7 @@ const productSeo = async (
   const canonical = shopUrl(base, { language, productSlug: slug });
   const loaded = await Promise.all(markets.map((market) => loadOwner(market, id, language)));
   const owners = loaded.filter(isOwner);
-  const chosen = country ? owners.find((owner) => owner.market.countryCode === country) : owners[0];
+  const chosen = pickProductOwner(owners, defaultOpenMarket(markets)?.id ?? null, country);
   if (!chosen) {
     const failed = loaded.includes(OwnerLookup.Failed);
     return failed ? minimalProductSeo(base, language, slug) : blank(canonical, true, language);
@@ -148,35 +146,17 @@ export const getShopSeo = createServerFn({ method: "GET" })
     z.object({
       country: z.string().regex(COUNTRY_PATTERN).optional(),
       language: z.enum(SUPPORTED_LANGUAGES).default(DEFAULT_LANGUAGE_CODE),
-      product: resolvedProductSchema.optional(),
-      page: z.number().int().min(1).max(MAX_PAGE).optional(),
+      product: resolvedProductSchema,
     }),
   )
   .handler(async ({ data }): Promise<ShopSeo> => {
     const base = getSiteBase();
-    const own = shopUrl(base, { language: data.language });
     const marketsResult = await getShopMarkets();
     if (!marketsResult.ok) {
       logError("shop seo: markets unavailable");
-      return data.product
-        ? minimalProductSeo(base, data.language, data.product.slug)
-        : blank(own, true, data.language);
+      return minimalProductSeo(base, data.language, data.product.slug);
     }
-    const markets = marketsResult.markets;
-    if (data.product) {
-      return productSeo(base, markets, data.country, data.language, data.product);
-    }
-    const market = markets.find((item) => item.countryCode === data.country) ?? null;
-    if (data.country && !market) return blank(own, true, data.language);
-    return {
-      ...blank(
-        shopUrl(base, { country: market?.countryCode, page: data.page }),
-        false,
-        data.language,
-      ),
-      alternates: buildHreflangLinks(base, markets),
-      title: market ? `${INDEX_TITLE_PREFIX} ${market.name}` : null,
-    };
+    return productSeo(base, marketsResult.markets, data.country, data.language, data.product);
   });
 
 export const getCatalogSeo = createServerFn({ method: "GET" })
