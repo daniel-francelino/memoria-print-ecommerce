@@ -1,5 +1,8 @@
 import { useEffect, type ReactNode } from "react";
-import { ConsentFooterButton } from "@/components/site/consent/consent-footer-button";
+import {
+  ConsentFooterButton,
+  ConsentFooterStrip,
+} from "@/components/site/consent/consent-footer-button";
 import { ConsentProvider } from "@/components/site/consent/consent-provider";
 import { RenderProvider } from "@/components/site/render/context";
 import { LayoutView } from "@/components/site/render/layouts";
@@ -97,6 +100,7 @@ export function ShopShell({
         language={chrome.language}
         onLanguageChange={onLanguageChange}
         preferences={<PreferencesMenu onLanguageChange={onLanguageChange} />}
+        footerExtras={<ConsentFooterButton />}
       >
         <ConsentProvider enabled={chrome.clientAnalytics} docked={!minimalHeader}>
           <div className={frame} onClick={onClick}>
@@ -104,8 +108,7 @@ export function ShopShell({
             {minimalHeader ? null : <CountryBar />}
             {minimalHeader ? null : <ShopBreadcrumbs />}
             <main className={body}>{children}</main>
-            {footer ? <LayoutView layout={footer} /> : null}
-            <ConsentFooterButton />
+            {footer ? <LayoutView layout={footer} /> : <ConsentFooterStrip />}
           </div>
         </ConsentProvider>
       </RenderProvider>

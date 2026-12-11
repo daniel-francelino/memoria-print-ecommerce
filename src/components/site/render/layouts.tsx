@@ -291,7 +291,7 @@ function Contacts({ content }: { content: BlockContent }) {
 }
 
 function FooterColumns({ content }: { content: BlockContent }) {
-  const { language } = useRender();
+  const { language, footerExtras } = useRender();
   const columns = (Array.isArray(content["columns"]) ? content["columns"] : []) as {
     title?: unknown;
     menuId?: unknown;
@@ -316,11 +316,10 @@ function FooterColumns({ content }: { content: BlockContent }) {
         ))}
         <Contacts content={content} />
       </div>
-      {copyright ? (
-        <p className="mx-auto mt-10 max-w-6xl text-center text-xs text-tinta-suave md:text-left">
-          {copyright}
-        </p>
-      ) : null}
+      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-2 text-xs text-tinta-suave empty:hidden md:flex-row md:justify-between">
+        {copyright ? <p className="text-center md:text-left">{copyright}</p> : null}
+        {footerExtras}
+      </div>
     </footer>
   );
 }
@@ -352,7 +351,7 @@ function FooterColumn({ title, menuId }: { title: string; menuId: unknown }) {
 }
 
 function FooterMinimal({ content }: { content: BlockContent }) {
-  const { language } = useRender();
+  const { language, footerExtras } = useRender();
   const tagline = text(content["tagline"], language);
   return (
     <footer className="border-t border-borda px-6 py-8">
@@ -368,6 +367,9 @@ function FooterMinimal({ content }: { content: BlockContent }) {
           {tagline ? <p className="text-sm text-tinta-suave">{tagline}</p> : null}
         </div>
         <Contacts content={content} />
+      </div>
+      <div className="mx-auto mt-6 flex max-w-6xl justify-center text-xs text-tinta-suave empty:hidden md:justify-start">
+        {footerExtras}
       </div>
     </footer>
   );

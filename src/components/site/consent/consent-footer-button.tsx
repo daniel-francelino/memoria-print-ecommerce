@@ -7,16 +7,24 @@ export function ConsentFooterButton() {
   const controls = useConsentControls();
   if (!controls?.enabled) return null;
   return (
+    <button
+      type="button"
+      ref={controls.triggerRef}
+      onClick={controls.reopen}
+      className={shopMutedLinkClass}
+    >
+      {texts.footerLink}
+    </button>
+  );
+}
+
+export function ConsentFooterStrip() {
+  const controls = useConsentControls();
+  if (!controls?.enabled) return null;
+  return (
     <div className="border-t border-borda bg-areia px-6 py-2">
       <div className="mx-auto max-w-6xl">
-        <button
-          type="button"
-          ref={controls.triggerRef}
-          onClick={controls.reopen}
-          className={shopMutedLinkClass}
-        >
-          {texts.footerLink}
-        </button>
+        <ConsentFooterButton />
       </div>
     </div>
   );
