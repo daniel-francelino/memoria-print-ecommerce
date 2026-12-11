@@ -7,7 +7,6 @@ import { shopIconButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { Textarea } from "@/components/shared/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shared/ui/tooltip";
-import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
 import { cn } from "@/lib/shared/utils";
 import { SupportFormField } from "@/lib/site/shop/support/support-outcome";
 import { replySupportTicket } from "@/lib/site/shop/support/support.functions";
@@ -28,14 +27,12 @@ const DESKTOP_KEYBOARD_QUERY = "(hover: hover) and (pointer: fine)";
 
 export function SupportReplyForm({
   number,
-  subject,
   messageCount,
   retrySignal,
   onPending,
   onSent,
 }: {
   number: number;
-  subject: string;
   messageCount: number;
   retrySignal: number;
   onPending: (pending: PendingReply | null) => void;
@@ -267,12 +264,6 @@ export function SupportReplyForm({
           />
         </label>
       </div>
-      <a
-        href={mailtoUrl(subject)}
-        className="text-xs text-tinta-suave underline underline-offset-4"
-      >
-        {texts.emailFallback} {EMAIL_ADDRESS}
-      </a>
     </form>
   );
 }

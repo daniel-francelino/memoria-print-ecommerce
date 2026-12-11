@@ -49,6 +49,7 @@ describe("service rpc allowlist", () => {
   it("lists exactly the expected names", () => {
     expect(Object.values(ServiceRpc).sort()).toEqual([
       "custom_order_link_prepare",
+      "customer_account_currency_set",
       "customer_account_erase",
       "customer_account_preferences_set",
       "customer_addresses_create",
@@ -59,7 +60,6 @@ describe("service rpc allowlist", () => {
       "customer_cancel_prepare",
       "customer_credential_remove",
       "customer_custom_orders_list",
-      "customer_data_export",
       "customer_email_change_confirm",
       "customer_email_change_request",
       "customer_favorites_ids",

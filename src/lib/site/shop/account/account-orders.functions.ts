@@ -5,6 +5,7 @@ import { markNoStore, readAccountToken } from "@/lib/site/shop/account/account-c
 import {
   runGetAccountOrder,
   runListAccountOrders,
+  runUpdateAccountCurrency,
   runUpdateAccountPreferences,
   type AccountOrdersDeps,
 } from "@/lib/site/shop/account/account-orders";
@@ -13,7 +14,9 @@ import {
   ACCOUNT_PREFERENCES_ERROR_MESSAGE,
   getAccountOrderSchema,
   listAccountOrdersSchema,
+  updateAccountCurrencySchema,
   updateAccountPreferencesSchema,
+  type AccountCurrencyOutcome,
   type AccountOrderOutcome,
   type AccountOrdersOutcome,
   type AccountPreferencesOutcome,
@@ -62,4 +65,13 @@ export const updateAccountPreferences = createServerFn({ method: "POST" })
     const ipHash = await ipHashOf();
     if (!ipHash) return { ok: false, conflict: false, message: ACCOUNT_PREFERENCES_ERROR_MESSAGE };
     return runUpdateAccountPreferences(buildDeps(), ipHash, readAccountToken(), data);
+  });
+
+export const updateAccountCurrency = createServerFn({ method: "POST" })
+  .validator(updateAccountCurrencySchema)
+  .handler(async ({ data }): Promise<AccountCurrencyOutcome> => {
+    markNoStore();
+    const ipHash = await ipHashOf();
+    if (!ipHash) return { ok: false };
+    return runUpdateAccountCurrency(buildDeps(), ipHash, readAccountToken(), data);
   });

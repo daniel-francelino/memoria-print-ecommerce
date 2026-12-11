@@ -332,9 +332,6 @@ export function SupportNewForm({ search }: { search: SupportNewSearch }) {
               ) : null}
               <p className="text-sm text-tinta-suave">{texts.dataHint}</p>
               <div className="flex flex-wrap gap-x-6">
-                <Link to="/$lang/account/settings" params={{ lang }} className={shopLinkClass}>
-                  {texts.dataExportLink}
-                </Link>
                 <Link
                   to="/$lang/account/settings/delete"
                   params={{ lang }}

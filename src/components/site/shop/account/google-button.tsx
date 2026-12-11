@@ -10,9 +10,14 @@ import {
 import { rememberLanguage } from "@/lib/shared/language";
 import { cn } from "@/lib/shared/utils";
 
-function GoogleIcon() {
+export function GoogleIcon({ className }: { className?: string | undefined }) {
   return (
-    <svg viewBox="0 0 48 48" className="size-5 shrink-0" aria-hidden focusable="false">
+    <svg
+      viewBox="0 0 48 48"
+      className={cn("size-5 shrink-0", className)}
+      aria-hidden
+      focusable="false"
+    >
       <path
         className="fill-google-red"
         d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"

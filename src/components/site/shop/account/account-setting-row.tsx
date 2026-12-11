@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 import { cn } from "@/lib/shared/utils";
 
 export function AccountSettingRow({
@@ -10,7 +9,7 @@ export function AccountSettingRow({
   action,
   children,
 }: {
-  icon: LucideIcon;
+  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   label: string;
   state?: ReactNode;
   description?: string | undefined;

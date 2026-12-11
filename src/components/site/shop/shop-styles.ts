@@ -65,7 +65,10 @@ export const shopCheckoutArrowClass =
 export const shopAccountCardClass = "rounded-2xl border border-borda bg-areia-clara p-5 sm:p-6";
 
 export const shopActionButtonClass =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-borda px-4 py-3 text-center text-sm font-semibold text-tinta transition-colors duration-150 motion-reduce:transition-none hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 sm:w-40";
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-borda px-4 py-3 text-center text-sm font-semibold text-tinta transition-colors duration-150 motion-reduce:transition-none hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 sm:w-auto sm:min-w-40 sm:whitespace-nowrap";
+
+export const shopDestructiveButtonClass =
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-terracota-escura px-4 py-3 text-center text-sm font-semibold text-areia-clara transition-colors duration-150 motion-reduce:transition-none hover:bg-terracota-escura/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-areia-clara sm:w-auto sm:whitespace-nowrap";
 
 export const shopNavItemClass =
   "inline-flex h-9 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm text-tinta-suave transition-colors duration-150 motion-reduce:transition-none hover:bg-areia-escura hover:text-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-10 lg:w-full lg:rounded-md";

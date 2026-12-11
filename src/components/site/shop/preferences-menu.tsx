@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/shared/ui/popover";
@@ -14,6 +15,7 @@ import {
   type Language,
 } from "@/lib/shared/language";
 import { cn } from "@/lib/shared/utils";
+import { persistPreferredLanguage } from "@/lib/site/shop/account/account-preferences-sync";
 import { currencyFlag, SHOP_LANGUAGE_FLAGS } from "@/lib/site/shop/preference-flags";
 
 export function PreferencesMenu({
@@ -21,6 +23,7 @@ export function PreferencesMenu({
 }: {
   onLanguageChange: (next: Language) => void;
 }) {
+  const queryClient = useQueryClient();
   const texts = useShopTexts().preferences;
   const language = useShopLanguage();
   const { released, currency } = useSelectedCurrency();
@@ -59,7 +62,9 @@ export function PreferencesMenu({
             aria-labelledby={languageLabelId}
             value={language}
             onValueChange={(value) => {
-              if (isSupportedLanguage(value) && value !== language) onLanguageChange(value);
+              if (!isSupportedLanguage(value) || value === language) return;
+              void persistPreferredLanguage(queryClient, value);
+              onLanguageChange(value);
             }}
           >
             {SUPPORTED_LANGUAGES.map((code) => (

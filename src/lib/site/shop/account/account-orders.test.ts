@@ -3,6 +3,7 @@ import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
   runGetAccountOrder,
   runListAccountOrders,
+  runUpdateAccountCurrency,
   runUpdateAccountPreferences,
   type AccountOrdersDeps,
 } from "@/lib/site/shop/account/account-orders";
@@ -10,6 +11,7 @@ import {
   AccountOrdersFailure,
   getAccountOrderSchema,
   listAccountOrdersSchema,
+  updateAccountCurrencySchema,
   updateAccountPreferencesSchema,
 } from "@/lib/site/shop/account/account-orders-types";
 
@@ -169,7 +171,54 @@ describe("runUpdateAccountPreferences", () => {
   });
 });
 
+describe("runUpdateAccountCurrency", () => {
+  it("sends only the hashed token and the currency", async () => {
+    const { deps, rpc } = makeDeps({ status: "ok" });
+    expect(await runUpdateAccountCurrency(deps, IP, "tok", { currency: "USD" })).toEqual({
+      ok: true,
+    });
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.CustomerAccountCurrencySet, {
+      p_token_hash: "\\xhash-tok",
+      p_currency: "USD",
+    });
+  });
+
+  it("fails without a cookie, on an invalid answer and when rate limited", async () => {
+    const none = makeDeps({ status: "ok" });
+    expect(await runUpdateAccountCurrency(none.deps, IP, null, { currency: "EUR" })).toEqual({
+      ok: false,
+    });
+    expect(none.rpc).not.toHaveBeenCalled();
+    const invalid = makeDeps({ status: "invalid" });
+    expect(await runUpdateAccountCurrency(invalid.deps, IP, "tok", { currency: "EUR" })).toEqual({
+      ok: false,
+    });
+    const limited = makeDeps({ status: "ok" }, { allowed: vi.fn(async () => false) });
+    expect(await runUpdateAccountCurrency(limited.deps, IP, "tok", { currency: "EUR" })).toEqual({
+      ok: false,
+    });
+    expect(limited.rpc).not.toHaveBeenCalled();
+  });
+
+  it("fails when the database throws", async () => {
+    const { deps } = makeDeps(null, {
+      rpc: vi.fn(async () => {
+        throw new Error("down");
+      }),
+    });
+    expect(await runUpdateAccountCurrency(deps, IP, "tok", { currency: "EUR" })).toEqual({
+      ok: false,
+    });
+  });
+});
+
 describe("input schemas", () => {
+  it("accepts only three-letter uppercase currency codes", () => {
+    expect(updateAccountCurrencySchema.safeParse({ currency: "EUR" }).success).toBe(true);
+    expect(updateAccountCurrencySchema.safeParse({ currency: "eur" }).success).toBe(false);
+    expect(updateAccountCurrencySchema.safeParse({ currency: "EURO" }).success).toBe(false);
+  });
+
   it("bounds the page size and cursor", () => {
     expect(listAccountOrdersSchema.safeParse({ cursor: null, limit: 20 }).success).toBe(true);
     expect(listAccountOrdersSchema.safeParse({ cursor: null, limit: 21 }).success).toBe(false);

@@ -10,7 +10,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shared/ui/alert-dialog";
-import { KeyRound, Link2, Mail, Unlink } from "lucide-react";
+import { KeyRound, Mail, Unlink } from "lucide-react";
+import { GoogleIcon } from "@/components/site/shop/account/google-button";
 import { AccountCard } from "@/components/site/shop/account/account-card";
 import { AccountSettingRow } from "@/components/site/shop/account/account-setting-row";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
@@ -134,7 +135,7 @@ export function SettingsSignInMethods({
           }
         />
         <AccountSettingRow
-          icon={Link2}
+          icon={GoogleIcon}
           label={rows.google}
           state={methods.google ? rows.googleLinked : rows.googleNotLinked}
           action={
@@ -155,14 +156,13 @@ export function SettingsSignInMethods({
                 disabled={busy}
                 className={shopActionButtonClass}
               >
-                <Link2 className={shopButtonIconClass} aria-hidden />
+                <GoogleIcon className="size-4 shrink-0" />
                 {rows.linkGoogle}
               </button>
             ) : null
           }
         />
       </div>
-      {stepUpActive ? null : <p className="text-sm text-tinta-suave">{rows.stepUpHint}</p>}
       <AccountMessage message={status} />
       <AccountMessage message={error} kind={AccountMessageKind.Error} />
       <AlertDialog open={confirming} onOpenChange={setConfirming}>

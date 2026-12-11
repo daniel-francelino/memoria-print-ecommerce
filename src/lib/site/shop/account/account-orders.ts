@@ -14,12 +14,15 @@ import {
   AccountPreferencesStatus,
   accountOrderAnswerSchema,
   accountOrdersAnswerSchema,
+  accountCurrencyAnswerSchema,
   accountPreferencesAnswerSchema,
   type AccountOrderOutcome,
   type AccountOrdersOutcome,
+  type AccountCurrencyOutcome,
   type AccountPreferencesOutcome,
   type GetAccountOrder,
   type ListAccountOrders,
+  type UpdateAccountCurrency,
   type UpdateAccountPreferences,
 } from "@/lib/site/shop/account/account-orders-types";
 
@@ -137,5 +140,29 @@ export const runUpdateAccountPreferences = async (
   } catch {
     deps.fail(AccountOrdersFailure.PreferencesFailed);
     return preferencesFailure();
+  }
+};
+
+export const runUpdateAccountCurrency = async (
+  deps: AccountOrdersDeps,
+  ipHash: string,
+  token: string | null,
+  input: UpdateAccountCurrency,
+): Promise<AccountCurrencyOutcome> => {
+  if (!token) return { ok: false };
+  if (!(await deps.allowed(`${SCOPE_PREFERENCES}:ip:${ipHash}`, PREFERENCES_PER_IP, HOUR))) {
+    deps.fail(AccountOrdersFailure.RateLimited);
+    return { ok: false };
+  }
+  try {
+    const raw = await deps.rpc(ServiceRpc.CustomerAccountCurrencySet, {
+      p_token_hash: await deps.tokenHash(token),
+      p_currency: input.currency,
+    });
+    const parsed = accountCurrencyAnswerSchema.safeParse(raw);
+    return { ok: parsed.success && parsed.data.status === AccountPreferencesStatus.Ok };
+  } catch {
+    deps.fail(AccountOrdersFailure.PreferencesFailed);
+    return { ok: false };
   }
 };

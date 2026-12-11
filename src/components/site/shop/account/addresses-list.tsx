@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import { ChevronLeft, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -20,10 +19,9 @@ import { ShopError, ShopLoading } from "@/components/site/shop/shop-states";
 import {
   shopAccountCardClass,
   shopButtonIconClass,
-  shopLinkClass,
   shopSecondaryButtonClass,
 } from "@/components/site/shop/shop-styles";
-import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -57,7 +55,6 @@ const lineOf = (address: AccountAddress): string =>
     .join(", ");
 
 export function AddressesList() {
-  const lang = useShopLanguage();
   const texts = useShopTexts().addresses;
   const queryClient = useQueryClient();
   const statusRef = useRef<HTMLDivElement>(null);
@@ -237,14 +234,6 @@ export function AddressesList() {
         </div>
       )}
       <p className="text-sm text-tinta-suave">{texts.privacy}</p>
-      <Link
-        to="/$lang/account/settings"
-        params={{ lang }}
-        className={cn(shopLinkClass, "gap-1 self-start")}
-      >
-        <ChevronLeft className={shopButtonIconClass} aria-hidden />
-        {texts.back}
-      </Link>
       <AlertDialog
         open={deleting !== null}
         onOpenChange={(open) => {

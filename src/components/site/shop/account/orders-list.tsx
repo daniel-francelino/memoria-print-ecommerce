@@ -17,7 +17,6 @@ import {
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { listAccountOrders } from "@/lib/site/shop/account/account-orders.functions";
-import { SupportLink } from "@/components/site/shop/support-link";
 import { siteButtonClass } from "@/lib/site/button-class";
 
 const PAGE_SIZE = 10;
@@ -45,7 +44,19 @@ function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> })
             <ArrowRight className={shopButtonIconClass} aria-hidden />
           </Link>
         }
-        secondary={<SupportLink />}
+        secondary={
+          <p className="text-sm text-tinta-suave">
+            {texts.emptyFavoritesBefore}
+            <Link
+              to="/$lang/account/favorites"
+              params={{ lang: language }}
+              className={shopLinkClass}
+            >
+              {texts.emptyFavoritesLink}
+            </Link>
+            {texts.emptyFavoritesAfter}
+          </p>
+        }
       />
       <CustomOrdersSection query={custom} />
     </div>

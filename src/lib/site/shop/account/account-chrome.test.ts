@@ -72,7 +72,7 @@ describe("accountNavSectionOf", () => {
     expect(accountNavSectionOf("/pt/account/favorites")).toBe(AccountNavSection.Favorites);
     expect(accountNavSectionOf("/en/account/support/new")).toBe(AccountNavSection.Support);
     expect(accountNavSectionOf("/pt/account/settings/email")).toBe(AccountNavSection.Settings);
-    expect(accountNavSectionOf("/pt/account/addresses")).toBe(AccountNavSection.Settings);
+    expect(accountNavSectionOf("/pt/account/addresses")).toBe(AccountNavSection.Addresses);
   });
 
   it("returns null outside the account or for unknown pages", () => {

@@ -307,6 +307,7 @@ export type Database = {
       customer_accounts: {
         Row: {
           created_at: string;
+          currency: string | null;
           email_norm: string;
           id: string;
           last_login_at: string | null;
@@ -317,6 +318,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          currency?: string | null;
           email_norm: string;
           id?: string;
           last_login_at?: string | null;
@@ -326,6 +328,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          currency?: string | null;
           email_norm?: string;
           id?: string;
           last_login_at?: string | null;
@@ -13258,6 +13261,10 @@ export type Database = {
         Returns: Json;
       };
       customer_account_lock: { Args: { p_email: string | null }; Returns: undefined };
+      customer_account_currency_set: {
+        Args: { p_currency: string | null; p_token_hash: string | null };
+        Returns: Json;
+      };
       customer_account_preferences_set: {
         Args: { p_locale: string | null; p_token_hash: string | null; p_version: number | null };
         Returns: Json;

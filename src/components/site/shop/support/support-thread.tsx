@@ -141,7 +141,6 @@ export function SupportThread({ number: raw }: { number: string }) {
           {canReply ? (
             <SupportReplyForm
               number={ticket.number}
-              subject={ticket.subject}
               messageCount={ticket.messages.length}
               retrySignal={retrySignal}
               onPending={(next) => {

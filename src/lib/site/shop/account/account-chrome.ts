@@ -22,6 +22,7 @@ export const accountChromeOf = (matches: readonly ChromeMatch[]): AccountChrome 
 export const AccountNavSection = {
   Orders: "orders",
   Favorites: "favorites",
+  Addresses: "addresses",
   Support: "support",
   Settings: "settings",
 } as const;
@@ -32,7 +33,7 @@ const SECTION_OF_ROUTE: Record<string, AccountNavSection> = {
   [AccountRoute.Favorites]: AccountNavSection.Favorites,
   [AccountRoute.Support]: AccountNavSection.Support,
   [AccountRoute.Settings]: AccountNavSection.Settings,
-  [AccountRoute.Addresses]: AccountNavSection.Settings,
+  [AccountRoute.Addresses]: AccountNavSection.Addresses,
 };
 
 export const accountNavSectionOf = (internalPathname: string): AccountNavSection | null => {

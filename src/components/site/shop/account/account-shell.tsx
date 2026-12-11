@@ -19,12 +19,14 @@ export function AccountShell({
   heading,
   lead,
   leadClassName,
+  headerAction,
   width = AccountShellWidth.Auth,
   children,
 }: {
   heading: string;
   lead?: string | undefined;
   leadClassName?: string | undefined;
+  headerAction?: ReactNode;
   width?: AccountShellWidth;
   children: ReactNode;
 }) {
@@ -39,18 +41,30 @@ export function AccountShell({
 
   return (
     <div className={cn("flex w-full flex-col gap-6", widthClass[width])}>
-      <header className={cn("flex flex-col gap-2", centered && "text-center")}>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className={cn(
-            "font-display text-3xl text-tinta focus-visible:outline-none sm:text-4xl",
-            WRAP_CLASS,
-          )}
-        >
-          {heading}
-        </h1>
-        {lead ? <p className={cn("text-tinta-suave", WRAP_CLASS, leadClassName)}>{lead}</p> : null}
+      <header
+        className={cn(
+          "flex gap-x-6 gap-y-3",
+          centered
+            ? "flex-col text-center"
+            : "flex-col sm:flex-row sm:items-start sm:justify-between",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className={cn(
+              "font-display text-3xl text-tinta focus-visible:outline-none sm:text-4xl",
+              WRAP_CLASS,
+            )}
+          >
+            {heading}
+          </h1>
+          {lead ? (
+            <p className={cn("text-tinta-suave", WRAP_CLASS, leadClassName)}>{lead}</p>
+          ) : null}
+        </div>
+        {headerAction ? <div className="shrink-0 sm:pt-1">{headerAction}</div> : null}
       </header>
       {showNav ? (
         <div className="lg:hidden">

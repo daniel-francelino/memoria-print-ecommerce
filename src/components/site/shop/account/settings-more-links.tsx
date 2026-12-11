@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Database, FileText, Mail, MapPin, Monitor, ShieldCheck, Trash2 } from "lucide-react";
+import { Database, FileText, Mail, Monitor, ShieldCheck, Trash2 } from "lucide-react";
 import { AccountCard, AccountCardTone } from "@/components/site/shop/account/account-card";
 import { AccountSettingRow } from "@/components/site/shop/account/account-setting-row";
-import { DataExportPanel } from "@/components/site/shop/account/data-export-panel";
 import {
   shopActionButtonClass,
   shopButtonIconClass,
-  shopGhostButtonClass,
+  shopDestructiveButtonClass,
 } from "@/components/site/shop/shop-styles";
 import { SupportLink } from "@/components/site/shop/support-link";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -24,7 +23,6 @@ export function SettingsMoreLinks({ email }: { email: string }) {
     <>
       <AccountCard title={dataRequest.heading} icon={Database} index={3}>
         <div className="flex flex-col">
-          <DataExportPanel />
           <AccountSettingRow
             icon={FileText}
             label={dataRequest.requestHeading}
@@ -44,19 +42,6 @@ export function SettingsMoreLinks({ email }: { email: string }) {
       </AccountCard>
       <AccountCard title={texts.heading} icon={ShieldCheck} index={4}>
         <div className="flex flex-col">
-          <AccountSettingRow
-            icon={MapPin}
-            label={texts.addressesHeading}
-            action={
-              <Link
-                to="/$lang/account/addresses"
-                params={{ lang }}
-                className={shopActionButtonClass}
-              >
-                {texts.addressesLink}
-              </Link>
-            }
-          />
           <AccountSettingRow
             icon={Mail}
             label={shopTexts.account.email}
@@ -99,10 +84,10 @@ export function SettingsMoreLinks({ email }: { email: string }) {
         <Link
           to="/$lang/account/settings/delete"
           params={{ lang }}
-          className={cn(shopGhostButtonClass, "gap-2 self-start text-terracota-escura")}
+          className={cn(shopDestructiveButtonClass, "self-start")}
         >
           <Trash2 className={shopButtonIconClass} aria-hidden />
-          {texts.erase}
+          {settings.danger.action}
         </Link>
       </AccountCard>
     </>

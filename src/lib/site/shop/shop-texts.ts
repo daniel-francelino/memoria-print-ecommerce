@@ -338,7 +338,6 @@ export interface ShopTexts {
     gone: string;
     invalid: string;
     privacy: string;
-    back: string;
   };
   card: {
     quickAdd: (name: string) => string;
@@ -450,7 +449,6 @@ export interface ShopTexts {
     kindLabel: string;
     kinds: { access: string; erasure: string; rectification: string; other: string };
     dataHint: string;
-    dataExportLink: string;
     dataEraseLink: string;
     orderLabel: string;
     subjectLabel: string;
@@ -555,14 +553,6 @@ export interface ShopTexts {
     link: string;
     requestHeading: string;
     eraseHint: string;
-  };
-  dataExport: {
-    heading: string;
-    body: string;
-    button: string;
-    busy: string;
-    done: string;
-    error: string;
   };
   claim: {
     heading: string;
@@ -679,6 +669,9 @@ export interface ShopTexts {
       signedInAs: (email: string) => string;
       empty: string;
       emptyCta: string;
+      emptyFavoritesBefore: string;
+      emptyFavoritesLink: string;
+      emptyFavoritesAfter: string;
       total: string;
       items: (count: number) => string;
       loadMore: string;
@@ -717,7 +710,7 @@ export interface ShopTexts {
       heading: string;
       lead: string;
       manage: string;
-      danger: { heading: string; body: string };
+      danger: { heading: string; body: string; action: string };
       linkedNotice: string;
       unlinkedNotice: string;
       failed: string;
@@ -739,26 +732,11 @@ export interface ShopTexts {
         unlinkBody: string;
         unlinkConfirm: string;
         cancel: string;
-        stepUpHint: string;
-      };
-      language: {
-        heading: string;
-        label: string;
-        save: string;
-        saving: string;
-        saved: string;
-        conflict: string;
-        reload: string;
-        failed: string;
-        options: { pt: string; en: string; es: string };
       };
       more: {
         heading: string;
         email: string;
         sessions: string;
-        erase: string;
-        addressesHeading: string;
-        addressesLink: string;
       };
     };
     linkGoogle: {
@@ -1125,7 +1103,6 @@ const pt: ShopTexts = {
     invalid: "Verifique os campos da morada.",
     privacy:
       "Guardamos estes dados só para si e pode apagá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
-    back: "Voltar às definições",
   },
   card: {
     quickAdd: (name) => `Adicionar ${name} à sacola`,
@@ -1262,8 +1239,7 @@ const pt: ShopTexts = {
       other: "Outro pedido",
     },
     dataHint:
-      "Pode exportar ou apagar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
-    dataExportLink: "Exportar os meus dados",
+      "Pode apagar a sua conta diretamente nas definições. Para receber uma cópia dos seus dados, abra este pedido: fica registado como prova.",
     dataEraseLink: "Apagar conta",
     orderLabel: "Número da encomenda",
     subjectLabel: "Título",
@@ -1325,7 +1301,7 @@ const pt: ShopTexts = {
       closed: "Fechado",
     },
     statusHints: {
-      open: "Recebemos o seu pedido. A equipa vai responder nesta página e por e-mail.",
+      open: "Recebemos o seu pedido. A equipa vai responder em breve.",
       answered:
         "A equipa respondeu. Se ficou resolvido, pode fechar o pedido; se não, responda abaixo.",
       waitingCustomer: "A equipa precisa de mais informações suas. Responda abaixo para continuar.",
@@ -1379,19 +1355,11 @@ const pt: ShopTexts = {
   },
   dataRequest: {
     heading: "Os seus dados",
-    body: "Para qualquer outro pedido sobre dados pessoais, abra um pedido de dados. A equipa responde depois de confirmar a sua identidade.",
+    body: "Para receber uma cópia dos seus dados ou fazer qualquer outro pedido sobre dados pessoais, abra um pedido de dados. A equipa responde depois de confirmar a sua identidade.",
     subject: "Pedido sobre dados pessoais",
     link: "Abrir pedido de dados",
     requestHeading: "Pedido de dados",
     eraseHint: "Pode também apagar a sua conta diretamente:",
-  },
-  dataExport: {
-    heading: "Descarregar os seus dados",
-    body: "Receba um ficheiro JSON com os dados da sua conta: e-mail, idioma, métodos de entrada, sessões, resumo das encomendas, favoritos e moradas guardadas. Não inclui palavras-passe nem códigos. Por segurança, vamos pedir-lhe que confirme a sua identidade.",
-    button: "Descarregar os meus dados",
-    busy: "A preparar o ficheiro…",
-    done: "O ficheiro foi descarregado. Guarde-o num local seguro.",
-    error: "Não foi possível preparar o ficheiro. Tente novamente mais tarde.",
   },
   claim: {
     heading: "As suas encomendas ficam na conta",
@@ -1565,6 +1533,9 @@ const pt: ShopTexts = {
       signedInAs: (email) => `Sessão iniciada como ${email}`,
       empty: "Ainda não tem encomendas nesta conta.",
       emptyCta: "Ver os prints",
+      emptyFavoritesBefore: "Veja os seus produtos guardados nos ",
+      emptyFavoritesLink: "favoritos",
+      emptyFavoritesAfter: ".",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Ver mais encomendas",
@@ -1625,7 +1596,8 @@ const pt: ShopTexts = {
       manage: "Gerir",
       danger: {
         heading: "Apagar conta",
-        body: "Remove a sua conta e os métodos de entrada. Pedimos um código de confirmação antes.",
+        body: "Apaga a sua conta, os métodos de entrada e as sessões abertas. Encomendas, pagamentos e faturas são mantidos porque a lei obriga a conservá-los. Antes de apagar, pedimos um código de confirmação.",
+        action: "Apagar a minha conta",
       },
       linkedNotice: "Google ligado à sua conta.",
       unlinkedNotice: "Google desligado da sua conta.",
@@ -1649,26 +1621,11 @@ const pt: ShopTexts = {
           "Deixa de poder entrar com Google. Pode continuar a entrar com um código por e-mail.",
         unlinkConfirm: "Desligar",
         cancel: "Cancelar",
-        stepUpHint: "Vamos pedir-lhe que confirme que é você antes de continuar.",
-      },
-      language: {
-        heading: "Idioma",
-        label: "Idioma preferido",
-        save: "Guardar idioma",
-        saving: "A guardar…",
-        saved: "Idioma guardado.",
-        conflict: "As preferências mudaram noutro lugar. Recarregue a página e tente novamente.",
-        reload: "Recarregar",
-        failed: "Não foi possível guardar o idioma. Tente novamente.",
-        options: { pt: "Português", en: "English", es: "Español" },
       },
       more: {
         heading: "Conta e segurança",
         email: "Alterar e-mail",
         sessions: "Sessões ativas",
-        erase: "Apagar conta",
-        addressesHeading: "Moradas guardadas",
-        addressesLink: "Gerir moradas",
       },
     },
     linkGoogle: {
@@ -2054,7 +2011,6 @@ const en: ShopTexts = {
     invalid: "Check the address fields.",
     privacy:
       "We keep this data only for you and you can delete it whenever you want. Deleting your account erases the addresses.",
-    back: "Back to settings",
   },
   card: {
     quickAdd: (name) => `Add ${name} to your bag`,
@@ -2187,8 +2143,7 @@ const en: ShopTexts = {
       other: "Other request",
     },
     dataHint:
-      "You can export or delete your data directly in the account settings. This request is kept as a record.",
-    dataExportLink: "Export my data",
+      "You can delete your account directly in the settings. To receive a copy of your data, open this request: it is kept as a record.",
     dataEraseLink: "Delete account",
     orderLabel: "Order number",
     subjectLabel: "Title",
@@ -2250,7 +2205,7 @@ const en: ShopTexts = {
       closed: "Closed",
     },
     statusHints: {
-      open: "We received your request. The team will reply on this page and by e-mail.",
+      open: "We received your request. The team will reply shortly.",
       answered:
         "The team has replied. If it is sorted, you can close the request; if not, reply below.",
       waitingCustomer: "The team needs more information from you. Reply below to continue.",
@@ -2303,19 +2258,11 @@ const en: ShopTexts = {
   },
   dataRequest: {
     heading: "Your data",
-    body: "For any other request about personal data, open a data request. The team replies after confirming your identity.",
+    body: "To receive a copy of your data or make any other request about personal data, open a data request. The team replies after confirming your identity.",
     subject: "Personal data request",
     link: "Open a data request",
     requestHeading: "Data request",
     eraseHint: "You can also delete your account directly:",
-  },
-  dataExport: {
-    heading: "Download your data",
-    body: "Get a JSON file with your account data: e-mail, language, sign-in methods, sessions, order summaries, favorites and saved addresses. It does not include passwords or codes. For your security, we will ask you to confirm your identity.",
-    button: "Download my data",
-    busy: "Preparing the file…",
-    done: "The file was downloaded. Keep it somewhere safe.",
-    error: "We could not prepare the file. Please try again later.",
   },
   claim: {
     heading: "Your orders live in your account",
@@ -2485,6 +2432,9 @@ const en: ShopTexts = {
       signedInAs: (email) => `Signed in as ${email}`,
       empty: "You have no orders in this account yet.",
       emptyCta: "Browse the prints",
+      emptyFavoritesBefore: "Check your saved items in your ",
+      emptyFavoritesLink: "favorites",
+      emptyFavoritesAfter: ".",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Load more orders",
@@ -2545,7 +2495,8 @@ const en: ShopTexts = {
       manage: "Manage",
       danger: {
         heading: "Delete account",
-        body: "Removes your account and sign-in methods. We ask for a confirmation code first.",
+        body: "Deletes your account, sign-in methods and open sessions. Orders, payments and invoices are kept because the law requires it. Before deleting, we ask for a confirmation code.",
+        action: "Delete my account",
       },
       linkedNotice: "Google is now linked to your account.",
       unlinkedNotice: "Google was unlinked from your account.",
@@ -2569,26 +2520,11 @@ const en: ShopTexts = {
           "You will no longer be able to sign in with Google. You can still sign in with an e-mail code.",
         unlinkConfirm: "Unlink",
         cancel: "Cancel",
-        stepUpHint: "We will ask you to confirm it is you before continuing.",
-      },
-      language: {
-        heading: "Language",
-        label: "Preferred language",
-        save: "Save language",
-        saving: "Saving…",
-        saved: "Language saved.",
-        conflict: "Your preferences changed elsewhere. Reload the page and try again.",
-        reload: "Reload",
-        failed: "We could not save the language. Try again.",
-        options: { pt: "Português", en: "English", es: "Español" },
       },
       more: {
         heading: "Account and security",
         email: "Change e-mail",
         sessions: "Active sessions",
-        erase: "Delete account",
-        addressesHeading: "Saved addresses",
-        addressesLink: "Manage addresses",
       },
     },
     linkGoogle: {
@@ -2976,7 +2912,6 @@ const es: ShopTexts = {
     invalid: "Revisa los campos de la dirección.",
     privacy:
       "Guardamos estos datos solo para ti y puedes eliminarlos cuando quieras. Eliminar la cuenta borra las direcciones.",
-    back: "Volver a ajustes",
   },
   card: {
     quickAdd: (name) => `Añadir ${name} a la cesta`,
@@ -3108,8 +3043,7 @@ const es: ShopTexts = {
       other: "Otra solicitud",
     },
     dataHint:
-      "Puedes exportar o eliminar tus datos directamente en los ajustes de la cuenta. Esta solicitud queda registrada.",
-    dataExportLink: "Exportar mis datos",
+      "Puedes eliminar tu cuenta directamente en los ajustes. Para recibir una copia de tus datos, abre esta solicitud: queda registrada.",
     dataEraseLink: "Eliminar cuenta",
     orderLabel: "Número de pedido",
     subjectLabel: "Título",
@@ -3171,7 +3105,7 @@ const es: ShopTexts = {
       closed: "Cerrada",
     },
     statusHints: {
-      open: "Hemos recibido tu solicitud. El equipo responderá en esta página y por correo.",
+      open: "Hemos recibido tu solicitud. El equipo responderá en breve.",
       answered:
         "El equipo ha respondido. Si ya está resuelto, puedes cerrarla; si no, responde abajo.",
       waitingCustomer: "El equipo necesita más información tuya. Responde abajo para continuar.",
@@ -3225,19 +3159,11 @@ const es: ShopTexts = {
   },
   dataRequest: {
     heading: "Tus datos",
-    body: "Para cualquier otra solicitud sobre datos personales, abre una solicitud de datos. El equipo responde tras confirmar tu identidad.",
+    body: "Para recibir una copia de tus datos o hacer cualquier otra solicitud sobre datos personales, abre una solicitud de datos. El equipo responde tras confirmar tu identidad.",
     subject: "Solicitud sobre datos personales",
     link: "Abrir solicitud de datos",
     requestHeading: "Solicitud de datos",
     eraseHint: "También puedes eliminar tu cuenta directamente:",
-  },
-  dataExport: {
-    heading: "Descargar tus datos",
-    body: "Recibe un archivo JSON con los datos de tu cuenta: correo, idioma, métodos de acceso, sesiones, resumen de pedidos, favoritos y direcciones guardadas. No incluye contraseñas ni códigos. Por seguridad, te pediremos que confirmes tu identidad.",
-    button: "Descargar mis datos",
-    busy: "Preparando el archivo…",
-    done: "El archivo se ha descargado. Guárdalo en un lugar seguro.",
-    error: "No pudimos preparar el archivo. Inténtalo de nuevo más tarde.",
   },
   claim: {
     heading: "Tus pedidos están en tu cuenta",
@@ -3409,6 +3335,9 @@ const es: ShopTexts = {
       signedInAs: (email) => `Sesión iniciada como ${email}`,
       empty: "Todavía no tienes pedidos en esta cuenta.",
       emptyCta: "Ver los prints",
+      emptyFavoritesBefore: "Revisa tus productos guardados en ",
+      emptyFavoritesLink: "favoritos",
+      emptyFavoritesAfter: ".",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Ver más pedidos",
@@ -3470,7 +3399,8 @@ const es: ShopTexts = {
       manage: "Gestionar",
       danger: {
         heading: "Eliminar cuenta",
-        body: "Elimina tu cuenta y los métodos de acceso. Antes te pedimos un código de confirmación.",
+        body: "Elimina tu cuenta, los métodos de acceso y las sesiones abiertas. Los pedidos, pagos y facturas se conservan porque la ley obliga a ello. Antes de eliminar, te pedimos un código de confirmación.",
+        action: "Eliminar mi cuenta",
       },
       linkedNotice: "Google quedó vinculado a su cuenta.",
       unlinkedNotice: "Google se desvinculó de su cuenta.",
@@ -3494,27 +3424,11 @@ const es: ShopTexts = {
           "Ya no podrá entrar con Google. Podrá seguir entrando con un código por correo.",
         unlinkConfirm: "Desvincular",
         cancel: "Cancelar",
-        stepUpHint: "Le pediremos que confirme que es usted antes de continuar.",
-      },
-      language: {
-        heading: "Idioma",
-        label: "Idioma preferido",
-        save: "Guardar idioma",
-        saving: "Guardando…",
-        saved: "Idioma guardado.",
-        conflict:
-          "Las preferencias cambiaron en otro lugar. Recargue la página e inténtelo de nuevo.",
-        reload: "Recargar",
-        failed: "No se pudo guardar el idioma. Inténtelo de nuevo.",
-        options: { pt: "Português", en: "English", es: "Español" },
       },
       more: {
         heading: "Cuenta y seguridad",
         email: "Cambiar correo",
         sessions: "Sesiones activas",
-        erase: "Eliminar cuenta",
-        addressesHeading: "Direcciones guardadas",
-        addressesLink: "Gestionar direcciones",
       },
     },
     linkGoogle: {

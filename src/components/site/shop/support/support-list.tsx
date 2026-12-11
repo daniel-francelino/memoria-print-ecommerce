@@ -97,7 +97,6 @@ export function SupportList() {
   } else {
     content = (
       <div className="flex flex-col gap-4">
-        <div>{action}</div>
         <ul ref={listRef} aria-label={texts.listLabel} className="flex flex-col gap-3">
           {items.map((ticket, index) => (
             <SupportRow key={ticket.number} ticket={ticket} index={index} />
@@ -127,7 +126,12 @@ export function SupportList() {
   }
 
   return (
-    <AccountShell heading={texts.listHeading} lead={texts.listLead} width={AccountShellWidth.App}>
+    <AccountShell
+      heading={texts.listHeading}
+      lead={texts.listLead}
+      headerAction={items.length > 0 ? action : undefined}
+      width={AccountShellWidth.App}
+    >
       {content}
     </AccountShell>
   );

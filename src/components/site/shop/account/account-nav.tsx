@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { Heart, LifeBuoy, LogOut, Package, Settings, type LucideIcon } from "lucide-react";
+import { Heart, LifeBuoy, LogOut, MapPin, Package, Settings, type LucideIcon } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { useAccountSignOut } from "@/components/site/shop/account/account-sign-out";
 import {
@@ -17,6 +17,7 @@ import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
 const NavTarget = {
   Orders: "/$lang/account",
   Favorites: "/$lang/account/favorites",
+  Addresses: "/$lang/account/addresses",
   Support: "/$lang/account/support",
   Settings: "/$lang/account/settings",
 } as const;
@@ -56,6 +57,12 @@ export function AccountNav() {
       to: NavTarget.Favorites,
       label: shopTexts.favorites.navLabel,
       icon: Heart,
+    },
+    {
+      section: AccountNavSection.Addresses,
+      to: NavTarget.Addresses,
+      label: shopTexts.addresses.navLabel,
+      icon: MapPin,
     },
     {
       section: AccountNavSection.Support,
