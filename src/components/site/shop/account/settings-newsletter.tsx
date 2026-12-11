@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Newspaper } from "lucide-react";
 import { AccountCard } from "@/components/site/shop/account/account-card";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
@@ -21,7 +21,6 @@ type SectionState = (typeof SectionState)[keyof typeof SectionState];
 
 export function SettingsNewsletter() {
   const texts = useShopTexts().newsletterAccount;
-  const noteId = useId();
   const [state, setState] = useState<SectionState>(SectionState.Loading);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -100,13 +99,9 @@ export function SettingsNewsletter() {
             <NewsletterConsentField
               checked={on}
               disabled={busy}
-              describedBy={noteId}
               onCheckedChange={(next) => void change(next)}
             />
           </div>
-          <p id={noteId} className="text-sm text-tinta-suave">
-            {texts.unsubscribeNote}
-          </p>
           <AccountMessage message={status} />
           <AccountMessage message={error} kind={AccountMessageKind.Error} />
         </>

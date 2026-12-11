@@ -52,15 +52,12 @@ function CardSkeleton({ rows, described }: { rows: number; described?: boolean }
 
 function NewsletterBodySkeleton() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <Bar className="mt-3.5 size-4 shrink-0" />
-        <div className="flex min-h-11 flex-1 flex-col justify-center gap-1.5">
-          <Bar className={cn(BAR_CLASS, "w-full")} />
-          <Bar className={cn(BAR_CLASS, "w-2/3")} />
-        </div>
+    <div className="flex items-center gap-3">
+      <Bar className="size-4 shrink-0" />
+      <div className="flex min-h-11 flex-1 flex-col justify-center gap-1.5">
+        <Bar className={cn(BAR_CLASS, "w-full")} />
+        <Bar className={cn(BAR_CLASS, "w-2/3")} />
       </div>
-      <Bar className={cn(BAR_CLASS, "w-3/4")} />
     </div>
   );
 }
@@ -96,9 +93,6 @@ export function SettingsPageSkeleton() {
             <div className="flex flex-col">
               <RowSkeleton />
               <RowSkeleton />
-              <div className="pt-4">
-                <Bar className="h-5 w-48" />
-              </div>
             </div>
           </div>
           <div className={cn(shopAccountCardClass, "flex min-w-0 flex-col gap-4")}>

@@ -1,5 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Database, FileText, Mail, Monitor, ShieldCheck, Trash2 } from "lucide-react";
+import {
+  Database,
+  FilePlus,
+  FileText,
+  Mail,
+  Monitor,
+  Pencil,
+  ShieldCheck,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
 import { AccountCard, AccountCardTone } from "@/components/site/shop/account/account-card";
 import { AccountSettingRow } from "@/components/site/shop/account/account-setting-row";
 import {
@@ -7,7 +17,6 @@ import {
   shopButtonIconClass,
   shopDestructiveButtonClass,
 } from "@/components/site/shop/shop-styles";
-import { SupportLink } from "@/components/site/shop/support-link";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { SupportCategory } from "@/lib/site/support/support-types";
@@ -34,6 +43,7 @@ export function SettingsMoreLinks({ email }: { email: string }) {
                 search={{ category: SupportCategory.DataRequest }}
                 className={shopActionButtonClass}
               >
+                <FilePlus className={shopButtonIconClass} aria-hidden />
                 {dataRequest.link}
               </Link>
             }
@@ -52,6 +62,7 @@ export function SettingsMoreLinks({ email }: { email: string }) {
                 params={{ lang }}
                 className={shopActionButtonClass}
               >
+                <Pencil className={shopButtonIconClass} aria-hidden />
                 {texts.email}
               </Link>
             }
@@ -65,13 +76,11 @@ export function SettingsMoreLinks({ email }: { email: string }) {
                 params={{ lang }}
                 className={shopActionButtonClass}
               >
+                <SlidersHorizontal className={shopButtonIconClass} aria-hidden />
                 {settings.manage}
               </Link>
             }
           />
-          <div className="pt-4">
-            <SupportLink />
-          </div>
         </div>
       </AccountCard>
       <AccountCard

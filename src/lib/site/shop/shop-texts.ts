@@ -180,7 +180,6 @@ export interface ShopTexts {
     savedOff: string;
     failed: string;
     rateLimited: string;
-    unsubscribeNote: string;
     policy: string;
   };
   waitlistPages: {
@@ -945,8 +944,6 @@ const pt: ShopTexts = {
     savedOff: "Deixará de receber novidades por e-mail.",
     failed: "Não foi possível guardar a alteração. Tente novamente.",
     rateLimited: "Fez várias alterações seguidas. Aguarde um pouco e tente novamente.",
-    unsubscribeNote:
-      "Cada e-mail de novidades inclui a sua própria ligação para cancelar a subscrição.",
     policy: "Política de privacidade",
   },
   waitlistPages: {
@@ -1862,7 +1859,6 @@ const en: ShopTexts = {
     savedOff: "You will no longer receive news by email.",
     failed: "We could not save the change. Please try again.",
     rateLimited: "You made several changes in a row. Wait a moment and try again.",
-    unsubscribeNote: "Every news email includes its own link to unsubscribe.",
     policy: "Privacy policy",
   },
   waitlistPages: {
@@ -2766,7 +2762,6 @@ const es: ShopTexts = {
     savedOff: "Dejarás de recibir novedades por correo electrónico.",
     failed: "No pudimos guardar el cambio. Inténtalo de nuevo.",
     rateLimited: "Hiciste varios cambios seguidos. Espera un momento e inténtalo de nuevo.",
-    unsubscribeNote: "Cada correo de novedades incluye su propio enlace para darte de baja.",
     policy: "Política de privacidad",
   },
   waitlistPages: {
