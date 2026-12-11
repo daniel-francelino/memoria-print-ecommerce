@@ -211,3 +211,11 @@ Design written 2026-12-03 in `support-tickets.md` (not built). Customer opens a 
 | Validation run in the main session | vitest `src`: 95 files, 1419 tests passed; eslint `src` clean; prettier clean; check:consistency consistent (CHECK lists not compared, DB down); tsc: only the old `disputes.test.ts:56` error |
 | Never run | Any migration against a DB (12 files from `20270202001000` to `20270202001800` plus `001400`, `001500`, `001600`), `db:types`, any browser pass, any e-mail send |
 | Open owner items | Support mailbox confirmed; retention of closed tickets (RGPD) and consent texts need the lawyer; staff assign select needs a SQL function; no sweeper for orphaned support files; P7, P8, P5b still blocked as in section 5 |
+
+## 9. Account preferences, addresses nav and export removal (2026-12-10)
+
+| Item | State |
+|---|---|
+| Preferred language/currency | Header menu saves them automatically when signed in (`account-preferences-sync.ts`); language reuses `customer_account_preferences_set`; currency uses new `customer_account_currency_set` and `customer_accounts.currency` (migration `20270213000500`, not applied). The settings "Language" card was removed. Not applied at sign-in yet |
+| Addresses | Own entry in the account nav (above Support); removed from the settings card |
+| Self-service data export | Removed from the UI and server code. The SQL function `customer_data_export` (`20270202001400`) is still in the database and should be dropped by a new migration if the decision stands. Customers get a copy of their data only through a data request (support ticket, category `data_request`); the team must answer within the legal deadline (GDPR access right, one month) |

@@ -1,3 +1,4 @@
+import { EMAIL_ADDRESS } from "@/lib/shared/contact";
 import { escapeXml } from "@/lib/shared/content/sitemap";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
@@ -16,6 +17,18 @@ export const TRANSLATED_PRODUCT_CONTENT_READY = false;
 const LANGUAGE_PATTERN = /^[A-Za-z]{2,3}/;
 const SCHEMA_CONTEXT = "https://schema.org";
 const DEFAULT_FRACTION_DIGITS = 2;
+const OG_TYPE_WEBSITE = "website";
+const OG_TYPE_PRODUCT = "product";
+const TWITTER_CARD_LARGE = "summary_large_image";
+const TWITTER_CARD_SMALL = "summary";
+const OG_LOCALE: Record<Language, string> = { pt: "pt_PT", en: "en_US", es: "es_ES" };
+const SCHEMA_IN_STOCK = "https://schema.org/InStock";
+const SCHEMA_NEW_CONDITION = "https://schema.org/NewCondition";
+export const LOGO_PATH = "/favicon.png";
+const AREA_SERVED = "PT";
+const CONTACT_TYPE_SUPPORT = "customer support";
+export const OgType = { Website: OG_TYPE_WEBSITE, Product: OG_TYPE_PRODUCT } as const;
+export type OgType = (typeof OgType)[keyof typeof OgType];
 
 export type HreflangLink = { hreflang: string; href: string };
 export type ShopSeo = {
@@ -25,6 +38,9 @@ export type ShopSeo = {
   description: string | null;
   jsonLd: string | null;
   noindex: boolean;
+  image: string | null;
+  ogType: OgType | null;
+  language: Language | null;
 };
 export type ShopHead = {
   meta: Record<string, string>[];
@@ -55,6 +71,7 @@ export type JsonLdProduct = {
     slugs: PtProductSlugs;
     description: string | null;
     variants: { priceCents: number; sku: string }[];
+    images?: { url: string }[] | undefined;
   };
 };
 
@@ -153,7 +170,40 @@ export const minimalProductSeo = (
   description: null,
   jsonLd: null,
   noindex: isProductNoindex(language, translated),
+  image: null,
+  ogType: OgType.Product,
+  language,
 });
+
+export const absoluteUrl = (base: string, url: string): string => {
+  try {
+    return new URL(url, `${base.replace(/\/+$/, "")}/`).toString();
+  } catch {
+    return url;
+  }
+};
+
+export const firstImageUrl = (base: string, images: { url: string }[]): string | null => {
+  const first = images[0];
+  return first ? absoluteUrl(base, first.url) : null;
+};
+
+export const collectionCoverUrl = (
+  base: string,
+  items: { collectionId: string | null; image: { url: string } | null }[],
+  collectionId: string | undefined,
+): string | null => {
+  const cover = items.find(
+    (item) => (!collectionId || item.collectionId === collectionId) && item.image,
+  )?.image;
+  return cover ? absoluteUrl(base, cover.url) : null;
+};
+
+export const catalogJsonLdDocuments = (
+  refined: boolean,
+  breadcrumb: Record<string, unknown>,
+  collectionPage: Record<string, unknown>,
+): Record<string, unknown>[] => (refined ? [] : [breadcrumb, collectionPage]);
 
 export const marketHreflangs = (market: PublicMarket): string[] => {
   const locales = market.locales.length > 0 ? market.locales : [market.defaultLocale];
@@ -195,6 +245,8 @@ export const formatPrice = (cents: number, currency: string): string => {
   return (cents / 10 ** digits).toFixed(digits);
 };
 
+const OFFER_TERMS = { availability: SCHEMA_IN_STOCK, itemCondition: SCHEMA_NEW_CONDITION };
+
 export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown> | null => {
   const prices = input.product.variants.map((variant) => variant.priceCents);
   if (prices.length === 0) return null;
@@ -212,6 +264,7 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
           url,
           price: formatPrice(low, input.currency),
           priceCurrency: input.currency,
+          ...OFFER_TERMS,
         }
       : {
           "@type": "AggregateOffer",
@@ -220,13 +273,19 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
           highPrice: formatPrice(high, input.currency),
           offerCount: prices.length,
           priceCurrency: input.currency,
+          ...OFFER_TERMS,
         };
+  const images = (input.product.images ?? []).map((image) => absoluteUrl(input.base, image.url));
+  const [onlyVariant] = input.product.variants;
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Product",
     name: input.product.name,
     ...(input.product.description ? { description: input.product.description } : {}),
     url,
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(input.product.variants.length === 1 && onlyVariant?.sku ? { sku: onlyVariant.sku } : {}),
+    brand: { "@type": "Brand", name: BRAND_NAME },
     offers,
   };
 };
@@ -244,8 +303,34 @@ export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<strin
   "@type": "Organization",
   name: input.name,
   url: input.url,
+  logo: `${input.url.replace(/\/+$/, "")}${LOGO_PATH}`,
+  areaServed: AREA_SERVED,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: CONTACT_TYPE_SUPPORT,
+    email: EMAIL_ADDRESS,
+  },
   ...(input.sameAs.length > 0 ? { sameAs: input.sameAs } : {}),
 });
+
+export type JsonLdCollectionPage = JsonLdItemList & {
+  name: string;
+  language: Language;
+  collectionSlug?: string | undefined;
+};
+
+export const buildCollectionPageJsonLd = (input: JsonLdCollectionPage): Record<string, unknown> => {
+  const list = buildItemListJsonLd(input);
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "CollectionPage",
+    name: input.name,
+    url: shopUrl(input.base, { language: input.language, collectionSlug: input.collectionSlug }),
+    ...(list
+      ? { mainEntity: { "@type": "ItemList", itemListElement: list["itemListElement"] } }
+      : {}),
+  };
+};
 
 export const buildWebSiteJsonLd = (input: {
   name: string;
@@ -356,6 +441,25 @@ export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
   return entries;
 };
 
+const openGraphMeta = (seo: ShopSeo, title: string, description: string): ShopHead["meta"] => {
+  const language = seo.language ?? SEO_LANGUAGE;
+  return [
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: seo.ogType ?? OgType.Website },
+    { property: "og:url", content: seo.canonical },
+    { property: "og:site_name", content: BRAND_NAME },
+    { property: "og:locale", content: OG_LOCALE[language] },
+    { name: "twitter:card", content: seo.image ? TWITTER_CARD_LARGE : TWITTER_CARD_SMALL },
+    ...(seo.image
+      ? [
+          { property: "og:image", content: seo.image },
+          { name: "twitter:image", content: seo.image },
+        ]
+      : []),
+  ];
+};
+
 export const buildShopHead = (
   seo: ShopSeo | undefined,
   fallback: { title: string; description: string },
@@ -368,6 +472,7 @@ export const buildShopHead = (
       { title },
       { name: "description", content: description },
       ...(noindex ? [{ name: "robots", content: ROBOTS_NOINDEX_FOLLOW }] : []),
+      ...(seo ? openGraphMeta(seo, title, description) : []),
     ],
     links: seo
       ? [

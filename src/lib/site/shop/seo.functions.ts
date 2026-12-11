@@ -31,8 +31,12 @@ import {
   getShopProductSlugs,
 } from "@/lib/site/shop/catalog.functions";
 import {
+  catalogJsonLdDocuments,
+  collectionCoverUrl,
+  firstImageUrl,
   buildBreadcrumbJsonLd,
   buildCatalogAlternates,
+  buildCollectionPageJsonLd,
   buildHreflangLinks,
   buildProductAlternates,
   BRAND_NAME,
@@ -42,6 +46,7 @@ import {
   buildWebSiteJsonLd,
   buildShopSitemapEntries,
   isProductNoindex,
+  OgType,
   minimalProductSeo,
   resolveBaseUrl,
   serializeJsonLd,
@@ -77,13 +82,16 @@ type Owner = { market: PublicMarket; product: OwnedProduct; currency: string };
 export const getSiteBase = (fallback: string = SITE_URL): string =>
   resolveBaseUrl(readProcessEnv(SITE_URL_ENV), IS_PROD, fallback);
 
-const blank = (canonical: string, noindex: boolean): ShopSeo => ({
+const blank = (canonical: string, noindex: boolean, language: Language | null): ShopSeo => ({
   canonical,
   alternates: [],
   title: null,
   description: null,
   jsonLd: null,
   noindex,
+  image: null,
+  ogType: OgType.Website,
+  language,
 });
 
 const OwnerLookup = { Unsellable: "unsellable", Failed: "failed" } as const;
@@ -117,7 +125,7 @@ const productSeo = async (
   const chosen = country ? owners.find((owner) => owner.market.countryCode === country) : owners[0];
   if (!chosen) {
     const failed = loaded.includes(OwnerLookup.Failed);
-    return failed ? minimalProductSeo(base, language, slug) : blank(canonical, true);
+    return failed ? minimalProductSeo(base, language, slug) : blank(canonical, true, language);
   }
   const { product, currency } = chosen;
   const slugs = { ...product.slugs, pt: product.slugs.pt ?? product.slug };
@@ -129,6 +137,9 @@ const productSeo = async (
     description: product.description || `${product.name}. ${PRODUCT_DESCRIPTION_SUFFIX}`,
     jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
     noindex: isProductNoindex(language),
+    image: firstImageUrl(base, product.images),
+    ogType: OgType.Product,
+    language,
   };
 };
 
@@ -149,16 +160,20 @@ export const getShopSeo = createServerFn({ method: "GET" })
       logError("shop seo: markets unavailable");
       return data.product
         ? minimalProductSeo(base, data.language, data.product.slug)
-        : blank(own, true);
+        : blank(own, true, data.language);
     }
     const markets = marketsResult.markets;
     if (data.product) {
       return productSeo(base, markets, data.country, data.language, data.product);
     }
     const market = markets.find((item) => item.countryCode === data.country) ?? null;
-    if (data.country && !market) return blank(own, true);
+    if (data.country && !market) return blank(own, true, data.language);
     return {
-      ...blank(shopUrl(base, { country: market?.countryCode, page: data.page }), false),
+      ...blank(
+        shopUrl(base, { country: market?.countryCode, page: data.page }),
+        false,
+        data.language,
+      ),
       alternates: buildHreflangLinks(base, markets),
       title: market ? `${INDEX_TITLE_PREFIX} ${market.name}` : null,
     };
@@ -179,7 +194,7 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
     const base = getSiteBase();
     const canonical = shopUrl(base, { language, collectionSlug: slug });
     const alternates = buildCatalogAlternates(base, slug);
-    const unlisted = { ...blank(canonical, true), alternates, collectionMissing: false };
+    const unlisted = { ...blank(canonical, true, language), alternates, collectionMissing: false };
     const marketsResult = await getShopMarkets();
     const market = marketsResult.ok ? defaultOpenMarket(marketsResult.markets) : null;
     if (!market) return unlisted;
@@ -193,13 +208,9 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       .map((item) => catalogEntryOf(item, language));
     const visible = batchEntries(refineEntries(entries, FEATURED_SEARCH), FIRST_BATCH);
     const slugs = await slugsOf(market.id);
-    const itemList = buildItemListJsonLd({
-      base,
-      language,
-      items: visible.flatMap((entry) => {
-        const entrySlugs = entry.buyable ? slugs[entry.id] : undefined;
-        return entrySlugs ? [{ slugs: entrySlugs, name: entry.name }] : [];
-      }),
+    const listedItems = visible.flatMap((entry) => {
+      const entrySlugs = entry.buyable ? slugs[entry.id] : undefined;
+      return entrySlugs ? [{ slugs: entrySlugs, name: entry.name }] : [];
     });
     const nav = shopTexts[language].nav;
     const breadcrumb = buildBreadcrumbJsonLd({
@@ -208,7 +219,14 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       labels: { home: nav.home, collections: nav.collections },
       collection: collection && { name: collection.name, slug: collection.slug },
     });
-    const documents = refined ? [] : [breadcrumb, ...(itemList ? [itemList] : [])];
+    const collectionPage = buildCollectionPageJsonLd({
+      base,
+      language,
+      collectionSlug: collection?.slug,
+      name: collection?.name ?? nav.collections,
+      items: listedItems,
+    });
+    const documents = catalogJsonLdDocuments(refined, breadcrumb, collectionPage);
     const description = collection
       ? collection.description[language].trim() || collection.description.pt.trim()
       : "";
@@ -219,6 +237,9 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       description: description || null,
       jsonLd: documents.length > 0 ? serializeJsonLd(documents) : null,
       noindex: refined,
+      image: collectionCoverUrl(base, items, collection?.id),
+      ogType: OgType.Website,
+      language,
       collectionMissing: false,
     };
   });

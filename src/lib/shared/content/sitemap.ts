@@ -80,9 +80,6 @@ export function buildRobots(site: PublishedSite): string {
     "Disallow: /admin",
     "Disallow: /s/",
     "Disallow: /o/",
-    ...site.pages
-      .filter((page) => (page.seo as { noindex?: boolean }).noindex)
-      .map((page) => `Disallow: ${page.paths.pt}`),
     "",
     `Sitemap: ${baseOf(site)}/sitemap.xml`,
     "",
