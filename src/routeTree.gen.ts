@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as siteIndexRouteImport } from './routes/(site)/index'
 import { Route as siteSplatRouteImport } from './routes/(site)/$'
 import { Route as siteStoreRouteRouteImport } from './routes/(site)/_store/route'
+import { Route as siteLlmsDottxtRouteImport } from './routes/(site)/llms[.]txt'
 import { Route as siteRobotsDottxtRouteImport } from './routes/(site)/robots[.]txt'
 import { Route as siteSitemapDotxmlRouteImport } from './routes/(site)/sitemap[.]xml'
 import { Route as AdminAppRouteImport } from './routes/admin/_app'
@@ -162,6 +163,11 @@ const siteSplatRoute = siteSplatRouteImport.update({
 } as any)
 const siteStoreRouteRoute = siteStoreRouteRouteImport.update({
   id: '/(site)/_store',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const siteLlmsDottxtRoute = siteLlmsDottxtRouteImport.update({
+  id: '/(site)/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const siteRobotsDottxtRoute = siteRobotsDottxtRouteImport.update({
@@ -929,6 +935,7 @@ const AdminAppcmsSiteCatalogProductsProductIdRoute =
 
 export interface FileRoutesByFullPath {
   '/$': typeof siteSplatRoute
+  '/llms.txt': typeof siteLlmsDottxtRoute
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/admin': typeof AdminAppRouteWithChildren
@@ -1070,6 +1077,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/$': typeof siteSplatRoute
+  '/llms.txt': typeof siteLlmsDottxtRoute
   '/robots.txt': typeof siteRobotsDottxtRoute
   '/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/': typeof siteIndexRoute
@@ -1210,6 +1218,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/(site)/_store': typeof siteStoreRouteRouteWithChildren
   '/(site)/$': typeof siteSplatRoute
+  '/(site)/llms.txt': typeof siteLlmsDottxtRoute
   '/(site)/robots.txt': typeof siteRobotsDottxtRoute
   '/(site)/sitemap.xml': typeof siteSitemapDotxmlRoute
   '/admin/_app': typeof AdminAppRouteWithChildren
@@ -1353,6 +1362,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/$'
+    | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin'
@@ -1494,6 +1504,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
+    | '/llms.txt'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/'
@@ -1633,6 +1644,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/(site)/_store'
     | '/(site)/$'
+    | '/(site)/llms.txt'
     | '/(site)/robots.txt'
     | '/(site)/sitemap.xml'
     | '/admin/_app'
@@ -1776,6 +1788,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   siteStoreRouteRoute: typeof siteStoreRouteRouteWithChildren
   siteSplatRoute: typeof siteSplatRoute
+  siteLlmsDottxtRoute: typeof siteLlmsDottxtRoute
   siteRobotsDottxtRoute: typeof siteRobotsDottxtRoute
   siteSitemapDotxmlRoute: typeof siteSitemapDotxmlRoute
   AdminAppRoute: typeof AdminAppRouteWithChildren
@@ -1819,6 +1832,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: ''
       preLoaderRoute: typeof siteStoreRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(site)/llms.txt': {
+      id: '/(site)/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof siteLlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(site)/robots.txt': {
@@ -3081,6 +3101,7 @@ const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   siteStoreRouteRoute: siteStoreRouteRouteWithChildren,
   siteSplatRoute: siteSplatRoute,
+  siteLlmsDottxtRoute: siteLlmsDottxtRoute,
   siteRobotsDottxtRoute: siteRobotsDottxtRoute,
   siteSitemapDotxmlRoute: siteSitemapDotxmlRoute,
   AdminAppRoute: AdminAppRouteWithChildren,

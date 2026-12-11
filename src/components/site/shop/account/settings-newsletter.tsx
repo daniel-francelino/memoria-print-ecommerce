@@ -3,6 +3,7 @@ import { Newspaper } from "lucide-react";
 import { AccountCard } from "@/components/site/shop/account/account-card";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { NewsletterConsentField } from "@/components/site/shop/account/newsletter-consent-field";
+import { SettingsNewsletterSkeleton } from "@/components/site/shop/account/settings-skeleton";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import {
@@ -84,11 +85,7 @@ export function SettingsNewsletter() {
 
   return (
     <AccountCard title={texts.heading} icon={Newspaper} index={2}>
-      {state === SectionState.Loading ? (
-        <p role="status" className="text-sm text-tinta-suave">
-          {texts.loading}
-        </p>
-      ) : null}
+      {state === SectionState.Loading ? <SettingsNewsletterSkeleton /> : null}
       {state === SectionState.Failed ? (
         <div className="flex flex-col gap-2 sm:items-start">
           <AccountMessage message={texts.loadFailed} kind={AccountMessageKind.Error} />

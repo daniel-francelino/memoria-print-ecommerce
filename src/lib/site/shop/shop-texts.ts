@@ -750,18 +750,23 @@ export interface ShopTexts {
       listLabel: string;
       current: string;
       unknownDevice: string;
-      country: (name: string) => string;
-      createdAt: (date: string) => string;
-      lastSeen: (date: string) => string;
       revoke: string;
       revokeFor: (label: string) => string;
       revoked: string;
       revokeOthers: string;
       revokeOthersDone: string;
       stepUpHint: string;
-      noOthers: string;
       loadError: string;
       listUnavailable: string;
+      devicesHeading: string;
+      deviceCount: (count: number) => string;
+      lastSeenLabel: string;
+      startedLabel: string;
+      countryLabel: string;
+      justNow: string;
+      onlyThisDeviceTitle: string;
+      onlyThisDeviceBody: string;
+      revoking: string;
       back: string;
       activity: {
         heading: string;
@@ -769,6 +774,8 @@ export interface ShopTexts {
         empty: string;
         loadError: string;
         unknown: string;
+        today: string;
+        yesterday: string;
         events: Record<AccountSecurityEventKey, string>;
       };
     };
@@ -1638,19 +1645,27 @@ const pt: ShopTexts = {
       listLabel: "Lista de sessões",
       current: "Este dispositivo",
       unknownDevice: "Dispositivo desconhecido",
-      country: (name) => `País: ${name}`,
-      createdAt: (date) => `Iniciada em ${date}`,
-      lastSeen: (date) => `Última utilização: ${date}`,
       revoke: "Terminar sessão",
       revokeFor: (label) => `Terminar a sessão em ${label}`,
       revoked: "Sessão terminada nesse dispositivo.",
       revokeOthers: "Terminar sessão nos outros dispositivos",
       revokeOthersDone: "Terminou a sessão nos outros dispositivos.",
       stepUpHint: "Por segurança, pedimos um código antes de terminar todas as sessões.",
-      noOthers: "Não há outras sessões ativas.",
       loadError: "Não foi possível carregar as sessões.",
       listUnavailable:
         "Não conseguimos mostrar a lista completa agora. Tente novamente dentro de instantes.",
+      devicesHeading: "Dispositivos",
+      deviceCount: (count) =>
+        count === 1
+          ? "1 dispositivo com sessão iniciada"
+          : `${count} dispositivos com sessão iniciada`,
+      lastSeenLabel: "Última utilização",
+      startedLabel: "Iniciada",
+      countryLabel: "País",
+      justNow: "agora mesmo",
+      onlyThisDeviceTitle: "Só este dispositivo tem a sessão iniciada",
+      onlyThisDeviceBody: "Se iniciar sessão noutro lugar, aparece aqui e pode terminá-la.",
+      revoking: "A terminar...",
       back: "Voltar às definições",
       activity: {
         heading: "Atividade de segurança recente",
@@ -1658,6 +1673,8 @@ const pt: ShopTexts = {
         empty: "Ainda não há atividade de segurança.",
         loadError: "Não foi possível carregar a atividade.",
         unknown: "Atividade na conta",
+        today: "Hoje",
+        yesterday: "Ontem",
         events: {
           passwordChanged: "Palavra-passe alterada",
           passwordReset: "Palavra-passe redefinida",
@@ -2535,18 +2552,23 @@ const en: ShopTexts = {
       listLabel: "Session list",
       current: "This device",
       unknownDevice: "Unknown device",
-      country: (name) => `Country: ${name}`,
-      createdAt: (date) => `Signed in on ${date}`,
-      lastSeen: (date) => `Last used: ${date}`,
       revoke: "Sign out",
       revokeFor: (label) => `Sign out of ${label}`,
       revoked: "Signed out of that device.",
       revokeOthers: "Sign out of all other devices",
       revokeOthersDone: "You were signed out of all other devices.",
       stepUpHint: "For your security, we will ask for a code before signing out everywhere.",
-      noOthers: "There are no other active sessions.",
       loadError: "We could not load your sessions.",
       listUnavailable: "We cannot show the full list right now. Please try again in a moment.",
+      devicesHeading: "Devices",
+      deviceCount: (count) => (count === 1 ? "1 device signed in" : `${count} devices signed in`),
+      lastSeenLabel: "Last active",
+      startedLabel: "Started",
+      countryLabel: "Country",
+      justNow: "just now",
+      onlyThisDeviceTitle: "Only this device is signed in",
+      onlyThisDeviceBody: "If you sign in somewhere else, it will show up here and you can end it.",
+      revoking: "Ending...",
       back: "Back to settings",
       activity: {
         heading: "Recent security activity",
@@ -2554,6 +2576,8 @@ const en: ShopTexts = {
         empty: "No security activity yet.",
         loadError: "We could not load the activity.",
         unknown: "Account activity",
+        today: "Today",
+        yesterday: "Yesterday",
         events: {
           passwordChanged: "Password changed",
           passwordReset: "Password reset",
@@ -3437,19 +3461,27 @@ const es: ShopTexts = {
       listLabel: "Lista de sesiones",
       current: "Este dispositivo",
       unknownDevice: "Dispositivo desconocido",
-      country: (name) => `País: ${name}`,
-      createdAt: (date) => `Iniciada el ${date}`,
-      lastSeen: (date) => `Último uso: ${date}`,
       revoke: "Cerrar sesión",
       revokeFor: (label) => `Cerrar la sesión en ${label}`,
       revoked: "Sesión cerrada en ese dispositivo.",
       revokeOthers: "Cerrar sesión en los demás dispositivos",
       revokeOthersDone: "Cerraste la sesión en los demás dispositivos.",
       stepUpHint: "Por seguridad, te pediremos un código antes de cerrar todas las sesiones.",
-      noOthers: "No hay otras sesiones activas.",
       loadError: "No se pudieron cargar las sesiones.",
       listUnavailable:
         "Ahora no podemos mostrar la lista completa. Inténtalo de nuevo en un momento.",
+      devicesHeading: "Dispositivos",
+      deviceCount: (count) =>
+        count === 1
+          ? "1 dispositivo con sesión iniciada"
+          : `${count} dispositivos con sesión iniciada`,
+      lastSeenLabel: "Último uso",
+      startedLabel: "Iniciada",
+      countryLabel: "País",
+      justNow: "justo ahora",
+      onlyThisDeviceTitle: "Solo este dispositivo tiene la sesión iniciada",
+      onlyThisDeviceBody: "Si inicias sesión en otro lugar, aparecerá aquí y podrás cerrarla.",
+      revoking: "Cerrando...",
       back: "Volver a ajustes",
       activity: {
         heading: "Actividad de seguridad reciente",
@@ -3457,6 +3489,8 @@ const es: ShopTexts = {
         empty: "Todavía no hay actividad de seguridad.",
         loadError: "No se pudo cargar la actividad.",
         unknown: "Actividad en la cuenta",
+        today: "Hoy",
+        yesterday: "Ayer",
         events: {
           passwordChanged: "Contraseña cambiada",
           passwordReset: "Contraseña restablecida",
