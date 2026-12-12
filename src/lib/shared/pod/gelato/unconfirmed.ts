@@ -9,7 +9,7 @@ import {
 export const GelatoUnconfirmed = {
   SearchReferenceFilter: false,
   QuoteRequiresFullRecipient: false,
-  QuoteContract: false,
+  QuoteContract: true,
   CancelContract: false,
   DuplicateReferenceResponse: false,
   StoreListTagFilter: false,
