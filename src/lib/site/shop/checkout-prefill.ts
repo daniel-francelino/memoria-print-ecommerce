@@ -2,6 +2,12 @@ import type {
   AccountAddress,
   AccountAddressesOutcome,
 } from "@/lib/site/shop/account/account-addresses-types";
+import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js/min";
+import { isPhoneCountry } from "@/lib/shared/phone";
+import {
+  accountProfileInputSchema,
+  type AccountProfile,
+} from "@/lib/site/shop/account/account-profile-types";
 import type { CheckoutFieldKey } from "@/lib/site/shop/shop-texts";
 
 export type CheckoutPrefillValues = Pick<
@@ -67,3 +73,56 @@ export const prefillOnlyOtherCountries = (
   addresses: readonly AccountAddress[],
   country: string,
 ): boolean => addresses.length > 0 && prefillCandidates(addresses, country).length === 0;
+
+export const EMPTY_PROFILE: AccountProfile = { name: null, phone: null, phoneCountry: null };
+
+const NAME_NORMALIZATION = "NFC";
+const SCHEMA_PROBE_VERSION = 1;
+
+export const profilePrefillOf = (
+  profile: AccountProfile,
+): Pick<Record<CheckoutFieldKey, string>, "name" | "phone"> => ({
+  name: profile.name ?? "",
+  phone: profile.phone ?? "",
+});
+
+export const shouldOfferProfileSave = (profile: AccountProfile, hasHandler: boolean): boolean =>
+  profile.name === null && hasHandler;
+
+type PhonePart = Pick<AccountProfile, "phone" | "phoneCountry">;
+
+const NO_PHONE: PhonePart = { phone: null, phoneCountry: null };
+
+const phonePartOf = (raw: string, market: string): PhonePart => {
+  const text = raw.trim();
+  if (text === "") return NO_PHONE;
+  const upper = market.toUpperCase();
+  const fallback = isPhoneCountry(upper) ? upper : undefined;
+  const parsed = parsePhoneNumberFromString(text, fallback);
+  if (!parsed?.isPossible()) return NO_PHONE;
+  const sameCalling = !!fallback && parsed.countryCallingCode === getCountryCallingCode(fallback);
+  const country = parsed.country ?? (sameCalling ? fallback : undefined);
+  return country ? { phone: parsed.number, phoneCountry: country } : NO_PHONE;
+};
+
+const validProfile = (name: string, part: PhonePart): AccountProfile | null => {
+  const result = accountProfileInputSchema.safeParse({
+    name,
+    ...part,
+    version: SCHEMA_PROBE_VERSION,
+  });
+  if (!result.success) return null;
+  const { name: cleanName, phone, phoneCountry } = result.data;
+  return { name: cleanName, phone, phoneCountry };
+};
+
+export const profileSaveOf = (
+  values: Pick<Record<CheckoutFieldKey, string>, "name" | "phone">,
+  profile: AccountProfile,
+  market: string,
+): AccountProfile | null => {
+  if (profile.name !== null) return null;
+  const name = values.name.normalize(NAME_NORMALIZATION).trim();
+  if (name === "") return null;
+  return validProfile(name, phonePartOf(values.phone, market)) ?? validProfile(name, NO_PHONE);
+};

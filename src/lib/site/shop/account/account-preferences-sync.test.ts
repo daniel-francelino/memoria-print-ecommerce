@@ -19,6 +19,9 @@ const signedIn = (locale: string | null, version = 1) => ({
   email: "a@b.pt",
   locale,
   version,
+  name: null,
+  phone: null,
+  phoneCountry: null,
   credentials: [],
   stepUpActive: false,
 });

@@ -80,6 +80,7 @@ describe("service rpc allowlist", () => {
       "customer_password_set",
       "customer_password_sign_in",
       "customer_pii_anonymise_due",
+      "customer_profile_set",
       "customer_security_events_list",
       "customer_session_get",
       "customer_session_revoke",

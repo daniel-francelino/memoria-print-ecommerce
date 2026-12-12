@@ -13,6 +13,10 @@ import { QueryKey } from "@/lib/shared/query-keys";
 import { termsLocalesFor } from "@/lib/site/shop/market-language";
 import { listAccountAddresses } from "@/lib/site/shop/account/account-addresses.functions";
 import { localisedFailure } from "@/lib/site/shop/checkout-errors";
+import { applyProfileOutcome } from "@/lib/site/shop/account/account-profile-form";
+import { saveAccountProfile } from "@/lib/site/shop/account/account-profile.functions";
+import type { AccountProfile } from "@/lib/site/shop/account/account-profile-types";
+import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
 import { prefillLoad } from "@/lib/site/shop/checkout-prefill";
 import { claimCart } from "@/lib/site/shop/cart.functions";
 import { startCheckout } from "@/lib/site/shop/checkout.functions";
@@ -42,7 +46,7 @@ function CheckoutPage() {
   const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
   const language = useShopLanguage();
-  const { accountEmail } = Route.useRouteContext();
+  const { accountEmail, profile, version } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const cartQuery = useCart();
   const claim = useQuery({
@@ -71,6 +75,18 @@ function CheckoutPage() {
       await queryClient.invalidateQueries({ queryKey: [QueryKey.ShopCart] });
     }
     return { ...outcome, message: localisedFailure(outcome, texts.errors) };
+  };
+  const saveProfile = async (payload: AccountProfile): Promise<boolean> => {
+    try {
+      const outcome = await saveAccountProfile({ data: { ...payload, version } });
+      if (!outcome.ok) return false;
+      queryClient.setQueryData<AccountSessionView>([QueryKey.AccountSession], (latest) =>
+        applyProfileOutcome(latest, outcome),
+      );
+      return true;
+    } catch {
+      return false;
+    }
   };
   const markets = useShopMarkets();
   const cart = cartQuery.data;
@@ -151,6 +167,8 @@ function CheckoutPage() {
             terms={terms.data ?? null}
             savedAddresses={saved.data ?? []}
             accountEmail={accountEmail}
+            profile={profile}
+            onSaveProfile={saveProfile}
             submitBlocked={claim.isPending}
             onSubmit={submitCheckout}
           />

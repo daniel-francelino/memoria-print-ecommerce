@@ -8,17 +8,19 @@ export function LegalLink({
   page,
   children,
   newTab,
+  className,
 }: {
   page: LegalPage;
   children: ReactNode;
   newTab?: boolean;
+  className?: string;
 }) {
   const language = useShopLanguage();
   return (
     <Link
       to="/$"
       params={{ _splat: localizedLegalSlug(language, page) }}
-      className={shopInlineLinkClass}
+      className={className ?? shopInlineLinkClass}
       {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}

@@ -102,8 +102,14 @@ export const getPublicPage = createServerFn({ method: "GET" })
   });
 
 export type ShopChrome =
-  | { status: "ready"; model: RenderModel; language: Language; clientAnalytics: boolean }
-  | { status: "unavailable"; language: Language };
+  | {
+      status: "ready";
+      model: RenderModel;
+      language: Language;
+      clientAnalytics: boolean;
+      year: number;
+    }
+  | { status: "unavailable"; language: Language; year: number };
 
 const CHROME_DEFAULT_LANGUAGE: Language = "pt";
 const marketCookieLanguage = async (): Promise<Language | null> => {
@@ -120,17 +126,18 @@ export const getShopChrome = createServerFn({ method: "GET" }).handler(
   async (): Promise<ShopChrome> => {
     setResponseHeader("Cache-Control", "private, no-store");
     setResponseHeader("Vary", "Cookie, Accept-Language");
+    const year = new Date().getUTCFullYear();
     const preferred = visitorLanguage() ?? (await marketCookieLanguage());
     const read = await readCached();
     if (read.kind !== "ok") {
-      return { status: "unavailable", language: preferred ?? CHROME_DEFAULT_LANGUAGE };
+      return { status: "unavailable", language: preferred ?? CHROME_DEFAULT_LANGUAGE, year };
     }
     const { languages } = read.site.settings;
     const active = languages.active.length > 0 ? languages.active : [languages.fallback];
     const language = preferred && active.includes(preferred) ? preferred : languages.fallback;
     const home = read.site.pages.find((page) => page.systemKey === "home");
     const base = home ? renderModelFromPublished(read.site, { pageId: home.id }) : null;
-    if (!base) return { status: "unavailable", language };
+    if (!base) return { status: "unavailable", language, year };
     const [slugs, clientAnalytics] = await Promise.all([
       loadProductSlugs(),
       loadClientAnalyticsFlag(),
@@ -140,6 +147,7 @@ export const getShopChrome = createServerFn({ method: "GET" }).handler(
       status: "ready",
       language,
       clientAnalytics,
+      year,
       model: {
         page: { ...model.page, blocks: [] },
         site: {

@@ -1,15 +1,32 @@
 import { Avatar, AvatarFallback } from "@/components/shared/ui/avatar";
-import { emailInitialOf } from "@/lib/site/shop/account/account-initial";
+import { greetingNameOf, initialOf } from "@/lib/site/shop/account/account-greeting";
 
-export function AccountHeader({ email }: { email: string }) {
+export function AccountHeader({ email, name }: { email: string; name: string | null }) {
+  const first = greetingNameOf(name, email);
+  const named = first !== email;
   return (
     <div className="flex items-center gap-2">
-      <Avatar className="size-7">
+      <Avatar className="size-7 shrink-0">
         <AvatarFallback className="bg-areia-escura text-xs font-semibold text-tinta">
-          {emailInitialOf(email)}
+          {initialOf(name, email)}
         </AvatarFallback>
       </Avatar>
-      <span className="min-w-0 break-all text-xs text-tinta-suave">{email}</span>
+      <div className="flex min-w-0 flex-col">
+        {named ? (
+          <span title={name ?? undefined} className="truncate text-sm text-tinta">
+            {first}
+          </span>
+        ) : null}
+        <span
+          className={
+            named
+              ? "break-all text-xs text-tinta-suave"
+              : "min-w-0 break-all text-xs text-tinta-suave"
+          }
+        >
+          {email}
+        </span>
+      </div>
     </div>
   );
 }

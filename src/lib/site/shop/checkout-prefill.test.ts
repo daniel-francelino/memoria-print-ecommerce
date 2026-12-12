@@ -9,6 +9,9 @@ import {
   prefillLoad,
   prefillTitleOf,
   prefillValuesOf,
+  profilePrefillOf,
+  profileSaveOf,
+  shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
 import type { CheckoutFieldKey } from "@/lib/site/shop/shop-texts";
 import { checkoutShipToSchema } from "@/lib/site/shop/checkout-types";
@@ -145,5 +148,88 @@ describe("prefillOnlyOtherCountries", () => {
 
   it("is false when at least one address matches", () => {
     expect(prefillOnlyOtherCountries([address, other], "pt")).toBe(false);
+  });
+});
+
+describe("profilePrefillOf", () => {
+  it("maps nulls to empty strings", () => {
+    expect(profilePrefillOf({ name: null, phone: null, phoneCountry: null })).toEqual({
+      name: "",
+      phone: "",
+    });
+    expect(profilePrefillOf({ name: "Ana", phone: "+351912345678", phoneCountry: "PT" })).toEqual({
+      name: "Ana",
+      phone: "+351912345678",
+    });
+  });
+});
+
+describe("profileSaveOf", () => {
+  const empty = { name: null, phone: null, phoneCountry: null };
+  const filled = { name: "Ana", phone: null, phoneCountry: null };
+  const onlyName = { name: "Ana", phone: null, phoneCountry: null };
+
+  it("saves a trimmed NFC name and a matching phone", () => {
+    expect(profileSaveOf({ name: " Jose\u0301 ", phone: "+351912345678" }, empty, "pt")).toEqual({
+      name: "Jos\u00E9",
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
+  });
+
+  it("derives the country from the number itself", () => {
+    expect(profileSaveOf({ name: "Ana", phone: "+351 912 345 678" }, empty, "ES")).toEqual({
+      name: "Ana",
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
+    expect(profileSaveOf({ name: "Ana", phone: "+34612345678" }, empty, "PT")).toEqual({
+      name: "Ana",
+      phone: "+34612345678",
+      phoneCountry: "ES",
+    });
+  });
+
+  it("uses the market as default for national numbers", () => {
+    expect(profileSaveOf({ name: "Ana", phone: "912345678" }, empty, "PT")).toEqual({
+      name: "Ana",
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
+  });
+
+  it("keeps only the name for invalid, empty or country-less numbers", () => {
+    expect(profileSaveOf({ name: "Ana", phone: "+3519" }, empty, "PT")).toEqual(onlyName);
+    expect(profileSaveOf({ name: "Ana", phone: "  " }, empty, "PT")).toEqual(onlyName);
+    expect(profileSaveOf({ name: "Ana", phone: "912345678" }, empty, "XX")).toEqual(onlyName);
+    expect(profileSaveOf({ name: "Ana", phone: "+800 1234 5678" }, empty, "PT")).toEqual(onlyName);
+  });
+
+  it("does not blow up with an invalid market", () => {
+    expect(profileSaveOf({ name: "Ana", phone: "+351912345678" }, empty, "XX")).toEqual({
+      name: "Ana",
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
+    expect(() => profileSaveOf({ name: "Ana", phone: "1" }, empty, "")).not.toThrow();
+  });
+
+  it("returns null for blank, invalid or too long names", () => {
+    expect(profileSaveOf({ name: "   ", phone: "+351912345678" }, empty, "PT")).toBeNull();
+    expect(profileSaveOf({ name: "Ana\u202E", phone: "" }, empty, "PT")).toBeNull();
+    expect(profileSaveOf({ name: "a".repeat(121), phone: "" }, empty, "PT")).toBeNull();
+  });
+
+  it("does not save when the profile already has a name", () => {
+    expect(profileSaveOf({ name: "Bia", phone: "" }, filled, "PT")).toBeNull();
+  });
+});
+
+describe("shouldOfferProfileSave", () => {
+  it("offers only for a nameless profile with a handler", () => {
+    const empty = { name: null, phone: null, phoneCountry: null };
+    expect(shouldOfferProfileSave(empty, true)).toBe(true);
+    expect(shouldOfferProfileSave(empty, false)).toBe(false);
+    expect(shouldOfferProfileSave({ ...empty, name: "Ana" }, true)).toBe(false);
   });
 });

@@ -371,9 +371,20 @@ export const runAccountSession = async (
     if (!parsed.success) return signedOut(false);
     if (parsed.data.status === AccountSessionStatus.Rotated) return signedOut(false);
     if (parsed.data.status === AccountSessionStatus.None) return signedOut(true);
-    const { email, locale, version, credentials, stepUpActive } = parsed.data;
+    const { email, locale, version, name, phone, phoneCountry, credentials, stepUpActive } =
+      parsed.data;
     return {
-      view: { signedIn: true, email, locale, version, credentials, stepUpActive },
+      view: {
+        signedIn: true,
+        email,
+        locale,
+        version,
+        name,
+        phone,
+        phoneCountry,
+        credentials,
+        stepUpActive,
+      },
       stale: false,
     };
   } catch {

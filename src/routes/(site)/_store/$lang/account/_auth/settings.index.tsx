@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
+import { SettingsProfile } from "@/components/site/shop/account/settings-profile";
 import { SettingsNewsletter } from "@/components/site/shop/account/settings-newsletter";
 import { SettingsMoreLinks } from "@/components/site/shop/account/settings-more-links";
 import { SettingsPageSkeleton } from "@/components/site/shop/account/settings-skeleton";
@@ -41,6 +42,7 @@ function SettingsPage() {
   return (
     <AccountShell heading={texts.heading} lead={texts.lead} width={AccountShellWidth.App}>
       <div className="flex flex-col gap-4">
+        <SettingsProfile fallback={session} />
         <SettingsSignInMethods
           methods={signInMethodsOf(session.credentials)}
           stepUpActive={session.stepUpActive}

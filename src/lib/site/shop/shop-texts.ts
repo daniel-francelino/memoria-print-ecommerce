@@ -106,6 +106,7 @@ export interface ShopTexts {
     savedGranted: string;
     savedDenied: string;
   };
+  footer: { legalNav: string; terms: string; privacy: string };
   errors: {
     catalog: string;
     product: string;
@@ -416,6 +417,9 @@ export interface ShopTexts {
     termsText: string;
     termsVersion: string;
     emailFromAccount: string;
+    saveToAccount: string;
+    saveToAccountHint: string;
+    saveToAccountFailed: string;
     country: string;
     fields: Record<CheckoutFieldKey, string>;
   };
@@ -702,7 +706,7 @@ export interface ShopTexts {
       signingOut: string;
     };
     signOutFailed: string;
-    header: { greeting: string };
+    header: { greeting: string; greetingNamed: (first: string) => string };
     state: {
       title: Record<AccountStateKey, string>;
       body: Record<AccountStateKey, string>;
@@ -716,6 +720,21 @@ export interface ShopTexts {
       heading: string;
       lead: string;
       manage: string;
+      profile: {
+        heading: string;
+        help: string;
+        name: string;
+        phone: string;
+        phoneCountry: string;
+        save: string;
+        saved: string;
+        nameTooLong: (max: number) => string;
+        nameInvalid: string;
+        phoneInvalid: string;
+        failed: string;
+        conflict: string;
+        reload: string;
+      };
       danger: { heading: string; body: string; action: string };
       linkedNotice: string;
       unlinkedNotice: string;
@@ -858,6 +877,11 @@ const pt: ShopTexts = {
     footerLink: "Preferências de cookies",
     savedGranted: "Preferência guardada: estatísticas aceites.",
     savedDenied: "Preferência guardada: estatísticas recusadas.",
+  },
+  footer: {
+    legalNav: "Informação legal",
+    terms: "Termos de compra",
+    privacy: "Política de privacidade",
   },
   state: {
     loading: "A carregar…",
@@ -1193,6 +1217,10 @@ const pt: ShopTexts = {
     termsText: "Li e aceito os termos de compra",
     termsVersion: "versão",
     emailFromAccount: "Usamos o e-mail da sua conta para enviar a confirmação e a fatura.",
+    saveToAccount: "Guardar o meu nome e telemóvel na minha conta para a próxima vez.",
+    saveToAccountHint: "Pode alterar quando quiser em Definições.",
+    saveToAccountFailed:
+      "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
     country: "País de entrega",
     fields: {
       email: "E-mail",
@@ -1583,7 +1611,7 @@ const pt: ShopTexts = {
       signingOut: "A sair…",
     },
     signOutFailed: "Não foi possível terminar a sessão agora. Tente novamente.",
-    header: { greeting: "Olá" },
+    header: { greeting: "Olá", greetingNamed: (first) => `Olá ${first}` },
     state: {
       title: {
         expired: "A sessão terminou",
@@ -1611,6 +1639,21 @@ const pt: ShopTexts = {
       heading: "Definições",
       lead: "Gira a forma como entra e as suas preferências.",
       manage: "Gerir",
+      profile: {
+        heading: "Perfil",
+        help: "Usamos o seu primeiro nome para o cumprimentar.",
+        name: "Nome",
+        phone: "Telemóvel (opcional)",
+        phoneCountry: "Indicativo do país",
+        save: "Guardar",
+        saved: "Dados guardados.",
+        nameTooLong: (max) => `O nome pode ter no máximo ${max} caracteres.`,
+        nameInvalid: "Use apenas letras, números e sinais comuns.",
+        phoneInvalid: "O telemóvel não parece válido para este país.",
+        failed: "Não foi possível guardar. Tente novamente.",
+        conflict: "Os seus dados foram alterados noutro lugar. Recarregue e tente novamente.",
+        reload: "Recarregar",
+      },
       danger: {
         heading: "Apagar conta",
         body: "Apaga a sua conta, os métodos de entrada e as sessões abertas. Encomendas, pagamentos e faturas são mantidos porque a lei obriga a conservá-los. Antes de apagar, pedimos um código de confirmação.",
@@ -1782,6 +1825,11 @@ const en: ShopTexts = {
     footerLink: "Cookie preferences",
     savedGranted: "Preference saved: statistics accepted.",
     savedDenied: "Preference saved: statistics declined.",
+  },
+  footer: {
+    legalNav: "Legal information",
+    terms: "Terms of purchase",
+    privacy: "Privacy policy",
   },
   state: {
     loading: "Loading…",
@@ -2116,6 +2164,10 @@ const en: ShopTexts = {
     termsText: "I have read and accept the terms of purchase",
     termsVersion: "version",
     emailFromAccount: "We use your account email to send the confirmation and the invoice.",
+    saveToAccount: "Save my name and phone to my account for next time.",
+    saveToAccountHint: "You can change this any time in Settings.",
+    saveToAccountFailed:
+      "We couldn't save your name and phone to your account. You can do it in Settings.",
     country: "Delivery country",
     fields: {
       email: "Email",
@@ -2497,7 +2549,7 @@ const en: ShopTexts = {
       signingOut: "Signing out…",
     },
     signOutFailed: "We could not sign you out right now. Please try again.",
-    header: { greeting: "Hello" },
+    header: { greeting: "Hello", greetingNamed: (first) => `Hello ${first}` },
     state: {
       title: {
         expired: "Your session ended",
@@ -2525,6 +2577,21 @@ const en: ShopTexts = {
       heading: "Settings",
       lead: "Manage how you sign in and your preferences.",
       manage: "Manage",
+      profile: {
+        heading: "Profile",
+        help: "We use your first name to greet you.",
+        name: "Name",
+        phone: "Mobile phone (optional)",
+        phoneCountry: "Country calling code",
+        save: "Save",
+        saved: "Details saved.",
+        nameTooLong: (max) => `The name can have at most ${max} characters.`,
+        nameInvalid: "Use only letters, numbers and common marks.",
+        phoneInvalid: "The mobile number does not look valid for this country.",
+        failed: "We could not save. Try again.",
+        conflict: "Your details were changed elsewhere. Reload and try again.",
+        reload: "Reload",
+      },
       danger: {
         heading: "Delete account",
         body: "Deletes your account, sign-in methods and open sessions. Orders, payments and invoices are kept because the law requires it. Before deleting, we ask for a confirmation code.",
@@ -2692,6 +2759,11 @@ const es: ShopTexts = {
     footerLink: "Preferencias de cookies",
     savedGranted: "Preferencia guardada: estadísticas aceptadas.",
     savedDenied: "Preferencia guardada: estadísticas rechazadas.",
+  },
+  footer: {
+    legalNav: "Información legal",
+    terms: "Condiciones de compra",
+    privacy: "Política de privacidad",
   },
   state: {
     loading: "Cargando…",
@@ -3028,6 +3100,10 @@ const es: ShopTexts = {
     termsText: "He leído y acepto los términos de compra",
     termsVersion: "versión",
     emailFromAccount: "Usamos el e-mail de tu cuenta para enviar la confirmación y la factura.",
+    saveToAccount: "Guardar mi nombre y teléfono en mi cuenta para la próxima vez.",
+    saveToAccountHint: "Puedes cambiarlo cuando quieras en Ajustes.",
+    saveToAccountFailed:
+      "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
     country: "País de entrega",
     fields: {
       email: "Email",
@@ -3412,7 +3488,7 @@ const es: ShopTexts = {
       signingOut: "Cerrando sesión…",
     },
     signOutFailed: "No se pudo cerrar la sesión ahora. Inténtalo de nuevo.",
-    header: { greeting: "Hola" },
+    header: { greeting: "Hola", greetingNamed: (first) => `Hola ${first}` },
     state: {
       title: {
         expired: "Tu sesión terminó",
@@ -3439,8 +3515,23 @@ const es: ShopTexts = {
     passwordSaved: "Contraseña guardada. Se cerró la sesión en los demás dispositivos.",
     settings: {
       heading: "Ajustes",
-      lead: "Gestione cómo entra y sus preferencias.",
+      lead: "Gestiona cómo entras y tus preferencias.",
       manage: "Gestionar",
+      profile: {
+        heading: "Perfil",
+        help: "Usamos tu primer nombre para saludarte.",
+        name: "Nombre",
+        phone: "Teléfono móvil (opcional)",
+        phoneCountry: "Prefijo del país",
+        save: "Guardar",
+        saved: "Datos guardados.",
+        nameTooLong: (max) => `El nombre puede tener como máximo ${max} caracteres.`,
+        nameInvalid: "Usa solo letras, números y signos comunes.",
+        phoneInvalid: "El teléfono no parece válido para este país.",
+        failed: "No se pudo guardar. Inténtalo de nuevo.",
+        conflict: "Tus datos se cambiaron en otro lugar. Recarga e inténtalo de nuevo.",
+        reload: "Recargar",
+      },
       danger: {
         heading: "Eliminar cuenta",
         body: "Elimina tu cuenta, los métodos de acceso y las sesiones abiertas. Los pedidos, pagos y facturas se conservan porque la ley obliga a ello. Antes de eliminar, te pedimos un código de confirmación.",

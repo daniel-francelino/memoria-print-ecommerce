@@ -56,3 +56,9 @@ export const formatPhone = (phone: string | null | undefined) => {
 
 export const isPlausiblePhone = (phone: string) =>
   !phone.startsWith("+") || (parsePhoneNumberFromString(phone)?.isPossible() ?? false);
+
+export const phoneMatchesCountry = (phone: string, country: string) => {
+  if (!isPhoneCountry(country)) return false;
+  const parsed = parsePhoneNumberFromString(phone);
+  return !!parsed && parsed.countryCallingCode === getCountryCallingCode(country);
+};

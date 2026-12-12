@@ -12,6 +12,7 @@ import type { Language, Translatable } from "@/lib/shared/content/types";
 import { formatPhone } from "@/lib/shared/phone";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
+import { copyrightLine } from "@/lib/shared/content/copyright";
 import { useRender } from "@/hooks/site/render/use-render";
 
 const LOGO_WIDTH = 740;
@@ -290,17 +291,33 @@ function Contacts({ content }: { content: BlockContent }) {
   );
 }
 
+function FooterLegalBar({ content, className }: { content: BlockContent; className: string }) {
+  const { language, year, footerLegal } = useRender();
+  return (
+    <div
+      className={cn(
+        "mx-auto max-w-6xl border-t border-borda/70 text-center text-xs text-tinta-suave",
+        className,
+      )}
+    >
+      {footerLegal}
+      <p className="mt-2">
+        {copyrightLine(content["copyright"] as Translatable | undefined, language, year)}
+      </p>
+    </div>
+  );
+}
+
 function FooterColumns({ content }: { content: BlockContent }) {
-  const { language, footerExtras } = useRender();
+  const { language } = useRender();
   const columns = (Array.isArray(content["columns"]) ? content["columns"] : []) as {
     title?: unknown;
     menuId?: unknown;
   }[];
   const tagline = text(content["tagline"], language);
-  const copyright = text(content["copyright"], language);
   return (
-    <footer className="border-t border-borda px-6 py-14">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 md:flex-row md:justify-between">
+    <footer className="border-t border-borda px-6 py-8 md:py-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:justify-between">
         <div className="text-center md:text-left">
           <img
             src={logoMemoria}
@@ -316,10 +333,7 @@ function FooterColumns({ content }: { content: BlockContent }) {
         ))}
         <Contacts content={content} />
       </div>
-      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-2 text-xs text-tinta-suave empty:hidden md:flex-row md:justify-between">
-        {copyright ? <p className="text-center md:text-left">{copyright}</p> : null}
-        {footerExtras}
-      </div>
+      <FooterLegalBar content={content} className="mt-6 pt-4" />
     </footer>
   );
 }
@@ -351,10 +365,10 @@ function FooterColumn({ title, menuId }: { title: string; menuId: unknown }) {
 }
 
 function FooterMinimal({ content }: { content: BlockContent }) {
-  const { language, footerExtras } = useRender();
+  const { language } = useRender();
   const tagline = text(content["tagline"], language);
   return (
-    <footer className="border-t border-borda px-6 py-8">
+    <footer className="border-t border-borda px-6 py-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center md:flex-row md:justify-between md:text-left">
         <div className="flex flex-col items-center gap-2 md:flex-row md:gap-4">
           <img
@@ -368,9 +382,7 @@ function FooterMinimal({ content }: { content: BlockContent }) {
         </div>
         <Contacts content={content} />
       </div>
-      <div className="mx-auto mt-6 flex max-w-6xl justify-center text-xs text-tinta-suave empty:hidden md:justify-start">
-        {footerExtras}
-      </div>
+      <FooterLegalBar content={content} className="mt-4 pt-3" />
     </footer>
   );
 }

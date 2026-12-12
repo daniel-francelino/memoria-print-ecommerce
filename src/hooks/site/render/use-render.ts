@@ -10,7 +10,8 @@ export type Render = {
   language: Language;
   setLanguage: (language: Language) => void;
   preferences?: ReactNode;
-  footerExtras?: ReactNode;
+  footerLegal?: ReactNode;
+  year: number;
   resolve: (link: Link | null | undefined) => ResolvedLink | null;
   pictureOf: (image: { versionId: string } | null | undefined) => string | null;
 };

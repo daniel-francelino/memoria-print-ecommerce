@@ -24,7 +24,11 @@ export const Route = createFileRoute("/(site)/_store")({
     const [chrome] = await Promise.all([
       getShopChrome().catch((error: unknown) => {
         logError("shop chrome failed", error);
-        return { status: "unavailable" as const, language: fallbackChromeLanguage() };
+        return {
+          status: "unavailable" as const,
+          language: fallbackChromeLanguage(),
+          year: new Date().getUTCFullYear(),
+        };
       }),
       prefetchMarkets(context.queryClient),
     ]);

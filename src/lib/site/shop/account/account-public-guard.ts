@@ -8,6 +8,7 @@ import {
   decideCodeRoute,
   passwordStepHref,
 } from "@/lib/site/shop/account/account-auth-flow";
+import type { AccountProfile } from "@/lib/site/shop/account/account-profile-types";
 import { decideCheckoutGate } from "@/lib/site/shop/checkout-gate";
 import {
   checkoutSignInHref,
@@ -51,10 +52,17 @@ export const guardCodeRoute = async (
   return { stepUpEmail };
 };
 
-export const guardCheckout = async (language: Language): Promise<{ accountEmail: string }> => {
+export const guardCheckout = async (
+  language: Language,
+): Promise<{ accountEmail: string; profile: AccountProfile; version: number }> => {
   const session = await getAccountSession().catch(() => null);
   if (!session?.signedIn || !decideCheckoutGate(session).allow) {
     throw redirect({ href: checkoutSignInHref(language) });
   }
-  return { accountEmail: session.email };
+  const { name, phone, phoneCountry } = session;
+  return {
+    accountEmail: session.email,
+    profile: { name, phone, phoneCountry },
+    version: session.version,
+  };
 };

@@ -84,7 +84,7 @@ function AccountLink() {
   });
   const view = session.data;
   if (view?.signedIn === true) {
-    return <AccountMenu email={view.email} triggerClassName={bagButtonClass} />;
+    return <AccountMenu email={view.email} name={view.name} triggerClassName={bagButtonClass} />;
   }
   return (
     <a

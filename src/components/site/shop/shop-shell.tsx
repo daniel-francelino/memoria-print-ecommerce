@@ -1,18 +1,20 @@
 import { useEffect, type ReactNode } from "react";
-import {
-  ConsentFooterButton,
-  ConsentFooterStrip,
-} from "@/components/site/consent/consent-footer-button";
 import { ConsentProvider } from "@/components/site/consent/consent-provider";
 import { RenderProvider } from "@/components/site/render/context";
 import { LayoutView } from "@/components/site/render/layouts";
 import { useInternalLinkClick } from "@/components/site/render/use-internal-links";
 import { CountryBar } from "@/components/site/shop/country-bar";
 import { PreferencesMenu } from "@/components/site/shop/preferences-menu";
+import { ShopFooterLegal } from "@/components/site/shop/shop-footer-legal";
 import { ShopBreadcrumbs } from "@/components/site/shop/shop-breadcrumbs";
 import { shopLinkClass } from "@/components/site/shop/shop-styles";
-import { ShopLanguageContext, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import {
+  ShopLanguageContext,
+  useShopLanguage,
+  useShopTexts,
+} from "@/components/site/shop/use-shop-texts";
 import logoMemoria from "@/assets/shared/logo-memoria-transparent.png";
+import { copyrightLine } from "@/lib/shared/content/copyright";
 import { layoutFor, type RenderLayout } from "@/lib/shared/content/render-model";
 import type { Language } from "@/lib/shared/content/types";
 import type { ShopChrome } from "@/lib/site/public/public.functions";
@@ -30,7 +32,20 @@ const minimalHeaderOf = (layouts: Record<string, RenderLayout>): RenderLayout | 
     (layout) => layout.region === "header" && layout.component === MINIMAL_HEADER,
   ) ?? null;
 
-function UnavailableFrame({ children }: { children: ReactNode }) {
+function FooterFallback({ year, children }: { year: number; children?: ReactNode }) {
+  const language = useShopLanguage();
+  return (
+    <footer className="border-t border-borda px-6 py-4">
+      <div className="mx-auto max-w-6xl text-center text-xs text-tinta-suave">
+        {children}
+        <ShopFooterLegal />
+        <p className="mt-2">{copyrightLine(undefined, language, year)}</p>
+      </div>
+    </footer>
+  );
+}
+
+function UnavailableFrame({ children, year }: { children: ReactNode; year: number }) {
   const texts = useShopTexts();
   return (
     <div className={frame}>
@@ -52,13 +67,11 @@ function UnavailableFrame({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className={body}>{children}</main>
-      <footer className="border-t border-borda px-6 py-6">
-        <div className="mx-auto max-w-6xl">
-          <a href={HOME_PATH} className={shopLinkClass}>
-            {texts.state.home}
-          </a>
-        </div>
-      </footer>
+      <FooterFallback year={year}>
+        <a href={HOME_PATH} className={shopLinkClass}>
+          {texts.state.home}
+        </a>
+      </FooterFallback>
     </div>
   );
 }
@@ -83,7 +96,7 @@ export function ShopShell({
   if (chrome.status !== "ready") {
     return (
       <ShopLanguageContext.Provider value={chrome.language}>
-        <UnavailableFrame>{children}</UnavailableFrame>
+        <UnavailableFrame year={chrome.year}>{children}</UnavailableFrame>
       </ShopLanguageContext.Provider>
     );
   }
@@ -100,7 +113,8 @@ export function ShopShell({
         language={chrome.language}
         onLanguageChange={onLanguageChange}
         preferences={<PreferencesMenu onLanguageChange={onLanguageChange} />}
-        footerExtras={<ConsentFooterButton />}
+        footerLegal={<ShopFooterLegal />}
+        year={chrome.year}
       >
         <ConsentProvider enabled={chrome.clientAnalytics} docked={!minimalHeader}>
           <div className={frame} onClick={onClick}>
@@ -108,7 +122,7 @@ export function ShopShell({
             {minimalHeader ? null : <CountryBar />}
             {minimalHeader ? null : <ShopBreadcrumbs />}
             <main className={body}>{children}</main>
-            {footer ? <LayoutView layout={footer} /> : <ConsentFooterStrip />}
+            {footer ? <LayoutView layout={footer} /> : <FooterFallback year={chrome.year} />}
           </div>
         </ConsentProvider>
       </RenderProvider>

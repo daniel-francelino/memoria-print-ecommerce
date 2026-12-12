@@ -62,6 +62,24 @@ function NewsletterBodySkeleton() {
   );
 }
 
+function ProfileCardSkeleton() {
+  return (
+    <div className={cn(shopAccountCardClass, "flex min-w-0 flex-col gap-4")}>
+      <CardTitleSkeleton />
+      <Bar className={cn(BAR_CLASS, "w-64 max-w-full")} />
+      <div className="flex flex-col gap-2">
+        <Bar className={cn(BAR_CLASS, "w-24")} />
+        <Bar className="h-11 w-full" />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Bar className={cn(BAR_CLASS, "w-24")} />
+        <Bar className="h-11 w-full" />
+      </div>
+      <Bar className={ACTION_CLASS} />
+    </div>
+  );
+}
+
 export function SettingsNewsletterSkeleton() {
   const texts = useShopTexts().newsletterAccount;
   return (
@@ -82,6 +100,7 @@ export function SettingsPageSkeleton() {
       <div role="status" aria-live="polite" aria-busy="true" className="flex flex-col gap-4">
         <span className="sr-only">{shopTexts.state.loading}</span>
         <div aria-hidden="true" className="flex flex-col gap-4">
+          <ProfileCardSkeleton />
           <CardSkeleton rows={3} />
           <div className={cn(shopAccountCardClass, "flex min-w-0 flex-col gap-4")}>
             <CardTitleSkeleton />
