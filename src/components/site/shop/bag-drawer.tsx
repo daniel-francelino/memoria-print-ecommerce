@@ -1,11 +1,16 @@
 import { ImageSource } from "@/components/site/shop/image-source";
+import {
+  BagItemRemoveButton,
+  BagItemRow,
+  BagItemRowVariant,
+} from "@/components/site/shop/bag-item-row";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { CartProductLink } from "@/components/site/shop/cart-product-link";
 import { useViewEvent } from "@/components/site/consent/use-client-event";
 import { ClientEvent } from "@/lib/shared/consent/consent-constants";
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingBag } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -91,8 +96,9 @@ function DrawerLine({
         leaving ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
       )}
     >
-      <div className="flex min-h-0 gap-3 overflow-hidden border-b border-borda py-4">
-        <div className="w-16 shrink-0">
+      <BagItemRow
+        variant={BagItemRowVariant.Compact}
+        image={
           <CartProductLink
             productId={item.productId}
             decorative
@@ -100,10 +106,10 @@ function DrawerLine({
           >
             <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
           </CartProductLink>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-start justify-between gap-3">
-            <p className="min-w-0 font-display text-base text-tinta">
+        }
+        info={
+          <>
+            <p className="font-display text-base font-semibold text-tinta">
               <CartProductLink
                 productId={item.productId}
                 onNavigate={() => setBagDrawerOpen(false)}
@@ -111,23 +117,30 @@ function DrawerLine({
                 {item.productName}
               </CartProductLink>
             </p>
-            {item.lineCents === null ? null : (
-              <span key={item.lineCents} className={shopPopInClass}>
-                <PriceDisplay cents={item.lineCents} currency={currency} as="span" />
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-tinta-suave">
-            {item.options.length > 0
-              ? variantShortLabel(item.options)
-              : `${texts.cart.sku} ${item.sku}`}
-          </p>
-          {item.available ? null : (
-            <p role="alert" className="text-sm text-terracota-escura">
-              {drawer.unavailable}
+            <p className="text-sm text-tinta-suave">
+              {item.options.length > 0
+                ? variantShortLabel(item.options)
+                : `${texts.cart.sku} ${item.sku}`}
             </p>
-          )}
-          <div className="mt-1 flex items-center gap-2">
+            {item.available ? null : (
+              <p role="alert" className="text-sm text-terracota-escura">
+                {drawer.unavailable}
+              </p>
+            )}
+          </>
+        }
+        price={
+          item.lineCents === null ? null : (
+            <span key={item.lineCents} className={cn("inline-block", shopPopInClass)}>
+              <PriceDisplay cents={item.lineCents} currency={currency} as="span" />
+            </span>
+          )
+        }
+        quantity={
+          <div className="flex items-center gap-1">
+            <span aria-hidden className="mr-1 text-sm text-tinta-suave">
+              {texts.product.quantity}:
+            </span>
             <button
               type="button"
               aria-label={drawer.decrease(item.productName)}
@@ -153,18 +166,16 @@ function DrawerLine({
             >
               <Plus className="size-4" aria-hidden />
             </button>
-            <button
-              type="button"
-              aria-label={drawer.remove(item.productName)}
-              aria-disabled={busy}
-              onClick={remove}
-              className={cn(shopIconButtonClass, "ml-auto")}
-            >
-              <Trash2 className="size-4" aria-hidden />
-            </button>
           </div>
-        </div>
-      </div>
+        }
+        remove={
+          <BagItemRemoveButton
+            label={drawer.remove(item.productName)}
+            busy={busy}
+            onRemove={remove}
+          />
+        }
+      />
     </li>
   );
 }
