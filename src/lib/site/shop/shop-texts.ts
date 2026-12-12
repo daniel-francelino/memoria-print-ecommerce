@@ -441,7 +441,7 @@ export interface ShopTexts {
     eta: (min: number, max: number) => string;
     etaUpTo: (max: number) => string;
     fallbackName: (position: number) => string;
-    cheapest: string;
+    delivery: (date: string) => string;
     confirmChanged: string;
     confirmButton: string;
     priceChanged: (previous: string, current: string) => string;
@@ -1228,7 +1228,7 @@ const pt: ShopTexts = {
     heading: "Para onde levamos os seus prints?",
     lead: "Indique os dados de contacto e de entrega.",
     empty: "A sua sacola está vazia.",
-    submit: "Ir para o pagamento",
+    submit: "Comprar agora",
     sending: "A abrir o pagamento…",
     invalidField: "Confirme este campo.",
     postalCodeRequired: "Indique o código postal.",
@@ -1286,7 +1286,7 @@ const pt: ShopTexts = {
     eta: (min, max) => (min === max ? `${max} dias úteis` : `${min}-${max} dias úteis`),
     etaUpTo: (max) => `Até ${max} dias úteis`,
     fallbackName: (position) => `Opção de envio ${position}`,
-    cheapest: "Mais barato",
+    delivery: (date) => `Previsão de entrega: ${date}`,
     confirmChanged: "O envio mudou. Confira o novo total e confirme de novo.",
     confirmButton: "Confirmar novo preço",
     priceChanged: (previous, current) => `Antes ${previous}, agora ${current}`,
@@ -2204,7 +2204,7 @@ const en: ShopTexts = {
     heading: "Where should we send your prints?",
     lead: "Enter your contact and delivery details.",
     empty: "Your bag is empty.",
-    submit: "Go to payment",
+    submit: "Buy now",
     sending: "Opening payment…",
     invalidField: "Please check this field.",
     postalCodeRequired: "Enter the postal code.",
@@ -2262,7 +2262,7 @@ const en: ShopTexts = {
     eta: (min, max) => (min === max ? `${max} business days` : `${min}-${max} business days`),
     etaUpTo: (max) => `Up to ${max} business days`,
     fallbackName: (position) => `Shipping option ${position}`,
-    cheapest: "Cheapest",
+    delivery: (date) => `Estimated delivery: ${date}`,
     confirmChanged: "Shipping has changed. Check the new total and confirm again.",
     confirmButton: "Confirm new price",
     priceChanged: (previous, current) => `Was ${previous}, now ${current}`,
@@ -3170,7 +3170,7 @@ const es: ShopTexts = {
     heading: "¿Adónde llevamos tus prints?",
     lead: "Indica tus datos de contacto y de entrega.",
     empty: "Tu cesta está vacía.",
-    submit: "Ir al pago",
+    submit: "Comprar ahora",
     sending: "Abriendo el pago…",
     invalidField: "Revisa este campo.",
     postalCodeRequired: "Indica el código postal.",
@@ -3228,7 +3228,7 @@ const es: ShopTexts = {
     eta: (min, max) => (min === max ? `${max} días hábiles` : `${min}-${max} días hábiles`),
     etaUpTo: (max) => `Hasta ${max} días hábiles`,
     fallbackName: (position) => `Opción de envío ${position}`,
-    cheapest: "Más barato",
+    delivery: (date) => `Entrega prevista: ${date}`,
     confirmChanged: "El envío ha cambiado. Revisa el nuevo total y confirma de nuevo.",
     confirmButton: "Confirmar nuevo precio",
     priceChanged: (previous, current) => `Antes ${previous}, ahora ${current}`,

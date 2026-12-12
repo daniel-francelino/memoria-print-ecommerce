@@ -6,12 +6,12 @@ import {
   shopSkeletonClass,
   siteFocusRingClass,
 } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import {
   activeOptionOf,
-  cheapestOptionOf,
+  deliveryDateOf,
   ShippingOptionsKind,
   type ShippingOptionsState,
   type ShippingPriceChange,
@@ -79,6 +79,7 @@ export function CheckoutShippingOptions({
   disabled?: boolean;
 }) {
   const allTexts = useShopTexts();
+  const language = useShopLanguage();
   const texts = allTexts.shipping;
   if (state.kind === ShippingOptionsKind.Off) return null;
 
@@ -99,7 +100,7 @@ export function CheckoutShippingOptions({
       return <ShopError message={unavailableMessage(state.reason, texts)} onRetry={onRetry} />;
     }
     const active = activeOptionOf(state.options, selectedMethod);
-    const cheapest = cheapestOptionOf(state.options);
+    const today = new Date();
     return (
       <div className="flex flex-col gap-3">
         {priceChange ? (
@@ -123,6 +124,7 @@ export function CheckoutShippingOptions({
         <div role="radiogroup" aria-label={texts.optionsLabel} className="flex flex-col gap-3">
           {state.options.map((option, index) => {
             const eta = etaOf(option, texts);
+            const delivery = deliveryDateOf(option, today, language);
             const checked = option.method === active?.method;
             const id = `${RADIO_NAME}-${index}`;
             return (
@@ -148,8 +150,8 @@ export function CheckoutShippingOptions({
                     {option.name ?? texts.fallbackName(index + 1)}
                   </span>
                   {eta ? <span className="text-tinta-suave">{eta}</span> : null}
-                  {cheapest && option.method === cheapest.method && state.options.length > 1 ? (
-                    <span className="text-tinta-suave">{texts.cheapest}</span>
+                  {delivery ? (
+                    <span className="text-tinta-suave">{texts.delivery(delivery)}</span>
                   ) : null}
                 </span>
                 <span className="font-semibold tabular-nums text-tinta">

@@ -1,3 +1,4 @@
+import type { Language } from "@/lib/shared/content/types";
 import { isRegionRequired } from "@/lib/shared/address/recipient-rules";
 import {
   ShippingQuoteStatus,
@@ -135,4 +136,34 @@ export const summaryShippingOf = (
   if (selection) return { kind: SummaryShippingKind.Selected, cents: selection.shippingCents };
   if (state.kind === ShippingOptionsKind.Loading) return { kind: SummaryShippingKind.Pending };
   return { kind: SummaryShippingKind.Unavailable };
+};
+
+const SATURDAY = 6;
+const SUNDAY = 0;
+
+export const addBusinessDays = (today: Date, businessDays: number): Date => {
+  const result = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  let remaining = Math.max(0, Math.floor(businessDays));
+  while (remaining > 0) {
+    result.setDate(result.getDate() + 1);
+    const day = result.getDay();
+    if (day !== SATURDAY && day !== SUNDAY) remaining -= 1;
+  }
+  return result;
+};
+
+const DATE_LOCALES: Record<Language, string> = { pt: "pt-PT", en: "en", es: "es" };
+
+export const deliveryDateOf = (
+  option: Pick<ShippingOption, "etaMin" | "etaMax">,
+  today: Date,
+  language: Language,
+): string | null => {
+  const days = option.etaMax ?? option.etaMin;
+  if (days === null) return null;
+  return new Intl.DateTimeFormat(DATE_LOCALES[language], {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(addBusinessDays(today, days));
 };

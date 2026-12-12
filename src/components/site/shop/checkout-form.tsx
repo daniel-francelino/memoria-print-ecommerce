@@ -576,7 +576,7 @@ export function CheckoutForm({
         <p role="status" className={saveFailed ? "text-sm text-tinta-suave" : "sr-only"}>
           {saveFailed ? texts.saveToAccountFailed : null}
         </p>
-        <CheckoutSubmit busy={busy} disabled={busy || formBlocked || !terms} showTotal />
+        <CheckoutSubmit busy={busy} disabled={busy || formBlocked || !terms} />
       </div>
       <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>
         {summary(

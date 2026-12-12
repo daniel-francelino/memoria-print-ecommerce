@@ -4,15 +4,7 @@ import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-t
 import { siteButtonClass } from "@/lib/site/button-class";
 import { LegalPage, localizedLegalPath } from "@/lib/shared/legal-paths";
 
-export function CheckoutSubmit({
-  busy,
-  disabled,
-  showTotal = false,
-}: {
-  busy: boolean;
-  disabled: boolean;
-  showTotal?: boolean;
-}) {
+export function CheckoutSubmit({ busy, disabled }: { busy: boolean; disabled: boolean }) {
   const texts = useShopTexts();
   const language = useShopLanguage();
   const notice = texts.checkout.orderNotice;
@@ -28,12 +20,6 @@ export function CheckoutSubmit({
           {busy ? <BusySpinner /> : null}
           {busy ? texts.checkout.sending : texts.checkout.submit}
         </button>
-        {showTotal ? (
-          <p className="flex items-baseline gap-2 text-sm">
-            <span className="font-semibold text-tinta">{texts.summary.total}</span>
-            <span className="text-tinta-suave">{texts.summary.totalAtPayment}</span>
-          </p>
-        ) : null}
       </div>
       <p className="text-sm text-tinta-suave">
         {notice.lead}
