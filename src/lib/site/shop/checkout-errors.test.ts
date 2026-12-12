@@ -75,7 +75,12 @@ describe("CheckoutForm contact section", () => {
         ),
       ),
     );
-  const full: AccountProfile = { name: "Ana", phone: "+351912345678", phoneCountry: "PT" };
+  const full: AccountProfile = {
+    firstName: "Ana",
+    lastName: "Silva",
+    phone: "+351912345678",
+    phoneCountry: "PT",
+  };
   const { contactTitle } = shopTexts.en.payFlow;
 
   it("never renders an e-mail field", () => {
@@ -95,16 +100,22 @@ describe("CheckoutForm contact section", () => {
     expect(html).toContain(`${shopTexts.en.account.settings.profile.phone}</label>`);
   });
 
-  it("asks only for the phone when the account has a name", () => {
+  it("asks only for the phone when the profile has both names", () => {
     const html = render({ ...full, phone: null, phoneCountry: null });
-    expect(html).not.toContain('id="checkout-name"');
-    expect(html).toContain('id="checkout-firstName"');
-    expect(html).toContain('value="Ana"');
+    expect(html).not.toContain('id="checkout-firstName"');
+    expect(html).not.toContain('id="checkout-lastName"');
     expect(html).toContain('name="phone"');
   });
 
+  it("asks for the missing last name and keeps the saved first name", () => {
+    const html = render({ ...full, lastName: null });
+    expect(html).toContain('id="checkout-firstName"');
+    expect(html).toContain('id="checkout-lastName"');
+    expect(html).toContain('value="Ana"');
+  });
+
   it("asks only for the name when the account has a phone", () => {
-    const html = render({ ...full, name: null });
+    const html = render({ ...full, firstName: null, lastName: null });
     expect(html).toContain('id="checkout-firstName"');
     expect(html).toContain('id="checkout-lastName"');
     expect(html).not.toContain('name="phone"');
@@ -128,9 +139,6 @@ describe("CheckoutForm contact section", () => {
     const saved: AccountAddress = {
       id: "11111111-1111-4111-8111-111111111111",
       label: null,
-      name: "Ana Silva",
-      firstName: "Ana",
-      lastName: "Silva",
       line1: "Rua das Flores 10",
       line2: null,
       city: "Porto",

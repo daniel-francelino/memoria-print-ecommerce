@@ -17,7 +17,6 @@ import {
   ADDRESS_NAME_MAX,
   ADDRESS_POSTAL_MAX,
   ADDRESS_REGION_MAX,
-  composeRecipientName,
   isRegionRequired,
   type RecipientNames,
 } from "@/lib/shared/address/recipient-rules";
@@ -210,7 +209,7 @@ const DELIVERY_FIELDS: readonly FieldName[] = FIELD_ORDER.filter(
   (name) => !RECIPIENT_FIELDS.includes(name),
 );
 const FULL_WIDTH_FIELDS: ReadonlySet<FieldName> = new Set(["line1", "line2", "region"]);
-const SECTION_CLASS = "bg-areia-clara pt-4";
+const SECTION_CLASS = "bg-areia-clara";
 const GRID_CLASS = "grid gap-4 sm:grid-cols-2";
 const NO_ADDRESSES: readonly AccountAddress[] = [];
 

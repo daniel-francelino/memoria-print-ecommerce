@@ -4,45 +4,55 @@ import {
   accountProfileInputSchema,
 } from "@/lib/site/shop/account/account-profile-types";
 
-const base = { version: 1, name: "Ana Silva", phone: "+351912345678", phoneCountry: "PT" };
+const base = {
+  version: 1,
+  firstName: "Ana",
+  lastName: "Silva",
+  phone: "+351912345678",
+  phoneCountry: "PT",
+};
 const parse = (patch: Record<string, unknown>) =>
   accountProfileInputSchema.safeParse({ ...base, ...patch });
 
 describe("account profile input schema", () => {
   it("accepts a full profile and trims the name", () => {
-    expect(parse({ name: "  Ana Silva  " })).toMatchObject({
+    expect(parse({ firstName: "  Ana  ", lastName: " Silva " })).toMatchObject({
       success: true,
-      data: { name: "Ana Silva", phone: "+351912345678", phoneCountry: "PT" },
+      data: { firstName: "Ana", lastName: "Silva", phone: "+351912345678", phoneCountry: "PT" },
     });
   });
 
   it("turns blank values into null and accepts explicit nulls", () => {
-    expect(parse({ name: "   ", phone: "", phoneCountry: "" })).toMatchObject({
+    expect(parse({ firstName: "   ", lastName: "", phone: "", phoneCountry: "" })).toMatchObject({
       success: true,
-      data: { name: null, phone: null, phoneCountry: null },
+      data: { firstName: null, lastName: null, phone: null, phoneCountry: null },
     });
-    expect(parse({ name: null, phone: null, phoneCountry: null }).success).toBe(true);
+    expect(
+      parse({ firstName: null, lastName: null, phone: null, phoneCountry: null }).success,
+    ).toBe(true);
   });
 
-  it("requires the three keys and refuses unknown ones", () => {
-    const { name: _n, ...noName } = base;
+  it("requires every key and refuses unknown ones", () => {
+    const { firstName: _f, ...noFirst } = base;
+    const { lastName: _l, ...noLast } = base;
     const { phone: _p, ...noPhone } = base;
     const { phoneCountry: _c, ...noCountry } = base;
     expect(accountProfileInputSchema.safeParse({ version: 2 }).success).toBe(false);
-    expect(accountProfileInputSchema.safeParse(noName).success).toBe(false);
+    expect(accountProfileInputSchema.safeParse(noFirst).success).toBe(false);
+    expect(accountProfileInputSchema.safeParse(noLast).success).toBe(false);
     expect(accountProfileInputSchema.safeParse(noPhone).success).toBe(false);
     expect(accountProfileInputSchema.safeParse(noCountry).success).toBe(false);
-    expect(parse({ name: undefined }).success).toBe(false);
+    expect(parse({ firstName: undefined }).success).toBe(false);
     expect(parse({ extra: "x" }).success).toBe(false);
   });
 
   it("bounds the name and refuses control characters", () => {
-    expect(parse({ name: "a".repeat(PROFILE_NAME_MAX) }).success).toBe(true);
-    expect(parse({ name: "a".repeat(PROFILE_NAME_MAX + 1) }).success).toBe(false);
-    expect(parse({ name: "Ana\nSilva" }).success).toBe(false);
-    expect(parse({ name: "Ana\u0007" }).success).toBe(false);
-    expect(parse({ name: "Ana\u007f" }).success).toBe(false);
-    expect(parse({ name: "Ana\u0085" }).success).toBe(false);
+    expect(parse({ firstName: "a".repeat(PROFILE_NAME_MAX) }).success).toBe(true);
+    expect(parse({ firstName: "a".repeat(PROFILE_NAME_MAX + 1) }).success).toBe(false);
+    expect(parse({ lastName: "Ana\nSilva" }).success).toBe(false);
+    expect(parse({ firstName: "Ana\u0007" }).success).toBe(false);
+    expect(parse({ firstName: "Ana\u007f" }).success).toBe(false);
+    expect(parse({ firstName: "Ana\u0085" }).success).toBe(false);
   });
 
   it("refuses format, invisible and bidi characters", () => {
@@ -60,7 +70,7 @@ describe("account profile input schema", () => {
       "\u2069",
       "\uFEFF",
     ]) {
-      expect(parse({ name: `Ana${char}Silva` }).success, char.charCodeAt(0).toString(16)).toBe(
+      expect(parse({ firstName: `Ana${char}Silva` }).success, char.charCodeAt(0).toString(16)).toBe(
         false,
       );
     }
@@ -68,22 +78,32 @@ describe("account profile input schema", () => {
 
   it("requires a letter or a digit in the name", () => {
     for (const name of ["\u200B", "---", "'", "\u200B\u00A0"]) {
-      expect(parse({ name }).success, JSON.stringify(name)).toBe(false);
+      expect(parse({ firstName: name }).success, JSON.stringify(name)).toBe(false);
     }
-    expect(parse({ name: "\u00A0\u3000" })).toMatchObject({ success: true, data: { name: null } });
-    expect(parse({ name: "R2" }).success).toBe(true);
-    expect(parse({ name: "42" }).success).toBe(true);
-    expect(parse({ name: "\u674E\u660E" }).success).toBe(true);
+    expect(parse({ firstName: "\u00A0\u3000", lastName: null })).toMatchObject({
+      success: true,
+      data: { firstName: null },
+    });
+    expect(parse({ firstName: "R2" }).success).toBe(true);
+    expect(parse({ firstName: "42" }).success).toBe(true);
+    expect(parse({ firstName: "\u674E\u660E" }).success).toBe(true);
   });
 
   it("normalises the name to NFC", () => {
     const decomposed = "Jo\u0061\u0303o";
-    const result = parse({ name: decomposed });
-    expect(result.success && result.data.name).toBe("Jo\u00E3o");
+    const result = parse({ firstName: decomposed });
+    expect(result.success && result.data.firstName).toBe("Jo\u00E3o");
+  });
+
+  it("refuses a last name without a first name", () => {
+    expect(parse({ firstName: null, lastName: "Silva" }).success).toBe(false);
+    expect(parse({ firstName: "Ana", lastName: null }).success).toBe(true);
   });
 
   it("keeps accents and apostrophes", () => {
-    expect(parse({ name: "João d'Ávila" })).toMatchObject({ data: { name: "João d'Ávila" } });
+    expect(parse({ firstName: "João d'Ávila" })).toMatchObject({
+      data: { firstName: "João d'Ávila" },
+    });
   });
 
   it("refuses malformed or implausible phones", () => {

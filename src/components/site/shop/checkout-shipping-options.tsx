@@ -25,7 +25,7 @@ import {
 
 const RADIO_NAME = "shipping-method";
 const SKELETON_ROWS = [0, 1];
-const SECTION_CLASS = "bg-areia-clara pt-4";
+const SECTION_CLASS = "bg-areia-clara";
 
 const etaOf = (option: ShippingOption, texts: ShopTexts["shipping"]) => {
   const max = option.etaMax ?? option.etaMin;

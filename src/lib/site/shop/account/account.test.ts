@@ -333,6 +333,8 @@ describe("runAccountSession and runAccountSignOut", () => {
         locale: null,
         version: 1,
         name: null,
+        firstName: null,
+        lastName: null,
         phone: null,
         phoneCountry: null,
         credentials: ["email_code"],

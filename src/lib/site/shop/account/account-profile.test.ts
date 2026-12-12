@@ -15,12 +15,14 @@ import {
 } from "@/lib/site/shop/account/account-profile-types";
 
 const IP = "ab".repeat(32);
-const NAME = "Ana Silva";
+const FIRST = "Ana";
+const LAST = "Silva";
 const PHONE = "+351912345678";
 
 const input = accountProfileInputSchema.parse({
   version: 3,
-  name: NAME,
+  firstName: FIRST,
+  lastName: LAST,
   phone: PHONE,
   phoneCountry: "PT",
 });
@@ -43,19 +45,21 @@ describe("runSaveAccountProfile", () => {
     const { deps, rpc } = makeDeps({
       status: "ok",
       version: 4,
-      name: NAME,
+      name: `${FIRST} ${LAST}`,
+      firstName: FIRST,
+      lastName: LAST,
       phone: PHONE,
       phoneCountry: "PT",
     });
     expect(await runSaveAccountProfile(deps, IP, "tok", input)).toEqual({
       ok: true,
       version: 4,
-      profile: { name: NAME, phone: PHONE, phoneCountry: "PT" },
+      profile: { firstName: FIRST, lastName: LAST, phone: PHONE, phoneCountry: "PT" },
     });
     expect(rpc).toHaveBeenCalledWith(ServiceRpc.CustomerProfileSet, {
       p_token_hash: "\\xhash-tok",
       p_version: 3,
-      p_profile: { name: NAME, phone: PHONE, phoneCountry: "PT" },
+      p_profile: { firstName: FIRST, lastName: LAST, phone: PHONE, phoneCountry: "PT" },
     });
     expect(profilePayload(input)).not.toHaveProperty("version");
   });
@@ -65,13 +69,15 @@ describe("runSaveAccountProfile", () => {
       status: "ok",
       version: 5,
       name: null,
+      firstName: null,
+      lastName: null,
       phone: null,
       phoneCountry: null,
     });
     expect(await runSaveAccountProfile(deps, IP, "tok", input)).toEqual({
       ok: true,
       version: 5,
-      profile: { name: null, phone: null, phoneCountry: null },
+      profile: { firstName: null, lastName: null, phone: null, phoneCountry: null },
     });
   });
 
@@ -137,7 +143,7 @@ describe("runSaveAccountProfile", () => {
 
   it("reports a thrown error without any personal data", async () => {
     const boom = vi.fn(async () => {
-      throw new Error(`failed for ${NAME} ${PHONE}`);
+      throw new Error(`failed for ${FIRST} ${LAST} ${PHONE}`);
     });
     const { deps, fail } = makeDeps(null, { rpc: boom });
     const result = await runSaveAccountProfile(deps, IP, "tok", input);
@@ -148,14 +154,14 @@ describe("runSaveAccountProfile", () => {
     });
     expect(fail).toHaveBeenCalledWith(AccountProfileFailure.SaveFailed);
     const logged = JSON.stringify([fail.mock.calls, result]);
-    expect(logged).not.toContain(NAME);
+    expect(logged).not.toContain(FIRST);
     expect(logged).not.toContain(PHONE);
   });
 
   it("keeps personal data out of every failure message", async () => {
     for (const answer of [{ status: "conflict" }, { status: "invalid" }, { status: "none" }]) {
       const result = await runSaveAccountProfile(makeDeps(answer).deps, IP, "tok", input);
-      expect(JSON.stringify(result)).not.toContain(NAME);
+      expect(JSON.stringify(result)).not.toContain(FIRST);
       expect(JSON.stringify(result)).not.toContain(PHONE);
     }
   });

@@ -9,8 +9,6 @@ import { shopTexts } from "@/lib/site/shop/shop-texts";
 const texts = shopTexts.pt.addresses;
 
 const base = {
-  firstName: "Ana",
-  lastName: "Silva",
   line1: "Rua A",
   city: "Lisboa",
   postalCode: "1000-001",
@@ -31,12 +29,9 @@ describe("addressIssueMessage", () => {
     expect(messageFor({ postalCode: "" }, "postalCode")).toBe("Preencha este campo.");
   });
 
-  it("requires first and last name with the 25 character limit", () => {
-    expect(messageFor({ firstName: "" }, "firstName")).toBe("Preencha este campo.");
-    expect(messageFor({ lastName: " " }, "lastName")).toBe("Preencha este campo.");
-    expect(messageFor({ firstName: "x".repeat(26) }, "firstName")).toBe(
-      "Use no máximo 25 caracteres.",
-    );
+  it("does not ask for a recipient name", () => {
+    expect(accountAddressInputSchema.safeParse(base).success).toBe(true);
+    expect(accountAddressInputSchema.safeParse(base)).not.toHaveProperty("data.firstName");
   });
 
   it("requires a state for AU, CA and US", () => {

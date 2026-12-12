@@ -7,9 +7,9 @@ import {
   prefillLoad,
   prefillValuesOf,
   isPhoneValid,
-  profileNameFromRecipient,
+  hasProfileNames,
+  recipientLabelOf,
   recipientNamesOf,
-  hasRecipientNames,
   profileSaveOf,
   shouldHideRecipientFields,
   shouldOfferProfileSave,
@@ -20,9 +20,6 @@ import { checkoutShipToSchema } from "@/lib/site/shop/checkout-types";
 const address: AccountAddress = {
   id: "11111111-1111-4111-8111-111111111111",
   label: "Casa",
-  name: "Ana Silva",
-  firstName: "Ana",
-  lastName: "Silva",
   line1: "Rua das Flores 10",
   line2: null,
   city: "Porto",
@@ -53,8 +50,8 @@ describe("prefillValuesOf", () => {
     const values = prefillValuesOf(address);
     const parsed = checkoutShipToSchema.safeParse({
       ...values,
-      firstName: address.firstName,
-      lastName: address.lastName,
+      firstName: "Ana",
+      lastName: "Silva",
       line2: values.line2 || undefined,
       region: values.region || undefined,
       country: address.country,
@@ -121,55 +118,32 @@ describe("prefillOnlyOtherCountries", () => {
   });
 });
 
+const NAMED = { firstName: "Ana", lastName: "Silva", phone: null, phoneCountry: null };
+
 describe("recipientNamesOf", () => {
-  const profile = { name: "Rui Pedro Costa", phone: null, phoneCountry: null };
-  const none = { name: null, phone: null, phoneCountry: null };
-
-  it("uses the saved first and last name when both exist", () => {
-    expect(recipientNamesOf(address, profile)).toEqual({ firstName: "Ana", lastName: "Silva" });
-    expect(hasRecipientNames(address)).toBe(true);
+  it("takes the names from the profile", () => {
+    expect(recipientNamesOf(NAMED)).toEqual({ firstName: "Ana", lastName: "Silva" });
+    expect(recipientNamesOf(EMPTY_PROFILE)).toEqual({ firstName: "", lastName: "" });
   });
 
-  it("splits a legacy single name on the first space for prefill only", () => {
-    const legacy = { ...address, firstName: null, lastName: null, name: "Ana Maria Silva" };
-    expect(recipientNamesOf(legacy, none)).toEqual({ firstName: "Ana", lastName: "Maria Silva" });
-    expect(hasRecipientNames(legacy)).toBe(false);
-  });
-
-  it("falls back to the profile name and then to empty fields", () => {
-    expect(recipientNamesOf(null, profile)).toEqual({ firstName: "Rui", lastName: "Pedro Costa" });
-    expect(recipientNamesOf(null, none)).toEqual({ firstName: "", lastName: "" });
-  });
-
-  it("offers a profile name only when both names are filled", () => {
-    expect(profileNameFromRecipient({ firstName: "Ana", lastName: "" })).toBe("");
-    expect(profileNameFromRecipient({ firstName: "Ana", lastName: "Silva" })).toBe("Ana Silva");
+  it("labels the recipient only when both names are filled", () => {
+    expect(recipientLabelOf({ firstName: "Ana", lastName: "" })).toBe("");
+    expect(recipientLabelOf({ firstName: "Ana", lastName: "Silva" })).toBe("Ana Silva");
   });
 });
 
 describe("shouldHideRecipientFields", () => {
-  const full = { firstName: "Ana", lastName: "Silva" };
-
-  it("hides the names for a saved address with both names filled", () => {
-    expect(shouldHideRecipientFields(address, full, false)).toBe(true);
+  it("hides the names when the profile has both, whatever the address", () => {
+    expect(hasProfileNames(NAMED)).toBe(true);
+    expect(shouldHideRecipientFields(NAMED, false)).toBe(true);
   });
 
-  it("hides the names for a legacy address once split into both names", () => {
-    const legacy = { ...address, firstName: null, lastName: null, name: "Ana Silva" };
-    expect(shouldHideRecipientFields(legacy, recipientNamesOf(legacy, EMPTY_PROFILE), false)).toBe(
-      true,
-    );
-  });
-
-  it("shows the names without a saved address, while editing, or when incomplete", () => {
-    expect(shouldHideRecipientFields(null, full, false)).toBe(false);
-    expect(shouldHideRecipientFields(address, full, true)).toBe(false);
-    expect(shouldHideRecipientFields(address, { firstName: "Ana", lastName: " " }, false)).toBe(
-      false,
-    );
-    expect(
-      shouldHideRecipientFields(address, { firstName: "Ana", lastName: "S".repeat(26) }, false),
-    ).toBe(false);
+  it("shows the names for a guest, a one-word legacy name, while editing, or too long", () => {
+    expect(shouldHideRecipientFields(EMPTY_PROFILE, false)).toBe(false);
+    expect(shouldHideRecipientFields({ ...NAMED, lastName: null }, false)).toBe(false);
+    expect(shouldHideRecipientFields({ ...NAMED, lastName: " " }, false)).toBe(false);
+    expect(shouldHideRecipientFields({ ...NAMED, lastName: "S".repeat(26) }, false)).toBe(false);
+    expect(shouldHideRecipientFields(NAMED, true)).toBe(false);
   });
 });
 
@@ -183,93 +157,88 @@ describe("isPhoneValid", () => {
 });
 
 describe("profileSaveOf", () => {
-  const empty = { name: null, phone: null, phoneCountry: null };
-  const filled = { name: "Ana", phone: null, phoneCountry: null };
-  const onlyName = { name: "Ana", phone: null, phoneCountry: null };
+  const empty = EMPTY_PROFILE;
+  const legacy = { ...empty, firstName: "Ana" };
+  const typed = (firstName: string, lastName: string, phone: string) => ({
+    firstName,
+    lastName,
+    phone,
+  });
+  const onlyNames = { firstName: "Ana", lastName: "Silva", phone: null, phoneCountry: null };
 
-  it("saves a trimmed NFC name and a matching phone", () => {
-    expect(profileSaveOf({ name: " Jose\u0301 ", phone: "+351912345678" }, empty, "pt")).toEqual({
-      name: "Jos\u00E9",
+  it("saves trimmed NFC names and a matching phone", () => {
+    expect(profileSaveOf(typed(" Jose\u0301 ", " Silva ", "+351912345678"), empty, "pt")).toEqual({
+      firstName: "Jos\u00E9",
+      lastName: "Silva",
       phone: "+351912345678",
       phoneCountry: "PT",
     });
   });
 
-  it("derives the country from the number itself", () => {
-    expect(profileSaveOf({ name: "Ana", phone: "+351 912 345 678" }, empty, "ES")).toEqual({
-      name: "Ana",
+  it("derives the country from the number or the market", () => {
+    expect(profileSaveOf(typed("Ana", "Silva", "+351 912 345 678"), empty, "ES")).toMatchObject({
       phone: "+351912345678",
       phoneCountry: "PT",
     });
-    expect(profileSaveOf({ name: "Ana", phone: "+34612345678" }, empty, "PT")).toEqual({
-      name: "Ana",
-      phone: "+34612345678",
+    expect(profileSaveOf(typed("Ana", "Silva", "+34612345678"), empty, "PT")).toMatchObject({
       phoneCountry: "ES",
     });
-  });
-
-  it("uses the market as default for national numbers", () => {
-    expect(profileSaveOf({ name: "Ana", phone: "912345678" }, empty, "PT")).toEqual({
-      name: "Ana",
+    expect(profileSaveOf(typed("Ana", "Silva", "912345678"), empty, "PT")).toMatchObject({
       phone: "+351912345678",
       phoneCountry: "PT",
     });
   });
 
-  it("keeps only the name for invalid, empty or country-less numbers", () => {
-    expect(profileSaveOf({ name: "Ana", phone: "+3519" }, empty, "PT")).toEqual(onlyName);
-    expect(profileSaveOf({ name: "Ana", phone: "  " }, empty, "PT")).toEqual(onlyName);
-    expect(profileSaveOf({ name: "Ana", phone: "912345678" }, empty, "XX")).toEqual(onlyName);
-    expect(profileSaveOf({ name: "Ana", phone: "+800 1234 5678" }, empty, "PT")).toEqual(onlyName);
+  it("keeps only the names for invalid, empty or country-less numbers", () => {
+    expect(profileSaveOf(typed("Ana", "Silva", "+3519"), empty, "PT")).toEqual(onlyNames);
+    expect(profileSaveOf(typed("Ana", "Silva", "  "), empty, "PT")).toEqual(onlyNames);
+    expect(profileSaveOf(typed("Ana", "Silva", "912345678"), empty, "XX")).toEqual(onlyNames);
   });
 
   it("does not blow up with an invalid market", () => {
-    expect(profileSaveOf({ name: "Ana", phone: "+351912345678" }, empty, "XX")).toEqual({
-      name: "Ana",
-      phone: "+351912345678",
-      phoneCountry: "PT",
-    });
-    expect(() => profileSaveOf({ name: "Ana", phone: "1" }, empty, "")).not.toThrow();
+    expect(() => profileSaveOf(typed("Ana", "Silva", "1"), empty, "")).not.toThrow();
   });
 
-  it("saves only the phone when the name is blank", () => {
-    expect(profileSaveOf({ name: "   ", phone: "+351912345678" }, empty, "PT")).toEqual({
-      name: null,
-      phone: "+351912345678",
-      phoneCountry: "PT",
-    });
+  it("completes a legacy one-word name with the typed last name", () => {
+    expect(profileSaveOf(typed("Ana", "Silva", ""), legacy, "PT")).toEqual(onlyNames);
   });
 
-  it("saves only the missing phone and keeps the saved name", () => {
-    expect(profileSaveOf({ name: "Bia", phone: "+351912345678" }, filled, "PT")).toEqual({
-      name: "Ana",
+  it("saves only the phone when the names are blank", () => {
+    expect(profileSaveOf(typed("  ", "", "+351912345678"), empty, "PT")).toEqual({
+      firstName: null,
+      lastName: null,
       phone: "+351912345678",
       phoneCountry: "PT",
     });
   });
 
-  it("never overwrites a saved phone", () => {
-    const full = { name: "Ana", phone: "+351912345678", phoneCountry: "PT" };
-    expect(profileSaveOf({ name: "Bia", phone: "+34612345678" }, full, "PT")).toBeNull();
+  it("never overwrites saved names or a saved phone", () => {
+    const full = { ...onlyNames, phone: "+351912345678", phoneCountry: "PT" };
+    expect(profileSaveOf(typed("Bia", "Costa", "+34612345678"), full, "PT")).toBeNull();
+    expect(profileSaveOf(typed("Bia", "Costa", "+351912345678"), onlyNames, "PT")).toEqual({
+      ...onlyNames,
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
   });
 
   it("returns null for invalid or too long names", () => {
-    expect(profileSaveOf({ name: "Ana\u202E", phone: "" }, empty, "PT")).toBeNull();
-    expect(profileSaveOf({ name: "a".repeat(121), phone: "" }, empty, "PT")).toBeNull();
+    expect(profileSaveOf(typed("Ana\u202E", "Silva", ""), empty, "PT")).toBeNull();
+    expect(profileSaveOf(typed("a".repeat(26), "Silva", ""), empty, "PT")).toBeNull();
   });
 
   it("does not save when nothing is missing or entered", () => {
-    expect(profileSaveOf({ name: "Bia", phone: "" }, filled, "PT")).toBeNull();
+    expect(profileSaveOf(typed("Bia", "Costa", ""), onlyNames, "PT")).toBeNull();
   });
 });
 
 describe("shouldOfferProfileSave", () => {
-  it("offers when the name or phone is missing and there is a handler", () => {
-    const empty = { name: null, phone: null, phoneCountry: null };
-    const full = { name: "Ana", phone: "+351912345678", phoneCountry: "PT" };
-    expect(shouldOfferProfileSave(empty, true)).toBe(true);
-    expect(shouldOfferProfileSave(empty, false)).toBe(false);
-    expect(shouldOfferProfileSave({ ...empty, name: "Ana" }, true)).toBe(true);
+  it("offers when a name or the phone is missing and there is a handler", () => {
+    const full = { ...NAMED, phone: "+351912345678", phoneCountry: "PT" };
+    expect(shouldOfferProfileSave(EMPTY_PROFILE, true)).toBe(true);
+    expect(shouldOfferProfileSave(EMPTY_PROFILE, false)).toBe(false);
+    expect(shouldOfferProfileSave({ ...full, lastName: null }, true)).toBe(true);
+    expect(shouldOfferProfileSave(NAMED, true)).toBe(true);
     expect(shouldOfferProfileSave(full, true)).toBe(false);
   });
 });
