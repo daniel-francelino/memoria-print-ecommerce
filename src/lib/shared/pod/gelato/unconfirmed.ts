@@ -7,16 +7,16 @@ import {
 } from "@/lib/shared/pod/gelato/endpoints";
 
 export const GelatoUnconfirmed = {
-  SearchReferenceFilter: false,
+  SearchReferenceFilter: true,
   QuoteRequiresFullRecipient: false,
   QuoteContract: true,
   CancelContract: false,
   DuplicateReferenceResponse: false,
   StoreListTagFilter: false,
-  StoreEcommerceHostSharesApiKey: false,
+  StoreEcommerceHostSharesApiKey: true,
   StoreEmptyDescriptionAccepted: false,
   StoreUpdateKeepsVariants: false,
-  StoreListQueryStringPaging: false,
+  StoreListQueryStringPaging: true,
 } as const;
 
 export const GelatoUnconfirmedEndpoint = {

@@ -111,6 +111,18 @@ export function quoteUnconfirmedReasons(shipTo: PodQuoteInput["shipTo"]): string
   return reasons;
 }
 
+function itemCostsOf(
+  products: GelatoQuoteResponse["quotes"][number]["products"],
+): Record<string, number> | null {
+  if (!products || products.length === 0) return null;
+  const costs: Record<string, number> = {};
+  for (const product of products) {
+    if (!product.itemReferenceId || product.itemReferenceId in costs) return null;
+    costs[product.itemReferenceId] = toCents(product.price);
+  }
+  return costs;
+}
+
 export function mapQuoteResponse(
   response: GelatoQuoteResponse,
   currency: string,
@@ -124,6 +136,7 @@ export function mapQuoteResponse(
     const itemsCents = group.products
       ? group.products.reduce((sum, product) => sum + toCents(product.price), 0)
       : null;
+    const itemCostsCents = itemCostsOf(group.products);
     const discarded = group.shipmentMethods.filter((method) => !method.shipmentMethodUid).length;
     for (const method of group.shipmentMethods) {
       if (!method.shipmentMethodUid) continue;
@@ -137,6 +150,7 @@ export function mapQuoteResponse(
         itemReferenceIds: group.itemReferenceIds ?? null,
         shipmentMethodUid: method.shipmentMethodUid,
         itemsCents,
+        itemCostsCents,
         shippingCents: itemsCents === null ? null : methodCents,
         priceCents: itemsCents === null ? methodCents : itemsCents + methodCents,
         currency,

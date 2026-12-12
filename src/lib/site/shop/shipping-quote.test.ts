@@ -33,6 +33,7 @@ const quote = (method: string, overrides: Partial<PodQuote> = {}): PodQuote => (
   itemReferenceIds: ["item-1"],
   shipmentMethodUid: method,
   itemsCents: 2400,
+  itemCostsCents: { "item-1": 2400 },
   shippingCents: 500,
   priceCents: 2900,
   currency: "EUR",
@@ -435,7 +436,7 @@ describe("runShippingQuote with the Gelato provider and an injected fetch", () =
   it("sends the server cart quantities and records the mapped integer cents", async () => {
     const lines = [{ variantId: VARIANT_A, quantity: 2, productUid: "fake-frame-30x40" }];
     const { deps, calls, fetchImpl } = gelatoHarness(
-      { quotes: [gelatoGroup({ products: [{ price: 48 }] })] },
+      { quotes: [gelatoGroup({ products: [{ itemReferenceId: "item-1", price: 48 }] })] },
       200,
       lines,
     );
@@ -452,20 +453,74 @@ describe("runShippingQuote with the Gelato provider and an injected fetch", () =
     expect(sent.recipient.country).toBe("PT");
     const record = calls.find((call) => call.name === ServiceRpc.ShopLiveQuoteRecord);
     expect(record?.args).toMatchObject({
-      p_options: [{ method: "gelato-standard", shippingCents: 500, itemsCents: 4800 }],
+      p_options: [
+        {
+          method: "gelato-standard",
+          shippingCents: 500,
+          itemsCents: 4800,
+          lineItems: [{ variantId: VARIANT_A, itemsCents: 4800 }],
+        },
+      ],
     });
   });
 
   it("takes the products price as the line total, not as a unit price", async () => {
     const lines = [{ variantId: VARIANT_A, quantity: 2, productUid: "fake-frame-30x40" }];
     const { deps, calls } = gelatoHarness(
-      { quotes: [gelatoGroup({ products: [{ price: 24 }] })] },
+      { quotes: [gelatoGroup({ products: [{ itemReferenceId: "item-1", price: 24 }] })] },
       200,
       lines,
     );
     await runShippingQuote(deps, request);
     const record = calls.find((call) => call.name === ServiceRpc.ShopLiveQuoteRecord);
-    expect(record?.args).toMatchObject({ p_options: [{ itemsCents: 2400 }] });
+    expect(record?.args).toMatchObject({
+      p_options: [{ itemsCents: 2400, lineItems: [{ variantId: VARIANT_A, itemsCents: 2400 }] }],
+    });
+  });
+
+  it("sends one line item per cart line, matched by item reference", async () => {
+    const lines = [
+      { variantId: VARIANT_A, quantity: 1, productUid: "fake-frame-30x40" },
+      { variantId: VARIANT_B, quantity: 2, productUid: "fake-frame-30x40" },
+    ];
+    const { deps, calls } = gelatoHarness(
+      {
+        quotes: [
+          gelatoGroup({
+            itemReferenceIds: ["item-1", "item-2"],
+            products: [
+              { itemReferenceId: "item-2", price: 15 },
+              { itemReferenceId: "item-1", price: 7.78 },
+            ],
+          }),
+        ],
+      },
+      200,
+      lines,
+    );
+    await runShippingQuote(deps, request);
+    const record = calls.find((call) => call.name === ServiceRpc.ShopLiveQuoteRecord);
+    expect(record?.args).toMatchObject({
+      p_options: [
+        {
+          itemsCents: 2278,
+          lineItems: [
+            { variantId: VARIANT_A, itemsCents: 778 },
+            { variantId: VARIANT_B, itemsCents: 1500 },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("offers nothing when the provider does not price each cart line", async () => {
+    const { deps, calls } = gelatoHarness({
+      quotes: [gelatoGroup({ products: [{ price: 24 }] })],
+    });
+    expect(await runShippingQuote(deps, request)).toEqual(
+      unavailableWith(ShippingUnavailableReason.NoSingleQuote),
+    );
+    expect(recordCall(calls)).toBe(false);
   });
 
   it("sends the Gelato quote to be recorded now that the quote contract is confirmed", async () => {

@@ -43,6 +43,7 @@ export type LiveShippingOption = {
   etaMin: number | null;
   etaMax: number | null;
   quoteRef: string | null;
+  lineItems: { variantId: string; itemsCents: number }[];
 };
 
 export type ShippingQuoteDeps = {
@@ -103,6 +104,19 @@ const hasUnconfirmedContract = (quote: PodQuote) =>
   quote.confidence === PodQuoteConfidence.Unconfirmed &&
   quote.unconfirmedReasons.includes(GELATO_QUOTE_CONTRACT_REASON);
 
+const lineItemsOf = (quote: PodQuote, variantIds: readonly string[]) => {
+  const costs = quote.itemCostsCents;
+  if (!costs) return null;
+  const items: { variantId: string; itemsCents: number }[] = [];
+  for (const [index, variantId] of variantIds.entries()) {
+    const cents = costs[quoteItemReference(index)];
+    if (cents === undefined || !isCents(cents)) return null;
+    items.push({ variantId, itemsCents: cents });
+  }
+  const total = items.reduce((sum, item) => sum + item.itemsCents, 0);
+  return total === quote.itemsCents ? items : null;
+};
+
 const RECORD_OPTIONS_MAX = 20;
 
 export type LiveSelection =
@@ -113,6 +127,7 @@ export const selectLiveOptions = (
   itemCount: number,
   currency: string,
   allowUnconfirmed = false,
+  variantIds: readonly string[] | null = null,
 ): LiveSelection => {
   const priced = quotes.filter(
     (quote) =>
@@ -122,7 +137,10 @@ export const selectLiveOptions = (
       isCents(quote.itemsCents) &&
       (allowUnconfirmed || !hasUnconfirmedContract(quote)),
   );
-  const covering = priced.filter((quote) => coversCart(quote, itemCount));
+  const covering = priced.filter(
+    (quote) =>
+      coversCart(quote, itemCount) && (variantIds === null || lineItemsOf(quote, variantIds)),
+  );
   if (covering.length === 0) {
     const reason =
       priced.length > 0
@@ -140,6 +158,7 @@ export const selectLiveOptions = (
       etaMin: quote.minDeliveryDays,
       etaMax: quote.maxDeliveryDays,
       quoteRef: quote.quoteRef,
+      lineItems: variantIds === null ? [] : (lineItemsOf(quote, variantIds) ?? []),
     };
     const current = best.get(option.method);
     if (!current || compareShippingOptions(option, current) < 0) best.set(option.method, option);
@@ -242,6 +261,7 @@ export const runShippingQuote = async (
     context.lines.length,
     context.currency,
     deps.allowUnconfirmed,
+    context.lines.map((line) => line.variantId),
   );
   if (!selection.ok) return unavailable(selection.reason);
 
@@ -262,6 +282,7 @@ export const runShippingQuote = async (
         itemsCents: option.itemsCents,
         etaMin: option.etaMin,
         etaMax: option.etaMax,
+        lineItems: option.lineItems,
       })),
     });
   } catch (error) {

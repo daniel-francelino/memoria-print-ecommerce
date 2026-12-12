@@ -49,7 +49,9 @@ const shipmentMethodSchema = z
   })
   .passthrough();
 
-const quoteProductSchema = z.object({ price: z.number().nonnegative().finite() }).passthrough();
+const quoteProductSchema = z
+  .object({ itemReferenceId: z.string().optional(), price: z.number().nonnegative().finite() })
+  .passthrough();
 
 export const gelatoQuoteResponseSchema = z
   .object({

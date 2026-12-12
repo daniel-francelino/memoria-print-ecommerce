@@ -83,6 +83,7 @@ export type PodQuote = {
   itemReferenceIds?: string[] | null;
   shipmentMethodUid: string;
   itemsCents: number | null;
+  itemCostsCents?: Record<string, number> | null;
   shippingCents: number | null;
   priceCents: number;
   currency: string;

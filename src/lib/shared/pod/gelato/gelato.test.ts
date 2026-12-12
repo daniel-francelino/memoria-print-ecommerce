@@ -364,10 +364,10 @@ describe("gelato order writes", () => {
     expect(lookup).toMatchObject({ kind: "found", order: { externalId: "g-1" } });
   });
 
-  it("never reports none while the search filter is unconfirmed", async () => {
+  it("reports none only for an empty search and stays inconclusive for unrelated orders", async () => {
     const empty = build(async () => json({ orders: [] }));
     expect(await empty.findOrderByReference("MP-1001-R2")).toMatchObject({
-      kind: "inconclusive",
+      kind: "none_confirmed",
     });
     const unrelated = build(async () =>
       json({ orders: [{ ...orderBody, id: "g-9", orderReferenceId: "MP-OTHER" }] }),

@@ -510,7 +510,8 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
       failIfConfigured();
       if (input.items.length === 0) throw new PodError(PodErrorCode.InvalidRequest, 400);
       let itemsCents = 0;
-      for (const item of input.items) {
+      const itemCostsCents: Record<string, number> = {};
+      for (const [index, item] of input.items.entries()) {
         const found = fixture(item.productUid);
         if (!found.countries.includes(input.shipTo.country)) {
           throw new PodError(PodErrorCode.InvalidRequest, 422);
@@ -519,6 +520,7 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
           throw new PodError(PodErrorCode.InvalidRequest, 400);
         }
         itemsCents += found.unitCents * item.quantity;
+        itemCostsCents[quoteItemReference(index)] = found.unitCents * item.quantity;
       }
       const validUntil = new Date(now().getTime() + FAKE_QUOTE_TTL_MS).toISOString();
       const itemIds = input.items.map((_, index) => quoteItemReference(index));
@@ -533,6 +535,7 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
           itemReferenceIds: groupIds,
           shipmentMethodUid: shipment.method,
           itemsCents,
+          itemCostsCents,
           shippingCents: shipment.cents,
           priceCents: itemsCents + shipment.cents,
           currency: input.currency,

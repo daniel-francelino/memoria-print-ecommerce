@@ -330,7 +330,9 @@ const adapters: Adapter[] = [
   },
 ];
 
-describe.each(adapters)("pod provider contract: $name", ({ build }) => {
+describe.each(adapters)("pod provider contract: $name", ({ name, build }) => {
+  const noOrderLookup =
+    name === "gelato" ? PodLookupKind.NoneConfirmed : PodLookupKind.Inconclusive;
   it("creates an order and finds it by the same reference", async () => {
     const provider = build(Scenario.Normal);
     const created = await provider.createOrder(input);
@@ -342,10 +344,10 @@ describe.each(adapters)("pod provider contract: $name", ({ build }) => {
     }
   });
 
-  it("never reports none_confirmed for an unknown reference while the filter is unconfirmed", async () => {
-    expect(GelatoUnconfirmed.SearchReferenceFilter).toBe(false);
+  it("answers an unknown reference according to the confirmed search filter", async () => {
+    expect(GelatoUnconfirmed.SearchReferenceFilter).toBe(true);
     const lookup = await build(Scenario.Normal).findOrderByReference("MP-UNKNOWN");
-    expect(lookup.kind).toBe(PodLookupKind.Inconclusive);
+    expect(lookup.kind).toBe(noOrderLookup);
   });
 
   it("answers a lost create response with unknown_outcome, then finds the order", async () => {
@@ -371,9 +373,7 @@ describe.each(adapters)("pod provider contract: $name", ({ build }) => {
       code: PodErrorCode.InvalidRequest,
     });
     expect(() => provider.validateOrderInput?.({ ...input, items: [] })).toThrowError();
-    expect(await provider.findOrderByReference(REFERENCE)).toMatchObject({
-      kind: PodLookupKind.Inconclusive,
-    });
+    expect(await provider.findOrderByReference(REFERENCE)).toMatchObject({ kind: noOrderLookup });
   });
 
   it("raises a non-retryable multiple_orders error and never picks one", async () => {
@@ -601,10 +601,16 @@ describe.each(adapters)("pod store contract: $name", ({ build }) => {
 });
 
 describe("unconfirmed constants", () => {
-  it("keeps every unconfirmed contract flag off until the portal confirms it, except the confirmed quote contract", () => {
-    expect(GelatoUnconfirmed.QuoteContract).toBe(true);
-    const { QuoteContract: _confirmed, ...pending } = GelatoUnconfirmed;
-    expect(Object.values(pending).every((value) => value === false)).toBe(true);
+  it("keeps every unconfirmed contract flag off until the portal confirms it", () => {
+    const confirmed = [
+      "QuoteContract",
+      "SearchReferenceFilter",
+      "StoreListQueryStringPaging",
+      "StoreEcommerceHostSharesApiKey",
+    ];
+    for (const [flag, value] of Object.entries(GelatoUnconfirmed)) {
+      expect(value, flag).toBe(confirmed.includes(flag));
+    }
   });
 
   it("flags the quote, search and cancel paths", () => {
