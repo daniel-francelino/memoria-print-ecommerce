@@ -17,11 +17,9 @@ import type { ZodIssue } from "zod";
 import {
   ADDRESS_CITY_MAX,
   ADDRESS_LINE_MAX,
-  ADDRESS_NAME_MAX,
   ADDRESS_POSTAL_MAX,
   ADDRESS_REGION_MAX,
   isRegionRequired,
-  splitRecipientName,
 } from "@/lib/shared/address/recipient-rules";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -40,8 +38,6 @@ import type { ShopTexts } from "@/lib/site/shop/shop-texts";
 const DEFAULT_COUNTRY = "PT";
 
 const FieldName = {
-  FirstName: "firstName",
-  LastName: "lastName",
   Label: "label",
   Line1: "line1",
   Line2: "line2",
@@ -53,8 +49,6 @@ const FieldName = {
 type FieldName = (typeof FieldName)[keyof typeof FieldName];
 
 const FIELD_ORDER: readonly FieldName[] = [
-  FieldName.FirstName,
-  FieldName.LastName,
   FieldName.Line1,
   FieldName.Line2,
   FieldName.PostalCode,
@@ -68,8 +62,6 @@ type Values = Record<FieldName, string>;
 type Errors = Partial<Record<FieldName, string>>;
 
 const emptyValues = (): Values => ({
-  firstName: "",
-  lastName: "",
   label: "",
   line1: "",
   line2: "",
@@ -79,15 +71,9 @@ const emptyValues = (): Values => ({
   country: "",
 });
 
-const namesOf = (address: AccountAddress) =>
-  address.firstName && address.lastName
-    ? { firstName: address.firstName, lastName: address.lastName }
-    : splitRecipientName(address.name ?? "");
-
 const valuesOf = (address: AccountAddress | null): Values =>
   address
     ? {
-        ...namesOf(address),
         label: address.label ?? "",
         line1: address.line1,
         line2: address.line2 ?? "",
@@ -150,7 +136,7 @@ export function AddressForm({
   useBusyFocusReturn(busy);
 
   useEffect(() => {
-    focusField(formRef.current, FieldName.FirstName);
+    focusField(formRef.current, FieldName.Line1);
   }, []);
 
   const change = (field: FieldName, value: string) => {
@@ -230,20 +216,6 @@ export function AddressForm({
     >
       <h2 className="font-display text-xl text-tinta">{heading}</h2>
       <FieldGroup legend={heading} hideLegend disabled={busy} bodyClassName="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field(FieldName.FirstName, texts.fields.firstName, {
-            required: true,
-            maxLength: ADDRESS_NAME_MAX,
-            autoComplete: "given-name",
-            enterKeyHint: "next",
-          })}
-          {field(FieldName.LastName, texts.fields.lastName, {
-            required: true,
-            maxLength: ADDRESS_NAME_MAX,
-            autoComplete: "family-name",
-            enterKeyHint: "next",
-          })}
-        </div>
         {field(FieldName.Line1, texts.fields.line1, {
           required: true,
           maxLength: ADDRESS_LINE_MAX,

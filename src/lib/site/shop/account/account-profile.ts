@@ -24,7 +24,8 @@ const failure = (
 ): AccountProfileOutcome => ({ ok: false, kind, message });
 
 export const profilePayload = (input: AccountProfileInput) => ({
-  name: input.name,
+  firstName: input.firstName,
+  lastName: input.lastName,
   phone: input.phone,
   phoneCountry: input.phoneCountry,
 });
@@ -33,8 +34,8 @@ const outcomeOf = (raw: unknown): AccountProfileOutcome => {
   const parsed = accountProfileAnswerSchema.safeParse(raw);
   if (!parsed.success) return failure();
   if (parsed.data.status === AccountProfileStatus.Ok) {
-    const { version, name, phone, phoneCountry } = parsed.data;
-    return { ok: true, version, profile: { name, phone, phoneCountry } };
+    const { version, firstName, lastName, phone, phoneCountry } = parsed.data;
+    return { ok: true, version, profile: { firstName, lastName, phone, phoneCountry } };
   }
   if (parsed.data.status === AccountProfileStatus.Conflict) {
     const conflict = failure(AccountProfileFailureKind.Conflict, ACCOUNT_PROFILE_CONFLICT_MESSAGE);

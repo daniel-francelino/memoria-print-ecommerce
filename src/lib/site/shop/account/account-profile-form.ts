@@ -17,7 +17,11 @@ import {
 } from "@/lib/site/shop/account/account-profile-types";
 import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
 
-export const ProfileField = { Name: "name", Phone: "phone" } as const;
+export const ProfileField = {
+  FirstName: "firstName",
+  LastName: "lastName",
+  Phone: "phone",
+} as const;
 export type ProfileField = (typeof ProfileField)[keyof typeof ProfileField];
 
 export const ProfileIssue = {
@@ -28,7 +32,8 @@ export const ProfileIssue = {
 export type ProfileIssue = (typeof ProfileIssue)[keyof typeof ProfileIssue];
 
 export type ProfileFormValues = {
-  name: string;
+  firstName: string;
+  lastName: string;
   national: string;
   country: CountryCode;
 };
@@ -42,6 +47,7 @@ const ISSUE_OF_MESSAGE: Record<string, ProfileIssue> = {
   name_too_long: ProfileIssue.NameTooLong,
   invalid_characters: ProfileIssue.NameInvalid,
   name_without_letter: ProfileIssue.NameInvalid,
+  last_name_needs_first: ProfileIssue.NameInvalid,
   invalid_phone: ProfileIssue.PhoneInvalid,
   phone_country_mismatch: ProfileIssue.PhoneInvalid,
   phone_country_pair: ProfileIssue.PhoneInvalid,
@@ -49,12 +55,17 @@ const ISSUE_OF_MESSAGE: Record<string, ProfileIssue> = {
 };
 
 const FIELD_OF_PATH: Record<string, ProfileField> = {
-  name: ProfileField.Name,
+  firstName: ProfileField.FirstName,
+  lastName: ProfileField.LastName,
   phone: ProfileField.Phone,
   phoneCountry: ProfileField.Phone,
 };
 
-export const PROFILE_FIELD_ORDER: readonly ProfileField[] = [ProfileField.Name, ProfileField.Phone];
+export const PROFILE_FIELD_ORDER: readonly ProfileField[] = [
+  ProfileField.FirstName,
+  ProfileField.LastName,
+  ProfileField.Phone,
+];
 
 export const initialProfileValues = (
   profile: AccountProfile,
@@ -64,7 +75,8 @@ export const initialProfileValues = (
   const fallback = isPhoneCountry(market) ? market : DEFAULT_PHONE_COUNTRY;
   const country = isPhoneCountry(profile.phoneCountry) ? profile.phoneCountry : fallback;
   return {
-    name: profile.name ?? "",
+    firstName: profile.firstName ?? "",
+    lastName: profile.lastName ?? "",
     national: profile.phone ? nationalPhone(profile.phone, country) : "",
     country,
   };
@@ -76,9 +88,11 @@ const normalizedName = (value: string) => value.normalize(NAME_NORMALIZATION).tr
 
 export const profilePayloadOf = (values: ProfileFormValues): AccountProfile => {
   const phone = buildPhone(values.national, values.country);
-  const name = normalizedName(values.name);
+  const firstName = normalizedName(values.firstName);
+  const lastName = normalizedName(values.lastName);
   return {
-    name: name === "" ? null : name,
+    firstName: firstName === "" ? null : firstName,
+    lastName: lastName === "" ? null : lastName,
     phone: phone === "" ? null : phone,
     phoneCountry: phone === "" ? null : values.country,
   };
@@ -86,9 +100,11 @@ export const profilePayloadOf = (values: ProfileFormValues): AccountProfile => {
 
 export const isProfileDirty = (values: ProfileFormValues, saved: AccountProfile): boolean => {
   const next = profilePayloadOf(values);
-  const savedName = normalizedName(saved.name ?? "");
+  const savedFirst = normalizedName(saved.firstName ?? "");
+  const savedLast = normalizedName(saved.lastName ?? "");
   return (
-    next.name !== (savedName === "" ? null : savedName) ||
+    next.firstName !== (savedFirst === "" ? null : savedFirst) ||
+    next.lastName !== (savedLast === "" ? null : savedLast) ||
     next.phone !== (saved.phone ?? null) ||
     next.phoneCountry !== (saved.phone ? saved.phoneCountry : null)
   );
@@ -142,5 +158,7 @@ export const applyProfileOutcome = (
   outcome: AccountProfileOutcome,
 ): AccountSessionView | undefined => {
   if (!current?.signedIn || !outcome.ok) return current;
-  return { ...current, version: outcome.version, ...outcome.profile };
+  const { firstName, lastName } = outcome.profile;
+  const name = firstName ? [firstName, lastName].filter(Boolean).join(" ") : null;
+  return { ...current, version: outcome.version, ...outcome.profile, name };
 };

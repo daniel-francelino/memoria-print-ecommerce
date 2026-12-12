@@ -59,9 +59,9 @@ export const guardCheckout = async (
   if (!session?.signedIn || !decideCheckoutGate(session).allow) {
     throw redirect({ href: checkoutSignInHref(language) });
   }
-  const { name, phone, phoneCountry } = session;
+  const { firstName, lastName, phone, phoneCountry } = session;
   return {
-    profile: { name, phone, phoneCountry },
+    profile: { firstName, lastName, phone, phoneCountry },
     version: session.version,
   };
 };

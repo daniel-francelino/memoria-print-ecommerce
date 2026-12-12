@@ -40,6 +40,9 @@ import {
   type AccountAddress,
   type AccountAddressInput,
 } from "@/lib/site/shop/account/account-addresses-types";
+import { getAccountSession } from "@/lib/site/shop/account/account.functions";
+
+const SESSION_STALE_MS = 5 * 60 * 1000;
 
 const LOAD_FAILED = "account_addresses_load_failed";
 const cardActionClass = cn(
@@ -71,6 +74,15 @@ export function AddressesList() {
   const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<AccountAddress | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const session = useQuery({
+    queryKey: [QueryKey.AccountSession],
+    queryFn: () => getAccountSession(),
+    staleTime: SESSION_STALE_MS,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const recipient = session.data?.signedIn === true ? session.data.name : null;
 
   const query = useQuery({
     queryKey: [QueryKey.AccountAddresses],
@@ -204,7 +216,7 @@ export function AddressesList() {
         <>
           <ul aria-label={texts.listLabel} className="flex flex-col gap-3">
             {items.map((item) => {
-              const title = item.label ?? item.name ?? item.line1;
+              const title = item.label ?? item.line1;
               return (
                 <li
                   key={item.id}
@@ -223,7 +235,7 @@ export function AddressesList() {
                         </span>
                       ) : null}
                     </p>
-                    {item.label && item.name ? <p className="text-tinta">{item.name}</p> : null}
+                    {recipient ? <p className="text-tinta">{recipient}</p> : null}
                     <p className="text-sm text-tinta-suave">{lineOf(item)}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">

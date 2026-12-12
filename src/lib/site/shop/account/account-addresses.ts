@@ -1,4 +1,3 @@
-import { composeRecipientName } from "@/lib/shared/address/recipient-rules";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import type { AccountOrdersDeps } from "@/lib/site/shop/account/account-orders";
 import {
@@ -60,9 +59,6 @@ const withinLimit = async (
 
 export const addressPayload = (address: AccountAddressInput) => ({
   label: address.label,
-  name: composeRecipientName(address),
-  firstName: address.firstName,
-  lastName: address.lastName,
   line1: address.line1,
   line2: address.line2,
   city: address.city,

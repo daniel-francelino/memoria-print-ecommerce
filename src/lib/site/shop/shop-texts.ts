@@ -310,8 +310,6 @@ export interface ShopTexts {
     editTitle: string;
     loadError: string;
     fields: {
-      firstName: string;
-      lastName: string;
       label: string;
       line1: string;
       line2: string;
@@ -744,7 +742,8 @@ export interface ShopTexts {
       manage: string;
       profile: {
         heading: string;
-        name: string;
+        firstName: string;
+        lastName: string;
         phone: string;
         phoneCountry: string;
         save: string;
@@ -1132,8 +1131,6 @@ const pt: ShopTexts = {
     editTitle: "Editar morada",
     loadError: "Não foi possível carregar as moradas. Tente novamente.",
     fields: {
-      firstName: "Nome",
-      lastName: "Apelido",
       label: "Etiqueta",
       line1: "Morada",
       line2: "Andar, porta ou complemento",
@@ -1692,7 +1689,8 @@ const pt: ShopTexts = {
       manage: "Gerir",
       profile: {
         heading: "Perfil",
-        name: "Nome",
+        firstName: "Nome",
+        lastName: "Apelido",
         phone: "Telemóvel",
         phoneCountry: "Indicativo do país",
         save: "Guardar",
@@ -2106,8 +2104,6 @@ const en: ShopTexts = {
     editTitle: "Edit address",
     loadError: "We could not load your addresses. Please try again.",
     fields: {
-      firstName: "First name",
-      lastName: "Last name",
       label: "Label",
       line1: "Address",
       line2: "Apartment, door or extra details",
@@ -2659,7 +2655,8 @@ const en: ShopTexts = {
       manage: "Manage",
       profile: {
         heading: "Profile",
-        name: "Name",
+        firstName: "First name",
+        lastName: "Last name",
         phone: "Mobile phone",
         phoneCountry: "Country calling code",
         save: "Save",
@@ -3072,8 +3069,6 @@ const es: ShopTexts = {
     editTitle: "Editar dirección",
     loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
     fields: {
-      firstName: "Nombre",
-      lastName: "Apellidos",
       label: "Etiqueta",
       line1: "Dirección",
       line2: "Piso, puerta o complemento",
@@ -3629,7 +3624,8 @@ const es: ShopTexts = {
       manage: "Gestionar",
       profile: {
         heading: "Perfil",
-        name: "Nombre",
+        firstName: "Nombre",
+        lastName: "Apellidos",
         phone: "Teléfono móvil",
         phoneCountry: "Prefijo del país",
         save: "Guardar",

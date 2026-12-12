@@ -1,14 +1,18 @@
 import { z } from "zod";
+import { ADDRESS_NAME_MAX } from "@/lib/shared/address/recipient-rules";
 import { isPhoneCountry, isPlausiblePhone, phoneMatchesCountry } from "@/lib/shared/phone";
 
-export const PROFILE_NAME_MAX = 120;
+export const PROFILE_NAME_MAX = ADDRESS_NAME_MAX;
 export const PROFILE_VERSION_MAX = 2_147_483_647;
 
 const E164_PATTERN = /^\+[1-9][0-9]{6,14}$/;
 const FIELD_NAME_PHONE_COUNTRY = "phoneCountry";
+const FIELD_NAME_FIRST = "firstName";
+const LAST_NEEDS_FIRST = "last_name_needs_first";
 
 export const ACCOUNT_PROFILE_SAVE_ERROR_MESSAGE = "Não foi possível guardar os dados.";
-export const ACCOUNT_PROFILE_INVALID_MESSAGE = "Verifique o nome e o telemóvel e tente novamente.";
+export const ACCOUNT_PROFILE_INVALID_MESSAGE =
+  "Verifique o nome, o apelido e o telemóvel e tente novamente.";
 export const ACCOUNT_PROFILE_CONFLICT_MESSAGE =
   "Os seus dados foram alterados entretanto. Recarregue e tente novamente.";
 
@@ -67,12 +71,20 @@ const phoneCountryField = z
 export const accountProfileInputSchema = z
   .object({
     version: z.number().int().min(1).max(PROFILE_VERSION_MAX),
-    name: nameField,
+    firstName: nameField,
+    lastName: nameField,
     phone: phoneField,
     phoneCountry: phoneCountryField,
   })
   .strict()
   .superRefine((value, ctx) => {
+    if (value.lastName !== null && value.firstName === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: LAST_NEEDS_FIRST,
+        path: [FIELD_NAME_FIRST],
+      });
+    }
     if ((value.phone === null) !== (value.phoneCountry === null)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -96,7 +108,8 @@ export const accountProfileInputSchema = z
 export type AccountProfileInput = z.infer<typeof accountProfileInputSchema>;
 
 export type AccountProfile = {
-  name: string | null;
+  firstName: string | null;
+  lastName: string | null;
   phone: string | null;
   phoneCountry: string | null;
 };
@@ -105,7 +118,9 @@ export const accountProfileAnswerSchema = z.union([
   z.object({
     status: z.literal(AccountProfileStatus.Ok),
     version: z.number().int().min(1),
-    name: z.string().nullable(),
+    name: z.string().nullable().default(null),
+    firstName: z.string().nullable().default(null),
+    lastName: z.string().nullable().default(null),
     phone: z.string().nullable(),
     phoneCountry: z.string().nullable(),
   }),

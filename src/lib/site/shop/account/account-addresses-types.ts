@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkoutShipToShape, refineRegionRequired } from "@/lib/site/shop/checkout-types";
+import { checkoutAddressShape, refineRegionRequired } from "@/lib/site/shop/checkout-types";
 
 export const ACCOUNT_ADDRESSES_MAX = 5;
 export const ACCOUNT_ADDRESS_LABEL_MAX = 40;
@@ -42,14 +42,14 @@ const PORTUGAL_POSTAL = /^\d{4}-\d{3}$/;
 
 export const accountAddressInputSchema = z
   .object({
-    ...checkoutShipToShape,
+    ...checkoutAddressShape,
     label: z
       .string()
       .trim()
       .max(ACCOUNT_ADDRESS_LABEL_MAX)
       .refine((value) => !hasControl(value), "invalid_characters")
       .optional(),
-    country: checkoutShipToShape.country.refine(
+    country: checkoutAddressShape.country.refine(
       (value) => /^[A-Za-z]{2}$/.test(value),
       "invalid_country",
     ),
@@ -83,9 +83,6 @@ export const accountAddressSchema = z
   .object({
     id: z.string().uuid(),
     label: z.string().nullable(),
-    name: z.string().nullable(),
-    firstName: z.string().nullable().default(null),
-    lastName: z.string().nullable().default(null),
     line1: z.string(),
     line2: z.string().nullable(),
     city: z.string(),

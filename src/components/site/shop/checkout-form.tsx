@@ -35,10 +35,9 @@ import {
   isPhoneValid,
   defaultAddressOf,
   prefillCandidates,
-  hasRecipientNames,
   prefillOnlyOtherCountries,
   prefillValuesOf,
-  profileNameFromRecipient,
+  recipientLabelOf,
   profileSaveOf,
   recipientNamesOf,
   shouldHideRecipientFields,
@@ -267,12 +266,9 @@ export function CheckoutForm({
     choice === null
       ? defaultAddressOf(candidates)
       : (candidates.find((a) => a.id === choice) ?? null);
-  const names = nameEdit ?? recipientNamesOf(selected, profile);
-  const nameFromAddress = hasRecipientNames(selected);
-  const hideRecipient = shouldHideRecipientFields(selected, names, nameEdit !== null);
-  const offerSave =
-    shouldOfferProfileSave(profile, onSaveProfile !== undefined) &&
-    !(nameFromAddress && !showPhone);
+  const names = nameEdit ?? recipientNamesOf(profile);
+  const hideRecipient = shouldHideRecipientFields(profile, nameEdit !== null);
+  const offerSave = shouldOfferProfileSave(profile, onSaveProfile !== undefined);
   const [saveChecked, setSaveChecked] = useState(true);
   const [saveFailed, setSaveFailed] = useState(false);
   const profileSaved = useRef(false);
@@ -309,7 +305,7 @@ export function CheckoutForm({
     const payload =
       offerSave && saveChecked && !profileSaved.current
         ? profileSaveOf(
-            { name: nameFromAddress ? "" : profileNameFromRecipient(names), phone: phoneValue },
+            { firstName: names.firstName, lastName: names.lastName, phone: phoneValue },
             profile,
             phoneEdit.country,
           )
@@ -503,7 +499,7 @@ export function CheckoutForm({
             <CheckoutAddressCard
               addresses={candidates}
               selected={selected}
-              recipient={nameFromAddress ? "" : composeRecipientName(names)}
+              recipient={recipientLabelOf(names)}
               countryName={countryName}
               onSelect={(id) => {
                 setChoice(id);

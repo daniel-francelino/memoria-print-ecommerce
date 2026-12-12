@@ -5,7 +5,6 @@ import type {
 import {
   ADDRESS_NAME_MAX,
   composeRecipientName,
-  splitRecipientName,
   type RecipientNames,
 } from "@/lib/shared/address/recipient-rules";
 import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js/min";
@@ -29,32 +28,26 @@ export const prefillValuesOf = (address: AccountAddress): CheckoutPrefillValues 
   region: address.region ?? "",
 });
 
-export const hasRecipientNames = (address: AccountAddress | null): boolean =>
-  Boolean(address?.firstName?.trim() && address.lastName?.trim());
-
-export const recipientNamesOf = (
-  address: AccountAddress | null,
-  profile: AccountProfile,
-): RecipientNames => {
-  if (address && hasRecipientNames(address)) {
-    return { firstName: address.firstName ?? "", lastName: address.lastName ?? "" };
-  }
-  return splitRecipientName(address?.name ?? profile.name ?? "");
-};
-
 const nameFits = (value: string): boolean => {
   const text = value.trim();
   return text !== "" && text.length <= ADDRESS_NAME_MAX;
 };
 
-export const shouldHideRecipientFields = (
-  selected: AccountAddress | null,
-  names: RecipientNames,
-  edited: boolean,
-): boolean => selected !== null && !edited && nameFits(names.firstName) && nameFits(names.lastName);
+export const recipientNamesOf = (profile: AccountProfile): RecipientNames => ({
+  firstName: profile.firstName ?? "",
+  lastName: profile.lastName ?? "",
+});
 
-export const profileNameFromRecipient = (names: RecipientNames): string =>
-  names.firstName.trim() && names.lastName.trim() ? composeRecipientName(names) : "";
+export const hasProfileNames = (profile: AccountProfile): boolean => {
+  const names = recipientNamesOf(profile);
+  return nameFits(names.firstName) && nameFits(names.lastName);
+};
+
+export const shouldHideRecipientFields = (profile: AccountProfile, edited: boolean): boolean =>
+  !edited && hasProfileNames(profile);
+
+export const recipientLabelOf = (names: RecipientNames): string =>
+  nameFits(names.firstName) && nameFits(names.lastName) ? composeRecipientName(names) : "";
 
 export const prefillCandidates = (
   addresses: readonly AccountAddress[],
@@ -81,13 +74,18 @@ export const prefillOnlyOtherCountries = (
   country: string,
 ): boolean => addresses.length > 0 && prefillCandidates(addresses, country).length === 0;
 
-export const EMPTY_PROFILE: AccountProfile = { name: null, phone: null, phoneCountry: null };
+export const EMPTY_PROFILE: AccountProfile = {
+  firstName: null,
+  lastName: null,
+  phone: null,
+  phoneCountry: null,
+};
 
 const NAME_NORMALIZATION = "NFC";
 const SCHEMA_PROBE_VERSION = 1;
 
 export const shouldOfferProfileSave = (profile: AccountProfile, hasHandler: boolean): boolean =>
-  (profile.name === null || profile.phone === null) && hasHandler;
+  (!hasProfileNames(profile) || profile.phone === null) && hasHandler;
 
 type PhonePart = Pick<AccountProfile, "phone" | "phoneCountry">;
 
@@ -105,38 +103,48 @@ const phonePartOf = (raw: string, market: string): PhonePart => {
   return country ? { phone: parsed.number, phoneCountry: country } : NO_PHONE;
 };
 
-const validProfile = (name: string | null, part: PhonePart): AccountProfile | null => {
+type NamePart = Pick<AccountProfile, "firstName" | "lastName">;
+
+const validProfile = (names: NamePart, part: PhonePart): AccountProfile | null => {
   const result = accountProfileInputSchema.safeParse({
-    name,
+    ...names,
     ...part,
     version: SCHEMA_PROBE_VERSION,
   });
   if (!result.success) return null;
-  const { name: cleanName, phone, phoneCountry } = result.data;
-  return { name: cleanName, phone, phoneCountry };
+  const { firstName, lastName, phone, phoneCountry } = result.data;
+  return { firstName, lastName, phone, phoneCountry };
 };
 
 export const isPhoneValid = (phone: string, country: string): boolean =>
   phone === "" ||
   accountProfileInputSchema.safeParse({
-    name: null,
+    firstName: null,
+    lastName: null,
     phone,
     phoneCountry: country,
     version: SCHEMA_PROBE_VERSION,
   }).success;
 
 export const profileSaveOf = (
-  values: { name: string; phone: string },
+  values: { firstName: string; lastName: string; phone: string },
   profile: AccountProfile,
   market: string,
 ): AccountProfile | null => {
-  const typedName = values.name.normalize(NAME_NORMALIZATION).trim();
-  const nameToSave = profile.name === null && typedName !== "" ? typedName : null;
+  const typed = (value: string) => value.normalize(NAME_NORMALIZATION).trim() || null;
+  const namesToSave: NamePart | null = hasProfileNames(profile)
+    ? null
+    : { firstName: typed(values.firstName), lastName: typed(values.lastName) };
+  const savedNames: NamePart = { firstName: profile.firstName, lastName: profile.lastName };
   const phoneToSave = profile.phone === null ? phonePartOf(values.phone, market) : NO_PHONE;
   const savedPhone: PhonePart = { phone: profile.phone, phoneCountry: profile.phoneCountry };
   const merged = (part: PhonePart) =>
-    validProfile(nameToSave ?? profile.name, profile.phone === null ? part : savedPhone);
-  const next = merged(phoneToSave) ?? (nameToSave === null ? null : merged(NO_PHONE));
-  const changed = next && (next.name !== profile.name || next.phone !== profile.phone);
+    validProfile(namesToSave ?? savedNames, profile.phone === null ? part : savedPhone);
+  const next = merged(phoneToSave) ?? (namesToSave === null ? null : merged(NO_PHONE));
+  const changed =
+    next &&
+    (next.firstName !== profile.firstName ||
+      next.lastName !== profile.lastName ||
+      next.phone !== profile.phone);
   return changed ? next : null;
 };

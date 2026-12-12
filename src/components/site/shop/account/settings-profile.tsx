@@ -43,7 +43,8 @@ const SESSION_STALE_MS = 5 * 60 * 1000;
 type SignedInView = Extract<AccountSessionView, { signedIn: true }>;
 
 const profileOf = (view: SignedInView): AccountProfile => ({
-  name: view.name,
+  firstName: view.firstName,
+  lastName: view.lastName,
   phone: view.phone,
   phoneCountry: view.phoneCountry,
 });
@@ -71,10 +72,10 @@ export function SettingsProfile({ fallback }: { fallback: SignedInView }) {
     refetchOnWindowFocus: false,
   });
   const view: SignedInView = query.data?.signedIn === true ? query.data : fallback;
-  const { name, phone, phoneCountry } = view;
+  const { firstName, lastName, phone, phoneCountry } = view;
   const saved = useMemo<AccountProfile>(
-    () => ({ name, phone, phoneCountry }),
-    [name, phone, phoneCountry],
+    () => ({ firstName, lastName, phone, phoneCountry }),
+    [firstName, lastName, phone, phoneCountry],
   );
 
   const [values, setValues] = useState<ProfileFormValues>(() =>
@@ -113,7 +114,8 @@ export function SettingsProfile({ fallback }: { fallback: SignedInView }) {
 
   useEffect(() => {
     if (
-      saved.name === baseline.name &&
+      saved.firstName === baseline.firstName &&
+      saved.lastName === baseline.lastName &&
       saved.phone === baseline.phone &&
       saved.phoneCountry === baseline.phoneCountry
     ) {
@@ -129,7 +131,12 @@ export function SettingsProfile({ fallback }: { fallback: SignedInView }) {
     setValues((current) =>
       current.national === ""
         ? initialProfileValues(
-            { name: current.name, phone: null, phoneCountry: null },
+            {
+              firstName: current.firstName,
+              lastName: current.lastName,
+              phone: null,
+              phoneCountry: null,
+            },
             marketCountry,
           )
         : current,
@@ -233,20 +240,36 @@ export function SettingsProfile({ fallback }: { fallback: SignedInView }) {
         aria-busy={busy}
         className="flex min-w-0 flex-col gap-4"
       >
-        <CheckoutField
-          name={ProfileField.Name}
-          label={texts.name}
-          value={values.name}
-          onChange={(event) => edit({ ...values, name: event.target.value })}
-          onBlur={() => setShowErrors(true)}
-          maxLength={PROFILE_NAME_MAX}
-          autoComplete="name"
-          autoCapitalize="words"
-          spellCheck={false}
-          enterKeyHint="next"
-          disabled={busy}
-          error={issueText(errors[ProfileField.Name])}
-        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <CheckoutField
+            name={ProfileField.FirstName}
+            label={texts.firstName}
+            value={values.firstName}
+            onChange={(event) => edit({ ...values, firstName: event.target.value })}
+            onBlur={() => setShowErrors(true)}
+            maxLength={PROFILE_NAME_MAX}
+            autoComplete="given-name"
+            autoCapitalize="words"
+            spellCheck={false}
+            enterKeyHint="next"
+            disabled={busy}
+            error={issueText(errors[ProfileField.FirstName])}
+          />
+          <CheckoutField
+            name={ProfileField.LastName}
+            label={texts.lastName}
+            value={values.lastName}
+            onChange={(event) => edit({ ...values, lastName: event.target.value })}
+            onBlur={() => setShowErrors(true)}
+            maxLength={PROFILE_NAME_MAX}
+            autoComplete="family-name"
+            autoCapitalize="words"
+            spellCheck={false}
+            enterKeyHint="next"
+            disabled={busy}
+            error={issueText(errors[ProfileField.LastName])}
+          />
+        </div>
         <ShopPhoneField
           name={ProfileField.Phone}
           label={texts.phone}

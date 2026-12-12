@@ -26,15 +26,19 @@ const clean = (schema: z.ZodString) =>
   schema.refine((value) => !hasControl(value), "invalid_characters");
 const text = (max: number) => clean(z.string().trim().min(1).max(max));
 
-export const checkoutShipToShape = {
-  firstName: text(ADDRESS_NAME_MAX),
-  lastName: text(ADDRESS_NAME_MAX),
+export const checkoutAddressShape = {
   line1: text(ADDRESS_LINE_MAX),
   line2: clean(z.string().trim().max(ADDRESS_LINE_MAX)).optional(),
   city: text(ADDRESS_CITY_MAX),
   region: clean(z.string().trim().max(ADDRESS_REGION_MAX)).optional(),
   postalCode: text(ADDRESS_POSTAL_MAX),
   country: clean(z.string().trim().length(2)),
+};
+
+export const checkoutShipToShape = {
+  firstName: text(ADDRESS_NAME_MAX),
+  lastName: text(ADDRESS_NAME_MAX),
+  ...checkoutAddressShape,
 };
 
 export const refineRegionRequired = (
