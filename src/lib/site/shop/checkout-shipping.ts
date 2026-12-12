@@ -152,7 +152,7 @@ export const addBusinessDays = (today: Date, businessDays: number): Date => {
   return result;
 };
 
-const DATE_LOCALES: Record<Language, string> = { pt: "pt-PT", en: "en", es: "es" };
+const DATE_LOCALES: Record<Language, string> = { pt: "pt-PT", en: "en-GB", es: "es" };
 
 export const deliveryDateOf = (
   option: Pick<ShippingOption, "etaMin" | "etaMax">,
