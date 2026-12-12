@@ -123,6 +123,7 @@ export const isShippingBlocking = (
 ): boolean =>
   state.kind !== ShippingOptionsKind.Off &&
   state.kind !== ShippingOptionsKind.NeedsAddress &&
+  state.kind !== ShippingOptionsKind.Error &&
   (state.kind !== ShippingOptionsKind.Ready || priceChange !== null);
 
 export const summaryShippingOf = (
