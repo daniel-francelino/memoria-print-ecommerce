@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MarketCriteriaPanel } from "@/components/erp/markets/market-criteria-panel";
 import { MarketForm } from "@/components/erp/markets/market-form";
 import { MarketHistory } from "@/components/erp/markets/market-history";
+import { MarketShippingSwitches } from "@/components/erp/markets/market-shipping-switches";
 import { MarketStateActions } from "@/components/erp/markets/market-state-actions";
 import { MarketStateBadge } from "@/components/erp/markets/market-state-badge";
 import { PriceTools } from "@/components/erp/markets/price-tools";
@@ -62,6 +63,7 @@ function MarketPage() {
         market={market}
         readOnly={!can(auth, Action.Markets.Configure)}
       />
+      <MarketShippingSwitches market={market} />
       <PriceTools marketId={market.id} />
       <MarketHistory log={market.log} />
     </div>

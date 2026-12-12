@@ -21,6 +21,13 @@ export const marketStateInput = z.object({
 });
 export type MarketStateInput = z.infer<typeof marketStateInput>;
 
+export const marketShippingSwitchInput = z.object({
+  marketId: uuid,
+  enabled: z.boolean(),
+  reason: z.string().trim().min(3).max(MARKET_REASON_MAX),
+  version: z.number().int().min(1),
+});
+
 export const marketCriterionInput = z.object({
   marketId: uuid,
   code: z.enum(CRITERION_CODES),

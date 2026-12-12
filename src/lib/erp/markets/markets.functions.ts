@@ -13,6 +13,7 @@ import {
   marketIdSchema,
   saveMarketSchema,
   setMarketCriterionSchema,
+  setMarketShippingSwitchSchema,
   setMarketStateSchema,
 } from "./schemas";
 import type { MarketDetail, MarketListItem } from "./types";
@@ -104,6 +105,8 @@ export const getMarket = createServerFn({ method: "GET" })
         taxMode: row.tax_mode,
         dutyMode: row.duty_mode,
         shippingMode: row.shipping_mode,
+        shippingMethodChoice: row.shipping_method_choice,
+        shippingLiveQuote: row.shipping_live_quote,
         paymentMethods: row.payment_methods,
         notes: row.notes,
         version: row.version,
@@ -169,5 +172,35 @@ export const setMarketState = createServerFn({ method: "POST" })
       p_version: data.version,
     });
     if (error) return fail(error, "Não foi possível mudar o estado do mercado.");
+    return { ok: true };
+  });
+
+export const setMarketShippingChoice = createServerFn({ method: "POST" })
+  .validator(setMarketShippingSwitchSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer(Action.Markets.Configure);
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("market_shipping_choice_set", {
+      p_market: data.marketId,
+      p_enabled: data.enabled,
+      p_reason: data.reason,
+      p_version: data.version,
+    });
+    if (error) return fail(error, "Não foi possível alterar a escolha do método de envio.");
+    return { ok: true };
+  });
+
+export const setMarketShippingLiveQuote = createServerFn({ method: "POST" })
+  .validator(setMarketShippingSwitchSchema)
+  .handler(async ({ data }): Promise<Result> => {
+    const caller = await requireActionServer(Action.Markets.Configure);
+    if (!caller) return denied;
+    const { error } = await caller.supabase.rpc("market_shipping_live_set", {
+      p_market: data.marketId,
+      p_enabled: data.enabled,
+      p_reason: data.reason,
+      p_version: data.version,
+    });
+    if (error) return fail(error, "Não foi possível alterar a cotação de envio ao vivo.");
     return { ok: true };
   });

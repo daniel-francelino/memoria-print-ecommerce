@@ -39,6 +39,8 @@ export type MarketDetail = {
   taxMode: string | null;
   dutyMode: string | null;
   shippingMode: string | null;
+  shippingMethodChoice: boolean;
+  shippingLiveQuote: boolean;
   paymentMethods: string[];
   notes: string | null;
   version: number;
