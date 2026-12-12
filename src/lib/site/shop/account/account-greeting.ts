@@ -26,3 +26,28 @@ export const initialOf = (name: string | null | undefined, email: string): strin
   const clean = cleanName(name);
   return STARTS_WITH_LETTER.test(clean) ? emailInitialOf(clean) : emailInitialOf(email);
 };
+
+export type ProfileName = {
+  name: string | null;
+  firstName: string | null;
+  lastName: string | null;
+};
+
+const pickLetter = (word: string) =>
+  STARTS_WITH_LETTER.test(word) ? (Array.from(word)[0]?.toLocaleUpperCase() ?? "") : "";
+
+export const profileGreetingOf = (profile: ProfileName, email: string): string => {
+  const first = cleanName(profile.firstName);
+  return first ? first : greetingNameOf(profile.name, email);
+};
+
+export const profileInitialsOf = (profile: ProfileName): string | null => {
+  const first = pickLetter(cleanName(profile.firstName));
+  if (!first) return initialsOf(profile.name);
+  return `${first}${pickLetter(cleanName(profile.lastName))}`;
+};
+
+export const profileInitialOf = (profile: ProfileName, email: string): string => {
+  const first = pickLetter(cleanName(profile.firstName));
+  return first ? first : initialOf(profile.name, email);
+};

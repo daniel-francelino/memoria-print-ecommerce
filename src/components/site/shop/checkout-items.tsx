@@ -5,6 +5,7 @@ import { ProductImage } from "@/components/site/shop/product-image";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import type { CartItem } from "@/lib/site/shop/cart-types";
+import { variantShortLabel } from "@/lib/site/shop/variant-short-label";
 
 const SECTION_CLASS = "bg-areia-clara";
 
@@ -27,7 +28,7 @@ export function CheckoutItems({ items, currency }: { items: CartItem[]; currency
                 <p className="font-display text-base text-tinta">{item.productName}</p>
                 <p className="text-sm text-tinta-suave">
                   {item.options.length > 0
-                    ? item.options.map((entry) => entry.option).join(" · ")
+                    ? variantShortLabel(item.options)
                     : `${texts.cart.sku} ${item.sku}`}
                 </p>
                 <p className="text-sm text-tinta-suave">

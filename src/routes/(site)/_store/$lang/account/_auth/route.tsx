@@ -55,7 +55,7 @@ function AccountLayout() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <aside className={cn("hidden min-w-0 flex-col gap-3 lg:sticky lg:flex", shopStickyTopClass)}>
-        {view.signedIn ? <AccountHeader email={view.email} name={view.name} /> : null}
+        {view.signedIn ? <AccountHeader email={view.email} profile={view} /> : null}
         <AccountNav />
       </aside>
       {panel}

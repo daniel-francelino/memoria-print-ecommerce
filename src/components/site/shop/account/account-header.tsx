@@ -1,19 +1,23 @@
 import { Avatar, AvatarFallback } from "@/components/shared/ui/avatar";
-import { greetingNameOf, initialOf } from "@/lib/site/shop/account/account-greeting";
+import {
+  profileGreetingOf,
+  profileInitialOf,
+  type ProfileName,
+} from "@/lib/site/shop/account/account-greeting";
 
-export function AccountHeader({ email, name }: { email: string; name: string | null }) {
-  const first = greetingNameOf(name, email);
+export function AccountHeader({ email, profile }: { email: string; profile: ProfileName }) {
+  const first = profileGreetingOf(profile, email);
   const named = first !== email;
   return (
     <div className="flex items-center gap-2">
       <Avatar className="size-7 shrink-0">
         <AvatarFallback className="bg-areia-escura text-xs font-semibold text-tinta">
-          {initialOf(name, email)}
+          {profileInitialOf(profile, email)}
         </AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-col">
         {named ? (
-          <span title={name ?? undefined} className="truncate text-sm text-tinta">
+          <span title={profile.name ?? undefined} className="truncate text-sm text-tinta">
             {first}
           </span>
         ) : null}

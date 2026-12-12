@@ -1,11 +1,11 @@
 # Shop: live shipping quote bridge
 
-Status: implemented in code, SQL NOT applied, NOT executed anywhere (Docker off; SQL never run). Critical zone (price/checkout/Gelato send). Extends `shop-shipping-methods.md`. Single migration: `20270216000100_shipping_live_quote.sql` (no 0217 file).
+Status: migration applied in production (2026-12-12); `shipping_live_quote` and `shipping_method_choice` ON for PT; `lineItems` mapper done; Gelato quote contract confirmed against the real API (2026-12-12). Not yet exercised end to end in the browser. Critical zone (price/checkout/Gelato send). Extends `shop-shipping-methods.md`. Single migration: `20270216000100_shipping_live_quote.sql` (no 0217 file).
 
 ## Flow
 
 1. `getShippingQuote` (server fn) calls `shop_live_quote_context`: cart hash, provider, productUid per line.
-2. `PodProvider.quote` (Gelato `orders:quote`). `GelatoUnconfirmed.QuoteContract=false` makes every live quote end as `no_options` until the owner's sandbox check flips it.
+2. `PodProvider.quote` (Gelato `orders:quote`). `GelatoUnconfirmed.QuoteContract=true` since the real-API check; `products[].price` is the LINE total.
 3. `shop_live_quote_record` validates every option, drops those below the per-line margin floor, then keeps up to 3: the cheapest, the fastest when different, then the next cheapest. Rows are immutable, 15 min.
 4. `shop_checkout_begin` (same signature, ACL kept): live path needs method AND expected cents (else `shipping_method_invalid` / `shipping_price_changed`); snapshot must match cart, hash, country, currency, method and postcode; floor re-checked per line; stores the snapshot id (`shipping_quote_ids` stays null).
 5. Orders copy the snapshot id; `order_shipping_costs` (costs.view only) gets quoted shipping and expected items cost. `pod_order_method_shipping` requires stored option + snapshot provider, country, currency.
@@ -36,7 +36,12 @@ Status: implemented in code, SQL NOT applied, NOT executed anywhere (Docker off;
 
 ## Open
 
-- UI, TS mapper for `lineItems`, provider recipient `[confirmar]`; Gelato: `price` net/gross, line vs unit, billing currency, method uid stable.
+- Gelato: `price` net/gross, billing currency, method uid stable.
+- VAT is not modelled (checkout writes `tax_cents = 0`). If retail and Gelato prices include 23% PT VAT, real margins at qty 1 would be about 10.55 / 9.79 / 8.32 EUR for the 6.74 / 10.56 / 17.79 shipping options against a 10 EUR floor. Owner and accountant decision.
+- No payment fees are seeded: `shop_live_option_ok` returns false while any enabled method has null fee, so live quotes end `no_options` until fees are set for every enabled method of the market.
+- Gelato may split a cart into several quote groups; only a single group covering every line is offered (`no_single_quote` otherwise). Merging groups is not implemented.
+- `SearchReferenceFilter=true`: an empty search is `none_confirmed`. If Gelato indexes a new order late, an immediate resend could duplicate it. Mitigations: deterministic `orderReferenceId`, operator-gated resend after `POD_RESEND_MIN_AGE_MS`. Confirm the index lag with an order created seconds before the search.
+- `itemReferenceId` is optional in the Gelato quote schema; if absent the option is dropped (fails closed).
 - `cart_hash` ignores productUid (re-link between quote and begin stays valid).
 
 ## Pre-enable checklist

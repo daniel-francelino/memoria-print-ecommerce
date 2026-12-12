@@ -34,6 +34,7 @@ import { siteButtonClass } from "@/lib/site/button-class";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import { CART_MAX_QUANTITY, type CartItem } from "@/lib/site/shop/cart-types";
 import { bagPath, checkoutPath } from "@/lib/shared/content/store-paths";
+import { variantShortLabel } from "@/lib/site/shop/variant-short-label";
 
 const QUANTITY_STEP = 1;
 const LEAVE_MS = 200;
@@ -118,7 +119,7 @@ function DrawerLine({
           </div>
           <p className="text-sm text-tinta-suave">
             {item.options.length > 0
-              ? item.options.map((entry) => entry.option).join(" · ")
+              ? variantShortLabel(item.options)
               : `${texts.cart.sku} ${item.sku}`}
           </p>
           {item.available ? null : (

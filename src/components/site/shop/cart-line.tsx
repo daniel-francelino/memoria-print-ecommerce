@@ -10,6 +10,7 @@ import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { cn } from "@/lib/shared/utils";
 import { formatMoney } from "@/lib/shared/format";
 import { CART_MAX_QUANTITY, type CartItem } from "@/lib/site/shop/cart-types";
+import { variantShortLabel } from "@/lib/site/shop/variant-short-label";
 
 const LEAVE_MS = 200;
 
@@ -102,7 +103,7 @@ export function CartLine({
               </p>
               <p className="text-sm text-tinta-suave">
                 {item.options.length > 0
-                  ? item.options.map((entry) => entry.option).join(" · ")
+                  ? variantShortLabel(item.options)
                   : `${texts.cart.sku} ${item.sku}`}
               </p>
               {item.unitPriceCents === null ? null : (

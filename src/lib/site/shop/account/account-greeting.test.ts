@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { greetingNameOf, initialOf, initialsOf } from "@/lib/site/shop/account/account-greeting";
+import {
+  greetingNameOf,
+  initialOf,
+  initialsOf,
+  profileGreetingOf,
+  profileInitialOf,
+  profileInitialsOf,
+} from "@/lib/site/shop/account/account-greeting";
 
 const EMAIL = "maria@example.com";
 
@@ -81,5 +88,31 @@ describe("initialsOf", () => {
     expect(initialsOf(null)).toBeNull();
     expect(initialsOf("  ")).toBeNull();
     expect(initialsOf("123")).toBeNull();
+  });
+});
+
+describe("profile based header", () => {
+  const profile = { name: "Ana Maria Silva", firstName: "Ana Maria", lastName: "Silva" };
+
+  it("greets with the whole first name from the profile", () => {
+    expect(profileGreetingOf(profile, EMAIL)).toBe("Ana Maria");
+  });
+
+  it("falls back to the composed name, then to the e-mail", () => {
+    expect(profileGreetingOf({ name: "Ana Silva", firstName: null, lastName: null }, EMAIL)).toBe(
+      "Ana",
+    );
+    expect(profileGreetingOf({ name: null, firstName: null, lastName: null }, EMAIL)).toBe(EMAIL);
+  });
+
+  it("builds initials from first and last name", () => {
+    expect(profileInitialsOf(profile)).toBe("AS");
+    expect(profileInitialsOf({ name: "Ana", firstName: "ana", lastName: null })).toBe("A");
+    expect(profileInitialsOf({ name: null, firstName: null, lastName: null })).toBeNull();
+  });
+
+  it("uses the first name letter for the avatar and the e-mail otherwise", () => {
+    expect(profileInitialOf(profile, EMAIL)).toBe("A");
+    expect(profileInitialOf({ name: null, firstName: null, lastName: null }, EMAIL)).toBe("M");
   });
 });

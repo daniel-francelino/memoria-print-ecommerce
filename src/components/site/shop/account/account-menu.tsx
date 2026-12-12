@@ -11,7 +11,11 @@ import {
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { useAccountSignOut } from "@/components/site/shop/account/account-sign-out";
 import { shopButtonIconClass } from "@/components/site/shop/shop-styles";
-import { greetingNameOf, initialsOf } from "@/lib/site/shop/account/account-greeting";
+import {
+  profileGreetingOf,
+  profileInitialsOf,
+  type ProfileName,
+} from "@/lib/site/shop/account/account-greeting";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 
 const ITEM_CLASS = "min-h-11 cursor-pointer gap-2 rounded-md px-3 text-sm text-tinta";
@@ -32,18 +36,18 @@ type MenuLink = {
 
 export function AccountMenu({
   email,
-  name,
+  profile,
   triggerClassName,
 }: {
   email: string;
-  name: string | null;
+  profile: ProfileName;
   triggerClassName: string;
 }) {
   const lang = useShopLanguage();
   const texts = useShopTexts();
   const { signOut, busy, failed } = useAccountSignOut();
-  const first = greetingNameOf(name, email);
-  const initials = initialsOf(name);
+  const first = profileGreetingOf(profile, email);
+  const initials = profileInitialsOf(profile);
   const greeting =
     first === email ? texts.account.header.greeting : texts.account.header.greetingNamed(first);
   const links: MenuLink[] = [
@@ -78,7 +82,7 @@ export function AccountMenu({
       >
         <DropdownMenuLabel className="flex flex-col gap-0.5 px-3 py-2 font-normal">
           <span
-            title={first === email ? undefined : (name ?? undefined)}
+            title={first === email ? undefined : (profile.name ?? undefined)}
             className="min-w-0 truncate font-display text-base text-tinta"
           >
             {greeting}
