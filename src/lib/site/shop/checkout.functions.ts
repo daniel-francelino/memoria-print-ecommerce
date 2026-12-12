@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
-import { resolveExpectedLivemode } from "@/lib/shared/payments/stripe/environment";
+import {
+  inspectStripeEnv,
+  resolveExpectedLivemode,
+} from "@/lib/shared/payments/stripe/environment";
 import { createStripeGateway } from "@/lib/shared/payments/stripe/stripe-gateway";
 import { denied } from "@/lib/shared/server-utils";
 import { readProcessEnv, serviceRpc } from "@/lib/shared/supabase/service.server";
@@ -10,6 +13,7 @@ import { accountRequired } from "@/lib/site/shop/cart-claim";
 import { claimForSession } from "@/lib/site/shop/cart-claim.server";
 import {
   CHECKOUT_GATEWAY_MESSAGE,
+  CheckoutDiagnostic,
   runCheckout,
   type CheckoutOutcome,
 } from "@/lib/site/shop/checkout";
@@ -37,6 +41,12 @@ const buildGateway = () => {
   } catch {
     return null;
   }
+};
+
+const configDiagnostic = (gatewayReady: boolean): string => {
+  if (gatewayReady) return CheckoutDiagnostic.SiteUrl;
+  const inspected = inspectStripeEnv(readProcessEnv);
+  return `${CheckoutDiagnostic.GatewayConfig}:${"issue" in inspected ? inspected.issue : "init_failed"}`;
 };
 
 const siteOrigin = (): string | null => {
@@ -81,7 +91,12 @@ export const startCheckout = createServerFn({ method: "POST" })
     const gateway = buildGateway();
     const origin = siteOrigin();
     if (!gateway || !origin) {
-      return { ok: false, code: "unavailable", message: CHECKOUT_GATEWAY_MESSAGE };
+      return {
+        ok: false,
+        code: "unavailable",
+        message: CHECKOUT_GATEWAY_MESSAGE,
+        diagnostic: configDiagnostic(Boolean(gateway)),
+      };
     }
 
     return runCheckout(

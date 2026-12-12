@@ -1,6 +1,7 @@
 import { useCollectionIndexPath } from "@/components/site/shop/use-collection-index-path";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { logError } from "@/lib/shared/logger";
 import { CheckoutForm } from "@/components/site/shop/checkout-form";
 import { CheckoutSummaryToggle } from "@/components/site/shop/checkout-summary-toggle";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
@@ -70,6 +71,10 @@ function CheckoutPage() {
   const submitCheckout = async (input: CheckoutStart) => {
     const outcome = await startCheckout({ data: input });
     if (outcome.ok) return outcome;
+    logError("[checkout]", {
+      code: outcome.code,
+      diagnostic: "diagnostic" in outcome ? outcome.diagnostic : null,
+    });
     if (outcome.code === "account_required") {
       window.location.assign(checkoutSignInHref(language));
     }

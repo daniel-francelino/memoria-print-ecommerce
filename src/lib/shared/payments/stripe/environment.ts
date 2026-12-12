@@ -21,6 +21,8 @@ export const EnvConfigIssue = {
   AppEnvRequired: "app_env_required_in_production",
 } as const;
 
+export type EnvConfigIssue = ValueOf<typeof EnvConfigIssue>;
+
 export type ReadEnv = (name: string) => string | undefined;
 
 const LOG_TAG = "stripe_environment";
@@ -42,6 +44,22 @@ function reject(issue: string): never {
   throw new PaymentError(PaymentErrorCode.ConfigInvalid);
 }
 
+export function inspectStripeEnv(
+  readEnv: ReadEnv,
+  requireAppEnv: boolean = import.meta.env.PROD,
+): { secretKey: string; livemode: boolean } | { issue: EnvConfigIssue } {
+  const secretKey = readEnv(StripeEnvName.SecretKey) ?? "";
+  const fromKey = livemodeOfKey(secretKey);
+  if (fromKey === null) return { issue: EnvConfigIssue.UnknownKey };
+  const appEnv = readEnv(StripeEnvName.AppEnv);
+  if (appEnv === undefined && requireAppEnv) return { issue: EnvConfigIssue.AppEnvRequired };
+  if (appEnv === undefined) return { secretKey, livemode: fromKey };
+  const fromEnv = livemodeOfAppEnv(appEnv);
+  if (fromEnv === null) return { issue: EnvConfigIssue.UnknownAppEnv };
+  if (fromEnv !== fromKey) return { issue: EnvConfigIssue.KeyEnvConflict };
+  return { secretKey, livemode: fromKey };
+}
+
 export function resolveExpectedLivemode(
   readEnv: ReadEnv,
   requireAppEnv: boolean = import.meta.env.PROD,
@@ -49,16 +67,9 @@ export function resolveExpectedLivemode(
   secretKey: string;
   livemode: boolean;
 } {
-  const secretKey = readEnv(StripeEnvName.SecretKey) ?? "";
-  const fromKey = livemodeOfKey(secretKey);
-  if (fromKey === null) return reject(EnvConfigIssue.UnknownKey);
-  const appEnv = readEnv(StripeEnvName.AppEnv);
-  if (appEnv === undefined && requireAppEnv) return reject(EnvConfigIssue.AppEnvRequired);
-  if (appEnv === undefined) return { secretKey, livemode: fromKey };
-  const fromEnv = livemodeOfAppEnv(appEnv);
-  if (fromEnv === null) return reject(EnvConfigIssue.UnknownAppEnv);
-  if (fromEnv !== fromKey) return reject(EnvConfigIssue.KeyEnvConflict);
-  return { secretKey, livemode: fromKey };
+  const inspected = inspectStripeEnv(readEnv, requireAppEnv);
+  if ("issue" in inspected) return reject(inspected.issue);
+  return inspected;
 }
 
 export function resolveStripeSecretKey(readEnv: ReadEnv): string {
