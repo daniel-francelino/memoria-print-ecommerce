@@ -406,17 +406,14 @@ export interface ShopTexts {
     required: string;
     postalCodeRequired: string;
     postalCodeInvalid: string;
-    termsRequired: string;
     termsUnavailable: string;
     genericError: string;
-    termsLink: string;
     formInvalid: string;
-    termsText: string;
-    termsVersion: string;
     saveToAccount: string;
     saveToAccountHint: string;
     saveToAccountFailed: string;
     country: string;
+    orderNotice: { lead: string; terms: string; join: string; privacy: string; end: string };
     fields: Record<CheckoutFieldKey, string>;
   };
   checkoutGate: {
@@ -428,10 +425,11 @@ export interface ShopTexts {
     droppedNotice: (count: number) => string;
   };
   checkoutAddresses: {
-    label: string;
-    manual: string;
-    filled: (label: string) => string;
-    reverted: string;
+    deliverTo: (name: string) => string;
+    deliverToAddress: string;
+    change: string;
+    choose: string;
+    newAddress: string;
     otherCountry: string;
   };
   thanks: {
@@ -603,7 +601,6 @@ export interface ShopTexts {
   payFlow: {
     contactTitle: string;
     deliveryTitle: string;
-    termsTitle: string;
     trust: string;
   };
   pdp: {
@@ -1202,18 +1199,21 @@ const pt: ShopTexts = {
     required: "Preencha este campo.",
     postalCodeRequired: "Indique o código postal.",
     postalCodeInvalid: "O código postal não parece válido. Confirme-o.",
-    termsRequired: "Para continuar, aceite os termos de compra.",
     termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
     genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
-    termsLink: "Ler os termos",
     formInvalid: "Reveja os campos assinalados antes de continuar.",
-    termsText: "Li e aceito os termos de compra",
-    termsVersion: "versão",
     saveToAccount: "Guardar o meu nome e telemóvel na minha conta para a próxima vez.",
     saveToAccountHint: "Pode alterar quando quiser em Definições.",
     saveToAccountFailed:
       "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
     country: "País de entrega",
+    orderNotice: {
+      lead: "Ao concluir o pedido, concorda com os ",
+      terms: "Termos e Condições",
+      join: " e com a ",
+      privacy: "Política de Privacidade",
+      end: ".",
+    },
     fields: {
       name: "Nome completo",
       line1: "Morada",
@@ -1238,10 +1238,11 @@ const pt: ShopTexts = {
         : `${count} artigos deixaram de estar disponíveis e foram retirados da sacola.`,
   },
   checkoutAddresses: {
-    label: "Usar morada guardada",
-    manual: "Escrever outra morada",
-    filled: (label) => `Morada preenchida: ${label}`,
-    reverted: "Morada editada. A seleção passou a «Escrever outra morada».",
+    deliverTo: (name) => `A entregar a ${name}`,
+    deliverToAddress: "A entregar nesta morada",
+    change: "Alterar",
+    choose: "Escolher morada de entrega",
+    newAddress: "Usar outra morada",
     otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
   },
   thanks: {
@@ -1430,12 +1431,12 @@ const pt: ShopTexts = {
     title: "Resumo",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
-    shipping: "Portes",
+    shipping: "Envio",
     total: "Total",
     atPayment: "No pagamento",
     totalAtPayment: "Calculado no pagamento",
-    note: "Os portes e o total são calculados por nós e mostrados na página de pagamento da Stripe, antes de confirmar.",
-    shippingUnknown: "Portes por calcular",
+    note: "O envio e o total são calculados por nós e mostrados na página de pagamento da Stripe, antes de confirmar.",
+    shippingUnknown: "Envio por calcular",
   },
   line: {
     decrease: (name) => `Diminuir a quantidade de ${name}`,
@@ -1447,14 +1448,13 @@ const pt: ShopTexts = {
   payFlow: {
     contactTitle: "Os seus dados",
     deliveryTitle: "Entrega",
-    termsTitle: "Termos de compra",
     trust: "Pagamento seguro pela Stripe. Os dados do cartão não passam pelos nossos servidores.",
   },
   pdp: {
     addToBag: "Adicionar à sacola",
     shippingTitle: "Envio e pagamento",
     shippingBody:
-      "Os portes e o total são calculados e mostrados na página de pagamento seguro da Stripe, antes de confirmar.",
+      "O envio e o total são calculados e mostrados na página de pagamento seguro da Stripe, antes de confirmar.",
     decrease: "Diminuir quantidade",
     increase: "Aumentar quantidade",
     quantityOf: (count) => `Quantidade: ${count}`,
@@ -2143,18 +2143,21 @@ const en: ShopTexts = {
     required: "Please fill in this field.",
     postalCodeRequired: "Enter the postal code.",
     postalCodeInvalid: "The postal code does not look valid. Please check it.",
-    termsRequired: "To continue, accept the terms of purchase.",
     termsUnavailable: "The terms of purchase are not available right now. Please try later.",
     genericError: "We could not open the payment. Please try again; your bag was kept.",
-    termsLink: "Read the terms",
     formInvalid: "Please review the highlighted fields before continuing.",
-    termsText: "I have read and accept the terms of purchase",
-    termsVersion: "version",
     saveToAccount: "Save my name and phone to my account for next time.",
     saveToAccountHint: "You can change this any time in Settings.",
     saveToAccountFailed:
       "We couldn't save your name and phone to your account. You can do it in Settings.",
     country: "Delivery country",
+    orderNotice: {
+      lead: "By placing your order, you agree to our ",
+      terms: "Terms and Conditions",
+      join: " and ",
+      privacy: "Privacy Policy",
+      end: ".",
+    },
     fields: {
       name: "Full name",
       line1: "Address",
@@ -2179,10 +2182,11 @@ const en: ShopTexts = {
         : `${count} items are no longer available and were removed from your bag.`,
   },
   checkoutAddresses: {
-    label: "Use a saved address",
-    manual: "Enter another address",
-    filled: (label) => `Address filled in: ${label}`,
-    reverted: 'Address edited. The selection changed to "Enter another address".',
+    deliverTo: (name) => `Delivering to ${name}`,
+    deliverToAddress: "Delivering to this address",
+    change: "Change",
+    choose: "Choose a delivery address",
+    newAddress: "Use another address",
     otherCountry: "You have saved addresses, but none for this delivery country.",
   },
   thanks: {
@@ -2383,7 +2387,6 @@ const en: ShopTexts = {
   payFlow: {
     contactTitle: "Your details",
     deliveryTitle: "Delivery",
-    termsTitle: "Terms of purchase",
     trust: "Secure payment by Stripe. Card details never pass through our servers.",
   },
   pdp: {
@@ -3074,18 +3077,21 @@ const es: ShopTexts = {
     required: "Rellena este campo.",
     postalCodeRequired: "Indica el código postal.",
     postalCodeInvalid: "El código postal no parece válido. Revísalo.",
-    termsRequired: "Para continuar, acepta los términos de compra.",
     termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
     genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
-    termsLink: "Leer los términos",
     formInvalid: "Revisa los campos marcados antes de continuar.",
-    termsText: "He leído y acepto los términos de compra",
-    termsVersion: "versión",
     saveToAccount: "Guardar mi nombre y teléfono en mi cuenta para la próxima vez.",
     saveToAccountHint: "Puedes cambiarlo cuando quieras en Ajustes.",
     saveToAccountFailed:
       "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
     country: "País de entrega",
+    orderNotice: {
+      lead: "Al completar el pedido, aceptas nuestros ",
+      terms: "Términos y Condiciones",
+      join: " y la ",
+      privacy: "Política de Privacidad",
+      end: ".",
+    },
     fields: {
       name: "Nombre completo",
       line1: "Dirección",
@@ -3110,10 +3116,11 @@ const es: ShopTexts = {
         : `${count} artículos ya no están disponibles y se han retirado de la cesta.`,
   },
   checkoutAddresses: {
-    label: "Usar una dirección guardada",
-    manual: "Escribir otra dirección",
-    filled: (label) => `Dirección rellenada: ${label}`,
-    reverted: "Dirección editada. La selección pasó a «Escribir otra dirección».",
+    deliverTo: (name) => `Entregar a ${name}`,
+    deliverToAddress: "Entregar en esta dirección",
+    change: "Cambiar",
+    choose: "Elegir dirección de entrega",
+    newAddress: "Usar otra dirección",
     otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
   },
   thanks: {
@@ -3297,11 +3304,11 @@ const es: ShopTexts = {
     title: "Resumen",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
-    shipping: "Gastos de envío",
+    shipping: "Envío",
     total: "Total",
     atPayment: "En el pago",
     totalAtPayment: "Calculado en el pago",
-    note: "Los gastos de envío y el total los calculamos nosotros y se muestran en la página de pago de Stripe, antes de confirmar.",
+    note: "El envío y el total los calculamos nosotros y se muestran en la página de pago de Stripe, antes de confirmar.",
     shippingUnknown: "Envío por calcular",
   },
   line: {
@@ -3314,7 +3321,6 @@ const es: ShopTexts = {
   payFlow: {
     contactTitle: "Tus datos",
     deliveryTitle: "Entrega",
-    termsTitle: "Términos de compra",
     trust: "Pago seguro con Stripe. Los datos de la tarjeta no pasan por nuestros servidores.",
   },
   pdp: {

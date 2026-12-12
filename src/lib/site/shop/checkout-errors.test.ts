@@ -53,6 +53,7 @@ describe("CheckoutForm contact section", () => {
           terms: null,
           ...(profile ? { profile } : {}),
           onSubmit: vi.fn(),
+          summary: (action) => action,
         }),
       ),
     );
@@ -82,6 +83,13 @@ describe("CheckoutForm contact section", () => {
     const html = render({ ...full, name: null });
     expect(html).toContain('id="checkout-name"');
     expect(html).not.toContain('name="phone"');
+  });
+
+  it("renders two submit buttons, each followed by the terms notice with legal links", () => {
+    const html = render(full);
+    expect(html.match(/type="submit"/g)).toHaveLength(2);
+    expect(html.match(/rel="noopener noreferrer"/g)).toHaveLength(4);
+    expect(html).not.toContain('type="checkbox" id="checkout-terms"');
   });
 
   it("hides the whole section when name and phone are saved", () => {

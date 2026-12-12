@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { OrderSummary } from "@/components/site/shop/order-summary";
 import { siteFocusRingClass } from "@/components/site/shop/shop-styles";
@@ -13,9 +13,11 @@ const SEPARATOR = " · ";
 export function CheckoutSummaryToggle({
   items,
   currency,
+  children,
 }: {
   items: CartItem[];
   currency: string;
+  children?: ReactNode;
 }) {
   const texts = useShopTexts().summary;
   const [open, setOpen] = useState(false);
@@ -49,7 +51,9 @@ export function CheckoutSummaryToggle({
         />
       </button>
       <div id={panelId} className={cn(open ? "block" : "hidden", "lg:block")}>
-        <OrderSummary showLines items={items} currency={currency} />
+        <OrderSummary showLines items={items} currency={currency}>
+          {children}
+        </OrderSummary>
       </div>
     </div>
   );

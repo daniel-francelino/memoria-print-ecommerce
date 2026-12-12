@@ -1,20 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
 import {
-  pickAddress,
-  pickedAfterEdit,
+  defaultAddressOf,
   prefillCandidates,
-  prefillLabelOf,
   prefillOnlyOtherCountries,
   prefillLoad,
-  prefillTitleOf,
   prefillValuesOf,
   isPhoneValid,
   profileNameOf,
   profileSaveOf,
   shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
-import type { CheckoutFieldKey } from "@/lib/site/shop/shop-texts";
 import { checkoutShipToSchema } from "@/lib/site/shop/checkout-types";
 
 const address: AccountAddress = {
@@ -30,32 +26,6 @@ const address: AccountAddress = {
   version: 1,
   isDefault: false,
 };
-
-const emptyValues: Record<CheckoutFieldKey, string> = {
-  name: "",
-  line1: "",
-  line2: "",
-  postalCode: "",
-  city: "",
-  region: "",
-};
-
-describe("address without recipient name", () => {
-  const nameless = { ...address, label: null, name: null };
-
-  it("keeps the form name when the address has none", () => {
-    const values = { ...emptyValues, name: "Ana Perfil" };
-    const result = pickAddress(values, [nameless], nameless.id);
-    expect(result.picked).toBe(nameless.id);
-    expect(result.values.name).toBe("Ana Perfil");
-    expect(result.values.line1).toBe(address.line1);
-  });
-
-  it("falls back to the line when there is no label or name", () => {
-    expect(prefillLabelOf(nameless)).toBe("Rua das Flores 10");
-    expect(prefillTitleOf(nameless)).toBe("Rua das Flores 10 · Porto");
-  });
-});
 
 describe("prefillValuesOf", () => {
   it("maps an address to form values with empty strings for nulls", () => {
@@ -94,22 +64,19 @@ describe("prefillCandidates", () => {
   });
 });
 
-describe("pickAddress", () => {
-  it("fills the address fields and keeps email and phone", () => {
-    const result = pickAddress(emptyValues, [address], address.id);
-    expect(result.picked).toBe(address.id);
-    expect(result.values).toEqual({ ...emptyValues, ...prefillValuesOf(address) });
+describe("defaultAddressOf", () => {
+  const second = { ...address, id: "22222222-2222-4222-8222-222222222222", isDefault: true };
+
+  it("prefers the address flagged as default", () => {
+    expect(defaultAddressOf([address, second])).toBe(second);
   });
 
-  it("returns the default option and untouched values for an unknown id", () => {
-    expect(pickAddress(emptyValues, [address], "")).toEqual({ picked: "", values: emptyValues });
+  it("falls back to the first address when none is flagged", () => {
+    expect(defaultAddressOf([address, { ...second, isDefault: false }])).toBe(address);
   });
-});
 
-describe("pickedAfterEdit", () => {
-  it("resets the pick when a prefilled field is edited", () => {
-    expect(pickedAfterEdit(address.id, "line1")).toBe("");
-    expect(pickedAfterEdit(address.id, "name")).toBe("");
+  it("is null without addresses", () => {
+    expect(defaultAddressOf([])).toBeNull();
   });
 });
 
@@ -128,22 +95,6 @@ describe("prefillLoad", () => {
         throw new Error("network");
       }),
     ).toEqual([]);
-  });
-});
-
-describe("prefillTitleOf", () => {
-  it("uses the label when present and the name otherwise", () => {
-    expect(prefillTitleOf(address)).toBe("Casa · Rua das Flores 10 · Porto");
-    expect(prefillTitleOf({ ...address, label: null })).toBe(
-      "Ana Silva · Rua das Flores 10 · Porto",
-    );
-  });
-});
-
-describe("prefillLabelOf", () => {
-  it("uses the label when present and the name otherwise", () => {
-    expect(prefillLabelOf(address)).toBe("Casa");
-    expect(prefillLabelOf({ ...address, label: null })).toBe("Ana Silva");
   });
 });
 

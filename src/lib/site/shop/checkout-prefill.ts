@@ -24,29 +24,6 @@ export const prefillValuesOf = (address: AccountAddress): CheckoutPrefillValues 
   region: address.region ?? "",
 });
 
-const PREFILL_FIELDS: readonly CheckoutFieldKey[] = [
-  "name",
-  "line1",
-  "line2",
-  "postalCode",
-  "city",
-  "region",
-];
-
-export const pickAddress = <V extends Record<CheckoutFieldKey, string>>(
-  values: V,
-  candidates: readonly AccountAddress[],
-  id: string,
-): { picked: string; values: V } => {
-  const address = candidates.find((item) => item.id === id);
-  return address
-    ? { picked: id, values: { ...values, ...prefillValuesOf(address) } }
-    : { picked: "", values };
-};
-
-export const pickedAfterEdit = (picked: string, field: CheckoutFieldKey): string =>
-  PREFILL_FIELDS.includes(field) ? "" : picked;
-
 export const prefillCandidates = (
   addresses: readonly AccountAddress[],
   country: string,
@@ -64,11 +41,8 @@ export const prefillLoad = async (
   }
 };
 
-export const prefillTitleOf = (address: AccountAddress): string =>
-  [address.label ?? address.name, address.line1, address.city].filter((part) => part).join(" · ");
-
-export const prefillLabelOf = (address: AccountAddress): string =>
-  address.label ?? address.name ?? address.line1;
+export const defaultAddressOf = (candidates: readonly AccountAddress[]): AccountAddress | null =>
+  candidates.find((address) => address.isDefault) ?? candidates[0] ?? null;
 
 export const prefillOnlyOtherCountries = (
   addresses: readonly AccountAddress[],

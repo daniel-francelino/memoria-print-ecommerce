@@ -4,11 +4,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckoutForm } from "@/components/site/shop/checkout-form";
 import { CheckoutSummaryToggle } from "@/components/site/shop/checkout-summary-toggle";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopLinkClass, shopStickyTopClass } from "@/components/site/shop/shop-styles";
+import { shopLinkClass } from "@/components/site/shop/shop-styles";
 import { useCart } from "@/components/site/shop/use-cart";
 import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { termsLocalesFor } from "@/lib/site/shop/market-language";
 import { listAccountAddresses } from "@/lib/site/shop/account/account-addresses.functions";
@@ -160,21 +159,21 @@ function CheckoutPage() {
         </div>
       ) : null}
       {ready ? (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-          <CheckoutForm
-            country={filled.countryCode}
-            countryName={market.name}
-            terms={terms.data ?? null}
-            savedAddresses={saved.data ?? []}
-            profile={profile}
-            onSaveProfile={saveProfile}
-            submitBlocked={claim.isPending}
-            onSubmit={submitCheckout}
-          />
-          <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>
-            <CheckoutSummaryToggle items={filled.items} currency={filled.currency} />
-          </div>
-        </div>
+        <CheckoutForm
+          country={filled.countryCode}
+          countryName={market.name}
+          terms={terms.data ?? null}
+          savedAddresses={saved.data ?? []}
+          profile={profile}
+          onSaveProfile={saveProfile}
+          submitBlocked={claim.isPending}
+          onSubmit={submitCheckout}
+          summary={(action) => (
+            <CheckoutSummaryToggle items={filled.items} currency={filled.currency}>
+              {action}
+            </CheckoutSummaryToggle>
+          )}
+        />
       ) : null}
     </div>
   );
