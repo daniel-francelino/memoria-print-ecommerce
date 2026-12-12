@@ -2,11 +2,7 @@ import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { CartProductLink } from "@/components/site/shop/cart-product-link";
 import { Minus, Plus } from "lucide-react";
-import {
-  BagItemRemoveButton,
-  BagItemRow,
-  BagItemRowVariant,
-} from "@/components/site/shop/bag-item-row";
+import { BagItemRemoveButton, BagItemRow } from "@/components/site/shop/bag-item-row";
 import { useEffect, useRef, useState } from "react";
 import { PriceDisplay } from "@/components/site/shop/price-display";
 import { shopControlClass, shopPopInClass } from "@/components/site/shop/shop-styles";
@@ -94,7 +90,7 @@ export function CartLine({
       )}
     >
       <BagItemRow
-        variant={BagItemRowVariant.Responsive}
+        wide
         image={
           <CartProductLink productId={item.productId} decorative>
             <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />

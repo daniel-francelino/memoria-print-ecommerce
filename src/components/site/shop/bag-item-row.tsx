@@ -2,11 +2,6 @@ import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/shared/utils";
 
-export enum BagItemRowVariant {
-  Compact = "compact",
-  Responsive = "responsive",
-}
-
 const removeButtonClass =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full text-tinta-suave transition-colors hover:bg-areia-escura hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
@@ -35,21 +30,20 @@ export function BagItemRemoveButton({
 }
 
 export function BagItemRow({
-  variant,
+  wide = false,
   image,
   info,
   quantity,
   price,
   remove,
 }: {
-  variant: BagItemRowVariant;
+  wide?: boolean;
   image: ReactNode;
   info: ReactNode;
   quantity: ReactNode;
   price: ReactNode;
   remove: ReactNode;
 }) {
-  const wide = variant === BagItemRowVariant.Responsive;
   return (
     <div
       className={cn(

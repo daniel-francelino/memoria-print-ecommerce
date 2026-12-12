@@ -1,9 +1,5 @@
 import { ImageSource } from "@/components/site/shop/image-source";
-import {
-  BagItemRemoveButton,
-  BagItemRow,
-  BagItemRowVariant,
-} from "@/components/site/shop/bag-item-row";
+import { BagItemRemoveButton, BagItemRow } from "@/components/site/shop/bag-item-row";
 import { ProductImage } from "@/components/site/shop/product-image";
 import { CartProductLink } from "@/components/site/shop/cart-product-link";
 import { useViewEvent } from "@/components/site/consent/use-client-event";
@@ -97,7 +93,6 @@ function DrawerLine({
       )}
     >
       <BagItemRow
-        variant={BagItemRowVariant.Compact}
         image={
           <CartProductLink
             productId={item.productId}
