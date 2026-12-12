@@ -1,5 +1,5 @@
 import type { ValueOf } from "@/lib/shared/enums";
-import { assertValidOrderInput } from "@/lib/shared/pod/gelato/mapping";
+import { assertValidOrderInput, quoteItemReference } from "@/lib/shared/pod/gelato/mapping";
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
 import { GELATO_CORRELATION_TAG_PREFIX } from "@/lib/shared/pod/gelato/endpoints";
 import {
@@ -62,6 +62,7 @@ export type FakeFailure = ValueOf<typeof FakeFailure>;
 export type FakePodOptions = {
   failure?: FakeFailure;
   searchFilterConfirmed?: boolean;
+  splitQuotes?: boolean;
   now?: () => Date;
 };
 
@@ -520,21 +521,29 @@ export function createFakePodProvider(options: FakePodOptions = {}): PodProvider
         itemsCents += found.unitCents * item.quantity;
       }
       const validUntil = new Date(now().getTime() + FAKE_QUOTE_TTL_MS).toISOString();
-      return FAKE_SHIPMENTS.map((shipment) => ({
-        quoteRef: "fake-quote-1",
-        groupIndex: 0,
-        shipmentMethodUid: shipment.method,
-        itemsCents,
-        shippingCents: shipment.cents,
-        priceCents: itemsCents + shipment.cents,
-        currency: input.currency,
-        minDeliveryDays: shipment.minDays,
-        maxDeliveryDays: shipment.maxDays,
-        validUntil,
-        confidence: PodQuoteConfidence.Confirmed,
-        unconfirmedReasons: [],
-        details: null,
-      }));
+      const itemIds = input.items.map((_, index) => quoteItemReference(index));
+      const groups =
+        options.splitQuotes && itemIds.length > 1
+          ? [itemIds.slice(0, 1), itemIds.slice(1)]
+          : [itemIds];
+      return groups.flatMap((groupIds, groupIndex) =>
+        FAKE_SHIPMENTS.map((shipment) => ({
+          quoteRef: `fake-quote-${groupIndex + 1}`,
+          groupIndex,
+          itemReferenceIds: groupIds,
+          shipmentMethodUid: shipment.method,
+          itemsCents,
+          shippingCents: shipment.cents,
+          priceCents: itemsCents + shipment.cents,
+          currency: input.currency,
+          minDeliveryDays: shipment.minDays,
+          maxDeliveryDays: shipment.maxDays,
+          validUntil,
+          confidence: PodQuoteConfidence.Confirmed,
+          unconfirmedReasons: [],
+          details: null,
+        })),
+      );
     },
   };
 }

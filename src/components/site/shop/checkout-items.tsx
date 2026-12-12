@@ -6,7 +6,7 @@ import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import type { CartItem } from "@/lib/site/shop/cart-types";
 
-const SECTION_CLASS = "bg-areia-clara pt-4";
+const SECTION_CLASS = "bg-areia-clara";
 
 export function CheckoutItems({ items, currency }: { items: CartItem[]; currency: string }) {
   const texts = useShopTexts();
@@ -17,7 +17,7 @@ export function CheckoutItems({ items, currency }: { items: CartItem[]; currency
         {items.map((item) => (
           <li
             key={item.variantId}
-            className="flex gap-4 border-b border-borda py-4 last:border-b-0 last:pb-0"
+            className="flex gap-4 border-b border-borda py-4 first:pt-0 last:border-b-0 last:pb-0"
           >
             <div className="w-16 shrink-0 sm:w-20">
               <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />

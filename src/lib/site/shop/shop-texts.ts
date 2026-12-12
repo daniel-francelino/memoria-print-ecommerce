@@ -399,7 +399,6 @@ export interface ShopTexts {
     heading: string;
     lead: string;
     empty: string;
-    backToBag: string;
     submit: string;
     sending: string;
     invalidField: string;
@@ -1196,7 +1195,6 @@ const pt: ShopTexts = {
     heading: "Para onde levamos os seus prints?",
     lead: "Indique os dados de contacto e de entrega.",
     empty: "A sua sacola está vazia.",
-    backToBag: "Voltar à sacola",
     submit: "Ir para o pagamento",
     sending: "A abrir o pagamento…",
     invalidField: "Confirme este campo.",
@@ -2144,7 +2142,6 @@ const en: ShopTexts = {
     heading: "Where should we send your prints?",
     lead: "Enter your contact and delivery details.",
     empty: "Your bag is empty.",
-    backToBag: "Back to bag",
     submit: "Go to payment",
     sending: "Opening payment…",
     invalidField: "Please check this field.",
@@ -3082,7 +3079,6 @@ const es: ShopTexts = {
     heading: "¿Adónde llevamos tus prints?",
     lead: "Indica tus datos de contacto y de entrega.",
     empty: "Tu cesta está vacía.",
-    backToBag: "Volver a la cesta",
     submit: "Ir al pago",
     sending: "Abriendo el pago…",
     invalidField: "Revisa este campo.",

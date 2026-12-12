@@ -57,6 +57,7 @@ export const gelatoQuoteResponseSchema = z
       z
         .object({
           id: z.string().optional(),
+          itemReferenceIds: z.array(z.string()).optional(),
           products: z.array(quoteProductSchema).optional(),
           shipmentMethods: z.array(shipmentMethodSchema),
         })

@@ -79,6 +79,7 @@ export type PodQuoteConfidence = (typeof PodQuoteConfidence)[keyof typeof PodQuo
 export type PodQuote = {
   quoteRef: string | null;
   groupIndex: number;
+  itemReferenceIds?: string[] | null;
   shipmentMethodUid: string;
   itemsCents: number | null;
   shippingCents: number | null;

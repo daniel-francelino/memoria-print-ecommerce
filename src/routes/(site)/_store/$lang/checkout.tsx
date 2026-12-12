@@ -29,7 +29,6 @@ import { takeCheckoutGate } from "@/lib/site/shop/account/checkout-gate-flag";
 import type { CheckoutStart } from "@/lib/site/shop/checkout-types";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
 import { getCurrentTerms } from "@/lib/site/shop/terms.functions";
-import { bagPath } from "@/lib/shared/content/store-paths";
 
 const ROBOTS_NOINDEX = "noindex";
 const SAVED_ADDRESSES_SCOPE = "checkout";
@@ -132,9 +131,6 @@ function CheckoutPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       {empty ? null : (
         <>
-          <a href={bagPath(language)} className={shopLinkClass}>
-            {texts.checkout.backToBag}
-          </a>
           <h1 className="font-display text-3xl text-tinta">{texts.checkout.heading}</h1>
           <p className="text-tinta-suave">{texts.checkout.lead}</p>
         </>

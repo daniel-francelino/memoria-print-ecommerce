@@ -74,6 +74,8 @@ export const ServiceRpc = {
   ShopCheckoutSettle: "shop_checkout_settle",
   ShopCheckoutsExpireDue: "shop_checkouts_expire_due",
   ShopFunnelRecord: "shop_funnel_record",
+  ShopLiveQuoteContext: "shop_live_quote_context",
+  ShopLiveQuoteRecord: "shop_live_quote_record",
   ShopWaitlistConfirm: "shop_waitlist_confirm",
   ShopWaitlistForget: "shop_waitlist_forget",
   ShopWaitlistJoin: "shop_waitlist_join",

@@ -79,6 +79,8 @@ function buildQuoteRecipient(shipTo: PodQuoteInput["shipTo"]) {
   };
 }
 
+export const quoteItemReference = (index: number) => `item-${index + 1}`;
+
 export function buildQuoteRequest(input: PodQuoteInput) {
   return {
     orderReferenceId: "quote",
@@ -87,7 +89,7 @@ export function buildQuoteRequest(input: PodQuoteInput) {
     allowMultipleQuotes: true,
     recipient: buildQuoteRecipient(input.shipTo),
     products: input.items.map((item, index) => ({
-      itemReferenceId: `item-${index + 1}`,
+      itemReferenceId: quoteItemReference(index),
       productUid: item.productUid,
       quantity: item.quantity,
     })),
@@ -124,6 +126,7 @@ export function mapQuoteResponse(
       quotes.push({
         quoteRef: group.id ?? null,
         groupIndex,
+        itemReferenceIds: group.itemReferenceIds ?? null,
         shipmentMethodUid: method.shipmentMethodUid,
         itemsCents,
         shippingCents: itemsCents === null ? null : methodCents,

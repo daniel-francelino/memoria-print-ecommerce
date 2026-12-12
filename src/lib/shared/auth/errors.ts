@@ -665,6 +665,8 @@ const messages: Record<string, string> = {
   checkout_blocked: "Indisponível no momento. Tente novamente mais tarde.",
   shipping_method_unavailable: "Esta opção de envio já não está disponível. Escolha outra opção.",
   shipping_price_changed: "O preço do envio mudou. Confira o novo total antes de pagar.",
+  shipping_quote_stale: "A cotação de envio expirou. Confira as opções de envio atualizadas.",
+  shipping_quote_immutable: "A cotação de envio guardada não pode ser alterada.",
   shipping_method_invalid: "A opção de envio escolhida não é válida.",
   order_shipping_immutable: "O método de envio do pedido não pode ser alterado desta forma.",
   checkout_expired: "Esta tentativa de pagamento expirou. Volte ao carrinho e comece de novo.",
@@ -699,6 +701,9 @@ export type ErrorCode =
   | "cart_token_conflict"
   | "cart_changed"
   | "checkout_in_progress"
+  | "shipping_price_changed"
+  | "shipping_quote_stale"
+  | "shipping_method_unavailable"
   | "unknown";
 
 const PASSTHROUGH_CODES: readonly string[] = [
@@ -708,6 +713,9 @@ const PASSTHROUGH_CODES: readonly string[] = [
   "cart_token_conflict",
   "cart_changed",
   "checkout_in_progress",
+  "shipping_price_changed",
+  "shipping_quote_stale",
+  "shipping_method_unavailable",
 ];
 
 const deniedKeys = [
