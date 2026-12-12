@@ -719,7 +719,6 @@ export interface ShopTexts {
       manage: string;
       profile: {
         heading: string;
-        help: string;
         name: string;
         phone: string;
         phoneCountry: string;
@@ -1635,9 +1634,8 @@ const pt: ShopTexts = {
       manage: "Gerir",
       profile: {
         heading: "Perfil",
-        help: "Usamos o seu primeiro nome para o cumprimentar.",
         name: "Nome",
-        phone: "Telemóvel (opcional)",
+        phone: "Telemóvel",
         phoneCountry: "Indicativo do país",
         save: "Guardar",
         saved: "Dados guardados.",
@@ -2570,9 +2568,8 @@ const en: ShopTexts = {
       manage: "Manage",
       profile: {
         heading: "Profile",
-        help: "We use your first name to greet you.",
         name: "Name",
-        phone: "Mobile phone (optional)",
+        phone: "Mobile phone",
         phoneCountry: "Country calling code",
         save: "Save",
         saved: "Details saved.",
@@ -3507,9 +3504,8 @@ const es: ShopTexts = {
       manage: "Gestionar",
       profile: {
         heading: "Perfil",
-        help: "Usamos tu primer nombre para saludarte.",
         name: "Nombre",
-        phone: "Teléfono móvil (opcional)",
+        phone: "Teléfono móvil",
         phoneCountry: "Prefijo del país",
         save: "Guardar",
         saved: "Datos guardados.",

@@ -9,6 +9,7 @@ import {
   WAITLIST_FORGET_PATH,
   type TemplateInput,
 } from "@/lib/shared/email/templates";
+import { buildListUnsubscribeHeaders } from "@/lib/shared/email/headers";
 import {
   buildNewsletterUnsubscribeToken,
   newsletterUnsubscribeSecretOf,
@@ -210,6 +211,19 @@ const inputOf = async (
   }
 };
 
+export const HTML_TEMPLATES: ReadonlySet<EmailTemplate> = new Set([
+  EmailTemplate.AccountCode,
+  EmailTemplate.TrackingCode,
+  EmailTemplate.AccountSecurityNotice,
+  EmailTemplate.NewsletterConfirm,
+  EmailTemplate.WaitlistConfirmation,
+  EmailTemplate.SupportReceived,
+  EmailTemplate.SupportReply,
+]);
+
+const unsubscribeHeadersOf = (unsubscribeUrl: string) =>
+  buildListUnsubscribeHeaders({ httpsUrl: unsubscribeUrl });
+
 const DEFER_SECONDS = 3600;
 
 const defaultKindOf = (): EmailKind => EmailKind.Transactional;
@@ -308,9 +322,14 @@ export const createEmailSendHandler = ({
   kindOf = defaultKindOf,
 }: EmailHandlerDeps): JobHandler => {
   const deliver = async (payload: EmailPayload, job: JobContext, rpc: JobRpc) => {
-    const { subject, text } = renderEmail(payload.locale, await inputOf(payload, readEnv), {
+    const input = await inputOf(payload, readEnv);
+    const { subject, text, html } = renderEmail(payload.locale, input, {
       siteUrl: optionalSiteUrlOf(readEnv),
     });
+    const headers =
+      input.template === EmailTemplate.NewsletterConfirm
+        ? unsubscribeHeadersOf(input.unsubscribeUrl)
+        : {};
     const kind = kindOf(payload.template);
     const decision = await checkSuppression(rpc, recipientSecretOf(readEnv), payload.to, kind);
     if (decision.suppressed) {
@@ -325,6 +344,8 @@ export const createEmailSendHandler = ({
         tags: { template: payload.template },
         subject,
         text,
+        ...(HTML_TEMPLATES.has(payload.template) ? { html } : {}),
+        ...(Object.keys(headers).length > 0 ? { headers } : {}),
       },
       job.signal,
     );

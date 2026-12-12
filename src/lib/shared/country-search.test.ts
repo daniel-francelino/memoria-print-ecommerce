@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { countryListFor } from "@/lib/shared/countries";
-import { rankCountries } from "@/lib/shared/country-search";
+import { rankCountries, rankDialCountries } from "@/lib/shared/country-search";
+import { phoneCountries } from "@/lib/shared/phone";
 
 const pt = countryListFor("pt");
 const names = (query: string, market?: string) =>
@@ -78,5 +79,29 @@ describe("countryListFor", () => {
       expect(item.code).toMatch(/^[A-Z]{2}$/);
     }
     expect(countryListFor("en").length).toBeGreaterThan(200);
+  });
+});
+
+describe("rankDialCountries", () => {
+  const list = phoneCountries();
+  const dialCodes = (query: string, market?: string) =>
+    rankDialCountries(list, query, market).map((item) => item.code);
+
+  it("matches calling codes with or without plus", () => {
+    expect(dialCodes("+351")).toEqual(["PT"]);
+    expect(dialCodes("351")).toEqual(["PT"]);
+    expect(dialCodes("+ 351")).toEqual(["PT"]);
+  });
+
+  it("matches calling code prefixes and puts the exact code first", () => {
+    const result = dialCodes("+3");
+    expect(result).toContain("PT");
+    expect(result).toContain("ES");
+    expect(dialCodes("+1", "CA")[0]).toBe("CA");
+  });
+
+  it("falls back to name ranking for text", () => {
+    expect(dialCodes("port")[0]).toBe("PT");
+    expect(dialCodes("")).toHaveLength(list.length);
   });
 });

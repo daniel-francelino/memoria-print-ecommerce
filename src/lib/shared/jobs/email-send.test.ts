@@ -132,10 +132,11 @@ describe("email.send handler", () => {
     expect(sender.sent[0]).toMatchObject({ to: "ana@example.pt", idempotencyKey: "job-1" });
     expect(sender.sent[0]?.text).toContain("123456");
     expect(sender.sent[0]?.subject).toContain("OS-2027-0001");
-    expect(sender.sent[0]).not.toHaveProperty("html");
     expect(sender.sent[0]).not.toHaveProperty("headers");
     expect(sender.sent[0]).not.toHaveProperty("replyTo");
+    expect(sender.sent[0]?.html).toContain("123456");
     expect(Object.keys(sender.sent[0] ?? {}).sort()).toEqual([
+      "html",
       "idempotencyKey",
       "kind",
       "subject",
@@ -662,6 +663,159 @@ describe("email.send handler, provider account errors and scrub failures", () =>
       "email_scrub_failed",
       EmailTemplate.TrackingCode,
     );
+    spy.mockRestore();
+  });
+});
+
+describe("email.send handler, html allowlist", () => {
+  const SUBSCRIBER_ID = "22222222-2222-4222-8222-222222222222";
+  const BASE_KEYS = ["idempotencyKey", "kind", "subject", "tags", "text", "to"];
+  const to = "ana@example.pt";
+  const locale = "pt-PT";
+  const cases: { template: EmailTemplate; payload: Record<string, unknown>; html: boolean }[] = [
+    {
+      template: EmailTemplate.AccountCode,
+      payload: {
+        codeId: CODE_ID,
+        code: "654321",
+        expiresAt: "2027-01-01T12:15:00Z",
+        ttlMinutes: 10,
+      },
+      html: true,
+    },
+    { template: EmailTemplate.TrackingCode, payload: trackingPayload(), html: true },
+    {
+      template: EmailTemplate.AccountSecurityNotice,
+      payload: { event: "password_changed" },
+      html: true,
+    },
+    {
+      template: EmailTemplate.NewsletterConfirm,
+      payload: { token: TOKEN, subscriberId: SUBSCRIBER_ID },
+      html: true,
+    },
+    { template: EmailTemplate.WaitlistConfirmation, payload: { token: TOKEN }, html: true },
+    { template: EmailTemplate.SupportReceived, payload: { ticketNumber: 5 }, html: true },
+    { template: EmailTemplate.SupportReply, payload: { ticketNumber: 5 }, html: true },
+    {
+      template: EmailTemplate.OrderConfirmation,
+      payload: { orderNumber: "OS-1", totalCents: 1000, currency: "EUR" },
+      html: false,
+    },
+    {
+      template: EmailTemplate.ShippingNotice,
+      payload: { orderNumber: "OS-1", trackingUrl: "https://t.example/1" },
+      html: false,
+    },
+    { template: EmailTemplate.DeliveryNotice, payload: { orderNumber: "OS-1" }, html: false },
+    { template: EmailTemplate.OrderCancelled, payload: { orderNumber: "OS-1" }, html: false },
+  ];
+
+  const run = async (template: EmailTemplate, payload: Record<string, unknown>) => {
+    const sender = createFakeEmailSender();
+    const rpc = vi.fn(async (name: string) =>
+      name === ServiceRpc.CustomerLoginCodeLive || name === ServiceRpc.ShopTrackingCodeLive
+        ? true
+        : undefined,
+    );
+    const handler = createEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    await handler(job({ ...payload, template, to, locale }), rpc);
+    return { sender, rpc, mail: sender.sent[0] };
+  };
+
+  it("covers every template exactly once", () => {
+    expect(cases.map((entry) => entry.template).sort()).toEqual(
+      Object.values(EmailTemplate).sort(),
+    );
+  });
+
+  for (const entry of cases) {
+    it(`${entry.template}: ${entry.html ? "sends html with text" : "stays text-only"}`, async () => {
+      const { sender, rpc, mail } = await run(entry.template, entry.payload);
+      expect(sender.sent).toHaveLength(1);
+      const expected = [
+        ...BASE_KEYS,
+        ...(entry.html ? ["html"] : []),
+        ...(entry.template === EmailTemplate.NewsletterConfirm ? ["headers"] : []),
+      ].sort();
+      expect(Object.keys(mail ?? {}).sort()).toEqual(expected);
+      expect(mail?.text.length).toBeGreaterThan(0);
+      expect(mail?.idempotencyKey).toBe("job-1");
+      expect(mail?.tags).toEqual({ template: entry.template });
+      if (entry.html) expect(mail?.html).toMatch(/^<!doctype html>/i);
+      expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+        p_id: "job-1",
+        p_token: TOKEN_CLAIM,
+      });
+    });
+  }
+
+  it("keeps code mails free of links and sends the code once in each part", async () => {
+    for (const entry of cases.slice(0, 2)) {
+      const { mail } = await run(entry.template, entry.payload);
+      const code = String(entry.payload["code"]);
+      expect(mail?.html).not.toMatch(/<a[\s>]/i);
+      expect(mail?.html?.match(new RegExp(code, "g"))).toHaveLength(1);
+      expect(mail?.text.match(new RegExp(code, "g"))).toHaveLength(1);
+    }
+  });
+
+  it("adds only the https List-Unsubscribe header to the newsletter confirmation", async () => {
+    const { mail } = await run(EmailTemplate.NewsletterConfirm, {
+      token: TOKEN,
+      subscriberId: SUBSCRIBER_ID,
+    });
+    const unsubscribeToken = await buildNewsletterUnsubscribeToken("test-secret", SUBSCRIBER_ID);
+    expect(mail?.headers).toEqual({
+      "List-Unsubscribe": `<https://shop.example/newsletter/unsubscribe?token=${unsubscribeToken}>`,
+    });
+    expect(mail?.html).toContain(`newsletter/unsubscribe?token=${unsubscribeToken}`);
+  });
+
+  it("omits headers when the unsubscribe url is not https", async () => {
+    const sender = createFakeEmailSender();
+    const handler = createEmailSendHandler({
+      sender,
+      readEnv: (name) => (name === "SITE_URL" ? "http://localhost:3000" : env[name]),
+      now: () => NOW,
+    });
+    await handler(
+      job({
+        template: EmailTemplate.NewsletterConfirm,
+        to,
+        locale,
+        token: TOKEN,
+        subscriberId: SUBSCRIBER_ID,
+      }),
+      vi.fn(async () => undefined),
+    );
+    expect(sender.sent[0]).not.toHaveProperty("headers");
+  });
+
+  it("never logs the code or the address when html is sent", async () => {
+    const spy = vi.spyOn(loggerModule, "logError").mockImplementation(() => undefined);
+    const { sender, handler } = build();
+    sender.failNext(new EmailProviderConfigError("email_http_status:401"));
+    const payload = {
+      template: EmailTemplate.AccountCode,
+      to,
+      locale,
+      codeId: CODE_ID,
+      code: "654321",
+      expiresAt: "2027-01-01T20:00:00Z",
+      ttlMinutes: 10,
+    };
+    await expect(
+      handler(
+        job(payload),
+        vi.fn(async () => true),
+      ),
+    ).rejects.toBeInstanceOf(JobDeferred);
+    expect(JSON.stringify(spy.mock.calls)).not.toMatch(/654321|ana@example\.pt/);
     spy.mockRestore();
   });
 });

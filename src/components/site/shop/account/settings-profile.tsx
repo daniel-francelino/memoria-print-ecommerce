@@ -225,7 +225,6 @@ export function SettingsProfile({ fallback }: { fallback: SignedInView }) {
 
   return (
     <AccountCard title={texts.heading} icon={UserRound} index={0}>
-      <p className="text-sm text-tinta-suave">{texts.help}</p>
       <form
         ref={formRef}
         method="post"
