@@ -11,7 +11,7 @@ import {
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { useAccountSignOut } from "@/components/site/shop/account/account-sign-out";
 import { shopButtonIconClass } from "@/components/site/shop/shop-styles";
-import { greetingNameOf } from "@/lib/site/shop/account/account-greeting";
+import { greetingNameOf, initialsOf } from "@/lib/site/shop/account/account-greeting";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 
 const ITEM_CLASS = "min-h-11 cursor-pointer gap-2 rounded-md px-3 text-sm text-tinta";
@@ -43,6 +43,7 @@ export function AccountMenu({
   const texts = useShopTexts();
   const { signOut, busy, failed } = useAccountSignOut();
   const first = greetingNameOf(name, email);
+  const initials = initialsOf(name);
   const greeting =
     first === email ? texts.account.header.greeting : texts.account.header.greetingNamed(first);
   const links: MenuLink[] = [
@@ -61,7 +62,13 @@ export function AccountMenu({
           data-testid={ACCOUNT_LINK_TEST_ID}
           className={triggerClassName}
         >
-          <User className="size-5" aria-hidden />
+          {initials ? (
+            <span aria-hidden className="text-sm font-semibold leading-none">
+              {initials}
+            </span>
+          ) : (
+            <User className="size-5" aria-hidden />
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

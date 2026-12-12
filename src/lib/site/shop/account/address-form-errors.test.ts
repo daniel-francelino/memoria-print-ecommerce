@@ -46,6 +46,14 @@ describe("addressIssueMessage", () => {
     expect(messageFor({ label: "Ca\u0001sa" }, "label")).toBe("Não use caracteres especiais.");
   });
 
+  it("asks for the Portuguese postal code format", () => {
+    const hint = "Use o formato 0000-000, por exemplo 4200-044.";
+    expect(messageFor({ postalCode: "4200044" }, "postalCode")).toBe(hint);
+    expect(messageFor({ postalCode: "4200-04" }, "postalCode")).toBe(hint);
+    expect(messageFor({ postalCode: "4200-044" }, "postalCode")).toBeNull();
+    expect(messageFor({ postalCode: "12345", country: "ES" }, "postalCode")).toBeNull();
+  });
+
   it("maps country problems", () => {
     expect(messageFor({ country: "" }, "country")).toBe("Escolha um país da lista.");
     expect(messageFor({ country: "P1" }, "country")).toBe("Escolha um país da lista.");

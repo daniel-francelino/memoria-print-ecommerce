@@ -11,6 +11,17 @@ export const greetingNameOf = (name: string | null | undefined, email: string): 
 
 const STARTS_WITH_LETTER = /^\p{L}/u;
 
+export const initialsOf = (name: string | null | undefined): string | null => {
+  const words = cleanName(name)
+    .split(WHITESPACE)
+    .filter((word) => STARTS_WITH_LETTER.test(word));
+  const first = words[0];
+  if (!first) return null;
+  const last = words.length > 1 ? words[words.length - 1] : undefined;
+  const pick = (word: string) => Array.from(word)[0]?.toLocaleUpperCase() ?? "";
+  return `${pick(first)}${last ? pick(last) : ""}`;
+};
+
 export const initialOf = (name: string | null | undefined, email: string): string => {
   const clean = cleanName(name);
   return STARTS_WITH_LETTER.test(clean) ? emailInitialOf(clean) : emailInitialOf(email);

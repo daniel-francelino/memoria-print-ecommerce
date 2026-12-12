@@ -322,6 +322,7 @@ export interface ShopTexts {
       required: string;
       tooLong: (max: number) => string;
       characters: string;
+      postalPortugal: string;
       country: string;
     };
     save: string;
@@ -1117,6 +1118,7 @@ const pt: ShopTexts = {
       required: "Preencha este campo.",
       tooLong: (max) => `Use no máximo ${max} caracteres.`,
       characters: "Não use caracteres especiais.",
+      postalPortugal: "Use o formato 0000-000, por exemplo 4200-044.",
       country: "Escolha um país da lista.",
     },
     save: "Guardar morada",
@@ -2058,6 +2060,7 @@ const en: ShopTexts = {
       required: "Fill in this field.",
       tooLong: (max) => `Use at most ${max} characters.`,
       characters: "Please avoid special characters.",
+      postalPortugal: "Use the format 0000-000, for example 4200-044.",
       country: "Choose a country from the list.",
     },
     save: "Save address",
@@ -2991,6 +2994,7 @@ const es: ShopTexts = {
       required: "Rellena este campo.",
       tooLong: (max) => `Usa como máximo ${max} caracteres.`,
       characters: "No uses caracteres especiales.",
+      postalPortugal: "Usa el formato 0000-000, por ejemplo 4200-044.",
       country: "Elige un país de la lista.",
     },
     save: "Guardar dirección",

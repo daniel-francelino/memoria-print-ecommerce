@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { greetingNameOf, initialOf } from "@/lib/site/shop/account/account-greeting";
+import { greetingNameOf, initialOf, initialsOf } from "@/lib/site/shop/account/account-greeting";
 
 const EMAIL = "maria@example.com";
 
@@ -64,5 +64,22 @@ describe("greetingNameOf edge cases", () => {
   it("keeps a long single word whole", () => {
     const long = "a".repeat(120);
     expect(greetingNameOf(long, EMAIL)).toBe(long);
+  });
+});
+
+describe("initialsOf", () => {
+  it("uses first and last word", () => {
+    expect(initialsOf("daniel soares ferreira")).toBe("DF");
+    expect(initialsOf("Daniel Soares")).toBe("DS");
+  });
+
+  it("uses one letter for a single word", () => {
+    expect(initialsOf("  éva")).toBe("É");
+  });
+
+  it("returns null without a usable name", () => {
+    expect(initialsOf(null)).toBeNull();
+    expect(initialsOf("  ")).toBeNull();
+    expect(initialsOf("123")).toBeNull();
   });
 });

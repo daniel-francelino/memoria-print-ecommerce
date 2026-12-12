@@ -35,19 +35,33 @@ const hasControl = (value: string) =>
     return code < 32 || code === 127;
   });
 
-export const accountAddressInputSchema = checkoutShipToSchema.extend({
-  name: checkoutShipToSchema.shape.name.optional(),
-  label: z
-    .string()
-    .trim()
-    .max(ACCOUNT_ADDRESS_LABEL_MAX)
-    .refine((value) => !hasControl(value), "invalid_characters")
-    .optional(),
-  country: checkoutShipToSchema.shape.country.refine(
-    (value) => /^[A-Za-z]{2}$/.test(value),
-    "invalid_country",
-  ),
-});
+export const POSTAL_PORTUGAL_ISSUE = "invalid_postal_portugal";
+const PORTUGAL_COUNTRY = "PT";
+const PORTUGAL_POSTAL = /^\d{4}-\d{3}$/;
+
+export const accountAddressInputSchema = checkoutShipToSchema
+  .extend({
+    name: checkoutShipToSchema.shape.name.optional(),
+    label: z
+      .string()
+      .trim()
+      .max(ACCOUNT_ADDRESS_LABEL_MAX)
+      .refine((value) => !hasControl(value), "invalid_characters")
+      .optional(),
+    country: checkoutShipToSchema.shape.country.refine(
+      (value) => /^[A-Za-z]{2}$/.test(value),
+      "invalid_country",
+    ),
+  })
+  .superRefine((value, context) => {
+    if (value.country.toUpperCase() !== PORTUGAL_COUNTRY) return;
+    if (PORTUGAL_POSTAL.test(value.postalCode)) return;
+    context.addIssue({
+      code: "custom",
+      path: ["postalCode"],
+      message: POSTAL_PORTUGAL_ISSUE,
+    });
+  });
 export type AccountAddressInput = z.infer<typeof accountAddressInputSchema>;
 
 export const updateAccountAddressSchema = z.object({
