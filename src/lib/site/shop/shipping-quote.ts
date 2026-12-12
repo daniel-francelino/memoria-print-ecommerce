@@ -124,10 +124,9 @@ export type LiveSelection =
 
 export const selectLiveOptions = (
   quotes: readonly PodQuote[],
-  itemCount: number,
+  variantIds: readonly string[],
   currency: string,
   allowUnconfirmed = false,
-  variantIds: readonly string[] | null = null,
 ): LiveSelection => {
   const priced = quotes.filter(
     (quote) =>
@@ -137,10 +136,10 @@ export const selectLiveOptions = (
       isCents(quote.itemsCents) &&
       (allowUnconfirmed || !hasUnconfirmedContract(quote)),
   );
-  const covering = priced.filter(
-    (quote) =>
-      coversCart(quote, itemCount) && (variantIds === null || lineItemsOf(quote, variantIds)),
-  );
+  const covering = priced.flatMap((quote) => {
+    const lineItems = coversCart(quote, variantIds.length) ? lineItemsOf(quote, variantIds) : null;
+    return lineItems ? [{ quote, lineItems }] : [];
+  });
   if (covering.length === 0) {
     const reason =
       priced.length > 0
@@ -149,7 +148,7 @@ export const selectLiveOptions = (
     return { ok: false, reason };
   }
   const best = new Map<string, LiveShippingOption>();
-  for (const quote of covering) {
+  for (const { quote, lineItems } of covering) {
     const option: LiveShippingOption = {
       method: quote.shipmentMethodUid,
       name: nameOf(quote.details),
@@ -158,7 +157,7 @@ export const selectLiveOptions = (
       etaMin: quote.minDeliveryDays,
       etaMax: quote.maxDeliveryDays,
       quoteRef: quote.quoteRef,
-      lineItems: variantIds === null ? [] : (lineItemsOf(quote, variantIds) ?? []),
+      lineItems,
     };
     const current = best.get(option.method);
     if (!current || compareShippingOptions(option, current) < 0) best.set(option.method, option);
@@ -258,10 +257,9 @@ export const runShippingQuote = async (
 
   const selection = selectLiveOptions(
     quotes,
-    context.lines.length,
+    context.lines.map((line) => line.variantId),
     context.currency,
     deps.allowUnconfirmed,
-    context.lines.map((line) => line.variantId),
   );
   if (!selection.ok) return unavailable(selection.reason);
 

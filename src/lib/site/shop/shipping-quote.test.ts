@@ -26,6 +26,8 @@ import {
 const VARIANT_A = "7d3f0c1e-2b4a-4c5d-8e6f-0a1b2c3d4e5f";
 const VARIANT_B = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d";
 const EXPIRES = "2027-02-10T10:15:00.000Z";
+const ONE_LINE = [VARIANT_A];
+const TWO_LINES = [VARIANT_A, VARIANT_B];
 
 const quote = (method: string, overrides: Partial<PodQuote> = {}): PodQuote => ({
   quoteRef: "q1",
@@ -56,7 +58,7 @@ describe("selectLiveOptions", () => {
         quote("c", { shippingCents: 500, maxDeliveryDays: 3 }),
         quote("e", { shippingCents: 100 }),
       ],
-      1,
+      ONE_LINE,
       "EUR",
     );
     expect(result.ok && result.options.map((option) => option.method)).toEqual([
@@ -83,7 +85,7 @@ describe("selectLiveOptions", () => {
         quote("m", { shippingCents: 800, groupIndex: 0 }),
         quote("m", { shippingCents: 600, groupIndex: 1 }),
       ],
-      1,
+      ONE_LINE,
       "EUR",
     );
     expect(result.ok && result.options).toHaveLength(1);
@@ -95,12 +97,18 @@ describe("selectLiveOptions", () => {
       quote("a", { groupIndex: 0, itemReferenceIds: ["item-1"] }),
       quote("a", { groupIndex: 1, itemReferenceIds: ["item-2"] }),
     ];
-    expect(selectLiveOptions(split, 2, "EUR")).toEqual({
+    expect(selectLiveOptions(split, TWO_LINES, "EUR")).toEqual({
       ok: false,
       reason: ShippingUnavailableReason.NoSingleQuote,
     });
-    const whole = [quote("a", { itemReferenceIds: ["item-1", "item-2"] }), ...split];
-    expect(selectLiveOptions(whole, 2, "EUR").ok).toBe(true);
+    const whole = [
+      quote("a", {
+        itemReferenceIds: ["item-1", "item-2"],
+        itemCostsCents: { "item-1": 1200, "item-2": 1200 },
+      }),
+      ...split,
+    ];
+    expect(selectLiveOptions(whole, TWO_LINES, "EUR").ok).toBe(true);
   });
 
   it("rejects any quote without item references, even a single one", () => {
@@ -108,11 +116,11 @@ describe("selectLiveOptions", () => {
       quote("a", { itemReferenceIds: null, groupIndex: 0 }),
       quote("a", { itemReferenceIds: null, groupIndex: 1 }),
     ];
-    expect(selectLiveOptions(unknown, 2, "EUR")).toEqual({
+    expect(selectLiveOptions(unknown, TWO_LINES, "EUR")).toEqual({
       ok: false,
       reason: ShippingUnavailableReason.NoSingleQuote,
     });
-    expect(selectLiveOptions([unknown[0] as PodQuote], 1, "EUR")).toEqual({
+    expect(selectLiveOptions([unknown[0] as PodQuote], ONE_LINE, "EUR")).toEqual({
       ok: false,
       reason: ShippingUnavailableReason.NoSingleQuote,
     });
@@ -126,7 +134,7 @@ describe("selectLiveOptions", () => {
         quote("c", { shippingCents: 300, maxDeliveryDays: 8 }),
         quote("d", { shippingCents: 400, maxDeliveryDays: 1 }),
       ],
-      1,
+      ONE_LINE,
       "EUR",
     );
     expect(result.ok && result.options.map((option) => option.method)).toEqual([
@@ -142,11 +150,11 @@ describe("selectLiveOptions", () => {
       confidence: PodQuoteConfidence.Unconfirmed,
       unconfirmedReasons: [GELATO_QUOTE_CONTRACT_REASON],
     });
-    expect(selectLiveOptions([unconfirmed], 1, "EUR")).toEqual({
+    expect(selectLiveOptions([unconfirmed], ONE_LINE, "EUR")).toEqual({
       ok: false,
       reason: ShippingUnavailableReason.NoOptions,
     });
-    expect(selectLiveOptions([unconfirmed], 1, "EUR", true).ok).toBe(true);
+    expect(selectLiveOptions([unconfirmed], ONE_LINE, "EUR", true).ok).toBe(true);
   });
 
   it("keeps quotes that are only country-level approximations", () => {
@@ -154,7 +162,48 @@ describe("selectLiveOptions", () => {
       confidence: PodQuoteConfidence.Unconfirmed,
       unconfirmedReasons: [GELATO_QUOTE_COUNTRY_LEVEL_REASON],
     });
-    expect(selectLiveOptions([countryLevel], 1, "EUR").ok).toBe(true);
+    expect(selectLiveOptions([countryLevel], ONE_LINE, "EUR").ok).toBe(true);
+  });
+
+  it("builds one line item per cart line from the per-item costs, in cart order", () => {
+    const result = selectLiveOptions(
+      [
+        quote("a", {
+          itemReferenceIds: ["item-1", "item-2"],
+          itemsCents: 2278,
+          itemCostsCents: { "item-2": 1500, "item-1": 778 },
+        }),
+      ],
+      TWO_LINES,
+      "EUR",
+    );
+    expect(result.ok && result.options[0]?.lineItems).toEqual([
+      { variantId: VARIANT_A, itemsCents: 778 },
+      { variantId: VARIANT_B, itemsCents: 1500 },
+    ]);
+  });
+
+  it("drops the quote when one cart line has no cost", () => {
+    const partial = quote("a", {
+      itemReferenceIds: ["item-1", "item-2"],
+      itemCostsCents: { "item-1": 2400 },
+    });
+    expect(selectLiveOptions([partial], TWO_LINES, "EUR")).toEqual({
+      ok: false,
+      reason: ShippingUnavailableReason.NoSingleQuote,
+    });
+  });
+
+  it.each([
+    ["costs are missing", { itemCostsCents: null }],
+    ["the costs do not add up to the items total", { itemCostsCents: { "item-1": 2300 } }],
+    ["a cost has fractional cents", { itemCostsCents: { "item-1": 2400.5 } }],
+    ["a cost is negative", { itemCostsCents: { "item-1": -2400 } }],
+  ])("drops the quote when %s", (_label, overrides) => {
+    expect(selectLiveOptions([quote("a", overrides)], ONE_LINE, "EUR")).toEqual({
+      ok: false,
+      reason: ShippingUnavailableReason.NoSingleQuote,
+    });
   });
 
   it("drops other currencies, missing prices and fractional cents", () => {
@@ -165,7 +214,7 @@ describe("selectLiveOptions", () => {
         quote("no-items", { itemsCents: null }),
         quote("half", { shippingCents: 10.5 }),
       ],
-      1,
+      ONE_LINE,
       "EUR",
     );
     expect(result).toEqual({ ok: false, reason: ShippingUnavailableReason.NoOptions });

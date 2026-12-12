@@ -3,6 +3,7 @@ import type {
   AccountAddressesOutcome,
 } from "@/lib/site/shop/account/account-addresses-types";
 import {
+  ADDRESS_NAME_MAX,
   composeRecipientName,
   splitRecipientName,
   type RecipientNames,
@@ -40,6 +41,17 @@ export const recipientNamesOf = (
   }
   return splitRecipientName(address?.name ?? profile.name ?? "");
 };
+
+const nameFits = (value: string): boolean => {
+  const text = value.trim();
+  return text !== "" && text.length <= ADDRESS_NAME_MAX;
+};
+
+export const shouldHideRecipientFields = (
+  selected: AccountAddress | null,
+  names: RecipientNames,
+  edited: boolean,
+): boolean => selected !== null && !edited && nameFits(names.firstName) && nameFits(names.lastName);
 
 export const profileNameFromRecipient = (names: RecipientNames): string =>
   names.firstName.trim() && names.lastName.trim() ? composeRecipientName(names) : "";

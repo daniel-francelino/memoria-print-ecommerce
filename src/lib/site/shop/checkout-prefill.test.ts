@@ -11,7 +11,9 @@ import {
   recipientNamesOf,
   hasRecipientNames,
   profileSaveOf,
+  shouldHideRecipientFields,
   shouldOfferProfileSave,
+  EMPTY_PROFILE,
 } from "@/lib/site/shop/checkout-prefill";
 import { checkoutShipToSchema } from "@/lib/site/shop/checkout-types";
 
@@ -142,6 +144,32 @@ describe("recipientNamesOf", () => {
   it("offers a profile name only when both names are filled", () => {
     expect(profileNameFromRecipient({ firstName: "Ana", lastName: "" })).toBe("");
     expect(profileNameFromRecipient({ firstName: "Ana", lastName: "Silva" })).toBe("Ana Silva");
+  });
+});
+
+describe("shouldHideRecipientFields", () => {
+  const full = { firstName: "Ana", lastName: "Silva" };
+
+  it("hides the names for a saved address with both names filled", () => {
+    expect(shouldHideRecipientFields(address, full, false)).toBe(true);
+  });
+
+  it("hides the names for a legacy address once split into both names", () => {
+    const legacy = { ...address, firstName: null, lastName: null, name: "Ana Silva" };
+    expect(shouldHideRecipientFields(legacy, recipientNamesOf(legacy, EMPTY_PROFILE), false)).toBe(
+      true,
+    );
+  });
+
+  it("shows the names without a saved address, while editing, or when incomplete", () => {
+    expect(shouldHideRecipientFields(null, full, false)).toBe(false);
+    expect(shouldHideRecipientFields(address, full, true)).toBe(false);
+    expect(shouldHideRecipientFields(address, { firstName: "Ana", lastName: " " }, false)).toBe(
+      false,
+    );
+    expect(
+      shouldHideRecipientFields(address, { firstName: "Ana", lastName: "S".repeat(26) }, false),
+    ).toBe(false);
   });
 });
 

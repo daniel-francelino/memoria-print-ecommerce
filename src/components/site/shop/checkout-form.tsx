@@ -41,6 +41,7 @@ import {
   profileNameFromRecipient,
   profileSaveOf,
   recipientNamesOf,
+  shouldHideRecipientFields,
   shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
 import {
@@ -268,6 +269,7 @@ export function CheckoutForm({
       : (candidates.find((a) => a.id === choice) ?? null);
   const names = nameEdit ?? recipientNamesOf(selected, profile);
   const nameFromAddress = hasRecipientNames(selected);
+  const hideRecipient = shouldHideRecipientFields(selected, names, nameEdit !== null);
   const offerSave =
     shouldOfferProfileSave(profile, onSaveProfile !== undefined) &&
     !(nameFromAddress && !showPhone);
@@ -515,7 +517,7 @@ export function CheckoutForm({
               {allTexts.checkoutAddresses.otherCountry}
             </p>
           ) : null}
-          {nameFromAddress ? null : RECIPIENT_FIELDS.map(fieldOf)}
+          {hideRecipient ? null : RECIPIENT_FIELDS.map(fieldOf)}
           {selected ? null : DELIVERY_FIELDS.map(fieldOf)}
           {selected ? null : (
             <div className="sm:col-span-2">
