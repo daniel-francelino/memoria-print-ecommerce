@@ -48,8 +48,9 @@ All: RLS enabled, no policy, `revoke all ... from public, anon, authenticated, s
 
 `customer_accounts`
 - `id uuid pk`, `email_norm text not null unique` (check `<= 254`, `= lower(btrim(..))`, pattern as `shop_checkouts_email_check`), `locale text` (check as `shop_checkouts.locale`), `status text not null default 'active'` check in (`active`), `version int not null default 1`, `created_at`, `last_login_at`.
+- Profile (migration `20270214000100`): `display_name`, `phone_e164`, `phone_country`, all nullable; see `customer-profile.md`.
 - Accounts exist only with a verified e-mail: created on first successful code verification or verified Google login, never on request. This removes pre-hijacking (an attacker registering a victim's e-mail with a password).
-- No name, phone or address (minimisation).
+- No address on the account row (addresses live in their own table). Name and main phone are optional profile fields, never required at sign-up (minimisation).
 
 `customer_credentials`
 - `id uuid pk`, `account_id uuid not null references customer_accounts on delete cascade`, `kind text not null` check in (`email_code`, `password`, `oauth_google`) (extend by new migration), `identifier text null` (Google `sub`), `secret_hash text null` (bcrypt string for `password`), `created_at`, `last_used_at`, `failed_count int not null default 0`, `locked_until timestamptz null`.

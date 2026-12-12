@@ -78,7 +78,7 @@ Effort: S, M, L (relative, for this team). Risk: where the feature can cause har
 | F20 | Currency choice in account | Multi-currency | M | Medium | Out until D29 decides | none |
 | F21 | Back-in-stock alerts | Demand signal for out-of-stock items | M | Medium: consent | Out (revisit with own-stock offers, D17) | none |
 | F22 | Device and session management | Security | S | Low | Built: server and UI (`settings.sessions`) | none |
-| F23 | Profile fields (name, phone) | Only if a feature needs them | S | Medium | Next, only when needed | with CAP-10 |
+| F23 | Profile fields (name, phone) | Greeting by name, checkout prefill, delivery contact | S | Medium | Built: Settings "Perfil" card, greeting, checkout save (`customer-profile.md`) | with CAP-10 |
 
 Notes:
 - Print-on-demand items (Gelato) are never out of stock, so F21 has weak value **[hypothesis]**. Own-stock fair prints (D17) would be the case for it.
@@ -273,7 +273,7 @@ Each item lists the recommendation. None is decided.
 15. **Discounts and loyalty (F19).** Recommend: out, consistent with D24.
 16. **Currency in account (F20).** Recommend: out until D29 decides multi-currency.
 17. **Custom-order approval inside account (CAP-13) vs link.** Recommend: link (`/o/$token`) until D9 is decided; then show in account with the same server gate.
-18. **Profile fields (name, phone).** Recommend: store only what a feature needs (minimisation); no name or phone at sign-up in MVP.
+18. **Profile fields (name, phone).** Decided: optional name and main phone, never asked at sign-up. Captured in Settings or at the first checkout through a "save to my account" box (checked only while the profile has no name). Greeting uses the first name only.
 
 ## 7. Validation of this document
 
