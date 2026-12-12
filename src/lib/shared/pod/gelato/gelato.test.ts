@@ -430,14 +430,14 @@ describe("gelato order writes", () => {
     });
   });
 
-  it("marks quote prices unconfirmed with the reasons", async () => {
+  it("marks country-level quote prices unconfirmed and full-recipient quotes confirmed", async () => {
     const body = {
       quotes: [{ shipmentMethods: [{ shipmentMethodUid: "m1", price: 1, currency: "EUR" }] }],
     };
     const [country] = await build(async () => json(body)).quote(quoteInput);
     expect(country).toMatchObject({
       confidence: "unconfirmed",
-      unconfirmedReasons: ["quote_contract_unconfirmed", "quote_country_level_recipient"],
+      unconfirmedReasons: ["quote_country_level_recipient"],
     });
     const [full] = await build(async () => json(body)).quote({
       ...quoteInput,
@@ -451,7 +451,7 @@ describe("gelato order writes", () => {
         addressLine1: "Rua A 1",
       },
     });
-    expect(full?.unconfirmedReasons).toEqual(["quote_contract_unconfirmed"]);
+    expect(full).toMatchObject({ confidence: "confirmed", unconfirmedReasons: [] });
   });
 
   it("quotes on the v4 path", async () => {

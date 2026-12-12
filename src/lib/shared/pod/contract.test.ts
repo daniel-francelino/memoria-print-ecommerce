@@ -601,8 +601,10 @@ describe.each(adapters)("pod store contract: $name", ({ build }) => {
 });
 
 describe("unconfirmed constants", () => {
-  it("keeps every unconfirmed contract flag off until the portal confirms it", () => {
-    expect(Object.values(GelatoUnconfirmed).every((value) => value === false)).toBe(true);
+  it("keeps every unconfirmed contract flag off until the portal confirms it, except the confirmed quote contract", () => {
+    expect(GelatoUnconfirmed.QuoteContract).toBe(true);
+    const { QuoteContract: _confirmed, ...pending } = GelatoUnconfirmed;
+    expect(Object.values(pending).every((value) => value === false)).toBe(true);
   });
 
   it("flags the quote, search and cancel paths", () => {

@@ -468,11 +468,10 @@ describe("runShippingQuote with the Gelato provider and an injected fetch", () =
     expect(record?.args).toMatchObject({ p_options: [{ itemsCents: 2400 }] });
   });
 
-  it("offers nothing while the quote contract is unconfirmed", async () => {
+  it("sends the Gelato quote to be recorded now that the quote contract is confirmed", async () => {
     const { deps, calls } = gelatoHarness({ quotes: [gelatoGroup()] });
-    const outcome = await runShippingQuote({ ...deps, allowUnconfirmed: false }, request);
-    expect(outcome).toEqual(unavailableWith(ShippingUnavailableReason.NoOptions));
-    expect(recordCall(calls)).toBe(false);
+    await runShippingQuote({ ...deps, allowUnconfirmed: false }, request);
+    expect(recordCall(calls)).toBe(true);
   });
 
   it("reports unavailable and logs only code and status when the country-only recipient is rejected", async () => {
