@@ -31,10 +31,12 @@ import {
 } from "@/lib/site/shop/checkout-prefill";
 import {
   isShippingBlocking,
+  completeAddressOf,
   selectionOf,
+  shipmentOf,
   summaryShippingOf,
   type ShippingPriceChange,
-  type ShippingSelection,
+  type ShippingShipment,
   type SummaryShipping,
 } from "@/lib/site/shop/checkout-shipping";
 import { buildPhone } from "@/lib/shared/phone";
@@ -120,6 +122,7 @@ const buildInput = (
   attemptId: string,
   language: Language,
   customer: { name: string; phone: string },
+  shipment: ShippingShipment | undefined,
 ): unknown => ({
   attemptId,
   language,
@@ -135,6 +138,7 @@ const buildInput = (
     postalCode: values.postalCode,
     country,
   },
+  ...(shipment ? { shipment } : {}),
 });
 
 const isFieldName = (value: string): value is FieldName =>
@@ -210,7 +214,7 @@ export function CheckoutForm({
   quoteEnabled?: boolean;
   shippingPriceChange?: ShippingPriceChange | null;
   onConfirmShippingChange?: (() => void) | undefined;
-  onSubmit: (input: CheckoutStart, shipping: ShippingSelection | null) => Promise<CheckoutOutcome>;
+  onSubmit: (input: CheckoutStart) => Promise<CheckoutOutcome>;
   summary: (action: ReactNode, shipping: SummaryShipping | undefined) => ReactNode;
 }) {
   const allTexts = useShopTexts();
@@ -252,12 +256,12 @@ export function CheckoutForm({
     !selected && onSaveAddress !== undefined && savedAddresses.length < ACCOUNT_ADDRESSES_MAX;
   const saveAddressChecked = saveAddressChoice ?? savedAddresses.length === 0;
   const [shippingChoice, setShippingChoice] = useState<string | null>(null);
-  const shippingCountry = selected ? selected.country : chosenCountry;
-  const quote = useShippingOptions({
-    country: shippingCountry,
-    postalCode: selected?.postalCode,
-    enabled: quoteEnabled,
-  });
+  const quoteAddress = completeAddressOf(
+    selected
+      ? { ...prefillValuesOf(selected), country: selected.country }
+      : { ...values, country: chosenCountry },
+  );
+  const quote = useShippingOptions({ address: quoteAddress, enabled: quoteEnabled });
   const shippingSelection = selectionOf(quote.state, shippingChoice);
   const shippingBlocked = isShippingBlocking(quote.state, shippingPriceChange);
   const formBlocked = submitBlocked || shippingBlocked;
@@ -317,9 +321,17 @@ export function CheckoutForm({
       shipCountry.toUpperCase() === country.toUpperCase()
         ? undefined
         : texts.countryMismatch(countryName);
-    const key = JSON.stringify([shipValues, customer, shipCountry, terms.id]);
+    const key = JSON.stringify([shipValues, customer, shipCountry, terms.id, shippingSelection]);
     const parsed = checkoutStartSchema.safeParse(
-      buildInput(shipValues, shipCountry, terms, attemptFor(key), language, customer),
+      buildInput(
+        shipValues,
+        shipCountry,
+        terms,
+        attemptFor(key),
+        language,
+        customer,
+        shipmentOf(shippingSelection),
+      ),
     );
     const found = parsed.success ? null : errorsOf(parsed.error, texts, shipValues);
     const phoneProblem =
@@ -348,7 +360,7 @@ export function CheckoutForm({
       if (addressPayload?.success) await saveAddressOnce(addressPayload.data);
     };
     try {
-      const outcome = await onSubmit(parsed.data, shippingSelection);
+      const outcome = await onSubmit(parsed.data);
       if (outcome.ok && outcome.url === null) {
         await settleSaves();
         return window.location.assign(thanksPath(language));

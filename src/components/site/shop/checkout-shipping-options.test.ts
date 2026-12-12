@@ -49,6 +49,12 @@ describe("CheckoutShippingOptions", () => {
     expect(render({ kind: ShippingOptionsKind.Off })).toBe("");
   });
 
+  it("asks for the address before quoting", () => {
+    const html = render({ kind: ShippingOptionsKind.NeedsAddress });
+    expect(html).toContain(texts.needsAddress);
+    expect(html).not.toContain('type="radio"');
+  });
+
   it("shows a polite loading skeleton", () => {
     const html = render({ kind: ShippingOptionsKind.Loading });
     expect(html).toContain(texts.title);
@@ -65,12 +71,12 @@ describe("CheckoutShippingOptions", () => {
     expect(html).toContain(formatMoney(990, CURRENCY));
     expect(html).toContain(texts.eta(5, 8));
     expect(html).toContain(texts.fallbackName(2));
-    expect(html).toMatch(/value="standard"[^>]*checked/);
-    expect(html).not.toMatch(/value="express"[^>]*checked/);
+    expect(html).toMatch(/checked=""[^>]*value="standard"/);
+    expect(html).not.toMatch(/checked=""[^>]*value="express"/);
   });
 
   it("honours an explicit selection", () => {
-    expect(render(ready, "express")).toMatch(/value="express"[^>]*checked/);
+    expect(render(ready, "express")).toMatch(/checked=""[^>]*value="express"/);
   });
 
   it("explains an unavailable cart with a retry", () => {

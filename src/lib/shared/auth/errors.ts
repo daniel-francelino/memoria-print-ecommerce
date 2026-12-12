@@ -727,7 +727,9 @@ const deniedKeys = [
 ];
 
 export const dbErrorCode = (raw: string): ErrorCode => {
-  const key = Object.keys(messages).find((candidate) => raw.includes(candidate));
+  const key = Object.keys(messages)
+    .filter((candidate) => raw.includes(candidate))
+    .sort((a, b) => b.length - a.length)[0];
   if (!key) return raw.includes("foreign key") ? "in_use" : "unknown";
   if (PASSTHROUGH_CODES.includes(key)) return key as ErrorCode;
   if (deniedKeys.some((denied) => key.includes(denied))) return "denied";

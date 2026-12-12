@@ -83,6 +83,13 @@ export function CheckoutShippingOptions({
   if (state.kind === ShippingOptionsKind.Off) return null;
 
   const body = (() => {
+    if (state.kind === ShippingOptionsKind.NeedsAddress) {
+      return (
+        <p role="status" className="text-sm text-tinta-suave">
+          {texts.needsAddress}
+        </p>
+      );
+    }
     if (state.kind === ShippingOptionsKind.Loading)
       return <ShippingSkeleton label={texts.loading} />;
     if (state.kind === ShippingOptionsKind.Error) {

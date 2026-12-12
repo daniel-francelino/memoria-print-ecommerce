@@ -7,6 +7,7 @@ import {
 
 export const ShippingOptionsKind = {
   Off: "off",
+  NeedsAddress: "needs_address",
   Loading: "loading",
   Error: "error",
   Unavailable: "unavailable",
@@ -16,12 +17,39 @@ export type ShippingOptionsKind = (typeof ShippingOptionsKind)[keyof typeof Ship
 
 export type ShippingOptionsState =
   | { kind: typeof ShippingOptionsKind.Off }
+  | { kind: typeof ShippingOptionsKind.NeedsAddress }
   | { kind: typeof ShippingOptionsKind.Loading }
   | { kind: typeof ShippingOptionsKind.Error }
   | { kind: typeof ShippingOptionsKind.Unavailable; reason: ShippingUnavailableReason }
   | { kind: typeof ShippingOptionsKind.Ready; currency: string; options: ShippingOption[] };
 
 export type ShippingSelection = { method: string; shippingCents: number };
+
+export type ShippingShipment = { method: string; expectedShippingCents: number };
+
+export type ShippingAddress = {
+  country: string;
+  line1: string;
+  city: string;
+  postalCode: string;
+  region?: string;
+};
+
+export const shipmentOf = (selection: ShippingSelection | null): ShippingShipment | undefined =>
+  selection
+    ? { method: selection.method, expectedShippingCents: selection.shippingCents }
+    : undefined;
+
+const filled = (value: string | undefined) => (value ?? "").trim();
+
+export const completeAddressOf = (address: ShippingAddress): ShippingAddress | null => {
+  const line1 = filled(address.line1);
+  const city = filled(address.city);
+  const postalCode = filled(address.postalCode);
+  if (!line1 || !city || !postalCode || !filled(address.country)) return null;
+  const region = filled(address.region);
+  return { country: address.country, line1, city, postalCode, ...(region ? { region } : {}) };
+};
 
 export type ShippingPriceChange = { previousCents: number; currentCents: number };
 
@@ -49,10 +77,11 @@ export const activeOptionOf = (
   options.find((option) => option.method === method) ?? cheapestOptionOf(options);
 
 export const shippingStateOf = (
-  enabled: boolean,
+  mode: { enabled: boolean; hasAddress: boolean },
   query: { isPending: boolean; isError: boolean; data?: ShippingQuoteView | undefined },
 ): ShippingOptionsState => {
-  if (!enabled) return { kind: ShippingOptionsKind.Off };
+  if (!mode.enabled) return { kind: ShippingOptionsKind.Off };
+  if (!mode.hasAddress) return { kind: ShippingOptionsKind.NeedsAddress };
   if (query.isError) return { kind: ShippingOptionsKind.Error };
   const quote = query.data;
   if (query.isPending || !quote) return { kind: ShippingOptionsKind.Loading };
@@ -77,6 +106,7 @@ export const isShippingBlocking = (
   priceChange: ShippingPriceChange | null,
 ): boolean =>
   state.kind !== ShippingOptionsKind.Off &&
+  state.kind !== ShippingOptionsKind.NeedsAddress &&
   (state.kind !== ShippingOptionsKind.Ready || priceChange !== null);
 
 export const summaryShippingOf = (
@@ -84,6 +114,7 @@ export const summaryShippingOf = (
   selection: ShippingSelection | null,
 ): SummaryShipping | undefined => {
   if (state.kind === ShippingOptionsKind.Off) return undefined;
+  if (state.kind === ShippingOptionsKind.NeedsAddress) return undefined;
   if (selection) return { kind: SummaryShippingKind.Selected, cents: selection.shippingCents };
   if (state.kind === ShippingOptionsKind.Loading) return { kind: SummaryShippingKind.Pending };
   return { kind: SummaryShippingKind.Unavailable };

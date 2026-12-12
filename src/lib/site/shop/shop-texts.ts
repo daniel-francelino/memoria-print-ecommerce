@@ -443,6 +443,7 @@ export interface ShopTexts {
     confirmButton: string;
     priceChanged: (previous: string, current: string) => string;
     optionsLabel: string;
+    needsAddress: string;
   };
   checkoutAddresses: {
     deliverTo: (name: string) => string;
@@ -1284,6 +1285,7 @@ const pt: ShopTexts = {
     confirmButton: "Confirmar novo preço",
     priceChanged: (previous, current) => `Antes ${previous}, agora ${current}`,
     optionsLabel: "Opções de envio",
+    needsAddress: "Indique a morada de entrega para ver as opções de envio.",
   },
   checkoutAddresses: {
     deliverTo: (name) => `A entregar a ${name}`,
@@ -2256,6 +2258,7 @@ const en: ShopTexts = {
     confirmButton: "Confirm new price",
     priceChanged: (previous, current) => `Was ${previous}, now ${current}`,
     optionsLabel: "Shipping options",
+    needsAddress: "Add your delivery address to see the shipping options.",
   },
   checkoutAddresses: {
     deliverTo: (name) => `Delivering to ${name}`,
@@ -3218,6 +3221,7 @@ const es: ShopTexts = {
     confirmButton: "Confirmar nuevo precio",
     priceChanged: (previous, current) => `Antes ${previous}, ahora ${current}`,
     optionsLabel: "Opciones de envío",
+    needsAddress: "Indica la dirección de entrega para ver las opciones de envío.",
   },
   checkoutAddresses: {
     deliverTo: (name) => `Entregar a ${name}`,
