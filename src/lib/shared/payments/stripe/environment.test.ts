@@ -21,7 +21,8 @@ describe("livemodeOfKey", () => {
   it("maps key prefixes to a mode", () => {
     expect(livemodeOfKey(TEST_KEY)).toBe(false);
     expect(livemodeOfKey(LIVE_KEY)).toBe(true);
-    expect(livemodeOfKey("sk_test_abc")).toBeNull();
+    expect(livemodeOfKey("sk_live_abc")).toBeNull();
+    expect(livemodeOfKey("sk_test_abc")).toBe(false);
   });
 });
 
@@ -55,7 +56,7 @@ describe("resolveExpectedLivemode", () => {
     ["live key outside production", LIVE_KEY, AppEnv.Test],
     ["test key in production", TEST_KEY, AppEnv.Live],
     ["unknown environment name", TEST_KEY, "staging"],
-    ["unrecognized key", "sk_test_abc", AppEnv.Test],
+    ["unrecognized key", "sk_live_abc", AppEnv.Test],
     ["missing key", "", AppEnv.Test],
   ])("rejects %s with a config error", (_label, key, appEnv) => {
     const read = env({ [StripeEnvName.SecretKey]: key, [StripeEnvName.AppEnv]: appEnv });

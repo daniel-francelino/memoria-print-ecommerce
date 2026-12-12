@@ -3,7 +3,7 @@ import { logError } from "@/lib/shared/logger";
 import { PaymentError, PaymentErrorCode } from "@/lib/shared/payments/errors";
 import {
   STRIPE_KEY_LIVE_PREFIX,
-  STRIPE_KEY_TEST_PREFIX,
+  STRIPE_KEY_TEST_PREFIXES,
 } from "@/lib/shared/payments/stripe/endpoints";
 
 export const AppEnv = { Test: "test", Live: "live" } as const;
@@ -29,7 +29,7 @@ const LOG_TAG = "stripe_environment";
 
 export function livemodeOfKey(secretKey: string): boolean | null {
   if (secretKey.startsWith(STRIPE_KEY_LIVE_PREFIX)) return true;
-  if (secretKey.startsWith(STRIPE_KEY_TEST_PREFIX)) return false;
+  if (STRIPE_KEY_TEST_PREFIXES.some((prefix) => secretKey.startsWith(prefix))) return false;
   return null;
 }
 

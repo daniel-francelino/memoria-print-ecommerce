@@ -270,7 +270,11 @@ describe("stripe gateway: create session", () => {
     expect(state.paymentMethodTypes).toEqual(["card", "link"]);
   });
 
-  it.each(["sk_test_abcdefghijklmnopqrstu", "whsec_abcdefghijklmnopqrstu", "", "rk_", "rk_test_x"])(
+  it("accepts a standard test key for test mode only", () => {
+    expect(() => createStripeGateway({ secretKey: "sk_test_abcdefghijklmnopqrstu" })).not.toThrow();
+  });
+
+  it.each(["sk_live_abcdefghijklmnopqrstu", "whsec_abcdefghijklmnopqrstu", "", "rk_", "rk_test_x"])(
     "rejects key %j at construction without echoing it",
     (secretKey) => {
       try {

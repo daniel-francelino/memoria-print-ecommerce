@@ -5,7 +5,7 @@ import {
   STRIPE_CHECKOUT_SESSIONS_PATH,
   STRIPE_EXPIRE_SESSION_PATH,
   STRIPE_KEY_LIVE_PREFIX,
-  STRIPE_KEY_TEST_PREFIX,
+  STRIPE_KEY_TEST_PREFIXES,
   STRIPE_MIN_KEY_LENGTH,
   STRIPE_REFUNDS_PATH,
   STRIPE_REFUND_LIST_LIMIT,
@@ -92,7 +92,7 @@ const refundListSchema = z.object({
 function livemodeOfKey(secretKey: string): boolean {
   const long = secretKey.length >= STRIPE_MIN_KEY_LENGTH;
   if (long && secretKey.startsWith(STRIPE_KEY_LIVE_PREFIX)) return true;
-  if (long && secretKey.startsWith(STRIPE_KEY_TEST_PREFIX)) return false;
+  if (long && STRIPE_KEY_TEST_PREFIXES.some((prefix) => secretKey.startsWith(prefix))) return false;
   throw new PaymentError(PaymentErrorCode.ConfigInvalid);
 }
 
