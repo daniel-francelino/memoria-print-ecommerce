@@ -74,8 +74,6 @@ export const EMPTY_PROFILE: AccountProfile = { name: null, phone: null, phoneCou
 const NAME_NORMALIZATION = "NFC";
 const SCHEMA_PROBE_VERSION = 1;
 
-export const profileNameOf = (profile: AccountProfile): string => profile.name ?? "";
-
 export const shouldOfferProfileSave = (profile: AccountProfile, hasHandler: boolean): boolean =>
   (profile.name === null || profile.phone === null) && hasHandler;
 

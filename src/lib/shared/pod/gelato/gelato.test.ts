@@ -443,7 +443,8 @@ describe("gelato order writes", () => {
       ...quoteInput,
       shipTo: {
         country: "PT",
-        name: "Ana Silva",
+        firstName: "Ana",
+        lastName: "Silva",
         email: "a@b.c",
         postalCode: "1000-001",
         city: "Lisboa",

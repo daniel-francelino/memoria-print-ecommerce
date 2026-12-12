@@ -50,7 +50,8 @@ describe("gelato mapping", () => {
     const body = buildQuoteRequest({
       ...quoteInput,
       shipTo: {
-        name: "Ana Maria Silva",
+        firstName: "Ana Maria",
+        lastName: "Silva",
         email: "ana@example.com",
         country: "PT",
         postalCode: "1000-001",

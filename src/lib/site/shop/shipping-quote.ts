@@ -103,27 +103,7 @@ const hasUnconfirmedContract = (quote: PodQuote) =>
   quote.confidence === PodQuoteConfidence.Unconfirmed &&
   quote.unconfirmedReasons.includes(GELATO_QUOTE_CONTRACT_REASON);
 
-const isFaster = (a: LiveShippingOption, b: LiveShippingOption) => {
-  const etaA = etaOrLast(a.etaMax);
-  const etaB = etaOrLast(b.etaMax);
-  if (etaA !== etaB) return etaA < etaB;
-  return compareShippingOptions(a, b) < 0;
-};
-
-const capOptions = (sorted: LiveShippingOption[]) => {
-  const [cheapest] = sorted;
-  if (!cheapest || sorted.length <= SHIPPING_OPTIONS_MAX) return sorted;
-  const fastest = sorted.reduce(
-    (best, option) => (isFaster(option, best) ? option : best),
-    cheapest,
-  );
-  const picked = new Set([cheapest, fastest]);
-  for (const option of sorted) {
-    if (picked.size >= SHIPPING_OPTIONS_MAX) break;
-    picked.add(option);
-  }
-  return sorted.filter((option) => picked.has(option));
-};
+const RECORD_OPTIONS_MAX = 20;
 
 export type LiveSelection =
   { ok: true; options: LiveShippingOption[] } | { ok: false; reason: ShippingUnavailableReason };
@@ -164,7 +144,10 @@ export const selectLiveOptions = (
     const current = best.get(option.method);
     if (!current || compareShippingOptions(option, current) < 0) best.set(option.method, option);
   }
-  return { ok: true, options: capOptions([...best.values()].sort(compareShippingOptions)) };
+  return {
+    ok: true,
+    options: [...best.values()].sort(compareShippingOptions).slice(0, RECORD_OPTIONS_MAX),
+  };
 };
 
 class QuoteTimeout extends Error {}

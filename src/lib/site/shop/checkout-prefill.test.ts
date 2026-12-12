@@ -7,7 +7,9 @@ import {
   prefillLoad,
   prefillValuesOf,
   isPhoneValid,
-  profileNameOf,
+  profileNameFromRecipient,
+  recipientNamesOf,
+  hasRecipientNames,
   profileSaveOf,
   shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
@@ -17,6 +19,8 @@ const address: AccountAddress = {
   id: "11111111-1111-4111-8111-111111111111",
   label: "Casa",
   name: "Ana Silva",
+  firstName: "Ana",
+  lastName: "Silva",
   line1: "Rua das Flores 10",
   line2: null,
   city: "Porto",
@@ -30,7 +34,6 @@ const address: AccountAddress = {
 describe("prefillValuesOf", () => {
   it("maps an address to form values with empty strings for nulls", () => {
     expect(prefillValuesOf(address)).toEqual({
-      name: "Ana Silva",
       line1: "Rua das Flores 10",
       line2: "",
       postalCode: "4000-001",
@@ -41,13 +44,15 @@ describe("prefillValuesOf", () => {
 
   it("never carries id, label, version or country", () => {
     const keys = Object.keys(prefillValuesOf({ ...address, line2: "3.º Esq", region: "Porto" }));
-    expect(keys.sort()).toEqual(["city", "line1", "line2", "name", "postalCode", "region"]);
+    expect(keys.sort()).toEqual(["city", "line1", "line2", "postalCode", "region"]);
   });
 
   it("produces values the checkout ship-to schema accepts", () => {
     const values = prefillValuesOf(address);
     const parsed = checkoutShipToSchema.safeParse({
       ...values,
+      firstName: address.firstName,
+      lastName: address.lastName,
       line2: values.line2 || undefined,
       region: values.region || undefined,
       country: address.country,
@@ -114,10 +119,29 @@ describe("prefillOnlyOtherCountries", () => {
   });
 });
 
-describe("profileNameOf", () => {
-  it("maps a missing name to an empty string", () => {
-    expect(profileNameOf({ name: null, phone: null, phoneCountry: null })).toBe("");
-    expect(profileNameOf({ name: "Ana", phone: null, phoneCountry: null })).toBe("Ana");
+describe("recipientNamesOf", () => {
+  const profile = { name: "Rui Pedro Costa", phone: null, phoneCountry: null };
+  const none = { name: null, phone: null, phoneCountry: null };
+
+  it("uses the saved first and last name when both exist", () => {
+    expect(recipientNamesOf(address, profile)).toEqual({ firstName: "Ana", lastName: "Silva" });
+    expect(hasRecipientNames(address)).toBe(true);
+  });
+
+  it("splits a legacy single name on the first space for prefill only", () => {
+    const legacy = { ...address, firstName: null, lastName: null, name: "Ana Maria Silva" };
+    expect(recipientNamesOf(legacy, none)).toEqual({ firstName: "Ana", lastName: "Maria Silva" });
+    expect(hasRecipientNames(legacy)).toBe(false);
+  });
+
+  it("falls back to the profile name and then to empty fields", () => {
+    expect(recipientNamesOf(null, profile)).toEqual({ firstName: "Rui", lastName: "Pedro Costa" });
+    expect(recipientNamesOf(null, none)).toEqual({ firstName: "", lastName: "" });
+  });
+
+  it("offers a profile name only when both names are filled", () => {
+    expect(profileNameFromRecipient({ firstName: "Ana", lastName: "" })).toBe("");
+    expect(profileNameFromRecipient({ firstName: "Ana", lastName: "Silva" })).toBe("Ana Silva");
   });
 });
 

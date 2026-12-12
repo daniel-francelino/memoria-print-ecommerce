@@ -51,13 +51,14 @@ const request: CheckoutRequest = {
     termsVersionId: ID,
     termsAccepted: true,
     shipTo: {
-      name: "Ana",
+      firstName: "Ana",
+      lastName: "Silva",
       line1: "Rua 1",
       city: "Lisboa",
       postalCode: "1000-001",
       country: "PT",
     },
-    customer: { name: "Ana" },
+    customer: {},
   },
 };
 

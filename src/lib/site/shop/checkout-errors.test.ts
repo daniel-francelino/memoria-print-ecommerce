@@ -122,6 +122,8 @@ describe("CheckoutForm contact section", () => {
       id: "11111111-1111-4111-8111-111111111111",
       label: null,
       name: "Ana Silva",
+      firstName: "Ana",
+      lastName: "Silva",
       line1: "Rua das Flores 10",
       line2: null,
       city: "Porto",

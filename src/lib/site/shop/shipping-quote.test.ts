@@ -19,7 +19,6 @@ import {
 } from "@/lib/site/shop/shipping-quote";
 import { createShippingQuoteCache } from "@/lib/site/shop/shipping-quote-cache";
 import {
-  SHIPPING_OPTIONS_MAX,
   ShippingQuoteStatus,
   ShippingUnavailableReason,
 } from "@/lib/site/shop/shipping-quote-types";
@@ -47,7 +46,7 @@ const quote = (method: string, overrides: Partial<PodQuote> = {}): PodQuote => (
 });
 
 describe("selectLiveOptions", () => {
-  it("sorts by price, then ETA max, then method and caps the list", () => {
+  it("sorts by price, then ETA max, then method", () => {
     const result = selectLiveOptions(
       [
         quote("d", { shippingCents: 900 }),
@@ -59,8 +58,13 @@ describe("selectLiveOptions", () => {
       1,
       "EUR",
     );
-    expect(result.ok && result.options.map((option) => option.method)).toEqual(["e", "c", "a"]);
-    expect(SHIPPING_OPTIONS_MAX).toBe(3);
+    expect(result.ok && result.options.map((option) => option.method)).toEqual([
+      "e",
+      "c",
+      "a",
+      "b",
+      "d",
+    ]);
   });
 
   it("puts a missing ETA after a known one at the same price", () => {
@@ -113,7 +117,7 @@ describe("selectLiveOptions", () => {
     });
   });
 
-  it("keeps the fastest method when many cheaper ones would hide it", () => {
+  it("sends every offered method, cheapest first, so the database can keep the fastest", () => {
     const result = selectLiveOptions(
       [
         quote("a", { shippingCents: 100, maxDeliveryDays: 10 }),
@@ -124,21 +128,12 @@ describe("selectLiveOptions", () => {
       1,
       "EUR",
     );
-    expect(result.ok && result.options.map((option) => option.method)).toEqual(["a", "b", "d"]);
-  });
-
-  it("does not add a second option when the cheapest is also the fastest", () => {
-    const result = selectLiveOptions(
-      [
-        quote("a", { shippingCents: 100, maxDeliveryDays: 1 }),
-        quote("b", { shippingCents: 200, maxDeliveryDays: 4 }),
-        quote("c", { shippingCents: 300, maxDeliveryDays: 5 }),
-        quote("d", { shippingCents: 400, maxDeliveryDays: 6 }),
-      ],
-      1,
-      "EUR",
-    );
-    expect(result.ok && result.options.map((option) => option.method)).toEqual(["a", "b", "c"]);
+    expect(result.ok && result.options.map((option) => option.method)).toEqual([
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
   });
 
   it("ignores quotes whose provider contract is unconfirmed unless explicitly allowed", () => {
@@ -217,7 +212,14 @@ const harness = (
 
 const request = {
   tokenHash: "\\x" + "11".repeat(32),
-  input: { country: "PT", postalCode: "1000-001", city: "Lisboa" },
+  input: {
+    country: "PT",
+    firstName: "Ana",
+    lastName: "Silva",
+    postalCode: "1000-001",
+    city: "Lisboa",
+    line1: "Rua A 1",
+  },
 };
 
 describe("runShippingQuote", () => {
@@ -229,7 +231,14 @@ describe("runShippingQuote", () => {
     await runShippingQuote(deps, request);
     expect(quoteSpy).toHaveBeenCalledWith("gelato", {
       items: [{ productUid: "fake-frame-30x40", quantity: 2 }],
-      shipTo: { country: "PT", postalCode: "1000-001", city: "Lisboa" },
+      shipTo: {
+        country: "PT",
+        firstName: "Ana",
+        lastName: "Silva",
+        postalCode: "1000-001",
+        city: "Lisboa",
+        addressLine1: "Rua A 1",
+      },
       currency: "EUR",
     });
   });

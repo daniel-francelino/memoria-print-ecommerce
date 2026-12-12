@@ -27,7 +27,8 @@ const ID = "11111111-1111-4111-8111-111111111111";
 
 const input = {
   label: "Casa",
-  name: "Ana Silva",
+  firstName: "Ana",
+  lastName: "Silva",
   line1: "Rua das Flores 10",
   line2: "3.º Esq",
   city: "Porto",
@@ -40,6 +41,8 @@ const stored: AccountAddress = {
   id: ID,
   label: "Casa",
   name: "Ana Silva",
+  firstName: "Ana",
+  lastName: "Silva",
   line1: "Rua das Flores 10",
   line2: "3.º Esq",
   city: "Porto",
@@ -72,16 +75,33 @@ describe("address input schema", () => {
   it("applies the checkout bounds and refuses control characters", () => {
     const bad = (patch: Record<string, string>) =>
       accountAddressInputSchema.safeParse({ ...input, ...patch }).success;
-    expect(bad({ name: " " })).toBe(false);
-    expect(bad({ name: "a".repeat(121) })).toBe(false);
-    expect(bad({ line1: "a".repeat(121) })).toBe(false);
-    expect(bad({ city: "a".repeat(81) })).toBe(false);
-    expect(bad({ postalCode: "a".repeat(21) })).toBe(false);
+    expect(bad({ firstName: " " })).toBe(false);
+    expect(bad({ lastName: "" })).toBe(false);
+    expect(bad({ firstName: "a".repeat(26) })).toBe(false);
+    expect(bad({ lastName: "a".repeat(26) })).toBe(false);
+    expect(bad({ firstName: "a".repeat(25) })).toBe(true);
+    expect(bad({ line1: "a".repeat(36) })).toBe(false);
+    expect(bad({ line2: "a".repeat(36) })).toBe(false);
+    expect(bad({ city: "a".repeat(31) })).toBe(false);
+    expect(bad({ postalCode: "4000-0011111111" })).toBe(false);
+    expect(bad({ region: "a".repeat(36) })).toBe(false);
     expect(bad({ label: "a".repeat(41) })).toBe(false);
     expect(bad({ line1: "Rua\n10" })).toBe(false);
     expect(bad({ label: "Ca\u0000sa" })).toBe(false);
     expect(bad({ country: "PRT" })).toBe(false);
     expect(bad({ country: "P1" })).toBe(false);
+  });
+
+  it("requires a state for AU, CA and US only", () => {
+    const { region: _region, ...noRegion } = input;
+    const parse = (country: string, extra: Record<string, string> = {}) =>
+      accountAddressInputSchema.safeParse({ ...noRegion, postalCode: "90210", country, ...extra })
+        .success;
+    expect(parse("US")).toBe(false);
+    expect(parse("CA")).toBe(false);
+    expect(parse("AU")).toBe(false);
+    expect(parse("US", { region: "CA" })).toBe(true);
+    expect(parse("ES")).toBe(true);
   });
 
   it("validates update and delete payloads", () => {
