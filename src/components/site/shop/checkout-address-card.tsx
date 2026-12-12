@@ -83,17 +83,20 @@ export function CheckoutAddressCard({
   }
 
   const name = selected?.name ?? recipient;
+  const title = selected
+    ? name
+      ? texts.deliverTo(name)
+      : texts.deliverToAddress
+    : texts.newAddressTitle;
 
   return (
     <div className="flex items-start justify-between gap-4 rounded-md border border-borda bg-areia px-4 py-2 sm:col-span-2">
       <div className="flex flex-col">
-        <p className="text-sm font-medium text-tinta">
-          {selected ? (name ? texts.deliverTo(name) : texts.deliverToAddress) : texts.newAddress}
-        </p>
+        <p className="text-sm font-medium text-tinta">{title}</p>
         {selected ? <AddressLines address={selected} countryName={countryName} /> : null}
       </div>
       <button type="button" className={CHANGE_CLASS} onClick={() => setChoosing(true)}>
-        {texts.change}
+        {selected ? texts.change : texts.useSaved}
       </button>
     </div>
   );

@@ -51,7 +51,7 @@ export function CheckoutSummaryToggle({
         />
       </button>
       <div id={panelId} className={cn(open ? "block" : "hidden", "lg:block")}>
-        <OrderSummary showLines items={items} currency={currency}>
+        <OrderSummary items={items} currency={currency}>
           {children}
         </OrderSummary>
       </div>

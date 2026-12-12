@@ -10,10 +10,14 @@ import { useShopMarkets } from "@/components/site/shop/use-shop-markets";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { termsLocalesFor } from "@/lib/site/shop/market-language";
-import { listAccountAddresses } from "@/lib/site/shop/account/account-addresses.functions";
+import {
+  createAccountAddress,
+  listAccountAddresses,
+} from "@/lib/site/shop/account/account-addresses.functions";
 import { localisedFailure } from "@/lib/site/shop/checkout-errors";
 import { applyProfileOutcome } from "@/lib/site/shop/account/account-profile-form";
 import { saveAccountProfile } from "@/lib/site/shop/account/account-profile.functions";
+import type { AccountAddressInput } from "@/lib/site/shop/account/account-addresses-types";
 import type { AccountProfile } from "@/lib/site/shop/account/account-profile-types";
 import type { AccountSessionView } from "@/lib/site/shop/account/account-types";
 import { prefillLoad } from "@/lib/site/shop/checkout-prefill";
@@ -83,6 +87,17 @@ function CheckoutPage() {
         applyProfileOutcome(latest, outcome),
       );
       return true;
+    } catch {
+      return false;
+    }
+  };
+  const saveAddress = async (input: AccountAddressInput): Promise<boolean> => {
+    try {
+      const outcome = await createAccountAddress({ data: input });
+      if (outcome.ok) {
+        await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountAddresses] });
+      }
+      return outcome.ok;
     } catch {
       return false;
     }
@@ -162,10 +177,13 @@ function CheckoutPage() {
         <CheckoutForm
           country={filled.countryCode}
           countryName={market.name}
+          items={filled.items}
+          currency={filled.currency}
           terms={terms.data ?? null}
           savedAddresses={saved.data ?? []}
           profile={profile}
           onSaveProfile={saveProfile}
+          onSaveAddress={saveAddress}
           submitBlocked={claim.isPending}
           onSubmit={submitCheckout}
           summary={(action) => (

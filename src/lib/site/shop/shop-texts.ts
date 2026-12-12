@@ -412,7 +412,8 @@ export interface ShopTexts {
     saveToAccount: string;
     saveToAccountHint: string;
     saveToAccountFailed: string;
-    country: string;
+    saveAddress: string;
+    countryMismatch: (name: string) => string;
     orderNotice: { lead: string; terms: string; join: string; privacy: string; end: string };
     fields: Record<CheckoutFieldKey, string>;
   };
@@ -430,6 +431,8 @@ export interface ShopTexts {
     change: string;
     choose: string;
     newAddress: string;
+    newAddressTitle: string;
+    useSaved: string;
     otherCountry: string;
   };
   thanks: {
@@ -584,11 +587,12 @@ export interface ShopTexts {
     title: string;
     items: (count: number) => string;
     subtotal: string;
+    products: string;
     shipping: string;
     total: string;
+    vatNote: string;
     atPayment: string;
     totalAtPayment: string;
-    note: string;
     shippingUnknown: string;
   };
   line: {
@@ -601,7 +605,7 @@ export interface ShopTexts {
   payFlow: {
     contactTitle: string;
     deliveryTitle: string;
-    trust: string;
+    itemsTitle: string;
   };
   pdp: {
     addToBag: string;
@@ -1206,7 +1210,8 @@ const pt: ShopTexts = {
     saveToAccountHint: "Pode alterar quando quiser em Definições.",
     saveToAccountFailed:
       "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
-    country: "País de entrega",
+    saveAddress: "Guardar esta morada para compras futuras",
+    countryMismatch: (name) => `Esta sacola só pode ser entregue em ${name}.`,
     orderNotice: {
       lead: "Ao concluir o pedido, concorda com os ",
       terms: "Termos e Condições",
@@ -1243,6 +1248,8 @@ const pt: ShopTexts = {
     change: "Alterar",
     choose: "Escolher morada de entrega",
     newAddress: "Usar outra morada",
+    newAddressTitle: "Nova morada",
+    useSaved: "Usar uma morada guardada",
     otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
   },
   thanks: {
@@ -1431,11 +1438,12 @@ const pt: ShopTexts = {
     title: "Resumo",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
+    products: "Produtos",
     shipping: "Envio",
-    total: "Total",
+    total: "Valor total",
+    vatNote: "IVA incluído quando aplicável.",
     atPayment: "No pagamento",
     totalAtPayment: "Calculado no pagamento",
-    note: "O envio e o total são calculados por nós e mostrados na página de pagamento da Stripe, antes de confirmar.",
     shippingUnknown: "Envio por calcular",
   },
   line: {
@@ -1448,7 +1456,7 @@ const pt: ShopTexts = {
   payFlow: {
     contactTitle: "Os seus dados",
     deliveryTitle: "Entrega",
-    trust: "Pagamento seguro pela Stripe. Os dados do cartão não passam pelos nossos servidores.",
+    itemsTitle: "Revise os seus produtos",
   },
   pdp: {
     addToBag: "Adicionar à sacola",
@@ -2150,7 +2158,8 @@ const en: ShopTexts = {
     saveToAccountHint: "You can change this any time in Settings.",
     saveToAccountFailed:
       "We couldn't save your name and phone to your account. You can do it in Settings.",
-    country: "Delivery country",
+    saveAddress: "Save this address for future purchases",
+    countryMismatch: (name) => `This bag can only be delivered to ${name}.`,
     orderNotice: {
       lead: "By placing your order, you agree to our ",
       terms: "Terms and Conditions",
@@ -2187,6 +2196,8 @@ const en: ShopTexts = {
     change: "Change",
     choose: "Choose a delivery address",
     newAddress: "Use another address",
+    newAddressTitle: "New address",
+    useSaved: "Use a saved address",
     otherCountry: "You have saved addresses, but none for this delivery country.",
   },
   thanks: {
@@ -2370,11 +2381,12 @@ const en: ShopTexts = {
     title: "Summary",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
+    products: "Products",
     shipping: "Shipping",
-    total: "Total",
+    total: "Order total",
+    vatNote: "VAT included where applicable.",
     atPayment: "At payment",
     totalAtPayment: "Calculated at payment",
-    note: "Shipping and the total are calculated by us and shown on the Stripe payment page, before you confirm.",
     shippingUnknown: "Shipping to be calculated",
   },
   line: {
@@ -2387,7 +2399,7 @@ const en: ShopTexts = {
   payFlow: {
     contactTitle: "Your details",
     deliveryTitle: "Delivery",
-    trust: "Secure payment by Stripe. Card details never pass through our servers.",
+    itemsTitle: "Review your items",
   },
   pdp: {
     addToBag: "Add to bag",
@@ -3084,7 +3096,8 @@ const es: ShopTexts = {
     saveToAccountHint: "Puedes cambiarlo cuando quieras en Ajustes.",
     saveToAccountFailed:
       "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
-    country: "País de entrega",
+    saveAddress: "Guardar esta dirección para futuras compras",
+    countryMismatch: (name) => `Esta cesta solo se puede entregar en ${name}.`,
     orderNotice: {
       lead: "Al completar el pedido, aceptas nuestros ",
       terms: "Términos y Condiciones",
@@ -3121,6 +3134,8 @@ const es: ShopTexts = {
     change: "Cambiar",
     choose: "Elegir dirección de entrega",
     newAddress: "Usar otra dirección",
+    newAddressTitle: "Nueva dirección",
+    useSaved: "Usar una dirección guardada",
     otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
   },
   thanks: {
@@ -3304,11 +3319,12 @@ const es: ShopTexts = {
     title: "Resumen",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
+    products: "Productos",
     shipping: "Envío",
-    total: "Total",
+    total: "Total del pedido",
+    vatNote: "IVA incluido cuando corresponda.",
     atPayment: "En el pago",
     totalAtPayment: "Calculado en el pago",
-    note: "El envío y el total los calculamos nosotros y se muestran en la página de pago de Stripe, antes de confirmar.",
     shippingUnknown: "Envío por calcular",
   },
   line: {
@@ -3321,7 +3337,7 @@ const es: ShopTexts = {
   payFlow: {
     contactTitle: "Tus datos",
     deliveryTitle: "Entrega",
-    trust: "Pago seguro con Stripe. Los datos de la tarjeta no pasan por nuestros servidores.",
+    itemsTitle: "Revise sus productos",
   },
   pdp: {
     addToBag: "Añadir a la cesta",

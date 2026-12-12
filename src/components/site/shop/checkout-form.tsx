@@ -3,12 +3,19 @@ import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { ShopPhoneField } from "@/components/site/shop/shop-phone-field";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { CheckoutAddressCard } from "@/components/site/shop/checkout-address-card";
+import { CountrySelect } from "@/components/site/shop/country-select";
+import { CheckoutItems } from "@/components/site/shop/checkout-items";
 import { CheckoutSubmit } from "@/components/site/shop/checkout-submit";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { initialProfileValues, type PhoneEdit } from "@/lib/site/shop/account/account-profile-form";
 import type { AccountProfile } from "@/lib/site/shop/account/account-profile-types";
-import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
+import {
+  ACCOUNT_ADDRESSES_MAX,
+  accountAddressInputSchema,
+  type AccountAddress,
+  type AccountAddressInput,
+} from "@/lib/site/shop/account/account-addresses-types";
 import {
   EMPTY_PROFILE,
   isPhoneValid,
@@ -31,6 +38,7 @@ import {
   type ShopTexts,
 } from "@/lib/site/shop/shop-texts";
 import { checkoutStartSchema, type CheckoutStart } from "@/lib/site/shop/checkout-types";
+import type { CartItem } from "@/lib/site/shop/cart-types";
 import type { CheckoutOutcome } from "@/lib/site/shop/checkout";
 import type { CurrentTerms } from "@/lib/site/shop/terms.functions";
 import { thanksPath } from "@/lib/shared/content/store-paths";
@@ -38,6 +46,8 @@ import { thanksPath } from "@/lib/shared/content/store-paths";
 const CHECKBOX_CLASS = "mt-3.5";
 const SAVE_PROFILE_ID = "checkout-save-profile";
 const SAVE_PROFILE_LABEL_ID = "checkout-save-profile-label";
+const SAVE_ADDRESS_ID = "checkout-save-address";
+const SAVE_ADDRESS_LABEL_ID = "checkout-save-address-label";
 const SAVE_WAIT_MS = 1500;
 const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
 const OPTIONAL_FIELDS: ReadonlySet<FieldName> = new Set(["line2", "region"]);
@@ -163,20 +173,26 @@ const NO_ADDRESSES: readonly AccountAddress[] = [];
 export function CheckoutForm({
   country,
   countryName,
+  items,
+  currency,
   terms,
   savedAddresses = NO_ADDRESSES,
   profile = EMPTY_PROFILE,
   onSaveProfile,
+  onSaveAddress,
   submitBlocked = false,
   onSubmit,
   summary,
 }: {
   country: string;
   countryName: string;
+  items: CartItem[];
+  currency: string;
   terms: CurrentTerms | null;
   savedAddresses?: readonly AccountAddress[];
   profile?: AccountProfile;
   onSaveProfile?: ((profile: AccountProfile) => Promise<boolean>) | undefined;
+  onSaveAddress?: ((input: AccountAddressInput) => Promise<boolean>) | undefined;
   submitBlocked?: boolean;
   onSubmit: (input: CheckoutStart) => Promise<CheckoutOutcome>;
   summary: (action: ReactNode) => ReactNode;
@@ -212,6 +228,13 @@ export function CheckoutForm({
   const profileSaved = useRef(false);
   const saveInFlight = useRef<Promise<boolean> | null>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [chosenCountry, setChosenCountry] = useState(country);
+  const [countryError, setCountryError] = useState<string | undefined>();
+  const [saveAddressChoice, setSaveAddressChoice] = useState<boolean | null>(null);
+  const addressSaved = useRef(false);
+  const offerSaveAddress =
+    !selected && onSaveAddress !== undefined && savedAddresses.length < ACCOUNT_ADDRESSES_MAX;
+  const saveAddressChecked = saveAddressChoice ?? savedAddresses.length === 0;
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const attempt = useRef({ key: "", id: "" });
@@ -247,6 +270,12 @@ export function CheckoutForm({
     if (!(await settleWithin(save, SAVE_WAIT_MS, true))) setSaveFailed(true);
   };
 
+  const saveAddressOnce = async (address: AccountAddressInput) => {
+    if (!onSaveAddress || addressSaved.current) return;
+    const saved = await settleWithin(onSaveAddress(address), SAVE_WAIT_MS, false);
+    addressSaved.current ||= saved;
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy || submitBlocked) return;
@@ -257,9 +286,14 @@ export function CheckoutForm({
       name: profile.name ?? shipValues.name,
       phone: showPhone ? phoneValue : (profile.phone ?? ""),
     };
-    const key = JSON.stringify([shipValues, customer, country, terms.id]);
+    const shipCountry = selected ? selected.country : chosenCountry;
+    const countryProblem =
+      shipCountry.toUpperCase() === country.toUpperCase()
+        ? undefined
+        : texts.countryMismatch(countryName);
+    const key = JSON.stringify([shipValues, customer, shipCountry, terms.id]);
     const parsed = checkoutStartSchema.safeParse(
-      buildInput(shipValues, country, terms, attemptFor(key), language, customer),
+      buildInput(shipValues, shipCountry, terms, attemptFor(key), language, customer),
     );
     const found = parsed.success ? null : errorsOf(parsed.error, texts, shipValues);
     const phoneProblem =
@@ -268,7 +302,8 @@ export function CheckoutForm({
         : undefined;
     setErrors(found?.errors ?? {});
     setPhoneError(phoneProblem);
-    const invalid = !parsed.success || Boolean(phoneProblem);
+    setCountryError(countryProblem);
+    const invalid = !parsed.success || Boolean(phoneProblem) || Boolean(countryProblem);
     if (invalid) setMessage(texts.formInvalid);
     const first = FIELD_ORDER.find((name) => found?.errors[name]);
     if (invalid && phoneProblem && first !== "name") return focusPhone();
@@ -278,14 +313,22 @@ export function CheckoutForm({
     setBusy(true);
     setSaveFailed(false);
     const save = startProfileSave();
+    const addressPayload =
+      offerSaveAddress && saveAddressChecked
+        ? accountAddressInputSchema.safeParse(parsed.data.shipTo)
+        : null;
+    const settleSaves = async () => {
+      await settleWithin(save, SAVE_WAIT_MS, true);
+      if (addressPayload?.success) await saveAddressOnce(addressPayload.data);
+    };
     try {
       const outcome = await onSubmit(parsed.data);
       if (outcome.ok && outcome.url === null) {
-        await settleWithin(save, SAVE_WAIT_MS, true);
+        await settleSaves();
         return window.location.assign(thanksPath(language));
       }
       if (outcome.ok && outcome.url !== null && isStripeUrl(outcome.url)) {
-        await settleWithin(save, SAVE_WAIT_MS, true);
+        await settleSaves();
         return window.location.assign(outcome.url);
       }
       setMessage(outcome.ok ? texts.genericError : outcome.message);
@@ -397,14 +440,41 @@ export function CheckoutForm({
             </p>
           ) : null}
           {selected ? null : DELIVERY_FIELDS.map(fieldOf)}
-          <CheckoutField
-            name="country"
-            wrapperClassName="sm:col-span-2"
-            label={texts.country}
-            value={`${countryName} (${country})`}
-            readOnly
-          />
+          {selected ? null : (
+            <div className="sm:col-span-2">
+              <CountrySelect
+                name="country"
+                value={chosenCountry}
+                onChange={(code) => {
+                  setChosenCountry(code);
+                  setCountryError(undefined);
+                }}
+                marketCode={country}
+                required
+                disabled={busy}
+                error={countryError}
+              />
+            </div>
+          )}
+          {offerSaveAddress ? (
+            <label
+              htmlFor={SAVE_ADDRESS_ID}
+              className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-tinta-suave sm:col-span-2"
+            >
+              <Checkbox
+                id={SAVE_ADDRESS_ID}
+                aria-labelledby={SAVE_ADDRESS_LABEL_ID}
+                className={CHECKBOX_CLASS}
+                checked={saveAddressChecked}
+                onCheckedChange={(value) => setSaveAddressChoice(value === true)}
+              />
+              <span id={SAVE_ADDRESS_LABEL_ID} className="flex-1 py-3">
+                {texts.saveAddress}
+              </span>
+            </label>
+          ) : null}
         </FieldGroup>
+        <CheckoutItems items={items} currency={currency} />
         {message ? (
           <p
             id="checkout-form-alert"
@@ -418,17 +488,6 @@ export function CheckoutForm({
         <p role="status" className={saveFailed ? "text-sm text-tinta-suave" : "sr-only"}>
           {saveFailed ? texts.saveToAccountFailed : null}
         </p>
-        {terms?.madeToOrderSummary || terms?.withdrawalSummary ? (
-          <div className="flex flex-col gap-1 text-sm text-tinta-suave">
-            {terms.madeToOrderSummary ? (
-              <p className="line-clamp-2">{terms.madeToOrderSummary}</p>
-            ) : null}
-            {terms.withdrawalSummary ? (
-              <p className="line-clamp-2">{terms.withdrawalSummary}</p>
-            ) : null}
-          </div>
-        ) : null}
-        <p className="text-sm text-tinta-suave">{flow.trust}</p>
         <CheckoutSubmit busy={busy} disabled={busy || submitBlocked || !terms} showTotal />
       </div>
       <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>

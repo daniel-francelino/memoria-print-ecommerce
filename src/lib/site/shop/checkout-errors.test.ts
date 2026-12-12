@@ -6,6 +6,8 @@ import { ShopLanguageContext } from "@/components/site/shop/use-shop-texts";
 import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 import type { Failure } from "@/lib/shared/server-utils";
 import { localisedFailure } from "@/lib/site/shop/checkout-errors";
+import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
+import type { CartItem } from "@/lib/site/shop/cart-types";
 import type { AccountProfile } from "@/lib/site/shop/account/account-profile-types";
 import { shopTexts } from "@/lib/site/shop/shop-texts";
 
@@ -42,7 +44,11 @@ describe("localisedFailure", () => {
 });
 
 describe("CheckoutForm contact section", () => {
-  const render = (profile?: AccountProfile) =>
+  const render = (
+    profile?: AccountProfile,
+    savedAddresses?: AccountAddress[],
+    items: CartItem[] = [],
+  ) =>
     renderToStaticMarkup(
       createElement(
         ShopLanguageContext.Provider,
@@ -50,9 +56,13 @@ describe("CheckoutForm contact section", () => {
         createElement(CheckoutForm, {
           country: "PT",
           countryName: "Portugal",
+          items,
+          currency: "EUR",
           terms: null,
           ...(profile ? { profile } : {}),
+          ...(savedAddresses ? { savedAddresses } : {}),
           onSubmit: vi.fn(),
+          onSaveAddress: vi.fn(),
           summary: (action) => action,
         }),
       ),
@@ -90,6 +100,60 @@ describe("CheckoutForm contact section", () => {
     expect(html.match(/type="submit"/g)).toHaveLength(2);
     expect(html.match(/rel="noopener noreferrer"/g)).toHaveLength(4);
     expect(html).not.toContain('type="checkbox" id="checkout-terms"');
+  });
+
+  it("shows the country select and the save-address checkbox for a manual address", () => {
+    const html = render(full);
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('id="checkout-save-address"');
+    expect(html).toContain(shopTexts.en.checkout.saveAddress);
+  });
+
+  it("shows the selected saved address card without country select or save checkbox", () => {
+    const saved: AccountAddress = {
+      id: "11111111-1111-4111-8111-111111111111",
+      label: null,
+      name: "Ana Silva",
+      line1: "Rua das Flores 10",
+      line2: null,
+      city: "Porto",
+      region: null,
+      postalCode: "4000-001",
+      country: "PT",
+      version: 1,
+      isDefault: true,
+    };
+    const html = render(full, [saved]);
+    expect(html).toContain(shopTexts.en.checkoutAddresses.deliverTo("Ana Silva"));
+    expect(html).not.toContain('role="combobox"');
+    expect(html).not.toContain('id="checkout-save-address"');
+    expect(html).not.toContain('id="checkout-line1"');
+  });
+
+  it("lists the cart items read-only in the products card", () => {
+    const item: CartItem = {
+      variantId: "11111111-1111-4111-8111-111111111111",
+      productId: "22222222-2222-4222-8222-222222222222",
+      productName: "Print Aurora",
+      sku: "AUR-A4",
+      quantity: 2,
+      available: true,
+      unitPriceCents: 1500,
+      lineCents: 3000,
+      leadTimeDays: null,
+      options: [{ attribute: "size", option: "A4" }],
+      image: null,
+    };
+    const html = render(full, undefined, [item]);
+    expect(html).toContain(shopTexts.en.payFlow.itemsTitle);
+    expect(html).toContain("Print Aurora");
+    expect(html).toContain(shopTexts.en.line.quantityShort(2));
+    expect(html).not.toContain("cart-qty-");
+  });
+
+  it("drops the shipping note, trust line and terms summaries", () => {
+    const html = render(full);
+    expect(html).not.toContain("Stripe");
   });
 
   it("hides the whole section when name and phone are saved", () => {

@@ -30,19 +30,16 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
 export function OrderSummary({
   items,
   currency,
-  showLines = false,
   variant = OrderSummaryVariant.Checkout,
   children,
 }: {
   items: CartItem[];
   currency: string;
-  showLines?: boolean;
   variant?: OrderSummaryVariant;
   children?: ReactNode;
 }) {
   const texts = useShopTexts();
   const subtotal = subtotalOf(items);
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
   if (variant === OrderSummaryVariant.Bag) {
     return (
@@ -75,34 +72,16 @@ export function OrderSummary({
   return (
     <section className="flex flex-col gap-4 rounded-md border border-borda bg-areia-clara p-5">
       <h2 className="font-display text-xl text-tinta">{texts.summary.title}</h2>
-      <p className="text-sm text-tinta-suave">{texts.summary.items(count)}</p>
-      {showLines ? (
-        <ul className="flex flex-col gap-3 border-y border-borda py-4">
-          {items.map((item) => (
-            <li key={item.variantId} className="flex items-start justify-between gap-4 text-sm">
-              <span className="min-w-0 text-tinta">
-                {item.productName}
-                <span className="block text-tinta-suave">
-                  {texts.line.quantityShort(item.quantity)}
-                </span>
-              </span>
-              {item.lineCents === null ? null : (
-                <span className="shrink-0 text-tinta">{formatMoney(item.lineCents, currency)}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : null}
       <dl className="flex flex-col gap-2 text-sm">
         {subtotal === null ? null : (
-          <Row label={texts.summary.subtotal} value={formatMoney(subtotal, currency)} />
+          <Row label={texts.summary.products} value={formatMoney(subtotal, currency)} />
         )}
         <Row label={texts.summary.shipping} value={texts.summary.atPayment} />
         <div className="border-t border-borda pt-3">
           <Row strong label={texts.summary.total} value={texts.summary.totalAtPayment} />
         </div>
       </dl>
-      <p className="text-sm text-tinta-suave">{texts.summary.note}</p>
+      <p className="text-sm text-tinta-suave">{texts.summary.vatNote}</p>
       {children}
     </section>
   );
