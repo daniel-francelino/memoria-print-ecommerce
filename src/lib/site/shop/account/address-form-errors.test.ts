@@ -9,7 +9,8 @@ import { shopTexts } from "@/lib/site/shop/shop-texts";
 const texts = shopTexts.pt.addresses;
 
 const base = {
-  name: "Ana",
+  firstName: "Ana",
+  lastName: "Silva",
   line1: "Rua A",
   city: "Lisboa",
   postalCode: "1000-001",
@@ -30,13 +31,23 @@ describe("addressIssueMessage", () => {
     expect(messageFor({ postalCode: "" }, "postalCode")).toBe("Preencha este campo.");
   });
 
-  it("does not require a recipient name", () => {
-    const { name: _name, ...withoutName } = base;
-    expect(accountAddressInputSchema.safeParse(withoutName).success).toBe(true);
+  it("requires first and last name with the 25 character limit", () => {
+    expect(messageFor({ firstName: "" }, "firstName")).toBe("Preencha este campo.");
+    expect(messageFor({ lastName: " " }, "lastName")).toBe("Preencha este campo.");
+    expect(messageFor({ firstName: "x".repeat(26) }, "firstName")).toBe(
+      "Use no máximo 25 caracteres.",
+    );
+  });
+
+  it("requires a state for AU, CA and US", () => {
+    const text = "Indique o estado, a província ou o território.";
+    expect(messageFor({ country: "US", postalCode: "90210" }, "region")).toBe(text);
+    expect(messageFor({ country: "US", postalCode: "90210", region: "CA" }, "region")).toBeNull();
+    expect(messageFor({}, "region")).toBeNull();
   });
 
   it("maps too long values with the limit", () => {
-    expect(messageFor({ city: "x".repeat(200) }, "city")).toBe("Use no máximo 80 caracteres.");
+    expect(messageFor({ city: "x".repeat(200) }, "city")).toBe("Use no máximo 30 caracteres.");
     expect(messageFor({ label: "x".repeat(ACCOUNT_ADDRESS_LABEL_MAX + 1) }, "label")).toBe(
       `Use no máximo ${ACCOUNT_ADDRESS_LABEL_MAX} caracteres.`,
     );

@@ -86,7 +86,11 @@ describe("CheckoutForm contact section", () => {
   it("asks for name and phone when the account has neither", () => {
     const html = render();
     expect(html).toContain(contactTitle);
-    expect(html).toContain('id="checkout-name"');
+    expect(html).toContain('id="checkout-firstName"');
+    expect(html).toContain('id="checkout-lastName"');
+    expect(html).toContain('autoComplete="given-name"');
+    expect(html).toContain('autoComplete="family-name"');
+    expect(html).toContain('maxLength="25"');
     expect(html).toContain('name="phone"');
     expect(html).toContain(`${shopTexts.en.account.settings.profile.phone}</label>`);
   });
@@ -94,12 +98,15 @@ describe("CheckoutForm contact section", () => {
   it("asks only for the phone when the account has a name", () => {
     const html = render({ ...full, phone: null, phoneCountry: null });
     expect(html).not.toContain('id="checkout-name"');
+    expect(html).toContain('id="checkout-firstName"');
+    expect(html).toContain('value="Ana"');
     expect(html).toContain('name="phone"');
   });
 
   it("asks only for the name when the account has a phone", () => {
     const html = render({ ...full, name: null });
-    expect(html).toContain('id="checkout-name"');
+    expect(html).toContain('id="checkout-firstName"');
+    expect(html).toContain('id="checkout-lastName"');
     expect(html).not.toContain('name="phone"');
   });
 

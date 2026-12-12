@@ -122,7 +122,7 @@ describe("address input schema", () => {
 describe("addressPayload", () => {
   it("sends only the address fields", () => {
     const payload = addressPayload({ ...input, accountId: "leak" } as typeof input);
-    expect(Object.keys(payload).sort()).toEqual(Object.keys(input).sort());
+    expect(Object.keys(payload).sort()).toEqual([...Object.keys(input), "name"].sort());
   });
 });
 

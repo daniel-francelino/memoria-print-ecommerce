@@ -340,6 +340,8 @@ export type Database = {
       };
       customer_addresses: {
         Row: {
+          first_name: string | null;
+          last_name: string | null;
           account_id: string;
           city: string;
           country: string;
@@ -358,6 +360,8 @@ export type Database = {
         };
         ComputedFields: "customer_address_json";
         Insert: {
+          first_name?: string | null;
+          last_name?: string | null;
           account_id: string;
           city: string;
           country: string;
@@ -374,6 +378,8 @@ export type Database = {
           version?: number;
         };
         Update: {
+          first_name?: string | null;
+          last_name?: string | null;
           account_id?: string;
           city?: string;
           country?: string;
@@ -2405,6 +2411,7 @@ export type Database = {
       };
       markets: {
         Row: {
+          shipping_live_quote: boolean;
           country_code: string;
           created_at: string;
           created_by: string | null;
@@ -2431,6 +2438,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          shipping_live_quote?: boolean;
           country_code: string;
           created_at?: string;
           created_by?: string | null;
@@ -2456,6 +2464,7 @@ export type Database = {
           weekly_order_cap?: number | null;
         };
         Update: {
+          shipping_live_quote?: boolean;
           country_code?: string;
           created_at?: string;
           created_by?: string | null;
@@ -4792,6 +4801,7 @@ export type Database = {
       };
       orders: {
         Row: {
+          shipment_live_quote_id: number | null;
           blocked_at: string | null;
           blocked_reason: string | null;
           cancel_reason: string | null;
@@ -4835,6 +4845,7 @@ export type Database = {
         };
         ComputedFields: "portal_references_open";
         Insert: {
+          shipment_live_quote_id?: number | null;
           blocked_at?: string | null;
           blocked_reason?: string | null;
           cancel_reason?: string | null;
@@ -4876,6 +4887,7 @@ export type Database = {
           version?: number;
         };
         Update: {
+          shipment_live_quote_id?: number | null;
           blocked_at?: string | null;
           blocked_reason?: string | null;
           cancel_reason?: string | null;
@@ -9853,6 +9865,7 @@ export type Database = {
       };
       shop_checkouts: {
         Row: {
+          shipping_live_quote_id: number | null;
           account_id: string | null;
           cart_id: string | null;
           client_ip_hash: string | null;
@@ -9893,6 +9906,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          shipping_live_quote_id?: number | null;
           account_id?: string | null;
           cart_id?: string | null;
           client_ip_hash?: string | null;
@@ -9932,6 +9946,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          shipping_live_quote_id?: number | null;
           account_id?: string | null;
           cart_id?: string | null;
           client_ip_hash?: string | null;
@@ -14290,6 +14305,40 @@ export type Database = {
           p_version: number | null;
         };
         Returns: undefined;
+      };
+      market_shipping_live_set: {
+        Args: {
+          p_enabled: boolean | null;
+          p_market: string | null;
+          p_reason: string | null;
+          p_version: number | null;
+        };
+        Returns: undefined;
+      };
+      shop_live_quote_context: {
+        Args: { p_country: string | null; p_token_hash: string | null };
+        Returns: Json;
+      };
+      shop_live_quote_record: {
+        Args: {
+          p_cart_hash: string | null;
+          p_country: string | null;
+          p_currency: string | null;
+          p_options: Json | null;
+          p_postal: string | null;
+          p_provider: string | null;
+          p_token_hash: string | null;
+        };
+        Returns: Json;
+      };
+      shop_shipping_quotes_purge: { Args: { p_limit: number | null }; Returns: number };
+      order_shipping_billing_record: {
+        Args: {
+          p_billed_items: number | null;
+          p_billed_shipping: number | null;
+          p_order: string | null;
+        };
+        Returns: Json;
       };
       market_shipping_choice_set: {
         Args: {

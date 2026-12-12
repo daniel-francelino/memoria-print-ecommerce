@@ -76,6 +76,8 @@ export const ServiceRpc = {
   ShopFunnelRecord: "shop_funnel_record",
   ShopLiveQuoteContext: "shop_live_quote_context",
   ShopLiveQuoteRecord: "shop_live_quote_record",
+  ShopShippingQuotesPurge: "shop_shipping_quotes_purge",
+  OrderShippingBillingRecord: "order_shipping_billing_record",
   ShopWaitlistConfirm: "shop_waitlist_confirm",
   ShopWaitlistForget: "shop_waitlist_forget",
   ShopWaitlistJoin: "shop_waitlist_join",

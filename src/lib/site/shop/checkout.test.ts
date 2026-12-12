@@ -153,11 +153,11 @@ describe("runCheckout", () => {
       ...request,
       input: {
         ...request.input,
-        customer: { name: "Ana", phone: "+351123" },
+        customer: { phone: "+351123" },
       },
     };
     await runCheckout(deps, hostile);
-    expect(calls[0]?.args["p_customer"]).toEqual({ name: "Ana", phone: "+351123" });
+    expect(calls[0]?.args["p_customer"]).toEqual({ name: "Ana Silva", phone: "+351123" });
     expect(JSON.stringify(calls[0]?.args)).not.toContain("other@evil.pt");
     expect(calls[0]?.args["p_session_hash"]).toBe(request.sessionHash);
     expect(gateway.captured[0]?.customerEmail).toBe("account@b.pt");
