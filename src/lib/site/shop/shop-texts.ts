@@ -307,10 +307,8 @@ export interface ShopTexts {
     addTitle: string;
     editTitle: string;
     loadError: string;
-    optional: string;
     fields: {
       label: string;
-      name: string;
       line1: string;
       line2: string;
       city: string;
@@ -319,7 +317,6 @@ export interface ShopTexts {
       country: string;
       countryPlaceholder: string;
       countryEmpty: string;
-      labelHint: string;
     };
     errors: {
       required: string;
@@ -1106,19 +1103,16 @@ const pt: ShopTexts = {
     addTitle: "Nova morada",
     editTitle: "Editar morada",
     loadError: "Não foi possível carregar as moradas. Tente novamente.",
-    optional: "(opcional)",
     fields: {
       label: "Etiqueta",
-      name: "Nome do destinatário",
       line1: "Morada",
       line2: "Andar, porta ou complemento",
       city: "Localidade",
-      region: "Região",
+      region: "Distrito ou estado",
       postalCode: "Código postal",
       country: "País",
       countryPlaceholder: "Escreva ou escolha um país",
       countryEmpty: "Nenhum país encontrado.",
-      labelHint: "Por exemplo, Casa.",
     },
     errors: {
       required: "Preencha este campo.",
@@ -2051,19 +2045,16 @@ const en: ShopTexts = {
     addTitle: "New address",
     editTitle: "Edit address",
     loadError: "We could not load your addresses. Please try again.",
-    optional: "(optional)",
     fields: {
       label: "Label",
-      name: "Recipient name",
       line1: "Address",
       line2: "Apartment, door or extra details",
       city: "City",
-      region: "Region",
+      region: "State or province",
       postalCode: "Postal code",
       country: "Country",
       countryPlaceholder: "Type or choose a country",
       countryEmpty: "No country found.",
-      labelHint: "For example, Home.",
     },
     errors: {
       required: "Fill in this field.",
@@ -2988,19 +2979,16 @@ const es: ShopTexts = {
     addTitle: "Nueva dirección",
     editTitle: "Editar dirección",
     loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
-    optional: "(opcional)",
     fields: {
       label: "Etiqueta",
-      name: "Nombre del destinatario",
       line1: "Dirección",
       line2: "Piso, puerta o complemento",
       city: "Localidad",
-      region: "Región",
+      region: "Provincia o estado",
       postalCode: "Código postal",
       country: "País",
       countryPlaceholder: "Escribe o elige un país",
       countryEmpty: "No se encontró ningún país.",
-      labelHint: "Por ejemplo, Casa.",
     },
     errors: {
       required: "Rellena este campo.",

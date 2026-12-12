@@ -1,3 +1,5 @@
+import { renderBlocksHtml, renderBlocksText, type Block } from "@/lib/shared/email/blocks";
+import { EmailFooterKind, EmailTone, emailLayout } from "@/lib/shared/email/layout";
 import {
   EmailAccountCodePurpose,
   EmailLocale,
@@ -5,61 +7,81 @@ import {
   EmailTemplate,
 } from "@/lib/shared/email/types";
 
-export type RenderedEmail = { subject: string; text: string };
+export type RenderedEmail = { subject: string; text: string; html: string };
+
+type Content = { subject: string; preheader: string; blocks: Block[] };
 
 type Copy = {
-  orderConfirmation: (orderNumber: string, total: string) => RenderedEmail;
-  trackingCode: (orderNumber: string, code: string, minutes: number) => RenderedEmail;
-  accountCode: (code: string, minutes: number, purpose?: EmailAccountCodePurpose) => RenderedEmail;
-  accountSecurityNotice: (event: EmailSecurityEvent) => RenderedEmail;
-  waitlistConfirmation: (confirmUrl: string, forgetUrl: string) => RenderedEmail;
-  newsletterConfirm: (confirmUrl: string, unsubscribeUrl: string) => RenderedEmail;
-  supportReceived: (ticketNumber: number, ticketUrl: string) => RenderedEmail;
-  supportReply: (ticketNumber: number, ticketUrl: string) => RenderedEmail;
+  orderConfirmation: (orderNumber: string, total: string) => Content;
+  trackingCode: (orderNumber: string, code: string, minutes: number) => Content;
+  accountCode: (code: string, minutes: number, purpose?: EmailAccountCodePurpose) => Content;
+  accountSecurityNotice: (event: EmailSecurityEvent) => Content;
+  waitlistConfirmation: (confirmUrl: string, forgetUrl: string) => Content;
+  newsletterConfirm: (confirmUrl: string, unsubscribeUrl: string) => Content;
+  supportReceived: (ticketNumber: number, ticketUrl: string) => Content;
+  supportReply: (ticketNumber: number, ticketUrl: string) => Content;
   shippingNotice: (
     orderNumber: string,
     trackingUrl: string | null,
     trackingCode: string | null,
-  ) => RenderedEmail;
-  deliveryNotice: (orderNumber: string) => RenderedEmail;
-  orderCancelled: (orderNumber: string, orderUrl: string) => RenderedEmail;
+  ) => Content;
+  deliveryNotice: (orderNumber: string) => Content;
+  orderCancelled: (orderNumber: string, orderUrl: string) => Content;
 };
 
-const lines = (...parts: (string | null)[]) => parts.filter((part) => part !== null).join("\n\n");
+const text = (value: string): Block => ({ type: "paragraph", text: value });
+const small = (value: string, url?: string): Block => ({ type: "muted", text: value, url });
+const alert = (value: string): Block => ({ type: "notice", tone: EmailTone.Alert, text: value });
+const code = (label: string, value: string): Block => ({ type: "codeBox", label, code: value });
+const action = (label: string, intro: string, url: string, fallback = false): Block => ({
+  type: "button",
+  label,
+  intro,
+  url,
+  fallback,
+});
+const blocks = (...parts: (Block | null)[]) => parts.filter((part) => part !== null);
+
+const securityBlocks = (event: string, advice: string | null) =>
+  blocks(text(event), advice ? alert(advice) : null);
 
 const COPY: Record<EmailLocale, Copy> = {
   [EmailLocale.PtPt]: {
     orderConfirmation: (orderNumber, total) => ({
       subject: `Recebemos o seu pedido ${orderNumber}`,
-      text: lines(
-        `O seu pedido ${orderNumber} está confirmado. Total: ${total}.`,
-        "Avisamos quando seguir viagem.",
+      preheader: "O seu pedido está confirmado.",
+      blocks: blocks(
+        text(`O seu pedido ${orderNumber} está confirmado. Total: ${total}.`),
+        text("Avisamos quando seguir viagem."),
       ),
     }),
-    trackingCode: (orderNumber, code, minutes) => ({
+    trackingCode: (orderNumber, value, minutes) => ({
       subject: `O seu código para acompanhar o pedido ${orderNumber}`,
-      text: lines(
-        `Código: ${code}`,
-        `Vale por ${minutes} minutos e só pode ser usado uma vez.`,
-        "Se não pediu, ignore esta mensagem.",
+      preheader: `Vale por ${minutes} minutos.`,
+      blocks: blocks(
+        code("Código", value),
+        text(`Vale por ${minutes} minutos e só pode ser usado uma vez.`),
+        small("Se não pediu, ignore esta mensagem."),
       ),
     }),
-    accountCode: (code, minutes, purpose) => ({
+    accountCode: (value, minutes, purpose) => ({
       subject: "O seu código de acesso",
-      text: lines(
-        `Código: ${code}`,
+      preheader: `Vale por ${minutes} minutos.`,
+      blocks: blocks(
+        code("Código", value),
         purpose === EmailAccountCodePurpose.LinkGoogle
-          ? "Este código serve para ligar uma conta Google à sua conta."
+          ? text("Este código serve para ligar uma conta Google à sua conta.")
           : purpose === EmailAccountCodePurpose.ChangeEmail
-            ? "Este código serve para confirmar o novo e-mail da sua conta."
+            ? text("Este código serve para confirmar o novo e-mail da sua conta.")
             : null,
-        `Vale por ${minutes} minutos e só pode ser usado uma vez.`,
-        "Se não pediu, ignore esta mensagem.",
+        text(`Vale por ${minutes} minutos e só pode ser usado uma vez.`),
+        small("Se não pediu, ignore esta mensagem."),
       ),
     }),
     accountSecurityNotice: (event) => ({
       subject: "Alteração de segurança na sua conta",
-      text: lines(
+      preheader: "Veja o que mudou na sua conta.",
+      blocks: securityBlocks(
         {
           [EmailSecurityEvent.PasswordChanged]: "A palavra-passe da sua conta foi alterada.",
           [EmailSecurityEvent.CredentialAdded]:
@@ -87,90 +109,115 @@ const COPY: Record<EmailLocale, Copy> = {
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
       subject: "Confirme o seu e-mail",
-      text: lines(
-        `Para entrar na lista de espera, confirme aqui: ${confirmUrl}`,
-        `Quer sair? Apague os seus dados aqui: ${forgetUrl}`,
+      preheader: "Para entrar na lista de espera.",
+      blocks: blocks(
+        action(
+          "Confirmar e-mail",
+          "Para entrar na lista de espera, confirme aqui",
+          confirmUrl,
+          true,
+        ),
+        small("Quer sair? Apague os seus dados aqui", forgetUrl),
       ),
     }),
     newsletterConfirm: (confirmUrl, unsubscribeUrl) => ({
       subject: "Confirme a sua subscrição",
-      text: lines(
-        `Para receber novidades da Memoria Print por e-mail, confirme a sua subscrição aqui: ${confirmUrl}`,
-        "Se não foi você, ignore esta mensagem: sem confirmação, o seu e-mail não fica na lista e será apagado.",
-        `Não quer receber? Apague o seu e-mail aqui: ${unsubscribeUrl}`,
+      preheader: "Falta só um clique.",
+      blocks: blocks(
+        action(
+          "Confirmar subscrição",
+          "Para receber novidades da Memoria Print por e-mail, confirme a sua subscrição aqui",
+          confirmUrl,
+          true,
+        ),
+        small(
+          "Se não foi você, ignore esta mensagem: sem confirmação, o seu e-mail não fica na lista e será apagado.",
+        ),
+        small("Não quer receber? Apague o seu e-mail aqui", unsubscribeUrl),
       ),
     }),
     supportReceived: (_ticketNumber, ticketUrl) => ({
       subject: `Recebemos o seu pedido de apoio`,
-      text: lines(
-        `Recebemos o seu pedido de apoio. Já está nas mãos da nossa equipa.`,
-        `Pode acompanhá-lo na sua conta: ${ticketUrl}`,
-        "Para ver o pedido, entre na sua conta.",
+      preheader: "Já está com a nossa equipa.",
+      blocks: blocks(
+        text(`Recebemos o seu pedido de apoio. Já está nas mãos da nossa equipa.`),
+        action("Ver o pedido de apoio", "Pode acompanhá-lo na sua conta", ticketUrl),
+        small("Para ver o pedido, entre na sua conta."),
       ),
     }),
     supportReply: (_ticketNumber, ticketUrl) => ({
       subject: `A nossa equipa respondeu ao seu pedido`,
-      text: lines(
-        `A nossa equipa respondeu ao seu pedido de apoio.`,
-        `Leia a resposta na sua conta: ${ticketUrl}`,
-        "Para ver a resposta, entre na sua conta.",
+      preheader: "Leia a resposta na sua conta.",
+      blocks: blocks(
+        text(`A nossa equipa respondeu ao seu pedido de apoio.`),
+        action("Ler a resposta", "Leia a resposta na sua conta", ticketUrl),
+        small("Para ver a resposta, entre na sua conta."),
       ),
     }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `O seu pedido ${orderNumber} seguiu viagem`,
-      text: lines(
-        `O pedido ${orderNumber} já está a caminho.`,
-        trackingCode ? `Código de rastreio: ${trackingCode}` : null,
-        trackingUrl ? `Acompanhe aqui: ${trackingUrl}` : null,
+      preheader: "Acompanhe a entrega.",
+      blocks: blocks(
+        text(`O pedido ${orderNumber} já está a caminho.`),
+        trackingCode ? code("Código de rastreio", trackingCode) : null,
+        trackingUrl ? action("Acompanhar envio", "Acompanhe aqui", trackingUrl) : null,
       ),
     }),
     deliveryNotice: (orderNumber) => ({
       subject: `O seu pedido ${orderNumber} chegou`,
-      text: lines(
-        `O pedido ${orderNumber} foi entregue.`,
-        "Esperamos que esta memória encontre o seu lugar aí em casa.",
+      preheader: "Esperamos que esta memória encontre o seu lugar.",
+      blocks: blocks(
+        text(`O pedido ${orderNumber} foi entregue.`),
+        text("Esperamos que esta memória encontre o seu lugar aí em casa."),
       ),
     }),
     orderCancelled: (orderNumber, orderUrl) => ({
       subject: `A sua encomenda ${orderNumber} foi cancelada`,
-      text: lines(
-        `A encomenda ${orderNumber} foi cancelada. O valor pago será devolvido ao meio de pagamento original.`,
-        `Veja a encomenda na sua conta: ${orderUrl}`,
+      preheader: "Veja os detalhes na sua conta.",
+      blocks: blocks(
+        text(
+          `A encomenda ${orderNumber} foi cancelada. O valor pago será devolvido ao meio de pagamento original.`,
+        ),
+        action("Ver a encomenda", "Veja a encomenda na sua conta", orderUrl),
       ),
     }),
   },
   [EmailLocale.PtBr]: {
     orderConfirmation: (orderNumber, total) => ({
       subject: `Recebemos o seu pedido ${orderNumber}`,
-      text: lines(
-        `O seu pedido ${orderNumber} está confirmado. Total: ${total}.`,
-        "Avisamos quando ele seguir viagem.",
+      preheader: "O seu pedido está confirmado.",
+      blocks: blocks(
+        text(`O seu pedido ${orderNumber} está confirmado. Total: ${total}.`),
+        text("Avisamos quando ele seguir viagem."),
       ),
     }),
-    trackingCode: (orderNumber, code, minutes) => ({
+    trackingCode: (orderNumber, value, minutes) => ({
       subject: `Seu código para acompanhar o pedido ${orderNumber}`,
-      text: lines(
-        `Código: ${code}`,
-        `Vale por ${minutes} minutos e só pode ser usado uma vez.`,
-        "Se não foi você, ignore esta mensagem.",
+      preheader: `Vale por ${minutes} minutos.`,
+      blocks: blocks(
+        code("Código", value),
+        text(`Vale por ${minutes} minutos e só pode ser usado uma vez.`),
+        small("Se não foi você, ignore esta mensagem."),
       ),
     }),
-    accountCode: (code, minutes, purpose) => ({
+    accountCode: (value, minutes, purpose) => ({
       subject: "Seu código de acesso",
-      text: lines(
-        `Código: ${code}`,
+      preheader: `Vale por ${minutes} minutos.`,
+      blocks: blocks(
+        code("Código", value),
         purpose === EmailAccountCodePurpose.LinkGoogle
-          ? "Este código serve para ligar uma conta Google à sua conta."
+          ? text("Este código serve para ligar uma conta Google à sua conta.")
           : purpose === EmailAccountCodePurpose.ChangeEmail
-            ? "Este código serve para confirmar o novo e-mail da sua conta."
+            ? text("Este código serve para confirmar o novo e-mail da sua conta.")
             : null,
-        `Vale por ${minutes} minutos e só pode ser usado uma vez.`,
-        "Se não foi você, ignore esta mensagem.",
+        text(`Vale por ${minutes} minutos e só pode ser usado uma vez.`),
+        small("Se não foi você, ignore esta mensagem."),
       ),
     }),
     accountSecurityNotice: (event) => ({
       subject: "Alteração de segurança na sua conta",
-      text: lines(
+      preheader: "Veja o que mudou na sua conta.",
+      blocks: securityBlocks(
         {
           [EmailSecurityEvent.PasswordChanged]: "A senha da sua conta foi alterada.",
           [EmailSecurityEvent.CredentialAdded]:
@@ -198,90 +245,115 @@ const COPY: Record<EmailLocale, Copy> = {
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
       subject: "Confirme o seu e-mail",
-      text: lines(
-        `Para entrar na lista de espera, confirme aqui: ${confirmUrl}`,
-        `Quer sair? Apague seus dados aqui: ${forgetUrl}`,
+      preheader: "Para entrar na lista de espera.",
+      blocks: blocks(
+        action(
+          "Confirmar e-mail",
+          "Para entrar na lista de espera, confirme aqui",
+          confirmUrl,
+          true,
+        ),
+        small("Quer sair? Apague seus dados aqui", forgetUrl),
       ),
     }),
     newsletterConfirm: (confirmUrl, unsubscribeUrl) => ({
       subject: "Confirme a sua inscrição",
-      text: lines(
-        `Para receber novidades da Memoria Print por e-mail, confirme a sua inscrição aqui: ${confirmUrl}`,
-        "Se não foi você, ignore esta mensagem: sem confirmação, seu e-mail não fica na lista e será apagado.",
-        `Não quer receber? Apague seu e-mail aqui: ${unsubscribeUrl}`,
+      preheader: "Falta só um clique.",
+      blocks: blocks(
+        action(
+          "Confirmar inscrição",
+          "Para receber novidades da Memoria Print por e-mail, confirme a sua inscrição aqui",
+          confirmUrl,
+          true,
+        ),
+        small(
+          "Se não foi você, ignore esta mensagem: sem confirmação, seu e-mail não fica na lista e será apagado.",
+        ),
+        small("Não quer receber? Apague seu e-mail aqui", unsubscribeUrl),
       ),
     }),
     supportReceived: (_ticketNumber, ticketUrl) => ({
       subject: `Recebemos o seu pedido de ajuda`,
-      text: lines(
-        `Recebemos o seu pedido de ajuda. Ele já está com a nossa equipe.`,
-        `Você pode acompanhar na sua conta: ${ticketUrl}`,
-        "Para ver o pedido, entre na sua conta.",
+      preheader: "Ele já está com a nossa equipe.",
+      blocks: blocks(
+        text(`Recebemos o seu pedido de ajuda. Ele já está com a nossa equipe.`),
+        action("Ver o pedido de ajuda", "Você pode acompanhar na sua conta", ticketUrl),
+        small("Para ver o pedido, entre na sua conta."),
       ),
     }),
     supportReply: (_ticketNumber, ticketUrl) => ({
       subject: `A nossa equipe respondeu ao seu pedido`,
-      text: lines(
-        `A nossa equipe respondeu ao seu pedido de ajuda.`,
-        `Leia a resposta na sua conta: ${ticketUrl}`,
-        "Para ver a resposta, entre na sua conta.",
+      preheader: "Leia a resposta na sua conta.",
+      blocks: blocks(
+        text(`A nossa equipe respondeu ao seu pedido de ajuda.`),
+        action("Ler a resposta", "Leia a resposta na sua conta", ticketUrl),
+        small("Para ver a resposta, entre na sua conta."),
       ),
     }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `Seu pedido ${orderNumber} seguiu viagem`,
-      text: lines(
-        `O pedido ${orderNumber} já está a caminho.`,
-        trackingCode ? `Código de rastreio: ${trackingCode}` : null,
-        trackingUrl ? `Acompanhe aqui: ${trackingUrl}` : null,
+      preheader: "Acompanhe a entrega.",
+      blocks: blocks(
+        text(`O pedido ${orderNumber} já está a caminho.`),
+        trackingCode ? code("Código de rastreio", trackingCode) : null,
+        trackingUrl ? action("Acompanhar envio", "Acompanhe aqui", trackingUrl) : null,
       ),
     }),
     deliveryNotice: (orderNumber) => ({
       subject: `Seu pedido ${orderNumber} chegou`,
-      text: lines(
-        `O pedido ${orderNumber} foi entregue.`,
-        "Esperamos que essa memória encontre o lugar dela na sua casa.",
+      preheader: "Esperamos que essa memória encontre o lugar dela.",
+      blocks: blocks(
+        text(`O pedido ${orderNumber} foi entregue.`),
+        text("Esperamos que essa memória encontre o lugar dela na sua casa."),
       ),
     }),
     orderCancelled: (orderNumber, orderUrl) => ({
       subject: `Seu pedido ${orderNumber} foi cancelado`,
-      text: lines(
-        `O pedido ${orderNumber} foi cancelado. O valor pago será devolvido ao meio de pagamento original.`,
-        `Veja o pedido na sua conta: ${orderUrl}`,
+      preheader: "Veja os detalhes na sua conta.",
+      blocks: blocks(
+        text(
+          `O pedido ${orderNumber} foi cancelado. O valor pago será devolvido ao meio de pagamento original.`,
+        ),
+        action("Ver o pedido", "Veja o pedido na sua conta", orderUrl),
       ),
     }),
   },
   [EmailLocale.En]: {
     orderConfirmation: (orderNumber, total) => ({
       subject: `We received your order ${orderNumber}`,
-      text: lines(
-        `Your order ${orderNumber} is confirmed. Total: ${total}.`,
-        "We will let you know when it ships.",
+      preheader: "Your order is confirmed.",
+      blocks: blocks(
+        text(`Your order ${orderNumber} is confirmed. Total: ${total}.`),
+        text("We will let you know when it ships."),
       ),
     }),
-    trackingCode: (orderNumber, code, minutes) => ({
+    trackingCode: (orderNumber, value, minutes) => ({
       subject: `Your code to follow order ${orderNumber}`,
-      text: lines(
-        `Code: ${code}`,
-        `It is valid for ${minutes} minutes and works once.`,
-        "If you did not ask for it, ignore this message.",
+      preheader: `Valid for ${minutes} minutes.`,
+      blocks: blocks(
+        code("Code", value),
+        text(`It is valid for ${minutes} minutes and works once.`),
+        small("If you did not ask for it, ignore this message."),
       ),
     }),
-    accountCode: (code, minutes, purpose) => ({
+    accountCode: (value, minutes, purpose) => ({
       subject: "Your sign-in code",
-      text: lines(
-        `Code: ${code}`,
+      preheader: `Valid for ${minutes} minutes.`,
+      blocks: blocks(
+        code("Code", value),
         purpose === EmailAccountCodePurpose.LinkGoogle
-          ? "This code is used to link a Google account to your account."
+          ? text("This code is used to link a Google account to your account.")
           : purpose === EmailAccountCodePurpose.ChangeEmail
-            ? "This code is used to confirm the new e-mail of your account."
+            ? text("This code is used to confirm the new e-mail of your account.")
             : null,
-        `It is valid for ${minutes} minutes and works once.`,
-        "If you did not ask for it, ignore this message.",
+        text(`It is valid for ${minutes} minutes and works once.`),
+        small("If you did not ask for it, ignore this message."),
       ),
     }),
     accountSecurityNotice: (event) => ({
       subject: "Security change on your account",
-      text: lines(
+      preheader: "See what changed on your account.",
+      blocks: securityBlocks(
         {
           [EmailSecurityEvent.PasswordChanged]: "Your account password was changed.",
           [EmailSecurityEvent.CredentialAdded]: "A new sign-in method was added to your account.",
@@ -308,58 +380,88 @@ const COPY: Record<EmailLocale, Copy> = {
     }),
     waitlistConfirmation: (confirmUrl, forgetUrl) => ({
       subject: "Confirm your e-mail",
-      text: lines(
-        `To join the waitlist, confirm here: ${confirmUrl}`,
-        `Want out? Delete your data here: ${forgetUrl}`,
+      preheader: "To join the waitlist.",
+      blocks: blocks(
+        action("Confirm e-mail", "To join the waitlist, confirm here", confirmUrl, true),
+        small("Want out? Delete your data here", forgetUrl),
       ),
     }),
     newsletterConfirm: (confirmUrl, unsubscribeUrl) => ({
       subject: "Confirm your subscription",
-      text: lines(
-        `To receive news from Memoria Print by email, confirm your subscription here: ${confirmUrl}`,
-        "If this was not you, ignore this message: without confirmation your email is not added to the list and will be deleted.",
-        `Do not want it? Delete your email here: ${unsubscribeUrl}`,
+      preheader: "Just one click left.",
+      blocks: blocks(
+        action(
+          "Confirm subscription",
+          "To receive news from Memoria Print by email, confirm your subscription here",
+          confirmUrl,
+          true,
+        ),
+        small(
+          "If this was not you, ignore this message: without confirmation your email is not added to the list and will be deleted.",
+        ),
+        small("Do not want it? Delete your email here", unsubscribeUrl),
       ),
     }),
     supportReceived: (_ticketNumber, ticketUrl) => ({
       subject: `We received your support request`,
-      text: lines(
-        `We received your support request. It is now with our team.`,
-        `You can follow it in your account: ${ticketUrl}`,
-        "To view the request, sign in to your account.",
+      preheader: "It is now with our team.",
+      blocks: blocks(
+        text(`We received your support request. It is now with our team.`),
+        action("View support request", "You can follow it in your account", ticketUrl),
+        small("To view the request, sign in to your account."),
       ),
     }),
     supportReply: (_ticketNumber, ticketUrl) => ({
       subject: `Our team replied to your request`,
-      text: lines(
-        `Our team replied to your support request.`,
-        `Read the reply in your account: ${ticketUrl}`,
-        "To view the reply, sign in to your account.",
+      preheader: "Read the reply in your account.",
+      blocks: blocks(
+        text(`Our team replied to your support request.`),
+        action("Read the reply", "Read the reply in your account", ticketUrl),
+        small("To view the reply, sign in to your account."),
       ),
     }),
     shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
       subject: `Your order ${orderNumber} has shipped`,
-      text: lines(
-        `Order ${orderNumber} is on its way.`,
-        trackingCode ? `Tracking code: ${trackingCode}` : null,
-        trackingUrl ? `Follow it here: ${trackingUrl}` : null,
+      preheader: "Track the delivery.",
+      blocks: blocks(
+        text(`Order ${orderNumber} is on its way.`),
+        trackingCode ? code("Tracking code", trackingCode) : null,
+        trackingUrl ? action("Track shipment", "Follow it here", trackingUrl) : null,
       ),
     }),
     deliveryNotice: (orderNumber) => ({
       subject: `Your order ${orderNumber} has arrived`,
-      text: lines(
-        `Order ${orderNumber} was delivered.`,
-        "We hope this memory finds its place in your home.",
+      preheader: "We hope this memory finds its place.",
+      blocks: blocks(
+        text(`Order ${orderNumber} was delivered.`),
+        text("We hope this memory finds its place in your home."),
       ),
     }),
     orderCancelled: (orderNumber, orderUrl) => ({
       subject: `Order ${orderNumber} was cancelled`,
-      text: lines(
-        `Order ${orderNumber} was cancelled. The amount paid will be returned to the original payment method.`,
-        `See the order in your account: ${orderUrl}`,
+      preheader: "See the details in your account.",
+      blocks: blocks(
+        text(
+          `Order ${orderNumber} was cancelled. The amount paid will be returned to the original payment method.`,
+        ),
+        action("View order", "See the order in your account", orderUrl),
       ),
     }),
   },
+};
+
+const FOOTER_KINDS: Record<EmailTemplate, EmailFooterKind> = {
+  [EmailTemplate.OrderConfirmation]: EmailFooterKind.Order,
+  [EmailTemplate.TrackingCode]: EmailFooterKind.Account,
+  [EmailTemplate.AccountCode]: EmailFooterKind.Account,
+  [EmailTemplate.AccountSecurityNotice]: EmailFooterKind.Account,
+  [EmailTemplate.WaitlistConfirmation]: EmailFooterKind.Request,
+  [EmailTemplate.NewsletterConfirm]: EmailFooterKind.Request,
+  [EmailTemplate.SupportReceived]: EmailFooterKind.Request,
+  [EmailTemplate.SupportReply]: EmailFooterKind.Request,
+  [EmailTemplate.ShippingNotice]: EmailFooterKind.Order,
+  [EmailTemplate.DeliveryNotice]: EmailFooterKind.Order,
+  [EmailTemplate.OrderCancelled]: EmailFooterKind.Order,
 };
 
 const PORTUGUESE = "pt";
@@ -431,8 +533,7 @@ export type TemplateInput =
       orderUrl: string;
     };
 
-export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEmail => {
-  const locale = resolveEmailLocale(rawLocale);
+const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
   const copy = COPY[locale];
   switch (input.template) {
     case EmailTemplate.OrderConfirmation:
@@ -461,4 +562,27 @@ export const renderEmail = (rawLocale: string, input: TemplateInput): RenderedEm
     case EmailTemplate.OrderCancelled:
       return copy.orderCancelled(input.orderNumber, input.orderUrl);
   }
+};
+
+export type RenderOptions = { siteUrl?: string | undefined };
+
+export const renderEmail = (
+  rawLocale: string,
+  input: TemplateInput,
+  options: RenderOptions = {},
+): RenderedEmail => {
+  const locale = resolveEmailLocale(rawLocale);
+  const { subject, preheader, blocks: parts } = contentOf(locale, input);
+  return {
+    subject,
+    text: renderBlocksText(parts),
+    html: emailLayout({
+      locale,
+      preheader,
+      title: subject,
+      body: renderBlocksHtml(parts, locale),
+      footerKind: FOOTER_KINDS[input.template],
+      siteUrl: options.siteUrl,
+    }),
+  };
 };

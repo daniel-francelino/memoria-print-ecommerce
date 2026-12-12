@@ -1,0 +1,290 @@
+{
+  "pt-PT#0": {
+    "subject": "Recebemos o seu pedido MP-2026-0042",
+    "text": "O seu pedido MP-2026-0042 está confirmado. Total: 129,90 €.\n\nAvisamos quando seguir viagem."
+  },
+  "pt-PT#1": {
+    "subject": "O seu código para acompanhar o pedido MP-2026-0042",
+    "text": "Código: 703518\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não pediu, ignore esta mensagem."
+  },
+  "pt-PT#2": {
+    "subject": "O seu código de acesso",
+    "text": "Código: 482913\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não pediu, ignore esta mensagem."
+  },
+  "pt-PT#3": {
+    "subject": "O seu código de acesso",
+    "text": "Código: 482913\n\nEste código serve para ligar uma conta Google à sua conta.\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não pediu, ignore esta mensagem."
+  },
+  "pt-PT#4": {
+    "subject": "O seu código de acesso",
+    "text": "Código: 482913\n\nEste código serve para confirmar o novo e-mail da sua conta.\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não pediu, ignore esta mensagem."
+  },
+  "pt-PT#5": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "A palavra-passe da sua conta foi alterada.\n\nTerminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-PT#6": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Foi adicionado um novo método de acesso à sua conta.\n\nTerminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-PT#7": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Foi removido um método de acesso da sua conta.\n\nTerminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-PT#8": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Houve várias tentativas falhadas com a palavra-passe e esse método ficou bloqueado por algum tempo.\n\nSe não foi você, pode entrar com um código por e-mail e alterar a palavra-passe."
+  },
+  "pt-PT#9": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "O e-mail de acesso da sua conta foi alterado.\n\nTerminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-PT#10": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "As outras sessões foram terminadas.\n\nTerminámos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-PT#11": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Alguém pediu para usar este e-mail numa conta, mas ele já está associado a uma conta existente. Não foi feita nenhuma alteração."
+  },
+  "pt-PT#12": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "A sua conta e os dados de acesso foram apagados. As encomendas feitas mantêm-se para efeitos legais. Se não foi você, contacte-nos."
+  },
+  "pt-PT#13": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Foi descarregada uma cópia dos dados da sua conta.\n\nSe não foi você, entre com um código por e-mail, termine as outras sessões e altere o acesso."
+  },
+  "pt-PT#14": {
+    "subject": "Confirme o seu e-mail",
+    "text": "Para entrar na lista de espera, confirme aqui: https://memoriaprint.pt/shop/waitlist/confirm?token=preview-confirm\n\nQuer sair? Apague os seus dados aqui: https://memoriaprint.pt/shop/waitlist/forget?token=preview-forget"
+  },
+  "pt-PT#15": {
+    "subject": "Confirme a sua subscrição",
+    "text": "Para receber novidades da Memoria Print por e-mail, confirme a sua subscrição aqui: https://memoriaprint.pt/newsletter/confirm?token=preview-confirm\n\nSe não foi você, ignore esta mensagem: sem confirmação, o seu e-mail não fica na lista e será apagado.\n\nNão quer receber? Apague o seu e-mail aqui: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "pt-PT#16": {
+    "subject": "Recebemos o seu pedido de apoio",
+    "text": "Recebemos o seu pedido de apoio. Já está nas mãos da nossa equipa.\n\nPode acompanhá-lo na sua conta: https://memoriaprint.pt/pt/conta/apoio/42\n\nPara ver o pedido, entre na sua conta."
+  },
+  "pt-PT#17": {
+    "subject": "A nossa equipa respondeu ao seu pedido",
+    "text": "A nossa equipa respondeu ao seu pedido de apoio.\n\nLeia a resposta na sua conta: https://memoriaprint.pt/pt/conta/apoio/42\n\nPara ver a resposta, entre na sua conta."
+  },
+  "pt-PT#18": {
+    "subject": "O seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho.\n\nCódigo de rastreio: AB123456789PT\n\nAcompanhe aqui: https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria"
+  },
+  "pt-PT#19": {
+    "subject": "O seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho."
+  },
+  "pt-PT#20": {
+    "subject": "O seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho.\n\nCódigo de rastreio: AB123456789PT"
+  },
+  "pt-PT#21": {
+    "subject": "O seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho.\n\nAcompanhe aqui: https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria"
+  },
+  "pt-PT#22": {
+    "subject": "O seu pedido MP-2026-0042 chegou",
+    "text": "O pedido MP-2026-0042 foi entregue.\n\nEsperamos que esta memória encontre o seu lugar aí em casa."
+  },
+  "pt-PT#23": {
+    "subject": "A sua encomenda MP-2026-0042 foi cancelada",
+    "text": "A encomenda MP-2026-0042 foi cancelada. O valor pago será devolvido ao meio de pagamento original.\n\nVeja a encomenda na sua conta: https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042"
+  },
+  "pt-BR#0": {
+    "subject": "Recebemos o seu pedido MP-2026-0042",
+    "text": "O seu pedido MP-2026-0042 está confirmado. Total: € 129,90.\n\nAvisamos quando ele seguir viagem."
+  },
+  "pt-BR#1": {
+    "subject": "Seu código para acompanhar o pedido MP-2026-0042",
+    "text": "Código: 703518\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não foi você, ignore esta mensagem."
+  },
+  "pt-BR#2": {
+    "subject": "Seu código de acesso",
+    "text": "Código: 482913\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não foi você, ignore esta mensagem."
+  },
+  "pt-BR#3": {
+    "subject": "Seu código de acesso",
+    "text": "Código: 482913\n\nEste código serve para ligar uma conta Google à sua conta.\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não foi você, ignore esta mensagem."
+  },
+  "pt-BR#4": {
+    "subject": "Seu código de acesso",
+    "text": "Código: 482913\n\nEste código serve para confirmar o novo e-mail da sua conta.\n\nVale por 15 minutos e só pode ser usado uma vez.\n\nSe não foi você, ignore esta mensagem."
+  },
+  "pt-BR#5": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "A senha da sua conta foi alterada.\n\nEncerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-BR#6": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Um novo método de acesso foi adicionado à sua conta.\n\nEncerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-BR#7": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Um método de acesso foi removido da sua conta.\n\nEncerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-BR#8": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Houve várias tentativas falhas com a senha e esse método ficou bloqueado por um tempo.\n\nSe não foi você, entre com um código por e-mail e altere a senha."
+  },
+  "pt-BR#9": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "O e-mail de acesso da sua conta foi alterado.\n\nEncerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-BR#10": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "As outras sessões foram encerradas.\n\nEncerramos as outras sessões abertas. Se não foi você, entre com um código por e-mail e altere o acesso."
+  },
+  "pt-BR#11": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Alguém pediu para usar este e-mail em uma conta, mas ele já está associado a uma conta existente. Nenhuma alteração foi feita."
+  },
+  "pt-BR#12": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Sua conta e os dados de acesso foram apagados. Os pedidos feitos continuam guardados para fins legais. Se não foi você, fale com a gente."
+  },
+  "pt-BR#13": {
+    "subject": "Alteração de segurança na sua conta",
+    "text": "Uma cópia dos dados da sua conta foi baixada.\n\nSe não foi você, entre com um código por e-mail, encerre as outras sessões e altere o acesso."
+  },
+  "pt-BR#14": {
+    "subject": "Confirme o seu e-mail",
+    "text": "Para entrar na lista de espera, confirme aqui: https://memoriaprint.pt/shop/waitlist/confirm?token=preview-confirm\n\nQuer sair? Apague seus dados aqui: https://memoriaprint.pt/shop/waitlist/forget?token=preview-forget"
+  },
+  "pt-BR#15": {
+    "subject": "Confirme a sua inscrição",
+    "text": "Para receber novidades da Memoria Print por e-mail, confirme a sua inscrição aqui: https://memoriaprint.pt/newsletter/confirm?token=preview-confirm\n\nSe não foi você, ignore esta mensagem: sem confirmação, seu e-mail não fica na lista e será apagado.\n\nNão quer receber? Apague seu e-mail aqui: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "pt-BR#16": {
+    "subject": "Recebemos o seu pedido de ajuda",
+    "text": "Recebemos o seu pedido de ajuda. Ele já está com a nossa equipe.\n\nVocê pode acompanhar na sua conta: https://memoriaprint.pt/pt/conta/apoio/42\n\nPara ver o pedido, entre na sua conta."
+  },
+  "pt-BR#17": {
+    "subject": "A nossa equipe respondeu ao seu pedido",
+    "text": "A nossa equipe respondeu ao seu pedido de ajuda.\n\nLeia a resposta na sua conta: https://memoriaprint.pt/pt/conta/apoio/42\n\nPara ver a resposta, entre na sua conta."
+  },
+  "pt-BR#18": {
+    "subject": "Seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho.\n\nCódigo de rastreio: AB123456789PT\n\nAcompanhe aqui: https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria"
+  },
+  "pt-BR#19": {
+    "subject": "Seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho."
+  },
+  "pt-BR#20": {
+    "subject": "Seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho.\n\nCódigo de rastreio: AB123456789PT"
+  },
+  "pt-BR#21": {
+    "subject": "Seu pedido MP-2026-0042 seguiu viagem",
+    "text": "O pedido MP-2026-0042 já está a caminho.\n\nAcompanhe aqui: https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria"
+  },
+  "pt-BR#22": {
+    "subject": "Seu pedido MP-2026-0042 chegou",
+    "text": "O pedido MP-2026-0042 foi entregue.\n\nEsperamos que essa memória encontre o lugar dela na sua casa."
+  },
+  "pt-BR#23": {
+    "subject": "Seu pedido MP-2026-0042 foi cancelado",
+    "text": "O pedido MP-2026-0042 foi cancelado. O valor pago será devolvido ao meio de pagamento original.\n\nVeja o pedido na sua conta: https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042"
+  },
+  "en#0": {
+    "subject": "We received your order MP-2026-0042",
+    "text": "Your order MP-2026-0042 is confirmed. Total: €129.90.\n\nWe will let you know when it ships."
+  },
+  "en#1": {
+    "subject": "Your code to follow order MP-2026-0042",
+    "text": "Code: 703518\n\nIt is valid for 15 minutes and works once.\n\nIf you did not ask for it, ignore this message."
+  },
+  "en#2": {
+    "subject": "Your sign-in code",
+    "text": "Code: 482913\n\nIt is valid for 15 minutes and works once.\n\nIf you did not ask for it, ignore this message."
+  },
+  "en#3": {
+    "subject": "Your sign-in code",
+    "text": "Code: 482913\n\nThis code is used to link a Google account to your account.\n\nIt is valid for 15 minutes and works once.\n\nIf you did not ask for it, ignore this message."
+  },
+  "en#4": {
+    "subject": "Your sign-in code",
+    "text": "Code: 482913\n\nThis code is used to confirm the new e-mail of your account.\n\nIt is valid for 15 minutes and works once.\n\nIf you did not ask for it, ignore this message."
+  },
+  "en#5": {
+    "subject": "Security change on your account",
+    "text": "Your account password was changed.\n\nWe signed out your other sessions. If this was not you, sign in with an e-mail code and change your access."
+  },
+  "en#6": {
+    "subject": "Security change on your account",
+    "text": "A new sign-in method was added to your account.\n\nWe signed out your other sessions. If this was not you, sign in with an e-mail code and change your access."
+  },
+  "en#7": {
+    "subject": "Security change on your account",
+    "text": "A sign-in method was removed from your account.\n\nWe signed out your other sessions. If this was not you, sign in with an e-mail code and change your access."
+  },
+  "en#8": {
+    "subject": "Security change on your account",
+    "text": "There were several failed password attempts and that method is locked for a while.\n\nIf this was not you, you can still sign in with an e-mail code and change your password."
+  },
+  "en#9": {
+    "subject": "Security change on your account",
+    "text": "The sign-in e-mail of your account was changed.\n\nWe signed out your other sessions. If this was not you, sign in with an e-mail code and change your access."
+  },
+  "en#10": {
+    "subject": "Security change on your account",
+    "text": "Your other sessions were signed out.\n\nWe signed out your other sessions. If this was not you, sign in with an e-mail code and change your access."
+  },
+  "en#11": {
+    "subject": "Security change on your account",
+    "text": "Someone asked to use this e-mail on an account, but it is already linked to an existing account. Nothing was changed."
+  },
+  "en#12": {
+    "subject": "Security change on your account",
+    "text": "Your account and sign-in details were erased. Orders already placed are kept for legal reasons. If this was not you, please contact us."
+  },
+  "en#13": {
+    "subject": "Security change on your account",
+    "text": "A copy of your account data was downloaded.\n\nIf this was not you, sign in with an e-mail code, end your other sessions and change your access."
+  },
+  "en#14": {
+    "subject": "Confirm your e-mail",
+    "text": "To join the waitlist, confirm here: https://memoriaprint.pt/shop/waitlist/confirm?token=preview-confirm\n\nWant out? Delete your data here: https://memoriaprint.pt/shop/waitlist/forget?token=preview-forget"
+  },
+  "en#15": {
+    "subject": "Confirm your subscription",
+    "text": "To receive news from Memoria Print by email, confirm your subscription here: https://memoriaprint.pt/newsletter/confirm?token=preview-confirm\n\nIf this was not you, ignore this message: without confirmation your email is not added to the list and will be deleted.\n\nDo not want it? Delete your email here: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "en#16": {
+    "subject": "We received your support request",
+    "text": "We received your support request. It is now with our team.\n\nYou can follow it in your account: https://memoriaprint.pt/pt/conta/apoio/42\n\nTo view the request, sign in to your account."
+  },
+  "en#17": {
+    "subject": "Our team replied to your request",
+    "text": "Our team replied to your support request.\n\nRead the reply in your account: https://memoriaprint.pt/pt/conta/apoio/42\n\nTo view the reply, sign in to your account."
+  },
+  "en#18": {
+    "subject": "Your order MP-2026-0042 has shipped",
+    "text": "Order MP-2026-0042 is on its way.\n\nTracking code: AB123456789PT\n\nFollow it here: https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria"
+  },
+  "en#19": {
+    "subject": "Your order MP-2026-0042 has shipped",
+    "text": "Order MP-2026-0042 is on its way."
+  },
+  "en#20": {
+    "subject": "Your order MP-2026-0042 has shipped",
+    "text": "Order MP-2026-0042 is on its way.\n\nTracking code: AB123456789PT"
+  },
+  "en#21": {
+    "subject": "Your order MP-2026-0042 has shipped",
+    "text": "Order MP-2026-0042 is on its way.\n\nFollow it here: https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria"
+  },
+  "en#22": {
+    "subject": "Your order MP-2026-0042 has arrived",
+    "text": "Order MP-2026-0042 was delivered.\n\nWe hope this memory finds its place in your home."
+  },
+  "en#23": {
+    "subject": "Order MP-2026-0042 was cancelled",
+    "text": "Order MP-2026-0042 was cancelled. The amount paid will be returned to the original payment method.\n\nSee the order in your account: https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042"
+  }
+}

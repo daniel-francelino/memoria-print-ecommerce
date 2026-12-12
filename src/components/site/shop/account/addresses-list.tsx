@@ -192,7 +192,7 @@ export function AddressesList() {
           </p>
           <ul aria-label={texts.listLabel} className="flex flex-col gap-3">
             {items.map((item) => {
-              const title = item.label ?? item.name;
+              const title = item.label ?? item.name ?? item.line1;
               return (
                 <li
                   key={item.id}
@@ -206,7 +206,7 @@ export function AddressesList() {
                       <MapPin className={shopButtonIconClass} aria-hidden />
                       {title}
                     </p>
-                    {item.label ? <p className="text-tinta">{item.name}</p> : null}
+                    {item.label && item.name ? <p className="text-tinta">{item.name}</p> : null}
                     <p className="text-sm text-tinta-suave">{lineOf(item)}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">

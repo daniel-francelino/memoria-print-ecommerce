@@ -36,6 +36,7 @@ const hasControl = (value: string) =>
   });
 
 export const accountAddressInputSchema = checkoutShipToSchema.extend({
+  name: checkoutShipToSchema.shape.name.optional(),
   label: z
     .string()
     .trim()
@@ -63,7 +64,7 @@ export const accountAddressSchema = z
   .object({
     id: z.string().uuid(),
     label: z.string().nullable(),
-    name: z.string(),
+    name: z.string().nullable(),
     line1: z.string(),
     line2: z.string().nullable(),
     city: z.string(),

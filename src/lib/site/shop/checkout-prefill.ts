@@ -12,11 +12,11 @@ import type { CheckoutFieldKey } from "@/lib/site/shop/shop-texts";
 
 export type CheckoutPrefillValues = Pick<
   Record<CheckoutFieldKey, string>,
-  "name" | "line1" | "line2" | "postalCode" | "city" | "region"
->;
+  "line1" | "line2" | "postalCode" | "city" | "region"
+> & { name?: string };
 
 export const prefillValuesOf = (address: AccountAddress): CheckoutPrefillValues => ({
-  name: address.name,
+  ...(address.name ? { name: address.name } : {}),
   line1: address.line1,
   line2: address.line2 ?? "",
   postalCode: address.postalCode,
@@ -67,7 +67,8 @@ export const prefillLoad = async (
 export const prefillTitleOf = (address: AccountAddress): string =>
   [address.label ?? address.name, address.line1, address.city].filter((part) => part).join(" · ");
 
-export const prefillLabelOf = (address: AccountAddress): string => address.label ?? address.name;
+export const prefillLabelOf = (address: AccountAddress): string =>
+  address.label ?? address.name ?? address.line1;
 
 export const prefillOnlyOtherCountries = (
   addresses: readonly AccountAddress[],

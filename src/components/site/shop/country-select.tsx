@@ -167,7 +167,14 @@ export function CountrySelect({
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{texts.fields.country}</Label>
+      <Label htmlFor={id}>
+        {texts.fields.country}
+        {required ? (
+          <span aria-hidden className="ml-0.5 text-terracota-escura">
+            *
+          </span>
+        ) : null}
+      </Label>
       <div className="relative">
         {flag ? (
           <CountryFlag

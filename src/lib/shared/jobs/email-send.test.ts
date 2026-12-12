@@ -132,6 +132,17 @@ describe("email.send handler", () => {
     expect(sender.sent[0]).toMatchObject({ to: "ana@example.pt", idempotencyKey: "job-1" });
     expect(sender.sent[0]?.text).toContain("123456");
     expect(sender.sent[0]?.subject).toContain("OS-2027-0001");
+    expect(sender.sent[0]).not.toHaveProperty("html");
+    expect(sender.sent[0]).not.toHaveProperty("headers");
+    expect(sender.sent[0]).not.toHaveProperty("replyTo");
+    expect(Object.keys(sender.sent[0] ?? {}).sort()).toEqual([
+      "idempotencyKey",
+      "kind",
+      "subject",
+      "tags",
+      "text",
+      "to",
+    ]);
     expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
       p_id: "job-1",
       p_token: TOKEN_CLAIM,

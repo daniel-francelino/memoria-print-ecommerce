@@ -146,6 +146,9 @@ const siteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
   return raw;
 };
 
+const optionalSiteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) =>
+  readEnv(SITE_URL_ENV)?.trim().replace(/\/+$/, "") || undefined;
+
 const unsubscribeSecretOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
   const secret = newsletterUnsubscribeSecretOf(
     readEnv(UNSUBSCRIBE_SECRET_ENV),
@@ -305,7 +308,9 @@ export const createEmailSendHandler = ({
   kindOf = defaultKindOf,
 }: EmailHandlerDeps): JobHandler => {
   const deliver = async (payload: EmailPayload, job: JobContext, rpc: JobRpc) => {
-    const rendered = renderEmail(payload.locale, await inputOf(payload, readEnv));
+    const { subject, text } = renderEmail(payload.locale, await inputOf(payload, readEnv), {
+      siteUrl: optionalSiteUrlOf(readEnv),
+    });
     const kind = kindOf(payload.template);
     const decision = await checkSuppression(rpc, recipientSecretOf(readEnv), payload.to, kind);
     if (decision.suppressed) {
@@ -318,7 +323,8 @@ export const createEmailSendHandler = ({
         idempotencyKey: job.id,
         kind,
         tags: { template: payload.template },
-        ...rendered,
+        subject,
+        text,
       },
       job.signal,
     );

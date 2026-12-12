@@ -242,8 +242,8 @@ export function CheckoutForm({
     setPickedAddress(result.picked);
     const picked = candidates.find((address) => address.id === result.picked);
     setAddressNote(picked ? allTexts.checkoutAddresses.filled(prefillLabelOf(picked)) : "");
+    if (picked?.name) setNameFromAddress(true);
     if (result.picked) {
-      setNameFromAddress(true);
       setValues(result.values);
       setErrors({});
     }

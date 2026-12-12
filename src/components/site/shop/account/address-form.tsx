@@ -29,14 +29,12 @@ import {
 import type { ShopTexts } from "@/lib/site/shop/shop-texts";
 
 const DEFAULT_COUNTRY = "PT";
-const NAME_MAX = 120;
+const LINE_MAX = 120;
 const CITY_MAX = 80;
 const POSTAL_MAX = 20;
-const LABEL_HINT_ID = "checkout-label-hint";
 
 const FieldName = {
   Label: "label",
-  Name: "name",
   Line1: "line1",
   Line2: "line2",
   City: "city",
@@ -47,7 +45,6 @@ const FieldName = {
 type FieldName = (typeof FieldName)[keyof typeof FieldName];
 
 const FIELD_ORDER: readonly FieldName[] = [
-  FieldName.Name,
   FieldName.Line1,
   FieldName.Line2,
   FieldName.PostalCode,
@@ -62,7 +59,6 @@ type Errors = Partial<Record<FieldName, string>>;
 
 const emptyValues = (): Values => ({
   label: "",
-  name: "",
   line1: "",
   line2: "",
   city: "",
@@ -75,7 +71,6 @@ const valuesOf = (address: AccountAddress | null): Values =>
   address
     ? {
         label: address.label ?? "",
-        name: address.name,
         line1: address.line1,
         line2: address.line2 ?? "",
         city: address.city,
@@ -112,7 +107,6 @@ type FieldOptions = {
   autoComplete: string;
   enterKeyHint: "next" | "done";
   autoCapitalize?: string;
-  hint?: string;
 };
 
 export function AddressForm({
@@ -138,7 +132,7 @@ export function AddressForm({
   useBusyFocusReturn(busy);
 
   useEffect(() => {
-    focusField(formRef.current, FieldName.Name);
+    focusField(formRef.current, FieldName.Line1);
   }, []);
 
   const change = (field: FieldName, value: string) => {
@@ -167,37 +161,44 @@ export function AddressForm({
     onSubmit(parsed.data);
   };
 
-  const field = (name: FieldName, label: string, options: FieldOptions) => {
-    const hintProps = options.hint
-      ? {
-          hint: (
-            <p id={LABEL_HINT_ID} className="text-sm text-tinta-suave">
-              {options.hint}
-            </p>
-          ),
-          "aria-describedby": errors[name]
-            ? `${LABEL_HINT_ID} checkout-${name}-error`
-            : LABEL_HINT_ID,
-        }
-      : {};
-    return (
-      <CheckoutField
-        name={name}
-        label={options.required ? label : `${label} ${texts.optional}`}
-        value={values[name]}
-        onChange={(event) => change(name, event.target.value)}
-        required={options.required}
-        aria-required={options.required ? true : undefined}
-        maxLength={options.maxLength}
-        autoComplete={options.autoComplete}
-        autoCapitalize={options.autoCapitalize ?? "sentences"}
-        spellCheck={false}
-        enterKeyHint={options.enterKeyHint}
-        error={errors[name]}
-        {...hintProps}
-      />
-    );
+  const blur = (name: FieldName) => {
+    const parsed = accountAddressInputSchema.safeParse({
+      ...values,
+      country: countryValue.trim().toUpperCase(),
+    });
+    if (parsed.success) return;
+    const message = errorsOf(parsed.error.issues, texts)[name];
+    if (message) setErrors((current) => ({ ...current, [name]: message }));
   };
+
+  const field = (name: FieldName, label: string, options: FieldOptions) => (
+    <CheckoutField
+      name={name}
+      label={
+        options.required ? (
+          <>
+            {label}
+            <span aria-hidden className="ml-0.5 text-terracota-escura">
+              *
+            </span>
+          </>
+        ) : (
+          label
+        )
+      }
+      value={values[name]}
+      onChange={(event) => change(name, event.target.value)}
+      onBlur={() => blur(name)}
+      required={options.required}
+      aria-required={options.required ? true : undefined}
+      maxLength={options.maxLength}
+      autoComplete={options.autoComplete}
+      autoCapitalize={options.autoCapitalize ?? "sentences"}
+      spellCheck={false}
+      enterKeyHint={options.enterKeyHint}
+      error={errors[name]}
+    />
+  );
 
   return (
     <form
@@ -211,20 +212,14 @@ export function AddressForm({
     >
       <h2 className="font-display text-xl text-tinta">{heading}</h2>
       <FieldGroup legend={heading} hideLegend disabled={busy} bodyClassName="flex flex-col gap-4">
-        {field(FieldName.Name, texts.fields.name, {
-          required: true,
-          maxLength: NAME_MAX,
-          autoComplete: "name",
-          enterKeyHint: "next",
-        })}
         {field(FieldName.Line1, texts.fields.line1, {
           required: true,
-          maxLength: NAME_MAX,
+          maxLength: LINE_MAX,
           autoComplete: "address-line1",
           enterKeyHint: "next",
         })}
         {field(FieldName.Line2, texts.fields.line2, {
-          maxLength: NAME_MAX,
+          maxLength: LINE_MAX,
           autoComplete: "address-line2",
           enterKeyHint: "next",
         })}
@@ -262,7 +257,6 @@ export function AddressForm({
           maxLength: ACCOUNT_ADDRESS_LABEL_MAX,
           autoComplete: "off",
           enterKeyHint: "done",
-          hint: texts.fields.labelHint,
         })}
         <AccountMessage message={error} kind={AccountMessageKind.Error} />
         <div className="flex flex-col gap-2 sm:flex-row">

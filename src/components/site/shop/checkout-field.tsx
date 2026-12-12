@@ -14,7 +14,7 @@ export function CheckoutField({
   ...rest
 }: {
   name: string;
-  label: string;
+  label: ReactNode;
   error?: string | undefined;
   wrapperClassName?: string | undefined;
   inputClassName?: string | undefined;

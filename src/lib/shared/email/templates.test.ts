@@ -14,7 +14,7 @@ describe("shipping notice", () => {
       });
       expect(mail.subject).toContain("MP-1<b>");
       expect(mail.text).toContain(trackingUrl);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 
@@ -37,7 +37,7 @@ describe("delivery notice", () => {
       });
       expect(mail.subject).toContain("MP-3<b>");
       expect(mail.text).not.toMatch(/compre|promoção|exclusivo|http/i);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 });
@@ -89,7 +89,7 @@ describe("account security notice", () => {
         expect(mail.subject.length).toBeGreaterThan(0);
         expect(mail.text).toMatch(SECURITY_COPY[locale][event]);
         expect(mail.text).not.toContain("http");
-        expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+        expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
       }
     }
   });
@@ -121,7 +121,7 @@ describe("newsletter confirm", () => {
       expect(mail.text).toContain("https://shop.example/newsletter/confirm?token=abc");
       expect(mail.text).toContain("https://shop.example/newsletter/unsubscribe?token=def");
       expect(`${mail.subject} ${mail.text}`).not.toMatch(/compre|promoção|exclusivo|buy|sale/i);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 
@@ -149,7 +149,7 @@ describe("support e-mails", () => {
         expect(`${mail.subject} ${mail.text}`).not.toMatch(
           /compre|promoção|exclusivo|buy|sale|undefined|\{|\$|<|assunto|subject|horas|hours/i,
         );
-        expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+        expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
       }
     }
   });
@@ -194,7 +194,7 @@ describe("order cancelled", () => {
       expect(mail.subject).toBe(expected.subject);
       expect(mail.text).toContain(expected.body);
       expect(mail.text).toContain(ORDER_URL);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 

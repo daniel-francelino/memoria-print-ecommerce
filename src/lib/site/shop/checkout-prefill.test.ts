@@ -29,6 +29,34 @@ const address: AccountAddress = {
   version: 1,
 };
 
+const emptyValues: Record<CheckoutFieldKey, string> = {
+  email: "a@b.pt",
+  name: "",
+  phone: "912",
+  line1: "",
+  line2: "",
+  postalCode: "",
+  city: "",
+  region: "",
+};
+
+describe("address without recipient name", () => {
+  const nameless = { ...address, label: null, name: null };
+
+  it("keeps the form name when the address has none", () => {
+    const values = { ...emptyValues, name: "Ana Perfil" };
+    const result = pickAddress(values, [nameless], nameless.id);
+    expect(result.picked).toBe(nameless.id);
+    expect(result.values.name).toBe("Ana Perfil");
+    expect(result.values.line1).toBe(address.line1);
+  });
+
+  it("falls back to the line when there is no label or name", () => {
+    expect(prefillLabelOf(nameless)).toBe("Rua das Flores 10");
+    expect(prefillTitleOf(nameless)).toBe("Rua das Flores 10 · Porto");
+  });
+});
+
 describe("prefillValuesOf", () => {
   it("maps an address to form values with empty strings for nulls", () => {
     expect(prefillValuesOf(address)).toEqual({
@@ -65,17 +93,6 @@ describe("prefillCandidates", () => {
     expect(prefillCandidates([address, other], "FR")).toEqual([]);
   });
 });
-
-const emptyValues: Record<CheckoutFieldKey, string> = {
-  email: "a@b.pt",
-  name: "",
-  phone: "912",
-  line1: "",
-  line2: "",
-  postalCode: "",
-  city: "",
-  region: "",
-};
 
 describe("pickAddress", () => {
   it("fills the address fields and keeps email and phone", () => {

@@ -25,7 +25,14 @@ const messageFor = (input: Record<string, unknown>, field: string) => {
 
 describe("addressIssueMessage", () => {
   it("maps empty required fields", () => {
-    expect(messageFor({ name: "" }, "name")).toBe("Preencha este campo.");
+    expect(messageFor({ line1: "" }, "line1")).toBe("Preencha este campo.");
+    expect(messageFor({ city: "" }, "city")).toBe("Preencha este campo.");
+    expect(messageFor({ postalCode: "" }, "postalCode")).toBe("Preencha este campo.");
+  });
+
+  it("does not require a recipient name", () => {
+    const { name: _name, ...withoutName } = base;
+    expect(accountAddressInputSchema.safeParse(withoutName).success).toBe(true);
   });
 
   it("maps too long values with the limit", () => {
