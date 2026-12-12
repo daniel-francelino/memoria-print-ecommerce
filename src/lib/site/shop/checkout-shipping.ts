@@ -1,3 +1,4 @@
+import { isRegionRequired } from "@/lib/shared/address/recipient-rules";
 import {
   ShippingQuoteStatus,
   type ShippingOption,
@@ -29,6 +30,8 @@ export type ShippingShipment = { method: string; expectedShippingCents: number }
 
 export type ShippingAddress = {
   country: string;
+  firstName: string;
+  lastName: string;
   line1: string;
   city: string;
   postalCode: string;
@@ -43,12 +46,25 @@ export const shipmentOf = (selection: ShippingSelection | null): ShippingShipmen
 const filled = (value: string | undefined) => (value ?? "").trim();
 
 export const completeAddressOf = (address: ShippingAddress): ShippingAddress | null => {
+  const firstName = filled(address.firstName);
+  const lastName = filled(address.lastName);
   const line1 = filled(address.line1);
   const city = filled(address.city);
   const postalCode = filled(address.postalCode);
-  if (!line1 || !city || !postalCode || !filled(address.country)) return null;
+  if (!firstName || !lastName || !line1 || !city || !postalCode || !filled(address.country)) {
+    return null;
+  }
   const region = filled(address.region);
-  return { country: address.country, line1, city, postalCode, ...(region ? { region } : {}) };
+  if (isRegionRequired(address.country) && !region) return null;
+  return {
+    country: address.country,
+    firstName,
+    lastName,
+    line1,
+    city,
+    postalCode,
+    ...(region ? { region } : {}),
+  };
 };
 
 export type ShippingPriceChange = { previousCents: number; currentCents: number };

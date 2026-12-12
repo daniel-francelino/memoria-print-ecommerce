@@ -1,3 +1,4 @@
+import { composeRecipientName } from "@/lib/shared/address/recipient-rules";
 import { logError } from "@/lib/shared/logger";
 import { SHOP_CAP_REACHED_MESSAGE } from "@/lib/shared/markets/quote-types";
 import { PaymentErrorCode, isPaymentError } from "@/lib/shared/payments/errors";
@@ -107,9 +108,9 @@ const begin = async (deps: CheckoutDeps, request: CheckoutRequest) => {
       p_token_hash: request.tokenHash,
       p_revision: request.revision,
       p_idem: request.idem,
-      p_ship_to: input.shipTo,
+      p_ship_to: { ...input.shipTo, name: composeRecipientName(input.shipTo) },
       p_customer: {
-        name: input.customer.name,
+        name: composeRecipientName(input.shipTo),
         ...(input.customer.phone ? { phone: input.customer.phone } : {}),
       },
       p_terms_version: input.termsVersionId,

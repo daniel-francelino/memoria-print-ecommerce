@@ -1,3 +1,4 @@
+import { isRegionRequired } from "@/lib/shared/address/recipient-rules";
 import { PodError, PodErrorCode } from "@/lib/shared/pod/errors";
 import {
   GELATO_CORRELATION_TAG_PREFIX,
@@ -33,6 +34,7 @@ import {
 import type {
   PodOrder,
   PodOrderInput,
+  PodRecipient,
   PodProduct,
   PodQuote,
   PodQuoteInput,
@@ -59,7 +61,13 @@ export function assertSupportedCurrency(currency: string): string {
 
 function isCompleteQuoteRecipient(shipTo: PodQuoteInput["shipTo"]): boolean {
   return Boolean(
-    shipTo.name && shipTo.email && shipTo.postalCode && shipTo.city && shipTo.addressLine1,
+    shipTo.firstName &&
+    shipTo.lastName &&
+    shipTo.email &&
+    shipTo.postalCode &&
+    shipTo.city &&
+    shipTo.addressLine1 &&
+    (!isRegionRequired(shipTo.country) || shipTo.region),
   );
 }
 
@@ -67,9 +75,9 @@ function buildQuoteRecipient(shipTo: PodQuoteInput["shipTo"]) {
   if (GelatoUnconfirmed.QuoteRequiresFullRecipient && !isCompleteQuoteRecipient(shipTo)) {
     throw new PodError(PodErrorCode.InvalidRequest);
   }
-  const name = shipTo.name ? splitName(shipTo.name) : null;
   return {
-    ...(name ?? {}),
+    ...(shipTo.firstName ? { firstName: shipTo.firstName } : {}),
+    ...(shipTo.lastName ? { lastName: shipTo.lastName } : {}),
     ...(shipTo.email ? { email: shipTo.email } : {}),
     country: shipTo.country,
     ...(shipTo.postalCode ? { postCode: shipTo.postalCode } : {}),
@@ -147,6 +155,12 @@ export function mapQuoteResponse(
   return quotes;
 }
 
+function recipientNamesOf(recipient: PodRecipient) {
+  return recipient.firstName && recipient.lastName
+    ? { firstName: recipient.firstName, lastName: recipient.lastName }
+    : splitName(recipient.name);
+}
+
 export function splitName(name: string): { firstName: string; lastName: string } {
   const parts = name.trim().split(/\s+/);
   const lastName = parts.length > 1 ? (parts.pop() ?? "") : "";
@@ -161,7 +175,7 @@ export function buildOrderRequest(input: PodOrderInput) {
     currency: input.currency,
     shipmentMethodUid: input.shipmentMethodUid,
     shippingAddress: {
-      ...splitName(input.recipient.name),
+      ...recipientNamesOf(input.recipient),
       email: input.recipient.email,
       phone: input.recipient.phone,
       country: input.recipient.country,

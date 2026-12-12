@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { createFakePodProvider, FakeFailure } from "@/lib/shared/pod/fake";
+import {
+  createGelatoPodProvider,
+  type GelatoFetch,
+} from "@/lib/shared/pod/gelato/gelato-provider.server";
+import {
+  GELATO_QUOTE_CONTRACT_REASON,
+  GELATO_QUOTE_COUNTRY_LEVEL_REASON,
+} from "@/lib/shared/pod/gelato/unconfirmed";
+import type { PodProvider } from "@/lib/shared/pod/provider";
 import { PodQuoteConfidence, type PodQuote, type PodQuoteInput } from "@/lib/shared/pod/types";
 import { ServiceRpc, type ServiceRpcArgs } from "@/lib/shared/supabase/service.server";
 import {
@@ -8,6 +17,7 @@ import {
   selectLiveOptions,
   type ShippingQuoteDeps,
 } from "@/lib/site/shop/shipping-quote";
+import { createShippingQuoteCache } from "@/lib/site/shop/shipping-quote-cache";
 import {
   SHIPPING_OPTIONS_MAX,
   ShippingQuoteStatus,
@@ -88,13 +98,67 @@ describe("selectLiveOptions", () => {
     expect(selectLiveOptions(whole, 2, "EUR").ok).toBe(true);
   });
 
-  it("rejects a quote without item references when several quotes were returned", () => {
+  it("rejects any quote without item references, even a single one", () => {
     const unknown = [
       quote("a", { itemReferenceIds: null, groupIndex: 0 }),
       quote("a", { itemReferenceIds: null, groupIndex: 1 }),
     ];
-    expect(selectLiveOptions(unknown, 2, "EUR").ok).toBe(false);
-    expect(selectLiveOptions([unknown[0] as PodQuote], 2, "EUR").ok).toBe(true);
+    expect(selectLiveOptions(unknown, 2, "EUR")).toEqual({
+      ok: false,
+      reason: ShippingUnavailableReason.NoSingleQuote,
+    });
+    expect(selectLiveOptions([unknown[0] as PodQuote], 1, "EUR")).toEqual({
+      ok: false,
+      reason: ShippingUnavailableReason.NoSingleQuote,
+    });
+  });
+
+  it("keeps the fastest method when many cheaper ones would hide it", () => {
+    const result = selectLiveOptions(
+      [
+        quote("a", { shippingCents: 100, maxDeliveryDays: 10 }),
+        quote("b", { shippingCents: 200, maxDeliveryDays: 9 }),
+        quote("c", { shippingCents: 300, maxDeliveryDays: 8 }),
+        quote("d", { shippingCents: 400, maxDeliveryDays: 1 }),
+      ],
+      1,
+      "EUR",
+    );
+    expect(result.ok && result.options.map((option) => option.method)).toEqual(["a", "b", "d"]);
+  });
+
+  it("does not add a second option when the cheapest is also the fastest", () => {
+    const result = selectLiveOptions(
+      [
+        quote("a", { shippingCents: 100, maxDeliveryDays: 1 }),
+        quote("b", { shippingCents: 200, maxDeliveryDays: 4 }),
+        quote("c", { shippingCents: 300, maxDeliveryDays: 5 }),
+        quote("d", { shippingCents: 400, maxDeliveryDays: 6 }),
+      ],
+      1,
+      "EUR",
+    );
+    expect(result.ok && result.options.map((option) => option.method)).toEqual(["a", "b", "c"]);
+  });
+
+  it("ignores quotes whose provider contract is unconfirmed unless explicitly allowed", () => {
+    const unconfirmed = quote("a", {
+      confidence: PodQuoteConfidence.Unconfirmed,
+      unconfirmedReasons: [GELATO_QUOTE_CONTRACT_REASON],
+    });
+    expect(selectLiveOptions([unconfirmed], 1, "EUR")).toEqual({
+      ok: false,
+      reason: ShippingUnavailableReason.NoOptions,
+    });
+    expect(selectLiveOptions([unconfirmed], 1, "EUR", true).ok).toBe(true);
+  });
+
+  it("keeps quotes that are only country-level approximations", () => {
+    const countryLevel = quote("a", {
+      confidence: PodQuoteConfidence.Unconfirmed,
+      unconfirmedReasons: [GELATO_QUOTE_COUNTRY_LEVEL_REASON],
+    });
+    expect(selectLiveOptions([countryLevel], 1, "EUR").ok).toBe(true);
   });
 
   it("drops other currencies, missing prices and fractional cents", () => {
@@ -133,8 +197,9 @@ const stored = (options: unknown[]) => ({
 
 const harness = (
   responses: { context?: unknown; record?: unknown },
-  provider = createFakePodProvider(),
+  provider: PodProvider = createFakePodProvider(),
   timeoutMs = 50,
+  extra: Partial<ShippingQuoteDeps> = {},
 ) => {
   const calls: { name: string; args: ServiceRpcArgs }[] = [];
   const quoteSpy = vi.fn((_code: string, input: PodQuoteInput) => provider.quote(input));
@@ -145,6 +210,7 @@ const harness = (
     },
     quote: quoteSpy,
     timeoutMs,
+    ...extra,
   };
   return { deps, calls, quoteSpy };
 };
@@ -300,5 +366,268 @@ describe("runShippingQuote", () => {
       timeoutMs: 5,
     };
     expect(await runShippingQuote(deps, request)).toMatchObject({ ok: false });
+  });
+});
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+const gelatoMethod = (overrides: Record<string, unknown> = {}) => ({
+  shipmentMethodUid: "gelato-standard",
+  price: 5,
+  currency: "EUR",
+  minDeliveryDays: 2,
+  maxDeliveryDays: 5,
+  ...overrides,
+});
+
+const gelatoGroup = (overrides: Record<string, unknown> = {}) => ({
+  id: "gelato-quote-1",
+  itemReferenceIds: ["item-1"],
+  products: [
+    { itemReferenceId: "item-1", productUid: "fake-frame-30x40", price: 24, currency: "EUR" },
+  ],
+  shipmentMethods: [gelatoMethod()],
+  ...overrides,
+});
+
+const gelatoHarness = (
+  body: unknown,
+  status = 200,
+  lines?: ReturnType<typeof context>["lines"],
+) => {
+  const fetchImpl = vi.fn<GelatoFetch>(async () => json(body, status));
+  const provider = createGelatoPodProvider({
+    apiKey: "test-key",
+    fetch: fetchImpl,
+    now: () => new Date(0),
+  });
+  const built = harness(
+    {
+      context: context(lines),
+      record: stored([{ method: "gelato-standard", shippingCents: 500 }]),
+    },
+    provider,
+    50,
+    { allowUnconfirmed: true },
+  );
+  return { ...built, fetchImpl };
+};
+
+const unavailableWith = (reason: ShippingUnavailableReason) => ({
+  ok: true,
+  quote: { status: ShippingQuoteStatus.Unavailable, reason },
+});
+
+const recordCall = (calls: { name: string }[]) =>
+  calls.some((call) => call.name === ServiceRpc.ShopLiveQuoteRecord);
+
+describe("runShippingQuote with the Gelato provider and an injected fetch", () => {
+  it("sends the server cart quantities and records the mapped integer cents", async () => {
+    const lines = [{ variantId: VARIANT_A, quantity: 2, productUid: "fake-frame-30x40" }];
+    const { deps, calls, fetchImpl } = gelatoHarness(
+      { quotes: [gelatoGroup({ products: [{ price: 48 }] })] },
+      200,
+      lines,
+    );
+    await runShippingQuote(deps, request);
+    const sent = JSON.parse(String(fetchImpl.mock.calls[0]?.[1].body)) as {
+      products: unknown[];
+      currency: string;
+      recipient: { country: string };
+    };
+    expect(sent.products).toEqual([
+      { itemReferenceId: "item-1", productUid: "fake-frame-30x40", quantity: 2 },
+    ]);
+    expect(sent.currency).toBe("EUR");
+    expect(sent.recipient.country).toBe("PT");
+    const record = calls.find((call) => call.name === ServiceRpc.ShopLiveQuoteRecord);
+    expect(record?.args).toMatchObject({
+      p_options: [{ method: "gelato-standard", shippingCents: 500, itemsCents: 4800 }],
+    });
+  });
+
+  it("takes the products price as the line total, not as a unit price", async () => {
+    const lines = [{ variantId: VARIANT_A, quantity: 2, productUid: "fake-frame-30x40" }];
+    const { deps, calls } = gelatoHarness(
+      { quotes: [gelatoGroup({ products: [{ price: 24 }] })] },
+      200,
+      lines,
+    );
+    await runShippingQuote(deps, request);
+    const record = calls.find((call) => call.name === ServiceRpc.ShopLiveQuoteRecord);
+    expect(record?.args).toMatchObject({ p_options: [{ itemsCents: 2400 }] });
+  });
+
+  it("offers nothing while the quote contract is unconfirmed", async () => {
+    const { deps, calls } = gelatoHarness({ quotes: [gelatoGroup()] });
+    const outcome = await runShippingQuote({ ...deps, allowUnconfirmed: false }, request);
+    expect(outcome).toEqual(unavailableWith(ShippingUnavailableReason.NoOptions));
+    expect(recordCall(calls)).toBe(false);
+  });
+
+  it("reports unavailable and logs only code and status when the country-only recipient is rejected", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { deps, calls } = gelatoHarness({ message: "recipient.firstName is required" }, 422);
+    const outcome = await runShippingQuote(deps, request);
+    expect(outcome).toEqual(unavailableWith(ShippingUnavailableReason.Provider));
+    expect(recordCall(calls)).toBe(false);
+    const output = JSON.stringify(logged.mock.calls);
+    expect(output).toContain("invalid_request:422");
+    expect(output).not.toContain("1000-001");
+    expect(output).not.toContain("Lisboa");
+    logged.mockRestore();
+  });
+
+  it("rejects a response without itemReferenceIds", async () => {
+    const { deps, calls } = gelatoHarness({
+      quotes: [gelatoGroup({ itemReferenceIds: undefined })],
+    });
+    expect(await runShippingQuote(deps, request)).toEqual(
+      unavailableWith(ShippingUnavailableReason.NoSingleQuote),
+    );
+    expect(recordCall(calls)).toBe(false);
+  });
+
+  it("rejects a partial quote when the other group has no usable method uid", async () => {
+    const lines = [
+      { variantId: VARIANT_A, quantity: 1, productUid: "fake-frame-30x40" },
+      { variantId: VARIANT_B, quantity: 1, productUid: "fake-poster-50x70" },
+    ];
+    const { deps, calls } = gelatoHarness(
+      {
+        quotes: [
+          gelatoGroup(),
+          gelatoGroup({
+            id: "gelato-quote-2",
+            itemReferenceIds: ["item-2"],
+            shipmentMethods: [gelatoMethod({ shipmentMethodUid: undefined })],
+          }),
+        ],
+      },
+      200,
+      lines,
+    );
+    expect(await runShippingQuote(deps, request)).toEqual(
+      unavailableWith(ShippingUnavailableReason.NoSingleQuote),
+    );
+    expect(recordCall(calls)).toBe(false);
+  });
+
+  it("rejects a USD method returned for an EUR request", async () => {
+    const { deps, calls } = gelatoHarness({
+      quotes: [gelatoGroup({ shipmentMethods: [gelatoMethod({ currency: "USD" })] })],
+    });
+    expect(await runShippingQuote(deps, request)).toEqual(
+      unavailableWith(ShippingUnavailableReason.Provider),
+    );
+    expect(recordCall(calls)).toBe(false);
+  });
+});
+
+describe("runShippingQuote reuse of recent quotes", () => {
+  const countingProvider = () => {
+    const base = createFakePodProvider();
+    const quoteMock = vi.fn((input: PodQuoteInput) => base.quote(input));
+    return { provider: { ...base, quote: quoteMock } satisfies PodProvider, quoteMock };
+  };
+  const responses = {
+    context: context(),
+    record: stored([{ method: "fake-standard", shippingCents: 500, etaMin: 5, etaMax: 8 }]),
+  };
+
+  it("calls the provider once for the same cart, country and postal code", async () => {
+    let clock = 0;
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 10, now: () => clock });
+    const { provider, quoteMock } = countingProvider();
+    const { deps } = harness(responses, provider, 50, { cache });
+    await runShippingQuote(deps, request);
+    clock += 30_000;
+    await runShippingQuote(deps, request);
+    expect(quoteMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls the provider again after the time to live", async () => {
+    let clock = 0;
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 10, now: () => clock });
+    const { provider, quoteMock } = countingProvider();
+    const { deps } = harness(responses, provider, 50, { cache });
+    await runShippingQuote(deps, request);
+    clock += 60_001;
+    await runShippingQuote(deps, request);
+    expect(quoteMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one provider call between concurrent identical requests", async () => {
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 10 });
+    const { provider, quoteMock } = countingProvider();
+    const { deps } = harness(responses, provider, 50, { cache });
+    const results = await Promise.all([
+      runShippingQuote(deps, request),
+      runShippingQuote(deps, request),
+      runShippingQuote(deps, request),
+    ]);
+    expect(quoteMock).toHaveBeenCalledTimes(1);
+    expect(results.every((result) => result.ok)).toBe(true);
+  });
+
+  it("never serves a quote across another cart, postal code or country", async () => {
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 10 });
+    const { provider, quoteMock } = countingProvider();
+    const first = harness(responses, provider, 50, { cache });
+    const otherCart = harness(
+      { ...responses, context: { ...context(), cartHash: "hash-2" } },
+      provider,
+      50,
+      { cache },
+    );
+    await runShippingQuote(first.deps, request);
+    await runShippingQuote(otherCart.deps, request);
+    await runShippingQuote(first.deps, {
+      ...request,
+      input: { ...request.input, postalCode: "4000-001" },
+    });
+    expect(quoteMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not cache a failure", async () => {
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 10 });
+    const base = createFakePodProvider();
+    let calls = 0;
+    const flaky: PodProvider = {
+      ...base,
+      quote: async (input) => {
+        calls += 1;
+        if (calls === 1) throw new Error("boom");
+        return base.quote(input);
+      },
+    };
+    const { deps } = harness(responses, flaky, 50, { cache });
+    expect(await runShippingQuote(deps, request)).toEqual(
+      unavailableWith(ShippingUnavailableReason.Provider),
+    );
+    expect(await runShippingQuote(deps, request)).toMatchObject({ ok: true });
+    expect(calls).toBe(2);
+  });
+
+  it("still records a snapshot for each caller of a reused quote", async () => {
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 10 });
+    const { provider } = countingProvider();
+    const { deps, calls } = harness(responses, provider, 50, { cache });
+    await runShippingQuote(deps, request);
+    await runShippingQuote(deps, request);
+    expect(calls.filter((call) => call.name === ServiceRpc.ShopLiveQuoteRecord)).toHaveLength(2);
+  });
+});
+
+describe("createShippingQuoteCache", () => {
+  it("evicts the oldest entries beyond the size cap", async () => {
+    const cache = createShippingQuoteCache({ ttlMs: 60_000, maxEntries: 2 });
+    const fetchQuotes = vi.fn(async () => [] as PodQuote[]);
+    await cache.load("a", fetchQuotes);
+    await cache.load("b", fetchQuotes);
+    await cache.load("c", fetchQuotes);
+    await cache.load("a", fetchQuotes);
+    expect(fetchQuotes).toHaveBeenCalledTimes(4);
   });
 });

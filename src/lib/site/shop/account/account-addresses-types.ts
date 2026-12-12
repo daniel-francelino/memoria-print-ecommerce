@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkoutShipToSchema } from "@/lib/site/shop/checkout-types";
+import { checkoutShipToShape, refineRegionRequired } from "@/lib/site/shop/checkout-types";
 
 export const ACCOUNT_ADDRESSES_MAX = 5;
 export const ACCOUNT_ADDRESS_LABEL_MAX = 40;
@@ -40,20 +40,21 @@ export const POSTAL_PORTUGAL_ISSUE = "invalid_postal_portugal";
 const PORTUGAL_COUNTRY = "PT";
 const PORTUGAL_POSTAL = /^\d{4}-\d{3}$/;
 
-export const accountAddressInputSchema = checkoutShipToSchema
-  .extend({
-    name: checkoutShipToSchema.shape.name.optional(),
+export const accountAddressInputSchema = z
+  .object({
+    ...checkoutShipToShape,
     label: z
       .string()
       .trim()
       .max(ACCOUNT_ADDRESS_LABEL_MAX)
       .refine((value) => !hasControl(value), "invalid_characters")
       .optional(),
-    country: checkoutShipToSchema.shape.country.refine(
+    country: checkoutShipToShape.country.refine(
       (value) => /^[A-Za-z]{2}$/.test(value),
       "invalid_country",
     ),
   })
+  .superRefine(refineRegionRequired)
   .superRefine((value, context) => {
     if (value.country.toUpperCase() !== PORTUGAL_COUNTRY) return;
     if (PORTUGAL_POSTAL.test(value.postalCode)) return;
@@ -83,6 +84,8 @@ export const accountAddressSchema = z
     id: z.string().uuid(),
     label: z.string().nullable(),
     name: z.string().nullable(),
+    firstName: z.string().nullable().default(null),
+    lastName: z.string().nullable().default(null),
     line1: z.string(),
     line2: z.string().nullable(),
     city: z.string(),

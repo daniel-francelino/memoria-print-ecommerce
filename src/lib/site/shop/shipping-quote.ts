@@ -1,12 +1,16 @@
-import { logError } from "@/lib/shared/logger";
+import { errorLabel, logError } from "@/lib/shared/logger";
+import { isPodError } from "@/lib/shared/pod/errors";
 import { quoteItemReference } from "@/lib/shared/pod/gelato/mapping";
-import type { PodQuote, PodQuoteInput } from "@/lib/shared/pod/types";
+import { GELATO_QUOTE_CONTRACT_REASON } from "@/lib/shared/pod/gelato/unconfirmed";
+import { PodQuoteConfidence, type PodQuote, type PodQuoteInput } from "@/lib/shared/pod/types";
 import { fail, parseOutput, type Result } from "@/lib/shared/server-utils";
 import {
   ServiceRpc,
   type ServiceRpcArgs,
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
+import type { ShippingQuoteCache } from "@/lib/site/shop/shipping-quote-cache";
+import { hasControlCharacters } from "@/lib/site/shop/shipping-quote-text";
 import {
   liveContextSchema,
   liveRecordSchema,
@@ -24,6 +28,12 @@ export const SHIPPING_QUOTE_UNAVAILABLE_MESSAGE =
 const LOG_TAG = "shop_shipping_quote";
 const LOG_PROVIDER_FAILED = "provider_failed";
 const LOG_PROVIDER_TIMEOUT = "provider_timeout";
+const LOG_CONTEXT_FAILED = "context_failed";
+const LOG_RECORD_FAILED = "record_failed";
+const LOG_NO_STATUS = "-";
+
+const providerFailureLabel = (error: unknown) =>
+  isPodError(error) ? `${error.code}:${error.status ?? LOG_NO_STATUS}` : errorLabel(error);
 
 export type LiveShippingOption = {
   method: string;
@@ -39,9 +49,15 @@ export type ShippingQuoteDeps = {
   rpc: (name: ServiceRpcName, args: ServiceRpcArgs) => Promise<unknown>;
   quote: (provider: string, input: PodQuoteInput) => Promise<PodQuote[]>;
   timeoutMs: number;
+  cache?: ShippingQuoteCache;
+  allowUnconfirmed?: boolean;
 };
 
-export type ShippingQuoteRequest = { tokenHash: string; input: ShippingQuoteInput };
+export type ShippingQuoteRequest = {
+  tokenHash: string;
+  input: ShippingQuoteInput;
+  email?: string | undefined;
+};
 
 export type ShippingQuoteOutcome = Result<{ quote: ShippingQuoteView }>;
 
@@ -64,27 +80,49 @@ export const compareShippingOptions = (
   return a.method < b.method ? -1 : 1;
 };
 
-const hasControl = (value: string) =>
-  [...value].some((char) => {
-    const code = char.charCodeAt(0);
-    return code < 32 || code === 127;
-  });
-
 const nameOf = (details: unknown): string | null => {
   const method = (details as { method?: { name?: unknown } } | null)?.method;
   const name = typeof method?.name === "string" ? method.name.trim() : "";
-  return name.length > 0 && name.length <= SHIPPING_NAME_MAX && !hasControl(name) ? name : null;
+  return name.length > 0 && name.length <= SHIPPING_NAME_MAX && !hasControlCharacters(name)
+    ? name
+    : null;
 };
 
 const isCents = (value: number | null): value is number =>
   value !== null && Number.isInteger(value) && value >= 0;
 
-const coversCart = (quote: PodQuote, itemCount: number, groupCount: number) => {
-  if (!quote.itemReferenceIds) return groupCount === 1;
+const coversCart = (quote: PodQuote, itemCount: number) => {
+  if (!quote.itemReferenceIds) return false;
   const covered = new Set(quote.itemReferenceIds);
   return Array.from({ length: itemCount }, (_, index) => quoteItemReference(index)).every(
     (reference) => covered.has(reference),
   );
+};
+
+const hasUnconfirmedContract = (quote: PodQuote) =>
+  quote.confidence === PodQuoteConfidence.Unconfirmed &&
+  quote.unconfirmedReasons.includes(GELATO_QUOTE_CONTRACT_REASON);
+
+const isFaster = (a: LiveShippingOption, b: LiveShippingOption) => {
+  const etaA = etaOrLast(a.etaMax);
+  const etaB = etaOrLast(b.etaMax);
+  if (etaA !== etaB) return etaA < etaB;
+  return compareShippingOptions(a, b) < 0;
+};
+
+const capOptions = (sorted: LiveShippingOption[]) => {
+  const [cheapest] = sorted;
+  if (!cheapest || sorted.length <= SHIPPING_OPTIONS_MAX) return sorted;
+  const fastest = sorted.reduce(
+    (best, option) => (isFaster(option, best) ? option : best),
+    cheapest,
+  );
+  const picked = new Set([cheapest, fastest]);
+  for (const option of sorted) {
+    if (picked.size >= SHIPPING_OPTIONS_MAX) break;
+    picked.add(option);
+  }
+  return sorted.filter((option) => picked.has(option));
 };
 
 export type LiveSelection =
@@ -94,16 +132,17 @@ export const selectLiveOptions = (
   quotes: readonly PodQuote[],
   itemCount: number,
   currency: string,
+  allowUnconfirmed = false,
 ): LiveSelection => {
-  const groups = new Set(quotes.map((quote) => quote.groupIndex)).size;
   const priced = quotes.filter(
     (quote) =>
       quote.currency === currency &&
       quote.shipmentMethodUid.length > 0 &&
       isCents(quote.shippingCents) &&
-      isCents(quote.itemsCents),
+      isCents(quote.itemsCents) &&
+      (allowUnconfirmed || !hasUnconfirmedContract(quote)),
   );
-  const covering = priced.filter((quote) => coversCart(quote, itemCount, groups));
+  const covering = priced.filter((quote) => coversCart(quote, itemCount));
   if (covering.length === 0) {
     const reason =
       priced.length > 0
@@ -125,8 +164,7 @@ export const selectLiveOptions = (
     const current = best.get(option.method);
     if (!current || compareShippingOptions(option, current) < 0) best.set(option.method, option);
   }
-  const options = [...best.values()].sort(compareShippingOptions).slice(0, SHIPPING_OPTIONS_MAX);
-  return { ok: true, options };
+  return { ok: true, options: capOptions([...best.values()].sort(compareShippingOptions)) };
 };
 
 class QuoteTimeout extends Error {}
@@ -161,6 +199,7 @@ export const runShippingQuote = async (
       p_country: input.country,
     });
   } catch (error) {
+    logError(LOG_TAG, LOG_CONTEXT_FAILED, errorLabel(error));
     return fail({ message: errorMessage(error) }, SHIPPING_QUOTE_UNAVAILABLE_MESSAGE);
   }
   const parsed = parseOutput(liveContextSchema, raw, SHIPPING_QUOTE_UNAVAILABLE_MESSAGE);
@@ -178,23 +217,49 @@ export const runShippingQuote = async (
     })),
     shipTo: {
       country: context.country,
-      ...(input.postalCode ? { postalCode: input.postalCode } : {}),
-      ...(input.city ? { city: input.city } : {}),
-      ...(input.line1 ? { addressLine1: input.line1 } : {}),
+      firstName: input.firstName,
+      lastName: input.lastName,
+      ...(request.email ? { email: request.email } : {}),
+      postalCode: input.postalCode,
+      city: input.city,
+      addressLine1: input.line1,
       ...(input.region ? { region: input.region } : {}),
     },
     currency: context.currency,
   };
 
+  const fetchQuotes = () => deps.quote(context.provider, podInput);
+  const cacheKey = JSON.stringify([
+    context.provider,
+    context.cartHash,
+    context.currency,
+    [
+      podInput.shipTo.country,
+      podInput.shipTo.postalCode,
+      podInput.shipTo.city,
+      podInput.shipTo.addressLine1,
+      podInput.shipTo.region,
+    ],
+    podInput.items,
+  ]);
   let quotes: PodQuote[];
   try {
-    quotes = await withTimeout(deps.quote(context.provider, podInput), deps.timeoutMs);
+    quotes = await withTimeout(
+      deps.cache ? deps.cache.load(cacheKey, fetchQuotes) : fetchQuotes(),
+      deps.timeoutMs,
+    );
   } catch (error) {
-    logError(LOG_TAG, error instanceof QuoteTimeout ? LOG_PROVIDER_TIMEOUT : LOG_PROVIDER_FAILED);
+    if (error instanceof QuoteTimeout) logError(LOG_TAG, LOG_PROVIDER_TIMEOUT);
+    else logError(LOG_TAG, LOG_PROVIDER_FAILED, providerFailureLabel(error));
     return unavailable(ShippingUnavailableReason.Provider);
   }
 
-  const selection = selectLiveOptions(quotes, context.lines.length, context.currency);
+  const selection = selectLiveOptions(
+    quotes,
+    context.lines.length,
+    context.currency,
+    deps.allowUnconfirmed,
+  );
   if (!selection.ok) return unavailable(selection.reason);
 
   let recorded: unknown;
@@ -217,6 +282,7 @@ export const runShippingQuote = async (
       })),
     });
   } catch (error) {
+    logError(LOG_TAG, LOG_RECORD_FAILED, errorLabel(error));
     return fail({ message: errorMessage(error) }, SHIPPING_QUOTE_UNAVAILABLE_MESSAGE);
   }
   const stored = parseOutput(liveRecordSchema, recorded, SHIPPING_QUOTE_UNAVAILABLE_MESSAGE);

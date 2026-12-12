@@ -75,6 +75,9 @@ const terminalFailureKey = (status: PodOrderStatus) =>
 
 const toRecipient = (shipTo: PodSendClaimed["ship_to"]): PodRecipient => ({
   name: shipTo.name,
+  ...(shipTo.firstName && shipTo.lastName
+    ? { firstName: shipTo.firstName, lastName: shipTo.lastName }
+    : {}),
   email: shipTo.email,
   ...(shipTo.phone ? { phone: shipTo.phone } : {}),
   country: shipTo.country,

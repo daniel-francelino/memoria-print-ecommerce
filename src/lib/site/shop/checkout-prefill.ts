@@ -2,6 +2,11 @@ import type {
   AccountAddress,
   AccountAddressesOutcome,
 } from "@/lib/site/shop/account/account-addresses-types";
+import {
+  composeRecipientName,
+  splitRecipientName,
+  type RecipientNames,
+} from "@/lib/shared/address/recipient-rules";
 import { getCountryCallingCode, parsePhoneNumberFromString } from "libphonenumber-js/min";
 import { isPhoneCountry } from "@/lib/shared/phone";
 import {
@@ -13,16 +18,31 @@ import type { CheckoutFieldKey } from "@/lib/site/shop/shop-texts";
 export type CheckoutPrefillValues = Pick<
   Record<CheckoutFieldKey, string>,
   "line1" | "line2" | "postalCode" | "city" | "region"
-> & { name?: string };
+>;
 
 export const prefillValuesOf = (address: AccountAddress): CheckoutPrefillValues => ({
-  ...(address.name ? { name: address.name } : {}),
   line1: address.line1,
   line2: address.line2 ?? "",
   postalCode: address.postalCode,
   city: address.city,
   region: address.region ?? "",
 });
+
+export const hasRecipientNames = (address: AccountAddress | null): boolean =>
+  Boolean(address?.firstName?.trim() && address.lastName?.trim());
+
+export const recipientNamesOf = (
+  address: AccountAddress | null,
+  profile: AccountProfile,
+): RecipientNames => {
+  if (address && hasRecipientNames(address)) {
+    return { firstName: address.firstName ?? "", lastName: address.lastName ?? "" };
+  }
+  return splitRecipientName(address?.name ?? profile.name ?? "");
+};
+
+export const profileNameFromRecipient = (names: RecipientNames): string =>
+  names.firstName.trim() && names.lastName.trim() ? composeRecipientName(names) : "";
 
 export const prefillCandidates = (
   addresses: readonly AccountAddress[],
@@ -96,7 +116,7 @@ export const isPhoneValid = (phone: string, country: string): boolean =>
   }).success;
 
 export const profileSaveOf = (
-  values: Pick<Record<CheckoutFieldKey, string>, "name"> & { phone: string },
+  values: { name: string; phone: string },
   profile: AccountProfile,
   market: string,
 ): AccountProfile | null => {

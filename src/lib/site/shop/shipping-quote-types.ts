@@ -1,16 +1,26 @@
 import { z } from "zod";
+import {
+  ADDRESS_CITY_MAX,
+  ADDRESS_LINE_MAX,
+  ADDRESS_NAME_MAX,
+  ADDRESS_POSTAL_MAX,
+  ADDRESS_REGION_MAX,
+  isRegionRequired,
+  REGION_REQUIRED_ISSUE,
+} from "@/lib/shared/address/recipient-rules";
+import { hasControlCharacters } from "@/lib/site/shop/shipping-quote-text";
 
 export const SHIPPING_OPTIONS_MAX = 3;
 export const SHIPPING_QUOTE_TIMEOUT_MS = 6000;
+export const SHIPPING_PROVIDER_TIMEOUT_MS = 4000;
+export const SHIPPING_QUOTE_CACHE_TTL_MS = 60_000;
+export const SHIPPING_QUOTE_CACHE_MAX_ENTRIES = 200;
 export const SHIPPING_QUOTE_TTL_MINUTES = 15;
 
 const SHIPPING_METHOD_MAX = 200;
 export const SHIPPING_NAME_MAX = 120;
 const SHIPPING_CENTS_MAX = 2_147_483_647;
 const SHIPPING_ETA_MAX = 365;
-const SHIPPING_FIELD_MAX = 120;
-const SHIPPING_POSTAL_MAX = 20;
-const SHIPPING_REGION_MAX = 80;
 
 export const ShippingQuoteStatus = {
   Ok: "ok",
@@ -28,30 +38,35 @@ export const ShippingUnavailableReason = {
 export type ShippingUnavailableReason =
   (typeof ShippingUnavailableReason)[keyof typeof ShippingUnavailableReason];
 
-const hasControl = (value: string) =>
-  [...value].some((char) => {
-    const code = char.charCodeAt(0);
-    return code < 32 || code === 127;
-  });
 const text = (max: number) =>
   z
     .string()
     .trim()
     .min(1)
     .max(max)
-    .refine((value) => !hasControl(value), "invalid_characters");
+    .refine((value) => !hasControlCharacters(value), "invalid_characters");
+const blankToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim().length === 0 ? undefined : value;
+const optionalText = (max: number) => z.preprocess(blankToUndefined, text(max).optional());
 
-export const shippingQuoteInputSchema = z.object({
-  country: z
-    .string()
-    .trim()
-    .regex(/^[A-Za-z]{2}$/)
-    .transform((value) => value.toUpperCase()),
-  postalCode: text(SHIPPING_POSTAL_MAX).optional(),
-  city: text(SHIPPING_FIELD_MAX).optional(),
-  line1: text(SHIPPING_FIELD_MAX).optional(),
-  region: text(SHIPPING_REGION_MAX).optional(),
-});
+export const shippingQuoteInputSchema = z
+  .object({
+    country: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z]{2}$/)
+      .transform((value) => value.toUpperCase()),
+    firstName: text(ADDRESS_NAME_MAX),
+    lastName: text(ADDRESS_NAME_MAX),
+    postalCode: text(ADDRESS_POSTAL_MAX),
+    city: text(ADDRESS_CITY_MAX),
+    line1: text(ADDRESS_LINE_MAX),
+    region: optionalText(ADDRESS_REGION_MAX),
+  })
+  .superRefine((value, context) => {
+    if (!isRegionRequired(value.country) || value.region) return;
+    context.addIssue({ code: "custom", path: ["region"], message: REGION_REQUIRED_ISSUE });
+  });
 export type ShippingQuoteInput = z.infer<typeof shippingQuoteInputSchema>;
 
 export const shippingOptionSchema = z.object({

@@ -1,5 +1,6 @@
 export type PodAddress = {
-  name?: string;
+  firstName?: string;
+  lastName?: string;
   email?: string;
   country: string;
   postalCode?: string;
@@ -95,6 +96,8 @@ export type PodQuote = {
 
 export type PodRecipient = {
   name: string;
+  firstName?: string;
+  lastName?: string;
   email: string;
   phone?: string;
   country: string;

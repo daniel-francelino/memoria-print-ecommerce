@@ -13,7 +13,8 @@ export const TRACKING_STATUS_KEYS = [
 ] as const;
 
 export const CHECKOUT_FIELD_KEYS = [
-  "name",
+  "firstName",
+  "lastName",
   "line1",
   "line2",
   "postalCode",
@@ -309,6 +310,8 @@ export interface ShopTexts {
     editTitle: string;
     loadError: string;
     fields: {
+      firstName: string;
+      lastName: string;
       label: string;
       line1: string;
       line2: string;
@@ -325,6 +328,7 @@ export interface ShopTexts {
       characters: string;
       postalPortugal: string;
       country: string;
+      regionRequired: string;
     };
     save: string;
     saving: string;
@@ -405,9 +409,8 @@ export interface ShopTexts {
     submit: string;
     sending: string;
     invalidField: string;
-    required: string;
     postalCodeRequired: string;
-    postalCodeInvalid: string;
+    regionRequiredLabel: string;
     termsUnavailable: string;
     genericError: string;
     formInvalid: string;
@@ -1129,6 +1132,8 @@ const pt: ShopTexts = {
     editTitle: "Editar morada",
     loadError: "Não foi possível carregar as moradas. Tente novamente.",
     fields: {
+      firstName: "Nome",
+      lastName: "Apelido",
       label: "Etiqueta",
       line1: "Morada",
       line2: "Andar, porta ou complemento",
@@ -1145,6 +1150,7 @@ const pt: ShopTexts = {
       characters: "Não use caracteres especiais.",
       postalPortugal: "Use o formato 0000-000, por exemplo 4200-044.",
       country: "Escolha um país da lista.",
+      regionRequired: "Indique o estado, a província ou o território.",
     },
     save: "Guardar morada",
     saving: "A guardar…",
@@ -1225,9 +1231,8 @@ const pt: ShopTexts = {
     submit: "Ir para o pagamento",
     sending: "A abrir o pagamento…",
     invalidField: "Confirme este campo.",
-    required: "Preencha este campo.",
     postalCodeRequired: "Indique o código postal.",
-    postalCodeInvalid: "O código postal não parece válido. Confirme-o.",
+    regionRequiredLabel: "Estado, província ou território",
     termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
     genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
     formInvalid: "Reveja os campos assinalados antes de continuar.",
@@ -1245,7 +1250,8 @@ const pt: ShopTexts = {
       end: ".",
     },
     fields: {
-      name: "Nome completo",
+      firstName: "Nome",
+      lastName: "Apelido",
       line1: "Morada",
       line2: "Complemento (opcional)",
       postalCode: "Código postal",
@@ -2100,6 +2106,8 @@ const en: ShopTexts = {
     editTitle: "Edit address",
     loadError: "We could not load your addresses. Please try again.",
     fields: {
+      firstName: "First name",
+      lastName: "Last name",
       label: "Label",
       line1: "Address",
       line2: "Apartment, door or extra details",
@@ -2116,6 +2124,7 @@ const en: ShopTexts = {
       characters: "Please avoid special characters.",
       postalPortugal: "Use the format 0000-000, for example 4200-044.",
       country: "Choose a country from the list.",
+      regionRequired: "Enter the state, province or territory.",
     },
     save: "Save address",
     saving: "Saving…",
@@ -2198,9 +2207,8 @@ const en: ShopTexts = {
     submit: "Go to payment",
     sending: "Opening payment…",
     invalidField: "Please check this field.",
-    required: "Please fill in this field.",
     postalCodeRequired: "Enter the postal code.",
-    postalCodeInvalid: "The postal code does not look valid. Please check it.",
+    regionRequiredLabel: "State, province or territory",
     termsUnavailable: "The terms of purchase are not available right now. Please try later.",
     genericError: "We could not open the payment. Please try again; your bag was kept.",
     formInvalid: "Please review the highlighted fields before continuing.",
@@ -2218,7 +2226,8 @@ const en: ShopTexts = {
       end: ".",
     },
     fields: {
-      name: "Full name",
+      firstName: "First name",
+      lastName: "Last name",
       line1: "Address",
       line2: "Apartment, suite (optional)",
       postalCode: "Postal code",
@@ -3063,6 +3072,8 @@ const es: ShopTexts = {
     editTitle: "Editar dirección",
     loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
     fields: {
+      firstName: "Nombre",
+      lastName: "Apellidos",
       label: "Etiqueta",
       line1: "Dirección",
       line2: "Piso, puerta o complemento",
@@ -3079,6 +3090,7 @@ const es: ShopTexts = {
       characters: "No uses caracteres especiales.",
       postalPortugal: "Usa el formato 0000-000, por ejemplo 4200-044.",
       country: "Elige un país de la lista.",
+      regionRequired: "Indica el estado, la provincia o el territorio.",
     },
     save: "Guardar dirección",
     saving: "Guardando…",
@@ -3161,9 +3173,8 @@ const es: ShopTexts = {
     submit: "Ir al pago",
     sending: "Abriendo el pago…",
     invalidField: "Revisa este campo.",
-    required: "Rellena este campo.",
     postalCodeRequired: "Indica el código postal.",
-    postalCodeInvalid: "El código postal no parece válido. Revísalo.",
+    regionRequiredLabel: "Estado, provincia o territorio",
     termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
     genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
     formInvalid: "Revisa los campos marcados antes de continuar.",
@@ -3181,7 +3192,8 @@ const es: ShopTexts = {
       end: ".",
     },
     fields: {
-      name: "Nombre completo",
+      firstName: "Nombre",
+      lastName: "Apellidos",
       line1: "Dirección",
       line2: "Complemento (opcional)",
       postalCode: "Código postal",

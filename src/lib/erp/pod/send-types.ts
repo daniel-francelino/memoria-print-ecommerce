@@ -125,6 +125,8 @@ const PHONE_MAX = 40;
 
 export const podSendShipToSchema = z.object({
   name: z.string().min(1),
+  firstName: z.string().min(1).optional(),
+  lastName: z.string().min(1).optional(),
   email: z.string().min(1),
   phone: z.string().max(PHONE_MAX).optional(),
   line1: z.string().min(1),

@@ -3,9 +3,18 @@ import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { shopInlineLinkClass } from "@/components/site/shop/shop-styles";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Label } from "@/components/shared/ui/label";
+import { composeRecipientName } from "@/lib/shared/address/recipient-rules";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
 
 export const NEW_ADDRESS_ID = "";
+
+const nameOf = (address: AccountAddress | null): string | null => {
+  if (!address) return null;
+  if (address.firstName && address.lastName) {
+    return composeRecipientName({ firstName: address.firstName, lastName: address.lastName });
+  }
+  return address.name;
+};
 
 const OPTION_CLASS =
   "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-borda bg-areia px-3 py-2";
@@ -59,7 +68,7 @@ export function CheckoutAddressCard({
             />
             <span className="flex flex-col">
               <span className="text-sm font-medium text-tinta">
-                {address.name ?? address.label ?? recipient}
+                {nameOf(address) ?? address.label ?? recipient}
               </span>
               <AddressLines address={address} countryName={countryName} />
             </span>
@@ -82,7 +91,7 @@ export function CheckoutAddressCard({
     );
   }
 
-  const name = selected?.name ?? recipient;
+  const name = nameOf(selected) ?? recipient;
   const title = selected
     ? name
       ? texts.deliverTo(name)
