@@ -47,7 +47,7 @@ const productRefOf = (item: FavoriteItem, language: Language) =>
 const removeButtonId = (productId: string) => `favorite-remove-${productId}`;
 const removeButtonClass =
   "absolute right-0.5 top-0.5 inline-flex size-11 items-center justify-center rounded-full text-tinta-suave transition-colors hover:bg-areia-escura hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
-const compactButtonClass = cn(shopSecondaryButtonClass, "min-h-10 gap-2 px-4 py-2");
+const compactButtonClass = cn(shopSecondaryButtonClass, "gap-2 whitespace-nowrap px-4 py-2");
 const cardClass =
   "relative flex gap-3 rounded-2xl border border-borda bg-areia-clara p-3 transition-opacity";
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -247,18 +247,22 @@ function FavoritesItems({ marketId }: { marketId: string }) {
                 >
                   <ProductImage image={item.image} name={item.name} />
                 </Link>
-                <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 pr-9">
-                  <Link
-                    to="/$lang/product/$productId"
-                    params={{ lang: language, productId: productRefOf(item, language) }}
-                    className="font-display text-base text-tinta hover:text-terracota-escura"
-                  >
-                    {item.name}
-                  </Link>
-                  <p className="text-sm font-semibold text-terracota-escura">
-                    <span className="mr-1 text-xs font-normal text-tinta-suave">{texts.from}</span>
-                    {formatMoney(item.fromPriceCents, currency ?? "")}
-                  </p>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                  <div className="flex flex-col items-start gap-1.5 pr-9">
+                    <Link
+                      to="/$lang/product/$productId"
+                      params={{ lang: language, productId: productRefOf(item, language) }}
+                      className="font-display text-base text-tinta hover:text-terracota-escura"
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="text-sm font-semibold text-terracota-escura">
+                      <span className="mr-1 text-xs font-normal text-tinta-suave">
+                        {texts.from}
+                      </span>
+                      {formatMoney(item.fromPriceCents, currency ?? "")}
+                    </p>
+                  </div>
                   {variantId ? (
                     <button
                       type="button"

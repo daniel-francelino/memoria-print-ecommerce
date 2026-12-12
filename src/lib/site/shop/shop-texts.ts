@@ -13,9 +13,7 @@ export const TRACKING_STATUS_KEYS = [
 ] as const;
 
 export const CHECKOUT_FIELD_KEYS = [
-  "email",
   "name",
-  "phone",
   "line1",
   "line2",
   "postalCode",
@@ -335,8 +333,12 @@ export interface ShopTexts {
     deleteTitle: string;
     deleteBody: string;
     deleteConfirm: string;
-    saved: string;
     deleted: string;
+    setDefault: string;
+    setDefaultFor: (name: string) => string;
+    defaultBadge: string;
+    defaultSet: string;
+    setDefaultFailed: string;
     saveFailed: string;
     deleteFailed: string;
     limit: string;
@@ -401,12 +403,9 @@ export interface ShopTexts {
     submit: string;
     sending: string;
     invalidField: string;
-    emailInvalid: string;
     required: string;
-    emailRequired: string;
     postalCodeRequired: string;
     postalCodeInvalid: string;
-    phoneInvalid: string;
     termsRequired: string;
     termsUnavailable: string;
     genericError: string;
@@ -414,7 +413,6 @@ export interface ShopTexts {
     formInvalid: string;
     termsText: string;
     termsVersion: string;
-    emailFromAccount: string;
     saveToAccount: string;
     saveToAccountHint: string;
     saveToAccountFailed: string;
@@ -1131,8 +1129,12 @@ const pt: ShopTexts = {
     deleteTitle: "Retirar esta morada?",
     deleteBody: "A morada deixa de estar guardada na sua conta. As encomendas já feitas não mudam.",
     deleteConfirm: "Retirar morada",
-    saved: "Morada guardada.",
     deleted: "Morada retirada.",
+    setDefault: "Definir como padrão",
+    setDefaultFor: (name) => `Definir a morada ${name} como padrão`,
+    defaultBadge: "Padrão",
+    defaultSet: "Morada padrão atualizada.",
+    setDefaultFailed: "Não foi possível definir a morada padrão. Tente novamente.",
     saveFailed: "Não foi possível guardar a morada. Verifique os campos e tente novamente.",
     deleteFailed: "Não foi possível retirar a morada. Tente novamente.",
     limit: "Atingiu o limite de 5 moradas. Retire uma para adicionar outra.",
@@ -1197,13 +1199,9 @@ const pt: ShopTexts = {
     submit: "Ir para o pagamento",
     sending: "A abrir o pagamento…",
     invalidField: "Confirme este campo.",
-    emailInvalid: "Confirme o e-mail: tem de ter o formato nome@exemplo.com.",
     required: "Preencha este campo.",
-    emailRequired: "Indique o seu e-mail.",
     postalCodeRequired: "Indique o código postal.",
     postalCodeInvalid: "O código postal não parece válido. Confirme-o.",
-    phoneInvalid:
-      "O telefone não parece válido. Use apenas números, com indicativo se for estrangeiro.",
     termsRequired: "Para continuar, aceite os termos de compra.",
     termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
     genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
@@ -1211,16 +1209,13 @@ const pt: ShopTexts = {
     formInvalid: "Reveja os campos assinalados antes de continuar.",
     termsText: "Li e aceito os termos de compra",
     termsVersion: "versão",
-    emailFromAccount: "Usamos o e-mail da sua conta para enviar a confirmação e a fatura.",
     saveToAccount: "Guardar o meu nome e telemóvel na minha conta para a próxima vez.",
     saveToAccountHint: "Pode alterar quando quiser em Definições.",
     saveToAccountFailed:
       "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
     country: "País de entrega",
     fields: {
-      email: "E-mail",
       name: "Nome completo",
-      phone: "Telefone (opcional)",
       line1: "Morada",
       line2: "Complemento (opcional)",
       postalCode: "Código postal",
@@ -2074,8 +2069,12 @@ const en: ShopTexts = {
     deleteBody:
       "The address is no longer saved in your account. Orders already placed do not change.",
     deleteConfirm: "Delete address",
-    saved: "Address saved.",
     deleted: "Address deleted.",
+    setDefault: "Set as default",
+    setDefaultFor: (name) => `Set the address ${name} as default`,
+    defaultBadge: "Default",
+    defaultSet: "Default address updated.",
+    setDefaultFailed: "We could not set the default address. Please try again.",
     saveFailed: "We could not save the address. Check the fields and try again.",
     deleteFailed: "We could not delete the address. Please try again.",
     limit: "You reached the limit of 5 addresses. Delete one to add another.",
@@ -2141,13 +2140,9 @@ const en: ShopTexts = {
     submit: "Go to payment",
     sending: "Opening payment…",
     invalidField: "Please check this field.",
-    emailInvalid: "Please check the email: it must look like name@example.com.",
     required: "Please fill in this field.",
-    emailRequired: "Enter your email.",
     postalCodeRequired: "Enter the postal code.",
     postalCodeInvalid: "The postal code does not look valid. Please check it.",
-    phoneInvalid:
-      "The phone number does not look valid. Use digits only, with the country code if abroad.",
     termsRequired: "To continue, accept the terms of purchase.",
     termsUnavailable: "The terms of purchase are not available right now. Please try later.",
     genericError: "We could not open the payment. Please try again; your bag was kept.",
@@ -2155,16 +2150,13 @@ const en: ShopTexts = {
     formInvalid: "Please review the highlighted fields before continuing.",
     termsText: "I have read and accept the terms of purchase",
     termsVersion: "version",
-    emailFromAccount: "We use your account email to send the confirmation and the invoice.",
     saveToAccount: "Save my name and phone to my account for next time.",
     saveToAccountHint: "You can change this any time in Settings.",
     saveToAccountFailed:
       "We couldn't save your name and phone to your account. You can do it in Settings.",
     country: "Delivery country",
     fields: {
-      email: "Email",
       name: "Full name",
-      phone: "Phone (optional)",
       line1: "Address",
       line2: "Apartment, suite (optional)",
       postalCode: "Postal code",
@@ -3008,8 +3000,12 @@ const es: ShopTexts = {
     deleteBody:
       "La dirección deja de estar guardada en tu cuenta. Los pedidos ya hechos no cambian.",
     deleteConfirm: "Eliminar dirección",
-    saved: "Dirección guardada.",
     deleted: "Dirección eliminada.",
+    setDefault: "Establecer como predeterminada",
+    setDefaultFor: (name) => `Establecer la dirección ${name} como predeterminada`,
+    defaultBadge: "Predeterminada",
+    defaultSet: "Dirección predeterminada actualizada.",
+    setDefaultFailed: "No se pudo establecer la dirección predeterminada. Inténtalo de nuevo.",
     saveFailed: "No pudimos guardar la dirección. Revisa los campos e inténtalo de nuevo.",
     deleteFailed: "No pudimos eliminar la dirección. Inténtalo de nuevo.",
     limit: "Has alcanzado el límite de 5 direcciones. Elimina una para añadir otra.",
@@ -3075,12 +3071,9 @@ const es: ShopTexts = {
     submit: "Ir al pago",
     sending: "Abriendo el pago…",
     invalidField: "Revisa este campo.",
-    emailInvalid: "Revisa el email: debe tener el formato nombre@ejemplo.com.",
     required: "Rellena este campo.",
-    emailRequired: "Indica tu email.",
     postalCodeRequired: "Indica el código postal.",
     postalCodeInvalid: "El código postal no parece válido. Revísalo.",
-    phoneInvalid: "El teléfono no parece válido. Usa solo números, con prefijo si es extranjero.",
     termsRequired: "Para continuar, acepta los términos de compra.",
     termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
     genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
@@ -3088,16 +3081,13 @@ const es: ShopTexts = {
     formInvalid: "Revisa los campos marcados antes de continuar.",
     termsText: "He leído y acepto los términos de compra",
     termsVersion: "versión",
-    emailFromAccount: "Usamos el e-mail de tu cuenta para enviar la confirmación y la factura.",
     saveToAccount: "Guardar mi nombre y teléfono en mi cuenta para la próxima vez.",
     saveToAccountHint: "Puedes cambiarlo cuando quieras en Ajustes.",
     saveToAccountFailed:
       "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
     country: "País de entrega",
     fields: {
-      email: "Email",
       name: "Nombre completo",
-      phone: "Teléfono (opcional)",
       line1: "Dirección",
       line2: "Complemento (opcional)",
       postalCode: "Código postal",

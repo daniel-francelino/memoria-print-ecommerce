@@ -54,14 +54,13 @@ export const guardCodeRoute = async (
 
 export const guardCheckout = async (
   language: Language,
-): Promise<{ accountEmail: string; profile: AccountProfile; version: number }> => {
+): Promise<{ profile: AccountProfile; version: number }> => {
   const session = await getAccountSession().catch(() => null);
   if (!session?.signedIn || !decideCheckoutGate(session).allow) {
     throw redirect({ href: checkoutSignInHref(language) });
   }
   const { name, phone, phoneCountry } = session;
   return {
-    accountEmail: session.email,
     profile: { name, phone, phoneCountry },
     version: session.version,
   };

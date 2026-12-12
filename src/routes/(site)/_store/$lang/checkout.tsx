@@ -46,7 +46,7 @@ function CheckoutPage() {
   const catalogHref = useCollectionIndexPath();
   const texts = useShopTexts();
   const language = useShopLanguage();
-  const { accountEmail, profile, version } = Route.useRouteContext();
+  const { profile, version } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const cartQuery = useCart();
   const claim = useQuery({
@@ -166,7 +166,6 @@ function CheckoutPage() {
             countryName={market.name}
             terms={terms.data ?? null}
             savedAddresses={saved.data ?? []}
-            accountEmail={accountEmail}
             profile={profile}
             onSaveProfile={saveProfile}
             submitBlocked={claim.isPending}

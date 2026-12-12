@@ -17,7 +17,7 @@ const data: CheckoutStart = {
   termsVersionId: ID,
   termsAccepted: true,
   shipTo: { name: "Ana", line1: "Rua 1", city: "Lisboa", postalCode: "1000-001", country: "PT" },
-  customer: { email: "typed@evil.pt", name: "Ana" },
+  customer: { name: "Ana" },
 };
 
 const cart = {

@@ -57,7 +57,7 @@ const request: CheckoutRequest = {
       postalCode: "1000-001",
       country: "PT",
     },
-    customer: { email: "a@b.pt", name: "Ana" },
+    customer: { name: "Ana" },
   },
 };
 
@@ -122,7 +122,7 @@ describe("runCheckout", () => {
       ...request,
       input: {
         ...request.input,
-        customer: { email: "other@evil.pt", name: "Ana", phone: "+351123" },
+        customer: { name: "Ana", phone: "+351123" },
       },
     };
     await runCheckout(deps, hostile);

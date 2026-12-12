@@ -1,4 +1,4 @@
-import { MapPin, Plus } from "lucide-react";
+import { MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import {
@@ -31,6 +31,7 @@ import {
   createAccountAddress,
   deleteAccountAddress,
   listAccountAddresses,
+  setDefaultAccountAddress,
   updateAccountAddress,
 } from "@/lib/site/shop/account/account-addresses.functions";
 import {
@@ -41,6 +42,11 @@ import {
 } from "@/lib/site/shop/account/account-addresses-types";
 
 const LOAD_FAILED = "account_addresses_load_failed";
+const cardActionClass = cn(
+  shopSecondaryButtonClass,
+  shopButtonContentClass,
+  "gap-2 whitespace-nowrap px-4 py-2",
+);
 
 const Editing = { None: "none", New: "new" } as const;
 type EditingState = typeof Editing.None | typeof Editing.New | AccountAddress;
@@ -98,7 +104,6 @@ export function AddressesList() {
           : await createAccountAddress({ data: input });
       if (result.ok) {
         closeForm();
-        setNotice(texts.saved);
         await refresh();
         return null;
       }
@@ -128,6 +133,16 @@ export function AddressesList() {
       if (!result.ok) return texts.deleteFailed;
       setNotice(texts.deleted);
       await refresh();
+      return null;
+    });
+
+  const makeDefault = (target: AccountAddress) =>
+    run(async () => {
+      setNotice(null);
+      const result = await setDefaultAccountAddress({ data: { id: target.id } });
+      await refresh();
+      if (!result.ok) return texts.setDefaultFailed;
+      setNotice(texts.defaultSet);
       return null;
     });
 
@@ -187,9 +202,6 @@ export function AddressesList() {
       ) : null}
       {items.length > 0 ? (
         <>
-          <p className="text-sm text-tinta-suave">
-            {texts.count(items.length, ACCOUNT_ADDRESSES_MAX)}
-          </p>
           <ul aria-label={texts.listLabel} className="flex flex-col gap-3">
             {items.map((item) => {
               const title = item.label ?? item.name ?? item.line1;
@@ -205,18 +217,36 @@ export function AddressesList() {
                     <p className="flex items-center gap-2 font-display text-lg text-tinta">
                       <MapPin className={shopButtonIconClass} aria-hidden />
                       {title}
+                      {item.isDefault ? (
+                        <span className="rounded-full bg-tinta/10 px-2 py-0.5 font-sans text-xs text-tinta">
+                          {texts.defaultBadge}
+                        </span>
+                      ) : null}
                     </p>
                     {item.label && item.name ? <p className="text-tinta">{item.name}</p> : null}
                     <p className="text-sm text-tinta-suave">{lineOf(item)}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    {item.isDefault ? null : (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-label={texts.setDefaultFor(title)}
+                        onClick={() => void makeDefault(item)}
+                        className={cardActionClass}
+                      >
+                        <Star className={shopButtonIconClass} aria-hidden />
+                        {texts.setDefault}
+                      </button>
+                    )}
                     <button
                       type="button"
                       disabled={busy}
                       aria-label={texts.editFor(title)}
                       onClick={() => startEdit(item)}
-                      className={shopSecondaryButtonClass}
+                      className={cardActionClass}
                     >
+                      <Pencil className={shopButtonIconClass} aria-hidden />
                       {texts.edit}
                     </button>
                     <button
@@ -224,8 +254,9 @@ export function AddressesList() {
                       disabled={busy}
                       aria-label={texts.removeFor(title)}
                       onClick={() => setDeleting(item)}
-                      className={shopSecondaryButtonClass}
+                      className={cardActionClass}
                     >
+                      <Trash2 className={shopButtonIconClass} aria-hidden />
                       {texts.remove}
                     </button>
                   </div>
@@ -233,6 +264,9 @@ export function AddressesList() {
               );
             })}
           </ul>
+          <p className="text-sm text-tinta-suave">
+            {texts.count(items.length, ACCOUNT_ADDRESSES_MAX)}
+          </p>
         </>
       ) : null}
       {formOpen ? (

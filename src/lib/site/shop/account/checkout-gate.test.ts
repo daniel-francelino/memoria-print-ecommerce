@@ -37,6 +37,5 @@ describe("checkout gate", () => {
     expect(texts.checkoutGate.mergedNotice(2)).toContain("2");
     expect(texts.checkoutGate.droppedNotice(1)).not.toBe("");
     expect(texts.errors.accountRequired).not.toBe("");
-    expect(texts.checkout.emailFromAccount).not.toBe("");
   });
 });

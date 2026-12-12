@@ -5,6 +5,7 @@ import {
   runCreateAccountAddress,
   runDeleteAccountAddress,
   runListAccountAddresses,
+  runSetDefaultAccountAddress,
   runUpdateAccountAddress,
   type AccountAddressesDeps,
 } from "@/lib/site/shop/account/account-addresses";
@@ -16,6 +17,7 @@ import {
   AccountAddressesFailure,
   accountAddressInputSchema,
   deleteAccountAddressSchema,
+  setDefaultAccountAddressSchema,
   updateAccountAddressSchema,
   type AccountAddress,
 } from "@/lib/site/shop/account/account-addresses-types";
@@ -45,6 +47,7 @@ const stored: AccountAddress = {
   postalCode: "4000-001",
   country: "PT",
   version: 1,
+  isDefault: true,
 };
 
 const makeDeps = (answer: unknown, overrides: Partial<AccountAddressesDeps> = {}) => {
@@ -266,5 +269,54 @@ describe("runDeleteAccountAddress", () => {
     });
     expect((await runDeleteAccountAddress(broken.deps, IP, "tok", { id: ID })).ok).toBe(false);
     expect(broken.deps.fail).toHaveBeenCalledWith(AccountAddressesFailure.DeleteFailed);
+  });
+});
+
+describe("runSetDefaultAccountAddress", () => {
+  it("validates the payload", () => {
+    expect(setDefaultAccountAddressSchema.safeParse({ id: ID }).success).toBe(true);
+    expect(setDefaultAccountAddressSchema.safeParse({ id: "x" }).success).toBe(false);
+    expect(setDefaultAccountAddressSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("sends the token hash and the id and succeeds on ok", async () => {
+    const { deps, rpc } = makeDeps({ status: "ok" });
+    expect(await runSetDefaultAccountAddress(deps, IP, "tok", { id: ID })).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.CustomerAddressSetDefault, {
+      p_token_hash: "\\xhash-tok",
+      p_id: ID,
+    });
+  });
+
+  it("fails on none, not_found, a bad answer, no token, rate limit and a thrown error", async () => {
+    for (const answer of [{ status: "none" }, { status: "not_found" }, { nope: 1 }, null]) {
+      expect(
+        (await runSetDefaultAccountAddress(makeDeps(answer).deps, IP, "tok", { id: ID })).ok,
+      ).toBe(false);
+    }
+    const noToken = makeDeps({ status: "ok" });
+    expect((await runSetDefaultAccountAddress(noToken.deps, IP, null, { id: ID })).ok).toBe(false);
+    expect(noToken.rpc).not.toHaveBeenCalled();
+    const limited = makeDeps({ status: "ok" }, { allowed: vi.fn(async () => false) });
+    expect((await runSetDefaultAccountAddress(limited.deps, IP, "tok", { id: ID })).ok).toBe(false);
+    expect(limited.rpc).not.toHaveBeenCalled();
+    expect(limited.deps.fail).toHaveBeenCalledWith(AccountAddressesFailure.RateLimited);
+    const broken = makeDeps(null, {
+      rpc: vi.fn(async () => {
+        throw new Error("db");
+      }),
+    });
+    expect((await runSetDefaultAccountAddress(broken.deps, IP, "tok", { id: ID })).ok).toBe(false);
+    expect(broken.deps.fail).toHaveBeenCalledWith(AccountAddressesFailure.SetDefaultFailed);
+  });
+
+  it("requires isDefault in the stored address answers", async () => {
+    const { isDefault: _isDefault, ...legacy } = stored;
+    const out = await runListAccountAddresses(
+      makeDeps({ status: "ok", items: [legacy] }).deps,
+      IP,
+      "tok",
+    );
+    expect(out.ok).toBe(false);
   });
 });

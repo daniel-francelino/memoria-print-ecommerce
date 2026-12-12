@@ -26,6 +26,7 @@ export const AccountAddressesFailure = {
   CreateFailed: "account_addresses_create_failed",
   UpdateFailed: "account_addresses_update_failed",
   DeleteFailed: "account_addresses_delete_failed",
+  SetDefaultFailed: "account_addresses_set_default_failed",
   RateLimited: "account_addresses_rate_limited",
 } as const;
 
@@ -74,6 +75,9 @@ export type UpdateAccountAddress = z.infer<typeof updateAccountAddressSchema>;
 export const deleteAccountAddressSchema = z.object({ id: z.string().uuid() });
 export type DeleteAccountAddress = z.infer<typeof deleteAccountAddressSchema>;
 
+export const setDefaultAccountAddressSchema = z.object({ id: z.string().uuid() });
+export type SetDefaultAccountAddress = z.infer<typeof setDefaultAccountAddressSchema>;
+
 export const accountAddressSchema = z
   .object({
     id: z.string().uuid(),
@@ -86,6 +90,7 @@ export const accountAddressSchema = z
     postalCode: z.string(),
     country: z.string().regex(/^[A-Z]{2}$/),
     version: z.number().int().min(1),
+    isDefault: z.boolean(),
   })
   .strict();
 export type AccountAddress = z.infer<typeof accountAddressSchema>;
@@ -115,6 +120,10 @@ export const addressDeleteAnswerSchema = z.object({
   status: z.nativeEnum(AccountAddressesStatus),
 });
 
+export const addressSetDefaultAnswerSchema = z.object({
+  status: z.nativeEnum(AccountAddressesStatus),
+});
+
 export const AccountAddressFailureKind = {
   Generic: "generic",
   Limit: "limit",
@@ -132,3 +141,5 @@ export type AccountAddressSaveOutcome =
   | { ok: false; kind: AccountAddressFailureKind; message: string };
 
 export type AccountAddressDeleteOutcome = { ok: true } | { ok: false; message: string };
+
+export type AccountAddressSetDefaultOutcome = { ok: true } | { ok: false; message: string };

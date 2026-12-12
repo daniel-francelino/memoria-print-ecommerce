@@ -80,15 +80,10 @@ export const EMPTY_PROFILE: AccountProfile = { name: null, phone: null, phoneCou
 const NAME_NORMALIZATION = "NFC";
 const SCHEMA_PROBE_VERSION = 1;
 
-export const profilePrefillOf = (
-  profile: AccountProfile,
-): Pick<Record<CheckoutFieldKey, string>, "name" | "phone"> => ({
-  name: profile.name ?? "",
-  phone: profile.phone ?? "",
-});
+export const profileNameOf = (profile: AccountProfile): string => profile.name ?? "";
 
 export const shouldOfferProfileSave = (profile: AccountProfile, hasHandler: boolean): boolean =>
-  profile.name === null && hasHandler;
+  (profile.name === null || profile.phone === null) && hasHandler;
 
 type PhonePart = Pick<AccountProfile, "phone" | "phoneCountry">;
 
@@ -106,7 +101,7 @@ const phonePartOf = (raw: string, market: string): PhonePart => {
   return country ? { phone: parsed.number, phoneCountry: country } : NO_PHONE;
 };
 
-const validProfile = (name: string, part: PhonePart): AccountProfile | null => {
+const validProfile = (name: string | null, part: PhonePart): AccountProfile | null => {
   const result = accountProfileInputSchema.safeParse({
     name,
     ...part,
@@ -117,13 +112,27 @@ const validProfile = (name: string, part: PhonePart): AccountProfile | null => {
   return { name: cleanName, phone, phoneCountry };
 };
 
+export const isPhoneValid = (phone: string, country: string): boolean =>
+  phone === "" ||
+  accountProfileInputSchema.safeParse({
+    name: null,
+    phone,
+    phoneCountry: country,
+    version: SCHEMA_PROBE_VERSION,
+  }).success;
+
 export const profileSaveOf = (
-  values: Pick<Record<CheckoutFieldKey, string>, "name" | "phone">,
+  values: Pick<Record<CheckoutFieldKey, string>, "name"> & { phone: string },
   profile: AccountProfile,
   market: string,
 ): AccountProfile | null => {
-  if (profile.name !== null) return null;
-  const name = values.name.normalize(NAME_NORMALIZATION).trim();
-  if (name === "") return null;
-  return validProfile(name, phonePartOf(values.phone, market)) ?? validProfile(name, NO_PHONE);
+  const typedName = values.name.normalize(NAME_NORMALIZATION).trim();
+  const nameToSave = profile.name === null && typedName !== "" ? typedName : null;
+  const phoneToSave = profile.phone === null ? phonePartOf(values.phone, market) : NO_PHONE;
+  const savedPhone: PhonePart = { phone: profile.phone, phoneCountry: profile.phoneCountry };
+  const merged = (part: PhonePart) =>
+    validProfile(nameToSave ?? profile.name, profile.phone === null ? part : savedPhone);
+  const next = merged(phoneToSave) ?? (nameToSave === null ? null : merged(NO_PHONE));
+  const changed = next && (next.name !== profile.name || next.phone !== profile.phone);
+  return changed ? next : null;
 };

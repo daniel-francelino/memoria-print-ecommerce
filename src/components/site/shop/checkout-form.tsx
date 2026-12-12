@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent, type HTMLAttributes } from "react";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
+import { ShopPhoneField } from "@/components/site/shop/shop-phone-field";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { Checkbox } from "@/components/shared/ui/checkbox";
@@ -9,20 +10,23 @@ import {
   shopControlClass,
   shopInlineLinkClass,
 } from "@/components/site/shop/shop-styles";
+import { initialProfileValues, type PhoneEdit } from "@/lib/site/shop/account/account-profile-form";
 import type { AccountProfile } from "@/lib/site/shop/account/account-profile-types";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
 import {
   EMPTY_PROFILE,
+  isPhoneValid,
   pickAddress,
   pickedAfterEdit,
   prefillCandidates,
   prefillLabelOf,
   prefillOnlyOtherCountries,
   prefillTitleOf,
-  profilePrefillOf,
+  profileNameOf,
   profileSaveOf,
   shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
+import { buildPhone } from "@/lib/shared/phone";
 import { settleWithin } from "@/lib/site/shop/settle-within";
 import type { Language } from "@/lib/shared/content/types";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -46,15 +50,14 @@ const SAVE_PROFILE_ID = "checkout-save-profile";
 const SAVE_PROFILE_LABEL_ID = "checkout-save-profile-label";
 const SAVE_WAIT_MS = 1500;
 const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
-const OPTIONAL_FIELDS: ReadonlySet<FieldName> = new Set(["phone", "line2", "region"]);
+const OPTIONAL_FIELDS: ReadonlySet<FieldName> = new Set(["line2", "region"]);
+const PHONE_FIELD_NAME = "phone";
 
 type FieldName = CheckoutFieldKey;
 type Values = Record<FieldName, string>;
 
 const EMPTY_VALUES: Values = {
-  email: "",
   name: "",
-  phone: "",
   line1: "",
   line2: "",
   postalCode: "",
@@ -63,9 +66,7 @@ const EMPTY_VALUES: Values = {
 };
 
 const AUTOCOMPLETE: Record<FieldName, string> = {
-  email: "email",
   name: "name",
-  phone: "tel",
   line1: "address-line1",
   line2: "address-line2",
   postalCode: "postal-code",
@@ -74,9 +75,7 @@ const AUTOCOMPLETE: Record<FieldName, string> = {
 };
 
 const FIELD_TYPE: Record<FieldName, string> = {
-  email: "email",
   name: "text",
-  phone: "tel",
   line1: "text",
   line2: "text",
   postalCode: "text",
@@ -85,9 +84,7 @@ const FIELD_TYPE: Record<FieldName, string> = {
 };
 
 const INPUT_MODE: Record<FieldName, HTMLAttributes<HTMLInputElement>["inputMode"]> = {
-  email: "email",
   name: "text",
-  phone: "tel",
   line1: "text",
   line2: "text",
   postalCode: "text",
@@ -96,9 +93,7 @@ const INPUT_MODE: Record<FieldName, HTMLAttributes<HTMLInputElement>["inputMode"
 };
 
 const ENTER_KEY_HINT: Record<FieldName, HTMLAttributes<HTMLInputElement>["enterKeyHint"]> = {
-  email: "next",
   name: "next",
-  phone: "next",
   line1: "next",
   line2: "next",
   postalCode: "next",
@@ -114,12 +109,13 @@ const buildInput = (
   terms: CurrentTerms,
   attemptId: string,
   language: Language,
+  customer: { name: string; phone: string },
 ): unknown => ({
   attemptId,
   language,
   termsVersionId: terms.id,
   termsAccepted: true,
-  customer: { email: values.email, name: values.name, phone: optional(values.phone) },
+  customer: { name: customer.name, phone: optional(customer.phone) },
   shipTo: {
     name: values.name,
     line1: values.line1,
@@ -136,9 +132,7 @@ const isFieldName = (value: string): value is FieldName =>
 
 const messageOf = (field: FieldName, value: string, texts: ShopTexts["checkout"]) => {
   const empty = value.trim() === "";
-  if (field === "email") return empty ? texts.emailRequired : texts.emailInvalid;
   if (field === "postalCode") return empty ? texts.postalCodeRequired : texts.postalCodeInvalid;
-  if (field === "phone") return texts.phoneInvalid;
   return empty ? texts.required : texts.invalidField;
 };
 
@@ -166,22 +160,14 @@ const isStripeUrl = (value: string) => {
 
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
+const focusPhone = () =>
+  requestAnimationFrame(() => document.getElementsByName(PHONE_FIELD_NAME)[0]?.focus());
+
 const FIELD_ORDER = CHECKOUT_FIELD_KEYS;
-const CONTACT_FIELDS: readonly FieldName[] = ["email", "name", "phone"];
-const DELIVERY_FIELDS: readonly FieldName[] = FIELD_ORDER.filter(
-  (name) => !CONTACT_FIELDS.includes(name),
-);
-const FULL_WIDTH_FIELDS: ReadonlySet<FieldName> = new Set([
-  "email",
-  "name",
-  "phone",
-  "line1",
-  "line2",
-  "region",
-]);
+const DELIVERY_FIELDS: readonly FieldName[] = FIELD_ORDER.filter((name) => name !== "name");
+const FULL_WIDTH_FIELDS: ReadonlySet<FieldName> = new Set(["name", "line1", "line2", "region"]);
 const SECTION_CLASS = "bg-areia-clara pt-4";
 const GRID_CLASS = "grid gap-4 sm:grid-cols-2";
-const EMAIL_HINT_ID = "checkout-email-hint";
 const SAVED_ADDRESS_ID = "checkout-saved-address";
 const NO_ADDRESSES: readonly AccountAddress[] = [];
 
@@ -190,7 +176,6 @@ export function CheckoutForm({
   countryName,
   terms,
   savedAddresses = NO_ADDRESSES,
-  accountEmail,
   profile = EMPTY_PROFILE,
   onSaveProfile,
   submitBlocked = false,
@@ -200,7 +185,6 @@ export function CheckoutForm({
   countryName: string;
   terms: CurrentTerms | null;
   savedAddresses?: readonly AccountAddress[];
-  accountEmail: string;
   profile?: AccountProfile;
   onSaveProfile?: ((profile: AccountProfile) => Promise<boolean>) | undefined;
   submitBlocked?: boolean;
@@ -212,12 +196,20 @@ export function CheckoutForm({
   const flow = allTexts.payFlow;
   const [values, setValues] = useState<Values>({
     ...EMPTY_VALUES,
-    email: accountEmail,
-    ...profilePrefillOf(profile),
+    name: profileNameOf(profile),
   });
+  const showName = profile.name === null;
+  const showPhone = profile.phone === null;
+  const [phoneEdit, setPhoneEdit] = useState<PhoneEdit>(() => {
+    const initial = initialProfileValues(profile, country);
+    return { country: initial.country, national: "" };
+  });
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+  const phoneValue = buildPhone(phoneEdit.national, phoneEdit.country);
   const [nameFromAddress, setNameFromAddress] = useState(false);
   const offerSave =
-    shouldOfferProfileSave(profile, onSaveProfile !== undefined) && !nameFromAddress;
+    shouldOfferProfileSave(profile, onSaveProfile !== undefined) &&
+    !(nameFromAddress && !showPhone);
   const [saveChecked, setSaveChecked] = useState(true);
   const [saveFailed, setSaveFailed] = useState(false);
   const profileSaved = useRef(false);
@@ -258,7 +250,11 @@ export function CheckoutForm({
     if (saveInFlight.current) return saveInFlight.current;
     const payload =
       offerSave && saveChecked && !profileSaved.current
-        ? profileSaveOf(values, profile, country)
+        ? profileSaveOf(
+            { name: nameFromAddress ? "" : values.name, phone: phoneValue },
+            profile,
+            phoneEdit.country,
+          )
         : null;
     if (!payload || !onSaveProfile) return Promise.resolve(true);
     const started = onSaveProfile(payload)
@@ -282,17 +278,29 @@ export function CheckoutForm({
     setMessage(null);
     if (!terms) return setMessage(texts.termsUnavailable);
     setTermsError(accepted ? null : texts.termsRequired);
-    const key = JSON.stringify([values, country, terms.id]);
+    const customer = {
+      name: profile.name ?? values.name,
+      phone: showPhone ? phoneValue : (profile.phone ?? ""),
+    };
+    const key = JSON.stringify([values, customer, country, terms.id]);
     const parsed = checkoutStartSchema.safeParse(
-      buildInput(values, country, terms, attemptFor(key), language),
+      buildInput(values, country, terms, attemptFor(key), language, customer),
     );
     const found = parsed.success ? null : errorsOf(parsed.error, texts, values);
+    const phoneProblem =
+      showPhone && !isPhoneValid(phoneValue, phoneEdit.country)
+        ? allTexts.account.settings.profile.phoneInvalid
+        : undefined;
     setErrors(found?.errors ?? {});
-    if (!parsed.success || !accepted) {
-      setMessage(texts.formInvalid);
-      const first = FIELD_ORDER.find((name) => found?.errors[name]);
-      focusId(first ? `checkout-${first}` : accepted ? "checkout-form-alert" : TERMS_FIELD_ID);
-      return;
+    setPhoneError(phoneProblem);
+    const invalid = !parsed.success || Boolean(phoneProblem) || !accepted;
+    if (invalid) setMessage(texts.formInvalid);
+    const first = FIELD_ORDER.find((name) => found?.errors[name]);
+    if (invalid && phoneProblem && first !== "name") return focusPhone();
+    if (invalid) {
+      return focusId(
+        first ? `checkout-${first}` : accepted ? "checkout-form-alert" : TERMS_FIELD_ID,
+      );
     }
     setBusy(true);
     setSaveFailed(false);
@@ -319,76 +327,76 @@ export function CheckoutForm({
     }
   };
 
-  const fieldOf = (name: FieldName) =>
-    name === "email" ? (
-      <CheckoutField
-        key={name}
-        name={name}
-        wrapperClassName="sm:col-span-2"
-        label={texts.fields.email}
-        type="email"
-        autoComplete="email"
-        value={accountEmail}
-        readOnly
-        aria-describedby={EMAIL_HINT_ID}
-        hint={
-          <p id={EMAIL_HINT_ID} className="text-sm text-tinta-suave">
-            {texts.emailFromAccount}
-          </p>
-        }
-      />
-    ) : (
-      <CheckoutField
-        key={name}
-        name={name}
-        wrapperClassName={FULL_WIDTH_FIELDS.has(name) ? "sm:col-span-2" : undefined}
-        label={texts.fields[name]}
-        type={FIELD_TYPE[name]}
-        inputMode={INPUT_MODE[name]}
-        enterKeyHint={ENTER_KEY_HINT[name]}
-        autoComplete={AUTOCOMPLETE[name]}
-        required={!OPTIONAL_FIELDS.has(name)}
-        value={values[name]}
-        error={errors[name]}
-        onChange={(event) => {
-          setValues({ ...values, [name]: event.target.value });
-          if (name === "name") setNameFromAddress(false);
-          const nextPicked = pickedAfterEdit(pickedAddress, name);
-          if (pickedAddress && !nextPicked) setAddressNote(allTexts.checkoutAddresses.reverted);
-          setPickedAddress(nextPicked);
-        }}
-      />
-    );
+  const fieldOf = (name: FieldName) => (
+    <CheckoutField
+      key={name}
+      name={name}
+      wrapperClassName={FULL_WIDTH_FIELDS.has(name) ? "sm:col-span-2" : undefined}
+      label={texts.fields[name]}
+      type={FIELD_TYPE[name]}
+      inputMode={INPUT_MODE[name]}
+      enterKeyHint={ENTER_KEY_HINT[name]}
+      autoComplete={AUTOCOMPLETE[name]}
+      required={!OPTIONAL_FIELDS.has(name)}
+      value={values[name]}
+      error={errors[name]}
+      onChange={(event) => {
+        setValues({ ...values, [name]: event.target.value });
+        if (name === "name") setNameFromAddress(false);
+        const nextPicked = pickedAfterEdit(pickedAddress, name);
+        if (pickedAddress && !nextPicked) setAddressNote(allTexts.checkoutAddresses.reverted);
+        setPickedAddress(nextPicked);
+      }}
+    />
+  );
 
   return (
     <form onSubmit={submit} aria-busy={busy} className="flex min-w-0 flex-col gap-6" noValidate>
-      <FieldGroup
-        legend={flow.contactTitle}
-        variant="boxed"
-        disabled={busy}
-        className={SECTION_CLASS}
-        bodyClassName={GRID_CLASS}
-      >
-        {CONTACT_FIELDS.map(fieldOf)}
-        {offerSave ? (
-          <label
-            htmlFor={SAVE_PROFILE_ID}
-            className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-tinta-suave sm:col-span-2"
-          >
-            <Checkbox
-              id={SAVE_PROFILE_ID}
-              aria-labelledby={SAVE_PROFILE_LABEL_ID}
-              className={TERMS_CHECKBOX_CLASS}
-              checked={saveChecked}
-              onCheckedChange={(value) => setSaveChecked(value === true)}
-            />
-            <span id={SAVE_PROFILE_LABEL_ID} className="flex flex-1 flex-col py-3">
-              <span>{texts.saveToAccount}</span>
-              <span>{texts.saveToAccountHint}</span>
-            </span>
-          </label>
-        ) : null}
-      </FieldGroup>
+      {showName || showPhone ? (
+        <FieldGroup
+          legend={flow.contactTitle}
+          variant="boxed"
+          disabled={busy}
+          className={SECTION_CLASS}
+          bodyClassName={GRID_CLASS}
+        >
+          {showName ? fieldOf("name") : null}
+          {showPhone ? (
+            <div className="sm:col-span-2">
+              <ShopPhoneField
+                name={PHONE_FIELD_NAME}
+                label={allTexts.account.settings.profile.phone}
+                countryLabel={allTexts.account.settings.profile.phoneCountry}
+                country={phoneEdit.country}
+                value={phoneEdit.national}
+                onChange={(next) => {
+                  setPhoneEdit(next);
+                  setPhoneError(undefined);
+                }}
+                error={phoneError}
+              />
+            </div>
+          ) : null}
+          {offerSave ? (
+            <label
+              htmlFor={SAVE_PROFILE_ID}
+              className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-tinta-suave sm:col-span-2"
+            >
+              <Checkbox
+                id={SAVE_PROFILE_ID}
+                aria-labelledby={SAVE_PROFILE_LABEL_ID}
+                className={TERMS_CHECKBOX_CLASS}
+                checked={saveChecked}
+                onCheckedChange={(value) => setSaveChecked(value === true)}
+              />
+              <span id={SAVE_PROFILE_LABEL_ID} className="flex flex-1 flex-col py-3">
+                <span>{texts.saveToAccount}</span>
+                <span>{texts.saveToAccountHint}</span>
+              </span>
+            </label>
+          ) : null}
+        </FieldGroup>
+      ) : null}
       <FieldGroup
         legend={flow.deliveryTitle}
         variant="boxed"

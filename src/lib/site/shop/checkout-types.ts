@@ -9,7 +9,6 @@ const CHECKOUT_NAME_MAX = 120;
 const CHECKOUT_LINE_MAX = 120;
 const CHECKOUT_CITY_MAX = 80;
 const CHECKOUT_POSTAL_MAX = 20;
-const CHECKOUT_EMAIL_MAX = 254;
 const CHECKOUT_PHONE_MIN = 3;
 const CHECKOUT_PHONE_MAX = 40;
 
@@ -33,7 +32,6 @@ export const checkoutShipToSchema = z.object({
 });
 
 export const checkoutCustomerSchema = z.object({
-  email: clean(z.string().trim().email().max(CHECKOUT_EMAIL_MAX)),
   name: text(CHECKOUT_NAME_MAX),
   phone: clean(z.string().trim().min(CHECKOUT_PHONE_MIN).max(CHECKOUT_PHONE_MAX)).optional(),
 });

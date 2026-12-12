@@ -9,7 +9,8 @@ import {
   prefillLoad,
   prefillTitleOf,
   prefillValuesOf,
-  profilePrefillOf,
+  isPhoneValid,
+  profileNameOf,
   profileSaveOf,
   shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
@@ -27,12 +28,11 @@ const address: AccountAddress = {
   postalCode: "4000-001",
   country: "PT",
   version: 1,
+  isDefault: false,
 };
 
 const emptyValues: Record<CheckoutFieldKey, string> = {
-  email: "a@b.pt",
   name: "",
-  phone: "912",
   line1: "",
   line2: "",
   postalCode: "",
@@ -111,11 +111,6 @@ describe("pickedAfterEdit", () => {
     expect(pickedAfterEdit(address.id, "line1")).toBe("");
     expect(pickedAfterEdit(address.id, "name")).toBe("");
   });
-
-  it("keeps the pick when email or phone is edited", () => {
-    expect(pickedAfterEdit(address.id, "email")).toBe(address.id);
-    expect(pickedAfterEdit(address.id, "phone")).toBe(address.id);
-  });
 });
 
 describe("prefillLoad", () => {
@@ -168,16 +163,19 @@ describe("prefillOnlyOtherCountries", () => {
   });
 });
 
-describe("profilePrefillOf", () => {
-  it("maps nulls to empty strings", () => {
-    expect(profilePrefillOf({ name: null, phone: null, phoneCountry: null })).toEqual({
-      name: "",
-      phone: "",
-    });
-    expect(profilePrefillOf({ name: "Ana", phone: "+351912345678", phoneCountry: "PT" })).toEqual({
-      name: "Ana",
-      phone: "+351912345678",
-    });
+describe("profileNameOf", () => {
+  it("maps a missing name to an empty string", () => {
+    expect(profileNameOf({ name: null, phone: null, phoneCountry: null })).toBe("");
+    expect(profileNameOf({ name: "Ana", phone: null, phoneCountry: null })).toBe("Ana");
+  });
+});
+
+describe("isPhoneValid", () => {
+  it("accepts empty and matching numbers and rejects the rest", () => {
+    expect(isPhoneValid("", "PT")).toBe(true);
+    expect(isPhoneValid("+351912345678", "PT")).toBe(true);
+    expect(isPhoneValid("+351912345678", "ES")).toBe(false);
+    expect(isPhoneValid("+3519", "PT")).toBe(false);
   });
 });
 
@@ -231,22 +229,44 @@ describe("profileSaveOf", () => {
     expect(() => profileSaveOf({ name: "Ana", phone: "1" }, empty, "")).not.toThrow();
   });
 
-  it("returns null for blank, invalid or too long names", () => {
-    expect(profileSaveOf({ name: "   ", phone: "+351912345678" }, empty, "PT")).toBeNull();
+  it("saves only the phone when the name is blank", () => {
+    expect(profileSaveOf({ name: "   ", phone: "+351912345678" }, empty, "PT")).toEqual({
+      name: null,
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
+  });
+
+  it("saves only the missing phone and keeps the saved name", () => {
+    expect(profileSaveOf({ name: "Bia", phone: "+351912345678" }, filled, "PT")).toEqual({
+      name: "Ana",
+      phone: "+351912345678",
+      phoneCountry: "PT",
+    });
+  });
+
+  it("never overwrites a saved phone", () => {
+    const full = { name: "Ana", phone: "+351912345678", phoneCountry: "PT" };
+    expect(profileSaveOf({ name: "Bia", phone: "+34612345678" }, full, "PT")).toBeNull();
+  });
+
+  it("returns null for invalid or too long names", () => {
     expect(profileSaveOf({ name: "Ana\u202E", phone: "" }, empty, "PT")).toBeNull();
     expect(profileSaveOf({ name: "a".repeat(121), phone: "" }, empty, "PT")).toBeNull();
   });
 
-  it("does not save when the profile already has a name", () => {
+  it("does not save when nothing is missing or entered", () => {
     expect(profileSaveOf({ name: "Bia", phone: "" }, filled, "PT")).toBeNull();
   });
 });
 
 describe("shouldOfferProfileSave", () => {
-  it("offers only for a nameless profile with a handler", () => {
+  it("offers when the name or phone is missing and there is a handler", () => {
     const empty = { name: null, phone: null, phoneCountry: null };
+    const full = { name: "Ana", phone: "+351912345678", phoneCountry: "PT" };
     expect(shouldOfferProfileSave(empty, true)).toBe(true);
     expect(shouldOfferProfileSave(empty, false)).toBe(false);
-    expect(shouldOfferProfileSave({ ...empty, name: "Ana" }, true)).toBe(false);
+    expect(shouldOfferProfileSave({ ...empty, name: "Ana" }, true)).toBe(true);
+    expect(shouldOfferProfileSave(full, true)).toBe(false);
   });
 });

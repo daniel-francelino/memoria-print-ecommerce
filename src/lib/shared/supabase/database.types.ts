@@ -345,6 +345,7 @@ export type Database = {
           country: string;
           created_at: string;
           id: string;
+          is_default: boolean;
           label: string | null;
           line1: string;
           line2: string | null;
@@ -362,6 +363,7 @@ export type Database = {
           country: string;
           created_at?: string;
           id?: string;
+          is_default?: boolean;
           label?: string | null;
           line1: string;
           line2?: string | null;
@@ -377,6 +379,7 @@ export type Database = {
           country?: string;
           created_at?: string;
           id?: string;
+          is_default?: boolean;
           label?: string | null;
           line1?: string;
           line2?: string | null;
@@ -13276,6 +13279,10 @@ export type Database = {
             Database["public"]["Tables"]["customer_addresses"]["ComputedFields"]
           > | null;
         };
+        Returns: Json;
+      };
+      customer_address_set_default: {
+        Args: { p_id: string | null; p_token_hash: string | null };
         Returns: Json;
       };
       customer_address_normalise: { Args: { p_address: Json | null }; Returns: Json };
