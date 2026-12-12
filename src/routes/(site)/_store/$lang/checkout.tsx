@@ -181,9 +181,14 @@ function CheckoutPage() {
           onSaveProfile={saveProfile}
           onSaveAddress={saveAddress}
           submitBlocked={claim.isPending}
+          quoteEnabled={!claim.isPending}
           onSubmit={submitCheckout}
-          summary={(action) => (
-            <CheckoutSummaryToggle items={filled.items} currency={filled.currency}>
+          summary={(action, shipping) => (
+            <CheckoutSummaryToggle
+              items={filled.items}
+              currency={filled.currency}
+              shipping={shipping}
+            >
               {action}
             </CheckoutSummaryToggle>
           )}

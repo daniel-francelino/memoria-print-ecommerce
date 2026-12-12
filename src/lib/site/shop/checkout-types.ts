@@ -36,6 +36,14 @@ export const checkoutCustomerSchema = z.object({
   phone: clean(z.string().trim().min(CHECKOUT_PHONE_MIN).max(CHECKOUT_PHONE_MAX)).optional(),
 });
 
+const CHECKOUT_SHIPMENT_METHOD_MAX = 200;
+const CHECKOUT_SHIPPING_CENTS_MAX = 2_147_483_647;
+
+export const checkoutShipmentSchema = z.object({
+  method: clean(z.string().trim().min(1).max(CHECKOUT_SHIPMENT_METHOD_MAX)),
+  expectedShippingCents: z.number().int().min(0).max(CHECKOUT_SHIPPING_CENTS_MAX),
+});
+
 export const checkoutStartSchema = z.object({
   attemptId: z.string().uuid(),
   language: z.enum(SUPPORTED_LANGUAGES),
@@ -43,6 +51,7 @@ export const checkoutStartSchema = z.object({
   termsAccepted: z.literal(true),
   shipTo: checkoutShipToSchema,
   customer: checkoutCustomerSchema,
+  shipment: checkoutShipmentSchema.optional(),
 });
 export type CheckoutStart = z.infer<typeof checkoutStartSchema>;
 

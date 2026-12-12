@@ -115,6 +115,12 @@ const begin = async (deps: CheckoutDeps, request: CheckoutRequest) => {
       p_terms_version: input.termsVersionId,
       p_terms_accepted: input.termsAccepted,
       p_ip_hash: request.ipHash,
+      ...(input.shipment
+        ? {
+            p_shipment_method: input.shipment.method,
+            p_expected_shipping_cents: input.shipment.expectedShippingCents,
+          }
+        : {}),
     });
     return parseOutput(checkoutBeginSchema, raw, CHECKOUT_UNAVAILABLE_MESSAGE);
   } catch (error) {

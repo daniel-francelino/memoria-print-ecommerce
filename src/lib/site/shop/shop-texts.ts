@@ -117,6 +117,9 @@ export interface ShopTexts {
     cartTokenConflict: string;
     cartChanged: string;
     checkoutInProgress: string;
+    shippingChanged: string;
+    shippingStale: string;
+    shippingMethodUnavailable: string;
   };
   status: Record<BlockedStatus, string>;
   index: {
@@ -424,6 +427,23 @@ export interface ShopTexts {
     mergedNotice: (count: number) => string;
     droppedNotice: (count: number) => string;
   };
+  shipping: {
+    title: string;
+    loading: string;
+    error: string;
+    retry: string;
+    unavailable: string;
+    noSingleQuote: string;
+    cartBlocked: string;
+    eta: (min: number, max: number) => string;
+    etaUpTo: (max: number) => string;
+    fallbackName: (position: number) => string;
+    cheapest: string;
+    confirmChanged: string;
+    confirmButton: string;
+    priceChanged: (previous: string, current: string) => string;
+    optionsLabel: string;
+  };
   checkoutAddresses: {
     deliverTo: (name: string) => string;
     deliverToAddress: string;
@@ -593,6 +613,8 @@ export interface ShopTexts {
     atPayment: string;
     totalAtPayment: string;
     shippingUnknown: string;
+    shippingPending: string;
+    shippingUnavailable: string;
   };
   line: {
     decrease: (name: string) => string;
@@ -899,6 +921,10 @@ const pt: ShopTexts = {
     cartChanged: "A sua sacola mudou. Confira os artigos e o resumo e volte a confirmar.",
     checkoutInProgress:
       "Há um pagamento em curso para esta sacola. Aguarde a confirmação antes de tentar de novo.",
+    shippingChanged: "O preço do envio mudou. Confira o novo total antes de pagar.",
+    shippingStale:
+      "As opções de envio foram atualizadas. Confira o envio e o total antes de pagar.",
+    shippingMethodUnavailable: "Esta opção de envio já não está disponível. Escolha outra opção.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "A loja ainda não envia para o seu país.",
@@ -1240,6 +1266,25 @@ const pt: ShopTexts = {
         ? "1 artigo deixou de estar disponível e foi retirado da sacola."
         : `${count} artigos deixaram de estar disponíveis e foram retirados da sacola.`,
   },
+  shipping: {
+    title: "Envio",
+    loading: "A calcular as opções de envio…",
+    error: "Não foi possível obter as opções de envio. Tente de novo.",
+    retry: "Tentar de novo",
+    unavailable:
+      "Não conseguimos calcular o envio deste pedido agora. Tente de novo dentro de instantes.",
+    noSingleQuote:
+      "Os artigos da sua sacola não podem seguir juntos num único envio. Faça pedidos separados ou fale connosco.",
+    cartBlocked: "Não é possível calcular o envio para este pedido. Reveja a sacola e a morada.",
+    eta: (min, max) => (min === max ? `${max} dias úteis` : `${min}-${max} dias úteis`),
+    etaUpTo: (max) => `Até ${max} dias úteis`,
+    fallbackName: (position) => `Opção de envio ${position}`,
+    cheapest: "Mais barato",
+    confirmChanged: "O envio mudou. Confira o novo total e confirme de novo.",
+    confirmButton: "Confirmar novo preço",
+    priceChanged: (previous, current) => `Antes ${previous}, agora ${current}`,
+    optionsLabel: "Opções de envio",
+  },
   checkoutAddresses: {
     deliverTo: (name) => `A entregar a ${name}`,
     deliverToAddress: "A entregar nesta morada",
@@ -1443,6 +1488,8 @@ const pt: ShopTexts = {
     atPayment: "No pagamento",
     totalAtPayment: "Calculado no pagamento",
     shippingUnknown: "Envio por calcular",
+    shippingPending: "A calcular…",
+    shippingUnavailable: "Indisponível",
   },
   line: {
     decrease: (name) => `Diminuir a quantidade de ${name}`,
@@ -1846,6 +1893,10 @@ const en: ShopTexts = {
     cartChanged: "Your bag has changed. Check the items and the summary, then confirm again.",
     checkoutInProgress:
       "A payment is already pending for this bag. Wait for the confirmation before trying again.",
+    shippingChanged: "The shipping price has changed. Check the new total before paying.",
+    shippingStale:
+      "The shipping options were updated. Check the shipping and the total before paying.",
+    shippingMethodUnavailable: "This shipping option is no longer available. Choose another one.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "The shop does not ship to your country yet.",
@@ -2187,6 +2238,25 @@ const en: ShopTexts = {
         ? "1 item is no longer available and was removed from your bag."
         : `${count} items are no longer available and were removed from your bag.`,
   },
+  shipping: {
+    title: "Shipping",
+    loading: "Calculating shipping options…",
+    error: "We could not load the shipping options. Please try again.",
+    retry: "Try again",
+    unavailable:
+      "We cannot calculate shipping for this order right now. Please try again in a moment.",
+    noSingleQuote:
+      "The items in your bag cannot ship together in a single shipment. Place separate orders or contact us.",
+    cartBlocked: "Shipping cannot be calculated for this order. Check your bag and address.",
+    eta: (min, max) => (min === max ? `${max} business days` : `${min}-${max} business days`),
+    etaUpTo: (max) => `Up to ${max} business days`,
+    fallbackName: (position) => `Shipping option ${position}`,
+    cheapest: "Cheapest",
+    confirmChanged: "Shipping has changed. Check the new total and confirm again.",
+    confirmButton: "Confirm new price",
+    priceChanged: (previous, current) => `Was ${previous}, now ${current}`,
+    optionsLabel: "Shipping options",
+  },
   checkoutAddresses: {
     deliverTo: (name) => `Delivering to ${name}`,
     deliverToAddress: "Delivering to this address",
@@ -2385,6 +2455,8 @@ const en: ShopTexts = {
     atPayment: "At payment",
     totalAtPayment: "Calculated at payment",
     shippingUnknown: "Shipping to be calculated",
+    shippingPending: "Calculating…",
+    shippingUnavailable: "Unavailable",
   },
   line: {
     decrease: (name) => `Decrease the quantity of ${name}`,
@@ -2781,6 +2853,10 @@ const es: ShopTexts = {
     cartChanged: "Tu cesta ha cambiado. Revisa los artículos y el resumen y confirma de nuevo.",
     checkoutInProgress:
       "Hay un pago en curso para esta cesta. Espera la confirmación antes de intentarlo de nuevo.",
+    shippingChanged: "El precio del envío ha cambiado. Revisa el nuevo total antes de pagar.",
+    shippingStale:
+      "Las opciones de envío se han actualizado. Revisa el envío y el total antes de pagar.",
+    shippingMethodUnavailable: "Esta opción de envío ya no está disponible. Elige otra.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "La tienda todavía no envía a tu país.",
@@ -3124,6 +3200,25 @@ const es: ShopTexts = {
         ? "1 artículo ya no está disponible y se ha retirado de la cesta."
         : `${count} artículos ya no están disponibles y se han retirado de la cesta.`,
   },
+  shipping: {
+    title: "Envío",
+    loading: "Calculando las opciones de envío…",
+    error: "No se pudieron cargar las opciones de envío. Inténtalo de nuevo.",
+    retry: "Intentar de nuevo",
+    unavailable:
+      "No podemos calcular el envío de este pedido ahora. Inténtalo de nuevo en unos instantes.",
+    noSingleQuote:
+      "Los artículos de tu cesta no pueden enviarse juntos en un solo envío. Haz pedidos separados o contáctanos.",
+    cartBlocked: "No se puede calcular el envío de este pedido. Revisa la cesta y la dirección.",
+    eta: (min, max) => (min === max ? `${max} días hábiles` : `${min}-${max} días hábiles`),
+    etaUpTo: (max) => `Hasta ${max} días hábiles`,
+    fallbackName: (position) => `Opción de envío ${position}`,
+    cheapest: "Más barato",
+    confirmChanged: "El envío ha cambiado. Revisa el nuevo total y confirma de nuevo.",
+    confirmButton: "Confirmar nuevo precio",
+    priceChanged: (previous, current) => `Antes ${previous}, ahora ${current}`,
+    optionsLabel: "Opciones de envío",
+  },
   checkoutAddresses: {
     deliverTo: (name) => `Entregar a ${name}`,
     deliverToAddress: "Entregar en esta dirección",
@@ -3322,6 +3417,8 @@ const es: ShopTexts = {
     atPayment: "En el pago",
     totalAtPayment: "Calculado en el pago",
     shippingUnknown: "Envío por calcular",
+    shippingPending: "Calculando…",
+    shippingUnavailable: "No disponible",
   },
   line: {
     decrease: (name) => `Reducir la cantidad de ${name}`,

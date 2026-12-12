@@ -5,7 +5,9 @@ import { FieldGroup } from "@/components/shared/admin/field-group";
 import { CheckoutAddressCard } from "@/components/site/shop/checkout-address-card";
 import { CountrySelect } from "@/components/site/shop/country-select";
 import { CheckoutItems } from "@/components/site/shop/checkout-items";
+import { CheckoutShippingOptions } from "@/components/site/shop/checkout-shipping-options";
 import { CheckoutSubmit } from "@/components/site/shop/checkout-submit";
+import { useShippingOptions } from "@/components/site/shop/use-shipping-options";
 import { Checkbox } from "@/components/shared/ui/checkbox";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
 import { initialProfileValues, type PhoneEdit } from "@/lib/site/shop/account/account-profile-form";
@@ -27,6 +29,14 @@ import {
   profileSaveOf,
   shouldOfferProfileSave,
 } from "@/lib/site/shop/checkout-prefill";
+import {
+  isShippingBlocking,
+  selectionOf,
+  summaryShippingOf,
+  type ShippingPriceChange,
+  type ShippingSelection,
+  type SummaryShipping,
+} from "@/lib/site/shop/checkout-shipping";
 import { buildPhone } from "@/lib/shared/phone";
 import { settleWithin } from "@/lib/site/shop/settle-within";
 import type { Language } from "@/lib/shared/content/types";
@@ -181,6 +191,9 @@ export function CheckoutForm({
   onSaveProfile,
   onSaveAddress,
   submitBlocked = false,
+  quoteEnabled = true,
+  shippingPriceChange = null,
+  onConfirmShippingChange,
   onSubmit,
   summary,
 }: {
@@ -194,8 +207,11 @@ export function CheckoutForm({
   onSaveProfile?: ((profile: AccountProfile) => Promise<boolean>) | undefined;
   onSaveAddress?: ((input: AccountAddressInput) => Promise<boolean>) | undefined;
   submitBlocked?: boolean;
-  onSubmit: (input: CheckoutStart) => Promise<CheckoutOutcome>;
-  summary: (action: ReactNode) => ReactNode;
+  quoteEnabled?: boolean;
+  shippingPriceChange?: ShippingPriceChange | null;
+  onConfirmShippingChange?: (() => void) | undefined;
+  onSubmit: (input: CheckoutStart, shipping: ShippingSelection | null) => Promise<CheckoutOutcome>;
+  summary: (action: ReactNode, shipping: SummaryShipping | undefined) => ReactNode;
 }) {
   const allTexts = useShopTexts();
   const language = useShopLanguage();
@@ -235,6 +251,16 @@ export function CheckoutForm({
   const offerSaveAddress =
     !selected && onSaveAddress !== undefined && savedAddresses.length < ACCOUNT_ADDRESSES_MAX;
   const saveAddressChecked = saveAddressChoice ?? savedAddresses.length === 0;
+  const [shippingChoice, setShippingChoice] = useState<string | null>(null);
+  const shippingCountry = selected ? selected.country : chosenCountry;
+  const quote = useShippingOptions({
+    country: shippingCountry,
+    postalCode: selected?.postalCode,
+    enabled: quoteEnabled,
+  });
+  const shippingSelection = selectionOf(quote.state, shippingChoice);
+  const shippingBlocked = isShippingBlocking(quote.state, shippingPriceChange);
+  const formBlocked = submitBlocked || shippingBlocked;
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const attempt = useRef({ key: "", id: "" });
@@ -278,7 +304,7 @@ export function CheckoutForm({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (busy || submitBlocked) return;
+    if (busy || formBlocked) return;
     setMessage(null);
     if (!terms) return setMessage(texts.termsUnavailable);
     const shipValues = selected ? { ...values, ...prefillValuesOf(selected) } : values;
@@ -322,7 +348,7 @@ export function CheckoutForm({
       if (addressPayload?.success) await saveAddressOnce(addressPayload.data);
     };
     try {
-      const outcome = await onSubmit(parsed.data);
+      const outcome = await onSubmit(parsed.data, shippingSelection);
       if (outcome.ok && outcome.url === null) {
         await settleSaves();
         return window.location.assign(thanksPath(language));
@@ -474,6 +500,15 @@ export function CheckoutForm({
             </label>
           ) : null}
         </FieldGroup>
+        <CheckoutShippingOptions
+          state={quote.state}
+          selectedMethod={shippingChoice}
+          onSelect={setShippingChoice}
+          onRetry={quote.refetch}
+          priceChange={shippingPriceChange}
+          onConfirmChange={onConfirmShippingChange}
+          disabled={busy}
+        />
         <CheckoutItems items={items} currency={currency} />
         {message ? (
           <p
@@ -488,10 +523,13 @@ export function CheckoutForm({
         <p role="status" className={saveFailed ? "text-sm text-tinta-suave" : "sr-only"}>
           {saveFailed ? texts.saveToAccountFailed : null}
         </p>
-        <CheckoutSubmit busy={busy} disabled={busy || submitBlocked || !terms} showTotal />
+        <CheckoutSubmit busy={busy} disabled={busy || formBlocked || !terms} showTotal />
       </div>
       <div className={cn("order-first lg:order-last lg:sticky", shopStickyTopClass)}>
-        {summary(<CheckoutSubmit busy={busy} disabled={busy || submitBlocked || !terms} />)}
+        {summary(
+          <CheckoutSubmit busy={busy} disabled={busy || formBlocked || !terms} />,
+          summaryShippingOf(quote.state, shippingSelection),
+        )}
       </div>
     </form>
   );

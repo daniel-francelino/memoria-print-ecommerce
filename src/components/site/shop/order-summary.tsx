@@ -6,6 +6,7 @@ import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import type { CartItem } from "@/lib/site/shop/cart-types";
+import { SummaryShippingKind, type SummaryShipping } from "@/lib/site/shop/checkout-shipping";
 
 export const OrderSummaryVariant = {
   Bag: "bag",
@@ -31,15 +32,29 @@ export function OrderSummary({
   items,
   currency,
   variant = OrderSummaryVariant.Checkout,
+  shipping,
   children,
 }: {
   items: CartItem[];
   currency: string;
   variant?: OrderSummaryVariant;
+  shipping?: SummaryShipping | undefined;
   children?: ReactNode;
 }) {
   const texts = useShopTexts();
   const subtotal = subtotalOf(items);
+  const selected = shipping?.kind === SummaryShippingKind.Selected ? shipping : null;
+  const shippingValue = (() => {
+    if (selected) return formatMoney(selected.cents, currency);
+    if (shipping?.kind === SummaryShippingKind.Pending) return texts.summary.shippingPending;
+    if (shipping?.kind === SummaryShippingKind.Unavailable)
+      return texts.summary.shippingUnavailable;
+    return texts.summary.atPayment;
+  })();
+  const totalValue =
+    selected && subtotal !== null
+      ? formatMoney(subtotal + selected.cents, currency)
+      : texts.summary.totalAtPayment;
 
   if (variant === OrderSummaryVariant.Bag) {
     return (
@@ -76,9 +91,9 @@ export function OrderSummary({
         {subtotal === null ? null : (
           <Row label={texts.summary.products} value={formatMoney(subtotal, currency)} />
         )}
-        <Row label={texts.summary.shipping} value={texts.summary.atPayment} />
+        <Row label={texts.summary.shipping} value={shippingValue} />
         <div className="border-t border-borda pt-3">
-          <Row strong label={texts.summary.total} value={texts.summary.totalAtPayment} />
+          <Row strong label={texts.summary.total} value={totalValue} />
         </div>
       </dl>
       <p className="text-sm text-tinta-suave">{texts.summary.vatNote}</p>

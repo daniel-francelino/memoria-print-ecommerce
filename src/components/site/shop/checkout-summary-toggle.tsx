@@ -7,16 +7,19 @@ import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import { subtotalOf } from "@/lib/site/shop/cart-subtotal";
 import type { CartItem } from "@/lib/site/shop/cart-types";
+import type { SummaryShipping } from "@/lib/site/shop/checkout-shipping";
 
 const SEPARATOR = " · ";
 
 export function CheckoutSummaryToggle({
   items,
   currency,
+  shipping,
   children,
 }: {
   items: CartItem[];
   currency: string;
+  shipping?: SummaryShipping | undefined;
   children?: ReactNode;
 }) {
   const texts = useShopTexts().summary;
@@ -51,7 +54,7 @@ export function CheckoutSummaryToggle({
         />
       </button>
       <div id={panelId} className={cn(open ? "block" : "hidden", "lg:block")}>
-        <OrderSummary items={items} currency={currency}>
+        <OrderSummary items={items} currency={currency} shipping={shipping}>
           {children}
         </OrderSummary>
       </div>

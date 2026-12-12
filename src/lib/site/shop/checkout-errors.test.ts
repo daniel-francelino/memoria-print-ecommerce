@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -20,6 +21,9 @@ const CODES = [
   ["cart_token_conflict", "cartTokenConflict"],
   ["cart_changed", "cartChanged"],
   ["checkout_in_progress", "checkoutInProgress"],
+  ["shipping_price_changed", "shippingChanged"],
+  ["shipping_quote_stale", "shippingStale"],
+  ["shipping_method_unavailable", "shippingMethodUnavailable"],
 ] as const;
 
 describe("localisedFailure", () => {
@@ -51,20 +55,24 @@ describe("CheckoutForm contact section", () => {
   ) =>
     renderToStaticMarkup(
       createElement(
-        ShopLanguageContext.Provider,
-        { value: "en" },
-        createElement(CheckoutForm, {
-          country: "PT",
-          countryName: "Portugal",
-          items,
-          currency: "EUR",
-          terms: null,
-          ...(profile ? { profile } : {}),
-          ...(savedAddresses ? { savedAddresses } : {}),
-          onSubmit: vi.fn(),
-          onSaveAddress: vi.fn(),
-          summary: (action) => action,
-        }),
+        QueryClientProvider,
+        { client: new QueryClient() },
+        createElement(
+          ShopLanguageContext.Provider,
+          { value: "en" },
+          createElement(CheckoutForm, {
+            country: "PT",
+            countryName: "Portugal",
+            items,
+            currency: "EUR",
+            terms: null,
+            ...(profile ? { profile } : {}),
+            ...(savedAddresses ? { savedAddresses } : {}),
+            onSubmit: vi.fn(),
+            onSaveAddress: vi.fn(),
+            summary: (action) => action,
+          }),
+        ),
       ),
     );
   const full: AccountProfile = { name: "Ana", phone: "+351912345678", phoneCountry: "PT" };

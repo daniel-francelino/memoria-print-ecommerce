@@ -116,6 +116,36 @@ describe("runCheckout", () => {
     ]);
   });
 
+  it("sends the chosen method and the expected shipping only for comparison", async () => {
+    const { deps, calls } = setup(snapshot());
+    const chosen = {
+      ...request,
+      input: { ...request.input, shipment: { method: "fake-express", expectedShippingCents: 900 } },
+    };
+    await runCheckout(deps, chosen);
+    expect(calls[0]?.args).toMatchObject({
+      p_shipment_method: "fake-express",
+      p_expected_shipping_cents: 900,
+    });
+  });
+
+  it("surfaces the shipping errors with a code the UI can handle", async () => {
+    for (const code of [
+      "shipping_price_changed",
+      "shipping_quote_stale",
+      "shipping_method_unavailable",
+    ]) {
+      const { deps } = setup(snapshot());
+      const failing = {
+        ...deps,
+        rpc: async () => {
+          throw new Error(code);
+        },
+      };
+      expect(await runCheckout(failing, request)).toMatchObject({ ok: false, code });
+    }
+  });
+
   it("never sends the client e-mail to begin and shows the checkout e-mail to the gateway", async () => {
     const { gateway, deps, calls } = setup(snapshot({ customerEmail: "account@b.pt" }));
     const hostile = {
