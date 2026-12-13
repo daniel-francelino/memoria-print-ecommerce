@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { PriceDisplay } from "@/components/site/shop/price-display";
-import { shopPopInClass } from "@/components/site/shop/shop-styles";
+import { shopPopInClass, shopSkeletonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
@@ -17,12 +17,35 @@ export type OrderSummaryVariant = (typeof OrderSummaryVariant)[keyof typeof Orde
 
 const SHIPPING_UNKNOWN_VALUE = "—";
 
-function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+function Row({
+  label,
+  value,
+  strong = false,
+  loading = false,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  loading?: boolean;
+}) {
   return (
-    <div className="flex items-baseline justify-between gap-4">
+    <div className="flex items-center justify-between gap-4">
       <dt className={strong ? "font-semibold text-tinta" : "text-tinta-suave"}>{label}</dt>
-      <dd className={strong ? "text-right font-semibold text-tinta" : "text-right text-tinta"}>
-        {value}
+      <dd
+        aria-busy={loading || undefined}
+        className={strong ? "text-right font-semibold text-tinta" : "text-right text-tinta"}
+      >
+        {loading ? (
+          <>
+            <span className="sr-only">{value}</span>
+            <span
+              aria-hidden="true"
+              className={cn(shopSkeletonClass, "inline-block h-4 w-16 align-middle")}
+            />
+          </>
+        ) : (
+          value
+        )}
       </dd>
     </div>
   );
@@ -44,6 +67,7 @@ export function OrderSummary({
   const texts = useShopTexts();
   const subtotal = subtotalOf(items);
   const selected = shipping?.kind === SummaryShippingKind.Selected ? shipping : null;
+  const calculating = shipping?.kind === SummaryShippingKind.Pending;
   const shippingValue = (() => {
     if (selected) return formatMoney(selected.cents, currency);
     if (shipping?.kind === SummaryShippingKind.Pending) return texts.summary.shippingPending;
@@ -91,9 +115,9 @@ export function OrderSummary({
         {subtotal === null ? null : (
           <Row label={texts.summary.products} value={formatMoney(subtotal, currency)} />
         )}
-        <Row label={texts.summary.shipping} value={shippingValue} />
+        <Row label={texts.summary.shipping} value={shippingValue} loading={calculating} />
         <div className="border-t border-borda pt-3">
-          <Row strong label={texts.summary.total} value={totalValue} />
+          <Row strong label={texts.summary.total} value={totalValue} loading={calculating} />
         </div>
       </dl>
       {children}
