@@ -1,14 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/shared/ui/table";
+import { EmptyState } from "@/components/shared/admin/empty-state";
 import {
   COL_HOST,
   COL_HUMAN,
@@ -21,7 +13,6 @@ import {
   SOURCES_HOST_TITLE,
   SOURCES_LIMIT_NOTE,
   SOURCES_NOTE,
-  SOURCES_TITLE,
   SOURCES_UTM_TITLE,
   SOURCE_LABEL,
   UTM_JOINER,
@@ -31,6 +22,7 @@ import {
   sourceClassRowsOf,
   sourceHostRowsOf,
   sourceUtmRowsOf,
+  type SourceClassRow,
   type SourceDetailRow,
 } from "@/lib/analytics/overview/derive";
 import { getSourcesReport } from "@/lib/analytics/overview/traffic.functions";
@@ -38,6 +30,13 @@ import type { SourcesReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
+import { ReportTable, type ReportColumn } from "./report-table";
+
+const CLASS_COLUMNS: readonly ReportColumn<SourceClassRow>[] = [
+  { header: COL_SOURCE, cell: (row) => SOURCE_LABEL[row.source] },
+  { header: COL_HUMAN, end: true, cell: (row) => cellOf(row.total) },
+  { header: COL_SHARE, end: true, cell: (row) => percentOfBps(row.shareBps) },
+];
 
 function DetailTable({
   title,
@@ -48,34 +47,22 @@ function DetailTable({
   firstColumn: string;
   rows: SourceDetailRow[];
 }) {
+  const columns: readonly ReportColumn<SourceDetailRow>[] = [
+    { header: firstColumn, cell: (row) => row.label },
+    { header: COL_SOURCE, cell: (row) => SOURCE_LABEL[row.source] },
+    { header: COL_HUMAN, end: true, cell: (row) => cellOf(row.total) },
+  ];
   return (
-    <SectionCard title={title}>
+    <SectionCard title={title} className="min-w-0">
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{EMPTY}</p>
       ) : (
-        <Table>
-          <TableCaption className="sr-only">{title}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{firstColumn}</TableHead>
-              <TableHead scope="col">{COL_SOURCE}</TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_HUMAN}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={`${row.source}|${row.label}`}>
-                <TableHead scope="row" className="font-normal text-foreground">
-                  {row.label}
-                </TableHead>
-                <TableCell>{SOURCE_LABEL[row.source]}</TableCell>
-                <TableCell className="text-right">{cellOf(row.total)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ReportTable
+          caption={title}
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => `${row.source}|${row.label}`}
+        />
       )}
     </SectionCard>
   );
@@ -83,49 +70,33 @@ function DetailTable({
 
 function SourcesContent({ report }: { report: SourcesReport }) {
   const classes = sourceClassRowsOf(report.rows);
-  if (classes.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (classes.length === 0) return <EmptyState title={EMPTY} />;
   return (
     <div className="space-y-4">
       <SectionCard title={SOURCES_CLASS_TITLE}>
-        <Table>
-          <TableCaption className="sr-only">{SOURCES_CLASS_TITLE}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{COL_SOURCE}</TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_HUMAN}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_SHARE}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {classes.map((row) => (
-              <TableRow key={row.source}>
-                <TableHead scope="row" className="font-normal text-foreground">
-                  {SOURCE_LABEL[row.source]}
-                </TableHead>
-                <TableCell className="text-right">{cellOf(row.total)}</TableCell>
-                <TableCell className="text-right">{percentOfBps(row.shareBps)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <p className="text-xs text-muted-foreground">{SOURCES_LIMIT_NOTE}</p>
+        <ReportTable
+          caption={SOURCES_CLASS_TITLE}
+          columns={CLASS_COLUMNS}
+          rows={classes}
+          rowKey={(row) => row.source}
+        />
         {report.rule_versions.length > 1 ? (
           <p className="mt-3 text-xs text-muted-foreground">{RULES_MIXED}</p>
         ) : null}
       </SectionCard>
-      <DetailTable
-        title={SOURCES_HOST_TITLE}
-        firstColumn={COL_HOST}
-        rows={sourceHostRowsOf(report.rows)}
-      />
-      <DetailTable
-        title={SOURCES_UTM_TITLE}
-        firstColumn={COL_UTM}
-        rows={sourceUtmRowsOf(report.rows, UTM_JOINER, UTM_NONE)}
-      />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <DetailTable
+          title={SOURCES_HOST_TITLE}
+          firstColumn={COL_HOST}
+          rows={sourceHostRowsOf(report.rows)}
+        />
+        <DetailTable
+          title={SOURCES_UTM_TITLE}
+          firstColumn={COL_UTM}
+          rows={sourceUtmRowsOf(report.rows, UTM_JOINER, UTM_NONE)}
+        />
+      </div>
     </div>
   );
 }
@@ -137,10 +108,7 @@ export function SourcesTab({ days }: { days: number }) {
   });
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        <strong>{SOURCES_TITLE}.</strong> {SOURCES_NOTE}
-      </p>
-      <p className="text-xs text-muted-foreground">{SOURCES_LIMIT_NOTE}</p>
+      <p className="text-sm text-muted-foreground">{SOURCES_NOTE}</p>
       <ReportBody
         result={query.data}
         pending={query.isPending}

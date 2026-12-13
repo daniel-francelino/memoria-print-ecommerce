@@ -1,14 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/shared/ui/table";
+import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
 import {
   ACTOR_LABEL,
   COL_ITEM,
@@ -22,7 +14,6 @@ import {
   CRAWLERS_NOINDEX,
   CRAWLERS_NOTE,
   CRAWLERS_NOT_FOUND,
-  CRAWLERS_TITLE,
   EMPTY,
   KIND_LABEL,
   PRODUCTS_TITLE,
@@ -33,47 +24,49 @@ import {
   botHitsOf,
   botItemRowsOf,
   crawlerRowsOf,
+  type ActorCounts,
+  type BotItemRow,
+  type CrawlerRow,
 } from "@/lib/analytics/overview/derive";
 import { getItemsReport, getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
+import { ReportTable, type ReportColumn } from "./report-table";
 
-function ByKind({ rows }: { rows: ReturnType<typeof crawlerRowsOf> }) {
+const actorColumns = <R extends { byActor: ActorCounts; total: number }>(): ReportColumn<R>[] => [
+  ...BOT_ACTORS.map((actor) => ({
+    header: ACTOR_LABEL[actor],
+    end: true,
+    cell: (row: R) => cellOf(row.byActor[actor]),
+  })),
+  { header: COL_TOTAL, end: true, cell: (row: R) => cellOf(row.total) },
+];
+
+const KIND_COLUMNS: readonly ReportColumn<CrawlerRow>[] = [
+  { header: COL_PAGE, cell: (row) => KIND_LABEL[row.kind] },
+  ...actorColumns<CrawlerRow>(),
+];
+
+const ITEM_COLUMNS: readonly ReportColumn<BotItemRow>[] = [
+  { header: COL_ITEM, cell: (row) => row.name },
+  {
+    header: COL_KIND,
+    cell: (row) => (row.kind === "product" ? PRODUCTS_TITLE : COLLECTIONS_TITLE),
+  },
+  ...actorColumns<BotItemRow>(),
+];
+
+function ByKind({ rows }: { rows: CrawlerRow[] }) {
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
   return (
-    <Table>
-      <TableCaption className="sr-only">{CRAWLERS_KIND_TITLE}</TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead scope="col">{COL_PAGE}</TableHead>
-          {BOT_ACTORS.map((actor) => (
-            <TableHead key={actor} scope="col" className="text-right">
-              {ACTOR_LABEL[actor]}
-            </TableHead>
-          ))}
-          <TableHead scope="col" className="text-right">
-            {COL_TOTAL}
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((row) => (
-          <TableRow key={row.kind}>
-            <TableHead scope="row" className="font-normal text-foreground">
-              {KIND_LABEL[row.kind]}
-            </TableHead>
-            {BOT_ACTORS.map((actor) => (
-              <TableCell key={actor} className="text-right">
-                {cellOf(row.byActor[actor])}
-              </TableCell>
-            ))}
-            <TableCell className="text-right">{cellOf(row.total)}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <ReportTable
+      caption={CRAWLERS_KIND_TITLE}
+      columns={KIND_COLUMNS}
+      rows={rows}
+      rowKey={(row) => row.kind}
+    />
   );
 }
 
@@ -95,41 +88,13 @@ function ItemsPart({ days }: { days: number }) {
           return <p className="text-sm text-muted-foreground">{CRAWLERS_ITEMS_EMPTY}</p>;
         }
         return (
-          <Table>
-            <TableCaption className="sr-only">{CRAWLERS_ITEMS_TITLE}</TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead scope="col">{COL_ITEM}</TableHead>
-                <TableHead scope="col">{COL_KIND}</TableHead>
-                {BOT_ACTORS.map((actor) => (
-                  <TableHead key={actor} scope="col" className="text-right">
-                    {ACTOR_LABEL[actor]}
-                  </TableHead>
-                ))}
-                <TableHead scope="col" className="text-right">
-                  {COL_TOTAL}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.map((row) => (
-                <TableRow key={`${row.kind}:${row.id}`}>
-                  <TableHead scope="row" className="font-normal text-foreground">
-                    {row.name}
-                  </TableHead>
-                  <TableCell>
-                    {row.kind === "product" ? PRODUCTS_TITLE : COLLECTIONS_TITLE}
-                  </TableCell>
-                  {BOT_ACTORS.map((actor) => (
-                    <TableCell key={actor} className="text-right">
-                      {cellOf(row.byActor[actor])}
-                    </TableCell>
-                  ))}
-                  <TableCell className="text-right">{cellOf(row.total)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <ReportTable
+            caption={CRAWLERS_ITEMS_TITLE}
+            columns={ITEM_COLUMNS}
+            rows={rows}
+            rowKey={(row) => `${row.kind}:${row.id}`}
+            scrollHint
+          />
         );
       }}
     </ReportBody>
@@ -143,9 +108,7 @@ export function CrawlersTab({ days }: { days: number }) {
   });
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        <strong>{CRAWLERS_TITLE}.</strong> {CRAWLERS_NOTE}
-      </p>
+      <p className="text-sm text-muted-foreground">{CRAWLERS_NOTE}</p>
       <ReportBody
         result={query.data}
         pending={query.isPending}
@@ -155,20 +118,18 @@ export function CrawlersTab({ days }: { days: number }) {
         {(report) => (
           <div className="space-y-4">
             <SectionCard title={CRAWLERS_KIND_TITLE}>
-              <dl className="mb-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{CRAWLERS_NOT_FOUND}</dt>
-                  <dd className="text-xl font-semibold">
-                    {cellOf(botHitsOf(report.rows, RenderKind.NotFound))}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{CRAWLERS_NOINDEX}</dt>
-                  <dd className="text-xl font-semibold">
-                    {cellOf(botHitsOf(report.rows, RenderKind.Noindex))}
-                  </dd>
-                </div>
-              </dl>
+              <div className="mb-4">
+                <KpiRow>
+                  <KpiItem
+                    label={CRAWLERS_NOT_FOUND}
+                    value={cellOf(botHitsOf(report.rows, RenderKind.NotFound))}
+                  />
+                  <KpiItem
+                    label={CRAWLERS_NOINDEX}
+                    value={cellOf(botHitsOf(report.rows, RenderKind.Noindex))}
+                  />
+                </KpiRow>
+              </div>
               <ByKind rows={crawlerRowsOf(report.rows)} />
             </SectionCard>
             <SectionCard title={CRAWLERS_ITEMS_TITLE}>

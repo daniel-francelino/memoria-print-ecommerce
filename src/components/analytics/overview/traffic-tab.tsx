@@ -1,14 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { EmptyState } from "@/components/shared/admin/empty-state";
+import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/shared/ui/table";
 import {
   BOT_SHARE_LABEL,
   COL_BOTS,
@@ -25,7 +18,6 @@ import {
   TRAFFIC_LANDING_TITLE,
   TRAFFIC_NOTE,
   TRAFFIC_SPLIT_TITLE,
-  TRAFFIC_TITLE,
   rulesLabelOf,
 } from "@/lib/analytics/overview/analytics-texts";
 import {
@@ -38,64 +30,53 @@ import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
+import { cellOf, formatDayOf, percentOfBps } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
+import { ReportTable, type ReportColumn } from "./report-table";
 
 const isKind = (value: string): value is RenderKind =>
   Object.values<string>(RenderKind).includes(value);
+const DAYS_MAX_HEIGHT = "max-h-96";
 const kindLabelOf = (key: string) => (isKind(key) ? KIND_LABEL[key] : key);
+
+type GroupRow = { key: string; label: string; human: number; bots: number; total: number };
 
 function Group({
   title,
   caption,
   firstColumn,
   rows,
+  maxHeight,
 }: {
   title: string;
   caption: string;
   firstColumn: string;
-  rows: { label: string; human: number; bots: number; total: number }[];
+  rows: GroupRow[];
+  maxHeight?: string;
 }) {
+  const columns: readonly ReportColumn<GroupRow>[] = [
+    { header: firstColumn, cell: (row) => row.label },
+    { header: COL_HUMAN, end: true, cell: (row) => cellOf(row.human) },
+    { header: COL_BOTS, end: true, cell: (row) => cellOf(row.bots) },
+    { header: COL_TOTAL, end: true, cell: (row) => cellOf(row.total) },
+    {
+      header: COL_BOT_SHARE,
+      end: true,
+      cell: (row) => percentOfBps(ratioBps(row.bots, row.total)),
+    },
+  ];
   return (
     <SectionCard title={title}>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{EMPTY}</p>
       ) : (
-        <Table>
-          <TableCaption className="sr-only">{caption}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{firstColumn}</TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_HUMAN}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_BOTS}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_TOTAL}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_BOT_SHARE}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.label}>
-                <TableHead scope="row" className="font-normal text-foreground">
-                  {row.label}
-                </TableHead>
-                <TableCell className="text-right">{cellOf(row.human)}</TableCell>
-                <TableCell className="text-right">{cellOf(row.bots)}</TableCell>
-                <TableCell className="text-right">{cellOf(row.total)}</TableCell>
-                <TableCell className="text-right">
-                  {percentOfBps(ratioBps(row.bots, row.total))}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ReportTable
+          caption={caption}
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.key}
+          maxHeight={maxHeight}
+        />
       )}
     </SectionCard>
   );
@@ -104,30 +85,16 @@ function Group({
 function TrafficContent({ report }: { report: TrafficReport }) {
   const summary = trafficSummaryOf(report.rows);
   const label = rulesLabelOf(report.rule_versions);
-  if (summary.total === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (summary.total === 0) return <EmptyState title={EMPTY} />;
   return (
     <div className="space-y-4">
       <SectionCard title={TRAFFIC_SPLIT_TITLE}>
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <dt className="text-xs text-muted-foreground">{TOTAL_RENDERS_LABEL}</dt>
-            <dd className="text-2xl font-semibold">{cellOf(summary.total)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">{COL_HUMAN}</dt>
-            <dd className="text-2xl font-semibold">{cellOf(summary.human)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">{COL_BOTS}</dt>
-            <dd className="text-2xl font-semibold">{cellOf(summary.bots)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">
-              {BOT_SHARE_LABEL} ({label})
-            </dt>
-            <dd className="text-2xl font-semibold">{percentOfBps(summary.botShareBps)}</dd>
-          </div>
-        </dl>
+        <KpiRow>
+          <KpiItem label={TOTAL_RENDERS_LABEL} value={cellOf(summary.total)} />
+          <KpiItem label={COL_HUMAN} value={cellOf(summary.human)} />
+          <KpiItem label={COL_BOTS} value={cellOf(summary.bots)} />
+          <KpiItem label={BOT_SHARE_LABEL} value={percentOfBps(summary.botShareBps)} hint={label} />
+        </KpiRow>
         {report.rule_versions.length > 1 ? (
           <p className="mt-3 text-xs text-muted-foreground">{RULES_MIXED}</p>
         ) : null}
@@ -136,7 +103,12 @@ function TrafficContent({ report }: { report: TrafficReport }) {
         title={TRAFFIC_DAYS_TITLE}
         caption={TRAFFIC_DAYS_TITLE}
         firstColumn={COL_DAY}
-        rows={dayRowsOf(report.rows).map((row) => ({ ...row, label: row.day }))}
+        rows={dayRowsOf(report.rows).map((row) => ({
+          ...row,
+          key: row.day,
+          label: formatDayOf(row.day),
+        }))}
+        maxHeight={DAYS_MAX_HEIGHT}
       />
       <Group
         title={TRAFFIC_LANDING_TITLE}
@@ -155,9 +127,7 @@ export function TrafficTab({ days }: { days: number }) {
   });
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        <strong>{TRAFFIC_TITLE}.</strong> {TRAFFIC_NOTE}
-      </p>
+      <p className="text-sm text-muted-foreground">{TRAFFIC_NOTE}</p>
       <ReportBody
         result={query.data}
         pending={query.isPending}

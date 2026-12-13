@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
@@ -10,15 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shared/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/shared/ui/table";
 import {
   COL_BAG_COUNT,
   COL_BAG_PER_100,
@@ -45,7 +37,6 @@ import {
   COUNTRIES_ROBOTS_TITLE,
   COUNTRIES_SERIES_TITLE,
   COUNTRIES_TABLE_TITLE,
-  COUNTRIES_TITLE,
   EMPTY,
   CITY_VIEW_BUTTON,
   GROUP_LABEL,
@@ -65,52 +56,55 @@ import {
   robotCountriesOf,
   topPeopleCountriesOf,
   type GroupCounts,
+  type InterestRow,
   type RankedCountry,
 } from "@/lib/analytics/overview/country-derive";
 import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
 import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
+import {
+  cellOf,
+  decimalOf,
+  formatDayOf,
+  percentOfBps,
+} from "@/components/analytics/overview/format";
 import { CityDrilldown } from "./city-drilldown";
+import { NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
+import { ReportTable, type ReportColumn } from "./report-table";
 
 const BAG_COUNTRY_KEY = "bag-country";
 const FILTER_ID = "analytics-country-filter";
 
-function GroupHeads({ first, extra }: { first: string; extra?: string }) {
-  return (
-    <TableHeader>
-      <TableRow>
-        <TableHead scope="col">{first}</TableHead>
-        <TableHead scope="col" className="text-right">
-          {GROUP_LABEL[VisitorGroup.Person]}
-        </TableHead>
-        <TableHead scope="col" className="text-right">
-          {GROUP_LABEL[VisitorGroup.Robot]}
-        </TableHead>
-        <TableHead scope="col" className="text-right">
-          {GROUP_LABEL[VisitorGroup.AiOnRequest]}
-        </TableHead>
-        <TableHead scope="col" className="text-right">
-          {COL_TOTAL}
-        </TableHead>
-        {extra ? <TableHead scope="col">{extra}</TableHead> : null}
-      </TableRow>
-    </TableHeader>
-  );
-}
+const groupColumnsOf = <R extends GroupCounts>(
+  first: ReportColumn<R>,
+  extra?: ReportColumn<R>,
+): readonly ReportColumn<R>[] => [
+  first,
+  { header: GROUP_LABEL[VisitorGroup.Person], end: true, cell: (row) => cellOf(row.person) },
+  { header: GROUP_LABEL[VisitorGroup.Robot], end: true, cell: (row) => cellOf(row.robot) },
+  { header: GROUP_LABEL[VisitorGroup.AiOnRequest], end: true, cell: (row) => cellOf(row.ai) },
+  { header: COL_TOTAL, end: true, cell: (row) => cellOf(row.total) },
+  ...(extra ? [extra] : []),
+];
 
-function GroupCells({ counts }: { counts: GroupCounts }) {
-  return (
-    <>
-      <TableCell className="text-right">{cellOf(counts.person)}</TableCell>
-      <TableCell className="text-right">{cellOf(counts.robot)}</TableCell>
-      <TableCell className="text-right">{cellOf(counts.ai)}</TableCell>
-      <TableCell className="text-right">{cellOf(counts.total)}</TableCell>
-    </>
-  );
-}
+type DayCounts = GroupCounts & { day: string };
+
+const SERIES_COLUMNS = groupColumnsOf<DayCounts>({
+  header: COL_DAY,
+  cell: (row) => formatDayOf(row.day),
+});
+
+const INTEREST_COLUMNS: readonly ReportColumn<InterestRow>[] = [
+  { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
+  { header: COL_PERSON_RENDERS, end: true, cell: (row) => cellOf(row.person) },
+  { header: COL_BAG_COUNT, end: true, cell: (row) => cellOf(row.bag) },
+  { header: COL_BAG_PER_100, end: true, cell: (row) => decimalOf(row.per100) },
+];
+
+const CITY_PANEL_ID = "analytics-city-drilldown";
+const SERIES_MAX_HEIGHT = "max-h-96";
 
 function RankedTable({
   title,
@@ -127,39 +121,20 @@ function RankedTable({
   empty: string;
   rendersColumn: string;
 }) {
+  const ranked = rows.map((row, index) => ({ ...row, rank: index + 1 }));
+  const columns: readonly ReportColumn<(typeof ranked)[number]>[] = [
+    { header: COL_RANK, cell: (row) => row.rank },
+    { header: COL_COUNTRY, rowHeader: true, cell: (row) => countryLabelOf(row.code) },
+    { header: rendersColumn, end: true, cell: (row) => cellOf(row.renders) },
+    { header: COL_SHARE, end: true, cell: (row) => percentOfBps(row.shareBps) },
+  ];
   return (
-    <SectionCard title={title}>
+    <SectionCard title={title} className="min-w-0">
       <p className="mb-3 text-xs text-muted-foreground">{note}</p>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
-        <Table>
-          <TableCaption className="sr-only">{caption}</TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{COL_RANK}</TableHead>
-              <TableHead scope="col">{COL_COUNTRY}</TableHead>
-              <TableHead scope="col" className="text-right">
-                {rendersColumn}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_SHARE}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row, index) => (
-              <TableRow key={row.code}>
-                <TableCell>{index + 1}</TableCell>
-                <TableHead scope="row" className="font-normal text-foreground">
-                  {countryLabelOf(row.code)}
-                </TableHead>
-                <TableCell className="text-right">{cellOf(row.renders)}</TableCell>
-                <TableCell className="text-right">{percentOfBps(row.shareBps)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ReportTable caption={caption} columns={columns} rows={ranked} rowKey={(row) => row.code} />
       )}
     </SectionCard>
   );
@@ -189,20 +164,13 @@ function SeriesCard({ report }: { report: TrafficReport }) {
       {days.length === 0 ? (
         <p className="text-sm text-muted-foreground">{EMPTY}</p>
       ) : (
-        <Table>
-          <TableCaption className="sr-only">{COUNTRIES_SERIES_TITLE}</TableCaption>
-          <GroupHeads first={COL_DAY} />
-          <TableBody>
-            {days.map((day) => (
-              <TableRow key={day.day}>
-                <TableHead scope="row" className="font-normal text-foreground">
-                  {day.day}
-                </TableHead>
-                <GroupCells counts={day} />
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ReportTable
+          caption={COUNTRIES_SERIES_TITLE}
+          columns={SERIES_COLUMNS}
+          rows={days}
+          rowKey={(row) => row.day}
+          maxHeight={SERIES_MAX_HEIGHT}
+        />
       )}
     </SectionCard>
   );
@@ -228,35 +196,12 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
             return <p className="text-sm text-muted-foreground">{COUNTRIES_INTEREST_EMPTY}</p>;
           }
           return (
-            <Table>
-              <TableCaption className="sr-only">{COUNTRIES_INTEREST_TITLE}</TableCaption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">{COL_COUNTRY}</TableHead>
-                  <TableHead scope="col" className="text-right">
-                    {COL_PERSON_RENDERS}
-                  </TableHead>
-                  <TableHead scope="col" className="text-right">
-                    {COL_BAG_COUNT}
-                  </TableHead>
-                  <TableHead scope="col" className="text-right">
-                    {COL_BAG_PER_100}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.code}>
-                    <TableHead scope="row" className="font-normal text-foreground">
-                      {countryLabelOf(row.code)}
-                    </TableHead>
-                    <TableCell className="text-right">{cellOf(row.person)}</TableCell>
-                    <TableCell className="text-right">{cellOf(row.bag)}</TableCell>
-                    <TableCell className="text-right">{row.per100}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ReportTable
+              caption={COUNTRIES_INTEREST_TITLE}
+              columns={INTEREST_COLUMNS}
+              rows={rows}
+              rowKey={(row) => row.code}
+            />
           );
         }}
       </ReportBody>
@@ -266,68 +211,76 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
 
 function CountriesContent({ report, days }: { report: TrafficReport; days: number }) {
   const [cityChoice, setCityChoice] = useState<{ country: string; days: number } | null>(null);
+  const triggers = useRef(new Map<string, HTMLButtonElement>());
   const cityCountry = cityChoice?.days === days ? cityChoice.country : null;
   const rows = countryRowsOf(report.rows);
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (rows.length === 0) return <EmptyState title={EMPTY} />;
+  const closeCity = () => {
+    setCityChoice(null);
+    if (cityCountry !== null) triggers.current.get(cityCountry)?.focus();
+  };
+  const columns = groupColumnsOf<(typeof rows)[number]>(
+    { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
+    {
+      header: COL_CITIES,
+      cell: (row) =>
+        !isCountryBucket(row.code) && row.person >= SMALL_CELL_LIMIT ? (
+          <Button
+            ref={(node) => {
+              if (node) triggers.current.set(row.code, node);
+              else triggers.current.delete(row.code);
+            }}
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-expanded={cityCountry === row.code}
+            aria-controls={CITY_PANEL_ID}
+            aria-label={cityViewLabelOf(countryLabelOf(row.code))}
+            onClick={() =>
+              setCityChoice(cityCountry === row.code ? null : { country: row.code, days })
+            }
+          >
+            {CITY_VIEW_BUTTON}
+          </Button>
+        ) : null,
+    },
+  );
   return (
     <div className="space-y-4">
       {report.rule_versions.length > 1 ? (
         <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
       ) : null}
       <SectionCard title={COUNTRIES_TABLE_TITLE}>
-        <Table>
-          <TableCaption className="sr-only">
-            {COUNTRIES_TABLE_TITLE} ({rulesLabelOf(report.rule_versions)})
-          </TableCaption>
-          <GroupHeads first={COL_COUNTRY} extra={COL_CITIES} />
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.code}>
-                <TableHead scope="row" className="font-normal text-foreground">
-                  {countryLabelOf(row.code)}
-                </TableHead>
-                <GroupCells counts={row} />
-                <TableCell>
-                  {!isCountryBucket(row.code) && row.person >= SMALL_CELL_LIMIT ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      aria-expanded={cityCountry === row.code}
-                      aria-label={cityViewLabelOf(countryLabelOf(row.code))}
-                      onClick={() =>
-                        setCityChoice(cityCountry === row.code ? null : { country: row.code, days })
-                      }
-                    >
-                      {CITY_VIEW_BUTTON}
-                    </Button>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <NoticeList notices={COUNTRIES_NOTICES} />
+        <ReportTable
+          caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.code}
+        />
       </SectionCard>
       {cityCountry !== null ? (
-        <CityDrilldown country={cityCountry} days={days} onClose={() => setCityChoice(null)} />
+        <CityDrilldown id={CITY_PANEL_ID} country={cityCountry} days={days} onClose={closeCity} />
       ) : null}
-      <RankedTable
-        title={COUNTRIES_PEOPLE_TITLE}
-        note={COUNTRIES_PEOPLE_NOTE}
-        caption={COUNTRIES_PEOPLE_TITLE}
-        rows={topPeopleCountriesOf(report.rows)}
-        empty={COUNTRIES_PEOPLE_EMPTY}
-        rendersColumn={COL_PERSON_RENDERS}
-      />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <RankedTable
+          title={COUNTRIES_PEOPLE_TITLE}
+          note={COUNTRIES_PEOPLE_NOTE}
+          caption={COUNTRIES_PEOPLE_TITLE}
+          rows={topPeopleCountriesOf(report.rows)}
+          empty={COUNTRIES_PEOPLE_EMPTY}
+          rendersColumn={COL_PERSON_RENDERS}
+        />
+        <RankedTable
+          title={COUNTRIES_ROBOTS_TITLE}
+          note={COUNTRIES_ROBOTS_NOTE}
+          caption={COUNTRIES_ROBOTS_CAPTION}
+          rows={robotCountriesOf(report.rows)}
+          empty={EMPTY}
+          rendersColumn={COL_ROBOT_RENDERS}
+        />
+      </div>
       <InterestCard report={report} days={days} />
-      <RankedTable
-        title={COUNTRIES_ROBOTS_TITLE}
-        note={COUNTRIES_ROBOTS_NOTE}
-        caption={COUNTRIES_ROBOTS_CAPTION}
-        rows={robotCountriesOf(report.rows)}
-        empty={EMPTY}
-        rendersColumn={COL_ROBOT_RENDERS}
-      />
       <SeriesCard report={report} />
     </div>
   );
@@ -340,17 +293,7 @@ export function CountriesTab({ days }: { days: number }) {
   });
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        <strong>{COUNTRIES_TITLE}.</strong> {COUNTRIES_NOTE}
-      </p>
-      <ul
-        role="note"
-        className="list-disc space-y-1 rounded-lg border border-border p-3 pl-8 text-xs text-muted-foreground"
-      >
-        {COUNTRIES_NOTICES.map((notice) => (
-          <li key={notice}>{notice}</li>
-        ))}
-      </ul>
+      <p className="text-sm text-muted-foreground">{COUNTRIES_NOTE}</p>
       <ReportBody
         result={query.data}
         pending={query.isPending}

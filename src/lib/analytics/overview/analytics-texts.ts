@@ -7,6 +7,7 @@ import {
 import { CountryBucket, TOP_COUNTRIES_LIMIT, VisitorGroup } from "./country-constants";
 import { SMALL_CELL_LIMIT, SMALL_CELL_TEXT, NO_VALUE } from "@/lib/analytics/overview/cells";
 import { ItemFlag, ItemStep, MIN_HUMAN_RENDERS } from "./derive";
+import { FUNNEL_DAYS } from "./funnel-types";
 
 export const PAGE_TITLE = "Análise da loja";
 export const PAGE_DESCRIPTION =
@@ -15,6 +16,9 @@ export const BREADCRUMB_GROUP = "Analytics";
 
 export const PERIOD_LABEL = "Período";
 export const PERIOD_NOTE = "Dias UTC inteiros, hoje incluído. O máximo é 13 meses.";
+export const SECTION_LABEL = "Seção";
+export const ABOUT_TITLE = "Sobre estes números";
+export const SCROLL_HINT = "Arraste a tabela para ver mais colunas.";
 export const periodOptionLabelOf = (days: number) =>
   days === 365 ? "Últimos 12 meses" : `Últimos ${days} dias`;
 
@@ -26,7 +30,6 @@ export const TAB_CRAWLERS = "Rastreadores";
 export const TAB_COUNTRIES = "Países";
 export const TAB_CLIENT = "Visitantes com consentimento";
 
-export const LOADING = "Carregando…";
 export const EMPTY = "Sem dados no período.";
 export const RETRY = "Tentar de novo";
 export const LOAD_ERROR_FALLBACK = "Não foi possível carregar os dados.";
@@ -143,8 +146,30 @@ export const SOURCES_UTM_TITLE = "UTM permitidos";
 export const SOURCES_LIMIT_NOTE =
   "Este relatório mostra a participação nas visitas. A conversão por origem não existe: ligar uma venda à origem exigiria identificar o visitante, o que precisa de consentimento.";
 
-export const FUNNEL_NOTE =
-  "O funil abaixo cobre os últimos 30 dias, independente do período escolhido nesta página.";
+export const FUNNEL_NOTE = `O funil abaixo cobre os últimos ${FUNNEL_DAYS} dias, independente do período escolhido nesta página.`;
+export const FUNNEL_FIXED_CHIP = `Fixo em ${FUNNEL_DAYS} dias`;
+export const FUNNEL_TITLE = "Funil da loja";
+export const FUNNEL_DESCRIPTION = `Últimos ${FUNNEL_DAYS} dias UTC inteiros (hoje incluído), por país do mercado. Apenas contagens agregadas feitas pelo servidor: sem cookies, sem IP e sem identificar visitantes.`;
+export const FUNNEL_BODY_NOTE =
+  "Visualizações não são contadas (sem consentimento): a loja não registra eventos do navegador antes de um aviso de consentimento. Checkouts iniciados e pagos vêm dos checkouts da loja criados no período (mesma população): pago é o checkout que está pago agora. Abandonados = iniciados menos pagos e inclui checkouts aguardando pagamento.";
+export const FUNNEL_GATE_TITLE = "Conta obrigatória no checkout";
+export const FUNNEL_GATE_NOTE =
+  'Visitantes sem conta enviados do checkout para o login e quem concluiu o login e chegou ao checkout. Contagens do servidor por navegador, sem identificar ninguém; um mesmo visitante pode contar mais de uma vez e quem conclui o login em outra aba ou aparelho não é contado. Células abaixo de 5 aparecem como "< 5".';
+export const FUNNEL_GATE_SEEN = "Enviados ao login";
+export const FUNNEL_GATE_DONE = "Login concluído";
+export const FUNNEL_GATE_DROP = "Saíram no login";
+export const FUNNEL_GATE_DROP_RATE = "Queda no login";
+export const FUNNEL_COL_ABANDONED = "Abandonados";
+export const FUNNEL_COL_BAG_TO_CHECKOUT = "Sacola → checkout";
+export const FUNNEL_COL_CHECKOUT_TO_PAID = "Checkout → pago";
+export const FUNNEL_QUALITY_FLAG =
+  "Atenção: há mais pagos do que checkouts iniciados. Os dados estão inconsistentes e precisam de verificação.";
+export const FUNNEL_QUALITY_MARK = "(!)";
+export const FUNNEL_QUALITY_MARK_TEXT = "dados inconsistentes";
+export const funnelCountersSinceOf = (since: string | null) =>
+  since === null
+    ? "Ainda não há adições à sacola contadas."
+    : `Contagem de adições à sacola desde ${since}.`;
 
 export const ITEMS_TITLE = "Produtos e coleções";
 export const ITEMS_NOTE = `Contagens agregadas, não coortes: a sacola vem do contador do servidor e checkout iniciado e pago vêm dos checkouts criados no período (um checkout com o produto conta uma vez). Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}". Coleções só têm visualizações.`;
@@ -228,8 +253,9 @@ export const citySinceOf = (day: string | null) =>
   day === null
     ? "Ainda não há contagem de cidade."
     : `Contagem de cidade desde ${day}. Pode diferir da tabela de países, que tem outro início e inclui linhas sem cidade.`;
+export const CITY_ESTIMATE_NOTICE =
+  "A cidade é uma estimativa pelo IP e costuma errar em celulares e VPN.";
 export const CITY_NOTICES: readonly string[] = [
-  "A cidade é uma estimativa pelo IP e costuma errar em celulares e VPN.",
   "Os números são renderizações de páginas, não pessoas.",
   `Valores abaixo de ${SMALL_CELL_LIMIT} não são exibidos: as cidades pequenas são reunidas em "${CITY_OTHER_LABEL}" e a célula escondida aparece como "${NO_VALUE}", para não revelar visitas isoladas.`,
   "O total de uma linha só aparece quando nenhuma célula dela está mascarada.",

@@ -1,19 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/shared/ui/table";
 import {
   CITY_CLOSE_BUTTON,
   CITY_DISABLED,
   CITY_EMPTY,
+  CITY_ESTIMATE_NOTICE,
   CITY_NOTICES,
   COL_CITY,
   COL_PERSON_GROUP,
@@ -34,7 +27,9 @@ import {
 import { countryLabelOf } from "@/lib/analytics/overview/country-derive";
 import type { CityReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
+import { ReportTable, type ReportColumn } from "./report-table";
 
 const CELL_TEXT = {
   [CityCellKind.Small]: SMALL_CELL_TEXT,
@@ -44,18 +39,12 @@ const CELL_TEXT = {
 const textOf = (cell: CityCell) =>
   cell.kind === CityCellKind.Value ? String(cell.value) : CELL_TEXT[cell.kind];
 
-function CityRowView({ row }: { row: CityDisplayRow }) {
-  return (
-    <TableRow>
-      <TableHead scope="row" className="font-normal text-foreground">
-        {row.label}
-      </TableHead>
-      <TableCell className="text-right">{textOf(row.person)}</TableCell>
-      <TableCell className="text-right">{textOf(row.bots)}</TableCell>
-      <TableCell className="text-right">{textOf(row.total)}</TableCell>
-    </TableRow>
-  );
-}
+const CITY_COLUMNS: readonly ReportColumn<CityDisplayRow>[] = [
+  { header: COL_CITY, cell: (row) => row.label },
+  { header: COL_PERSON_GROUP, end: true, cell: (row) => textOf(row.person) },
+  { header: COL_ROBOT_AI_GROUP, end: true, cell: (row) => textOf(row.bots) },
+  { header: COL_TOTAL, end: true, cell: (row) => textOf(row.total) },
+];
 
 function CityContent({ report, title }: { report: CityReport; title: string }) {
   if (!report.enabled) return <p className="text-sm text-muted-foreground">{CITY_DISABLED}</p>;
@@ -64,52 +53,29 @@ function CityContent({ report, title }: { report: CityReport; title: string }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">{citySinceOf(report.cities_since)}</p>
-      <ul
-        role="note"
-        className="list-disc space-y-1 rounded-lg border border-border p-3 pl-8 text-xs text-muted-foreground"
-      >
-        {CITY_NOTICES.map((notice) => (
-          <li key={notice}>{notice}</li>
-        ))}
-      </ul>
+      <p className="text-xs text-muted-foreground">{CITY_ESTIMATE_NOTICE}</p>
+      <NoticeList notices={CITY_NOTICES} />
       {empty ? (
         <p className="text-sm text-muted-foreground">{CITY_EMPTY}</p>
       ) : (
-        <Table>
-          <TableCaption className="sr-only">
-            {title} ({rulesLabelOf(report.rule_versions)})
-          </TableCaption>
-          <TableHeader>
-            <TableRow>
-              <TableHead scope="col">{COL_CITY}</TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_PERSON_GROUP}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_ROBOT_AI_GROUP}
-              </TableHead>
-              <TableHead scope="col" className="text-right">
-                {COL_TOTAL}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {view.rows.map((row) => (
-              <CityRowView key={row.key} row={row} />
-            ))}
-            {view.other ? <CityRowView row={view.other} /> : null}
-          </TableBody>
-        </Table>
+        <ReportTable
+          caption={`${title} (${rulesLabelOf(report.rule_versions)})`}
+          columns={CITY_COLUMNS}
+          rows={view.other ? [...view.rows, view.other] : view.rows}
+          rowKey={(row) => row.key}
+        />
       )}
     </div>
   );
 }
 
 export function CityDrilldown({
+  id,
   country,
   days,
   onClose,
 }: {
+  id: string;
   country: string;
   days: number;
   onClose: () => void;
@@ -119,8 +85,15 @@ export function CityDrilldown({
     queryFn: () => getCityReport({ data: { days, country } }),
   });
   const title = cityTitleOf(countryLabelOf(country));
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+  }, [country]);
   return (
     <SectionCard
+      id={id}
+      ref={ref}
+      tabIndex={-1}
       title={title}
       actions={
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
