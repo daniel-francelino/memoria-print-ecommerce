@@ -106,10 +106,6 @@ export function ProductDetail({
             />
           </div>
         </div>
-        <div className="flex flex-col gap-1 border-t border-borda pt-4 text-sm text-tinta-suave">
-          <p className="font-semibold text-tinta">{texts.pdp.shippingTitle}</p>
-          <p>{texts.pdp.shippingBody}</p>
-        </div>
       </div>
     </div>
   );

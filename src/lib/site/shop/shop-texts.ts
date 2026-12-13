@@ -631,8 +631,6 @@ export interface ShopTexts {
   };
   pdp: {
     addToBag: string;
-    shippingTitle: string;
-    shippingBody: string;
     decrease: string;
     increase: string;
     quantityOf: (count: number) => string;
@@ -1508,9 +1506,6 @@ const pt: ShopTexts = {
   },
   pdp: {
     addToBag: "Adicionar à sacola",
-    shippingTitle: "Envio e pagamento",
-    shippingBody:
-      "O envio e o total são calculados e mostrados na página de pagamento seguro da Stripe, antes de confirmar.",
     decrease: "Diminuir quantidade",
     increase: "Aumentar quantidade",
     quantityOf: (count) => `Quantidade: ${count}`,
@@ -2477,9 +2472,6 @@ const en: ShopTexts = {
   },
   pdp: {
     addToBag: "Add to bag",
-    shippingTitle: "Shipping and payment",
-    shippingBody:
-      "Shipping and the total are calculated and shown on Stripe's secure payment page before you confirm.",
     decrease: "Decrease quantity",
     increase: "Increase quantity",
     quantityOf: (count) => `Quantity: ${count}`,
@@ -3441,9 +3433,6 @@ const es: ShopTexts = {
   },
   pdp: {
     addToBag: "Añadir a la cesta",
-    shippingTitle: "Envío y pago",
-    shippingBody:
-      "El envío y el total se calculan y se muestran en la página de pago seguro de Stripe antes de confirmar.",
     decrease: "Disminuir cantidad",
     increase: "Aumentar cantidad",
     quantityOf: (count) => `Cantidad: ${count}`,
