@@ -21,12 +21,10 @@ import { ProductImage } from "@/components/site/shop/product-image";
 import { ImageSource } from "@/components/site/shop/image-source";
 import {
   shopAccountCardClass,
+  shopCompactButtonClass,
   shopLinkClass,
-  shopMutedLinkClass,
-  shopSecondaryButtonClass,
 } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { EMAIL_ADDRESS, mailtoUrl } from "@/lib/shared/contact";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -40,9 +38,8 @@ import {
   showTax,
 } from "@/lib/site/shop/account/order-detail-view";
 import { isOrderCode } from "@/lib/site/shop/order-code";
-import { supportOrderSubject } from "@/lib/site/shop/support/support-view";
 import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
-import { productPath, trackPath } from "@/lib/shared/content/store-paths";
+import { productPath } from "@/lib/shared/content/store-paths";
 
 const LOAD_FAILED = "account_order_load_failed";
 const BLOCK_TITLE_CLASS = "font-display text-lg text-tinta";
@@ -193,7 +190,7 @@ function OrderLines({ order }: { order: AccountOrder }) {
             </p>
             <a
               href={productPath(lang, line.productId)}
-              className={cn(shopSecondaryButtonClass, "mt-1 self-start")}
+              className={cn(shopCompactButtonClass, "mt-1 self-start")}
             >
               {texts.viewProduct}
             </a>
@@ -211,29 +208,19 @@ function OrderActions({ order }: { order: AccountOrder }) {
   const texts = shopTexts.account.orderDetail;
   return (
     <aside aria-label={texts.actions} className="flex min-w-0 flex-col gap-4">
-      <ReorderButton number={order.code} />
-      <Link
-        to="/$lang/account/support/new"
-        params={{ lang }}
-        search={{ order: order.code }}
-        className={shopSecondaryButtonClass}
-      >
-        {supportTexts.orderHelp}
-      </Link>
-      <a
-        href={mailtoUrl(supportOrderSubject(supportTexts, order.code))}
-        className={cn(shopMutedLinkClass, "[overflow-wrap:anywhere]")}
-      >
-        {supportTexts.emailFallback} {EMAIL_ADDRESS}
-      </a>
+      <div className="flex flex-wrap items-start gap-2 lg:flex-col">
+        <ReorderButton number={order.code} />
+        <Link
+          to="/$lang/account/support/new"
+          params={{ lang }}
+          search={{ order: order.code }}
+          className={shopCompactButtonClass}
+        >
+          {supportTexts.orderHelp}
+        </Link>
+      </div>
       <OrderInvoices number={order.code} />
       <OrderCancel number={order.code} />
-      <p className="text-sm text-tinta-suave">
-        {texts.codeNote}{" "}
-        <a href={trackPath(lang)} className={shopLinkClass}>
-          {texts.codeNoteLink}
-        </a>
-      </p>
     </aside>
   );
 }

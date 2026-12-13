@@ -283,7 +283,6 @@ export interface ShopTexts {
     buttonFor: (number: string) => string;
     adding: string;
     summary: (added: number, total: number) => string;
-    priceNote: string;
     viewBag: string;
     noneAdded: string;
     notFound: string;
@@ -724,8 +723,6 @@ export interface ShopTexts {
     orderDetail: {
       back: string;
       notFound: string;
-      codeNote: string;
-      codeNoteLink: string;
       breadcrumbLabel: string;
       breadcrumbAccount: string;
       breadcrumbOrders: string;
@@ -1132,8 +1129,6 @@ const pt: ShopTexts = {
     buttonFor: (number) => `Pedir de novo a encomenda ${number}`,
     adding: "A adicionar…",
     summary: (added, total) => `Adicionámos ${added} de ${total} prints à sacola.`,
-    priceNote:
-      "Os preços e a disponibilidade são os de hoje e podem diferir da encomenda original.",
     viewBag: "Ver sacola",
     noneAdded: "Não foi possível adicionar nenhum print à sacola.",
     notFound: "Não encontrámos esta encomenda.",
@@ -1681,8 +1676,6 @@ const pt: ShopTexts = {
     orderDetail: {
       back: "As suas encomendas",
       notFound: "Não encontrámos esta encomenda.",
-      codeNote: "Pode continuar a consultar esta encomenda com o código enviado por e-mail.",
-      codeNoteLink: "Acompanhar encomenda",
       breadcrumbLabel: "Caminho de navegação",
       breadcrumbAccount: "A minha conta",
       breadcrumbOrders: "Os meus pedidos",
@@ -2135,7 +2128,6 @@ const en: ShopTexts = {
     buttonFor: (number) => `Order again from order ${number}`,
     adding: "Adding…",
     summary: (added, total) => `We added ${added} of ${total} prints to your bag.`,
-    priceNote: "Prices and availability are today's and may differ from the original order.",
     viewBag: "View bag",
     noneAdded: "We could not add any print to your bag.",
     notFound: "We could not find this order.",
@@ -2675,8 +2667,6 @@ const en: ShopTexts = {
     orderDetail: {
       back: "Your orders",
       notFound: "We could not find this order.",
-      codeNote: "You can still look up this order with the code we send by e-mail.",
-      codeNoteLink: "Track an order",
       breadcrumbLabel: "Breadcrumb",
       breadcrumbAccount: "My account",
       breadcrumbOrders: "My orders",
@@ -3127,8 +3117,6 @@ const es: ShopTexts = {
     buttonFor: (number) => `Pedir de nuevo el pedido ${number}`,
     adding: "Añadiendo…",
     summary: (added, total) => `Hemos añadido ${added} de ${total} prints a la cesta.`,
-    priceNote:
-      "Los precios y la disponibilidad son los de hoy y pueden diferir del pedido original.",
     viewBag: "Ver cesta",
     noneAdded: "No hemos podido añadir ningún print a la cesta.",
     notFound: "No encontramos este pedido.",
@@ -3672,8 +3660,6 @@ const es: ShopTexts = {
     orderDetail: {
       back: "Tus pedidos",
       notFound: "No encontramos este pedido.",
-      codeNote: "Puedes seguir consultando este pedido con el código que enviamos por e-mail.",
-      codeNoteLink: "Seguir un pedido",
       breadcrumbLabel: "Ruta de navegación",
       breadcrumbAccount: "Mi cuenta",
       breadcrumbOrders: "Mis pedidos",

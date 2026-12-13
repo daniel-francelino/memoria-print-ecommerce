@@ -91,14 +91,14 @@ export function OrdersList() {
   return (
     <div className="flex flex-col gap-4">
       <CustomOrdersSection query={custom} />
-      <p className="text-sm text-tinta-suave">
-        {texts.countLine(query.hasNextPage ? `${items.length}+` : String(items.length))}
-      </p>
       <ul aria-label={texts.listLabel} className="flex flex-col gap-4">
         {items.map((order) => (
           <OrderRow key={order.code} order={order} />
         ))}
       </ul>
+      <p className="text-sm text-tinta-suave">
+        {texts.countLine(query.hasNextPage ? `${items.length}+` : String(items.length))}
+      </p>
       {query.isFetchNextPageError ? (
         <div className="flex flex-col items-start gap-1">
           <AccountMessage message={texts.loadError} kind={AccountMessageKind.Error} />

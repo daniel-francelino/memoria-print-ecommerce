@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { shopCompactButtonClass, shopLinkClass } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -70,11 +70,10 @@ export function ReorderButton({ number }: { number: string }) {
         disabled={busy}
         aria-label={busy ? texts.adding : texts.buttonFor(number)}
         onClick={() => void run()}
-        className={shopSecondaryButtonClass}
+        className={shopCompactButtonClass}
       >
         {busy ? texts.adding : texts.button}
       </button>
-      <p className="text-xs text-tinta-suave">{texts.priceNote}</p>
       {outcome && !outcome.ok ? (
         <AccountMessage
           message={failureText(texts, outcome.kind)}

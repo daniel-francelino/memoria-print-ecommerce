@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ReorderButton } from "@/components/site/shop/account/reorder-button";
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
+import { shopCompactButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDayIn, formatMoney } from "@/lib/shared/format";
 import type { OrderSummary } from "@/lib/site/shop/account/account-orders-types";
@@ -81,16 +82,16 @@ export function OrderRow({ order }: { order: OrderSummary }) {
             ) : null}
           </ul>
         </div>
-        <div className="flex flex-col gap-2 lg:w-56 lg:shrink-0">
-          <Link
-            to="/$lang/account/orders/$number"
-            params={{ lang, number: order.code }}
-            aria-label={detailsLabel}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-terracota-escura px-4 py-3 text-center text-sm font-semibold text-areia-clara transition-colors hover:bg-tinta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {orders.viewDetails}
-          </Link>
+        <div className="flex flex-wrap items-start gap-2 lg:w-56 lg:shrink-0 lg:flex-col">
           <ReorderButton number={order.code} />
+          <Link
+            to="/$lang/account/support/new"
+            params={{ lang }}
+            search={{ order: order.code }}
+            className={shopCompactButtonClass}
+          >
+            {texts.support.orderHelp}
+          </Link>
         </div>
       </div>
     </li>
