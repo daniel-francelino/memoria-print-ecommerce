@@ -7,6 +7,7 @@ import {
 } from "@/lib/shared/payments/fake";
 import { ServiceRpc, type ServiceRpcArgs } from "@/lib/shared/supabase/service.server";
 import { runCheckout, type CheckoutRequest } from "@/lib/site/shop/checkout";
+import { ATTEMPT_EXPIRED_DIAGNOSTIC } from "@/lib/site/shop/checkout-types";
 
 const ID = "7d3f0c1e-2b4a-4c5d-8e6f-0a1b2c3d4e5f";
 const SESSION = "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d";
@@ -237,8 +238,22 @@ describe("runCheckout", () => {
       snapshot({ expiresAt: new Date(10 * 60 * 1000).toISOString() }),
     );
     const outcome = await runCheckout(deps, request);
-    expect(outcome.ok).toBe(false);
+    expect(outcome).toMatchObject({ ok: false, diagnostic: ATTEMPT_EXPIRED_DIAGNOSTIC });
     expect(gateway.sessionCount).toBe(0);
+  });
+
+  it("flags a replayed checkout that already expired so the form starts a new attempt", async () => {
+    const { deps } = setup(snapshot());
+    const failing = {
+      ...deps,
+      rpc: async () => {
+        throw new Error("checkout_expired");
+      },
+    };
+    expect(await runCheckout(failing, request)).toMatchObject({
+      ok: false,
+      diagnostic: ATTEMPT_EXPIRED_DIAGNOSTIC,
+    });
   });
 
   it("never marks the session failed on an idempotency conflict", async () => {
