@@ -172,8 +172,8 @@ function ItemsContent({ report }: { report: ItemsReport }) {
         />
       </div>
       <SectionCard title={PRODUCTS_TITLE}>
-        <p className="mb-3 text-xs text-muted-foreground">{EXIT_NOTE}</p>
         <ProductsTable rows={view.products} />
+        <p className="mt-3 text-xs text-muted-foreground">{EXIT_NOTE}</p>
       </SectionCard>
       <SectionCard title={COLLECTIONS_TITLE}>
         <CollectionsTable rows={view.collections} />

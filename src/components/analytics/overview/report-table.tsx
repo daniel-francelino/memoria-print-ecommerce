@@ -13,7 +13,6 @@ import { cn } from "@/lib/shared/utils";
 export type ReportColumn<R> = {
   header: string;
   end?: boolean;
-  rowHeader?: boolean;
   cell: (row: R) => ReactNode;
 };
 
@@ -32,10 +31,6 @@ export function ReportTable<R>({
   maxHeight?: string | undefined;
   scrollHint?: boolean;
 }) {
-  const rowHeaderIndex = Math.max(
-    0,
-    columns.findIndex((column) => column.rowHeader),
-  );
   return (
     <div>
       {scrollHint ? (
@@ -66,7 +61,7 @@ export function ReportTable<R>({
               <TableRow key={rowKey(row)}>
                 {columns.map((column, index) => {
                   const sticky = index === 0 ? "sticky left-0 z-0 bg-card" : undefined;
-                  return index === rowHeaderIndex ? (
+                  return index === 0 ? (
                     <TableHead
                       key={index}
                       scope="row"

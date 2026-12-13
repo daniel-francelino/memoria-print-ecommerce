@@ -18,6 +18,7 @@ export const PERIOD_LABEL = "Período";
 export const PERIOD_NOTE = "Dias UTC inteiros, hoje incluído. O máximo é 13 meses.";
 export const SECTION_LABEL = "Seção";
 export const ABOUT_TITLE = "Sobre estes números";
+export const MORE_NOTICES_LABEL = "Mais avisos sobre estes números";
 export const SCROLL_HINT = "Arraste a tabela para ver mais colunas.";
 export const periodOptionLabelOf = (days: number) =>
   days === 365 ? "Últimos 12 meses" : `Últimos ${days} dias`;
@@ -209,12 +210,14 @@ export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
 export const COUNTRIES_TITLE = "Países dos visitantes";
 export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}".`;
 export const COUNTRIES_NOTICES: readonly string[] = [
-  "VPN, roaming, viagens e proxies de empresas distorcem o país. Não é nacionalidade, idioma nem residência.",
   `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
   "Os números são renderizações de páginas, não pessoas: uma pessoa com cinco páginas conta cinco.",
+  "O país de um pedido é o país do endereço de entrega (mercado), não de onde veio a visita. Não há conversão por país do visitante.",
+];
+export const COUNTRIES_NOTICES_MORE: readonly string[] = [
+  "VPN, roaming, viagens e proxies de empresas distorcem o país. Não é nacionalidade, idioma nem residência.",
   "O país de um robô é onde fica a rede dele, não o público.",
   `"${GROUP_LABEL[VisitorGroup.AiOnRequest]}" é uma IA buscando a página para uma pessoa: fica separada e não entra em "${GROUP_LABEL[VisitorGroup.Person]}" nem em "${GROUP_LABEL[VisitorGroup.Robot]}".`,
-  "O país de um pedido é o país do endereço de entrega (mercado), não de onde veio a visita. Não há conversão por país do visitante.",
   "A cidade só aparece ao abrir um país, quando a contagem de cidade está ligada.",
   "Os dias são UTC.",
 ];
@@ -259,6 +262,8 @@ export const CITY_NOTICES: readonly string[] = [
   "Os números são renderizações de páginas, não pessoas.",
   `Valores abaixo de ${SMALL_CELL_LIMIT} não são exibidos: as cidades pequenas são reunidas em "${CITY_OTHER_LABEL}" e a célula escondida aparece como "${NO_VALUE}", para não revelar visitas isoladas.`,
   "O total de uma linha só aparece quando nenhuma célula dela está mascarada.",
+];
+export const CITY_NOTICES_MORE: readonly string[] = [
   "A cidade de um robô é a do datacenter dele, não a do público.",
   "Não há interesse nem conversão por cidade. Os dias são UTC.",
 ];

@@ -74,13 +74,13 @@ function SourcesContent({ report }: { report: SourcesReport }) {
   return (
     <div className="space-y-4">
       <SectionCard title={SOURCES_CLASS_TITLE}>
-        <p className="text-xs text-muted-foreground">{SOURCES_LIMIT_NOTE}</p>
         <ReportTable
           caption={SOURCES_CLASS_TITLE}
           columns={CLASS_COLUMNS}
           rows={classes}
           rowKey={(row) => row.source}
         />
+        <p className="text-xs text-muted-foreground">{SOURCES_LIMIT_NOTE}</p>
         {report.rule_versions.length > 1 ? (
           <p className="mt-3 text-xs text-muted-foreground">{RULES_MIXED}</p>
         ) : null}

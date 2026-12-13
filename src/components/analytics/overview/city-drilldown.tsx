@@ -8,6 +8,7 @@ import {
   CITY_EMPTY,
   CITY_ESTIMATE_NOTICE,
   CITY_NOTICES,
+  CITY_NOTICES_MORE,
   COL_CITY,
   COL_PERSON_GROUP,
   COL_ROBOT_AI_GROUP,
@@ -27,7 +28,7 @@ import {
 import { countryLabelOf } from "@/lib/analytics/overview/country-derive";
 import type { CityReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { NoticeList } from "./notice-list";
+import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
 
@@ -54,7 +55,6 @@ function CityContent({ report, title }: { report: CityReport; title: string }) {
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">{citySinceOf(report.cities_since)}</p>
       <p className="text-xs text-muted-foreground">{CITY_ESTIMATE_NOTICE}</p>
-      <NoticeList notices={CITY_NOTICES} />
       {empty ? (
         <p className="text-sm text-muted-foreground">{CITY_EMPTY}</p>
       ) : (
@@ -65,6 +65,8 @@ function CityContent({ report, title }: { report: CityReport; title: string }) {
           rowKey={(row) => row.key}
         />
       )}
+      <NoticeList notices={CITY_NOTICES} />
+      <NoticeDisclosure notices={CITY_NOTICES_MORE} />
     </div>
   );
 }

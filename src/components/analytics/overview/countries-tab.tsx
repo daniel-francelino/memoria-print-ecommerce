@@ -29,6 +29,7 @@ import {
   COUNTRIES_INTEREST_TITLE,
   COUNTRIES_NOTE,
   COUNTRIES_NOTICES,
+  COUNTRIES_NOTICES_MORE,
   COUNTRIES_PEOPLE_EMPTY,
   COUNTRIES_PEOPLE_NOTE,
   COUNTRIES_PEOPLE_TITLE,
@@ -70,7 +71,7 @@ import {
   percentOfBps,
 } from "@/components/analytics/overview/format";
 import { CityDrilldown } from "./city-drilldown";
-import { NoticeList } from "./notice-list";
+import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
 
@@ -123,8 +124,8 @@ function RankedTable({
 }) {
   const ranked = rows.map((row, index) => ({ ...row, rank: index + 1 }));
   const columns: readonly ReportColumn<(typeof ranked)[number]>[] = [
+    { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
     { header: COL_RANK, cell: (row) => row.rank },
-    { header: COL_COUNTRY, rowHeader: true, cell: (row) => countryLabelOf(row.code) },
     { header: rendersColumn, end: true, cell: (row) => cellOf(row.renders) },
     { header: COL_SHARE, end: true, cell: (row) => percentOfBps(row.shareBps) },
   ];
@@ -234,7 +235,7 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
             variant="outline"
             size="sm"
             aria-expanded={cityCountry === row.code}
-            aria-controls={CITY_PANEL_ID}
+            aria-controls={cityCountry === row.code ? CITY_PANEL_ID : undefined}
             aria-label={cityViewLabelOf(countryLabelOf(row.code))}
             onClick={() =>
               setCityChoice(cityCountry === row.code ? null : { country: row.code, days })
@@ -251,13 +252,14 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
         <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
       ) : null}
       <SectionCard title={COUNTRIES_TABLE_TITLE}>
-        <NoticeList notices={COUNTRIES_NOTICES} />
         <ReportTable
           caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
           columns={columns}
           rows={rows}
           rowKey={(row) => row.code}
         />
+        <NoticeList notices={COUNTRIES_NOTICES} />
+        <NoticeDisclosure notices={COUNTRIES_NOTICES_MORE} />
       </SectionCard>
       {cityCountry !== null ? (
         <CityDrilldown id={CITY_PANEL_ID} country={cityCountry} days={days} onClose={closeCity} />

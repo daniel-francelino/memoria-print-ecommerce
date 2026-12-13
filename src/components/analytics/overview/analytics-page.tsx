@@ -72,6 +72,7 @@ const TabValue = {
 
 const PERIOD_ID = "analytics-period";
 const SECTION_ID = "analytics-section";
+const ABOUT_ID = "analytics-about";
 
 const SECTIONS = [
   { value: TabValue.Traffic, label: TAB_TRAFFIC },
@@ -139,14 +140,14 @@ export function AnalyticsPage() {
             </Select>
           </div>
           <CollapsibleTrigger asChild>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" aria-controls={ABOUT_ID}>
               {ABOUT_TITLE}
               <ChevronDown aria-hidden />
             </Button>
           </CollapsibleTrigger>
         </div>
         <p className="text-xs text-muted-foreground">{PERIOD_NOTE}</p>
-        <CollapsibleContent>
+        <CollapsibleContent id={ABOUT_ID} forceMount className="data-[state=closed]:hidden">
           <SectionCard title={UNKNOWN_TITLE}>
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
               {UNKNOWN_ITEMS.map((item) => (
@@ -159,7 +160,7 @@ export function AnalyticsPage() {
       </Collapsible>
       <Notices />
       <Tabs value={section} onValueChange={setSection}>
-        <div className="space-y-1.5 sm:hidden">
+        <div className="space-y-1.5 lg:hidden">
           <Label htmlFor={SECTION_ID}>{SECTION_LABEL}</Label>
           <Select value={section} onValueChange={setSection}>
             <SelectTrigger id={SECTION_ID}>
@@ -176,7 +177,7 @@ export function AnalyticsPage() {
         </div>
         <div
           ref={listRef}
-          className="hidden snap-x overflow-x-auto border-b border-border sm:block"
+          className="hidden snap-x overflow-x-auto border-b border-border lg:block"
         >
           <TabsList>
             {SECTIONS.map((entry) => (

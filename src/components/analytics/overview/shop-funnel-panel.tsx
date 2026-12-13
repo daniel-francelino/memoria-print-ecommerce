@@ -129,7 +129,6 @@ function FunnelContent({ report }: { report: FunnelReport }) {
     <div className="space-y-4">
       <SectionCard title={FUNNEL_TITLE} icon={Funnel}>
         <p className="text-sm text-muted-foreground">{FUNNEL_DESCRIPTION}</p>
-        <p className="text-xs text-muted-foreground">{FUNNEL_BODY_NOTE}</p>
         <p className="text-xs text-muted-foreground">
           {funnelCountersSinceOf(report.counters_since)}
         </p>
@@ -154,6 +153,7 @@ function FunnelContent({ report }: { report: FunnelReport }) {
             />
           </>
         )}
+        <p className="text-xs text-muted-foreground">{FUNNEL_BODY_NOTE}</p>
       </SectionCard>
       <GateCard rows={rows} />
     </div>
