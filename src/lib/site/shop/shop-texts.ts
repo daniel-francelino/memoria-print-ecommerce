@@ -462,8 +462,6 @@ export interface ShopTexts {
     heading: string;
     lead: string;
     note: string;
-    track: string;
-    catalog: string;
     accountOrders: string;
   };
   support: {
@@ -1305,8 +1303,6 @@ const pt: ShopTexts = {
     heading: "Estamos a confirmar o seu pagamento",
     lead: "Assim que o pagamento for confirmado, receberá uma mensagem por e-mail. Pode demorar alguns minutos.",
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
-    track: "Acompanhar uma encomenda",
-    catalog: "Voltar aos prints",
     accountOrders: "Ver as minhas encomendas",
   },
   support: {
@@ -2277,8 +2273,6 @@ const en: ShopTexts = {
     heading: "We are confirming your payment",
     lead: "Once the payment is confirmed, you will receive an email. It may take a few minutes.",
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
-    track: "Track an order",
-    catalog: "Back to prints",
     accountOrders: "View my orders",
   },
   support: {
@@ -3240,8 +3234,6 @@ const es: ShopTexts = {
     heading: "Estamos confirmando tu pago",
     lead: "En cuanto se confirme el pago, recibirás un email. Puede tardar unos minutos.",
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
-    track: "Seguir un pedido",
-    catalog: "Volver a los prints",
     accountOrders: "Ver mis pedidos",
   },
   support: {
