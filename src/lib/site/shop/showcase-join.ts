@@ -13,7 +13,7 @@ import type {
   ShopProduct,
 } from "@/lib/site/shop/catalog-types";
 
-type ShowcaseSite = Pick<PublishedSite, "media" | "showcase">;
+export type ShowcaseSite = Pick<PublishedSite, "media" | "showcase">;
 type PublishedProduct = PublishedSite["showcase"]["products"][number];
 
 const publishedProductsById = (site: ShowcaseSite): Map<string, PublishedProduct> =>

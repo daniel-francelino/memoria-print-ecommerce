@@ -91,9 +91,12 @@ export function OrdersList() {
   return (
     <div className="flex flex-col gap-4">
       <CustomOrdersSection query={custom} />
-      <ul aria-label={texts.listLabel} className="flex flex-col gap-3">
+      <p className="text-sm text-tinta-suave">
+        {texts.countLine(query.hasNextPage ? `${items.length}+` : String(items.length))}
+      </p>
+      <ul aria-label={texts.listLabel} className="flex flex-col gap-4">
         {items.map((order) => (
-          <OrderRow key={order.number} order={order} />
+          <OrderRow key={order.code} order={order} />
         ))}
       </ul>
       {query.isFetchNextPageError ? (

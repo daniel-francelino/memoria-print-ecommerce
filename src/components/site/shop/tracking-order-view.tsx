@@ -14,7 +14,7 @@ export function TrackingOrderView({
   const texts = useShopTexts().track;
   return (
     <section aria-live="polite" className="flex flex-col gap-2">
-      {showNumber ? <h2 className="font-display text-xl text-tinta">{order.number}</h2> : null}
+      {showNumber ? <h2 className="font-display text-xl text-tinta">{order.code}</h2> : null}
       {isTrackingStatus(order.status) ? null : (
         <p className="text-tinta">
           {texts.status}: {trackingStatusLabel(order.status, texts)}

@@ -59,7 +59,7 @@ const trackingPayload = (expiresAt = "2027-01-01T12:15:00Z") => ({
   template: EmailTemplate.TrackingCode,
   to: "ana@example.pt",
   locale: "pt-PT",
-  orderNumber: "OS-2027-0001",
+  orderCode: "OS-2027-0001",
   codeId: CODE_ID,
   code: "123456",
   expiresAt,
@@ -303,7 +303,7 @@ describe("email.send handler", () => {
       template: EmailTemplate.ShippingNotice,
       to: "a@b.co",
       locale: "en",
-      orderNumber: "OS-1",
+      orderCode: "OS-1",
       trackingUrl: "http://t.example/1",
     };
     await expect(handler(job(shipping), rpc)).rejects.toThrow();
@@ -316,7 +316,7 @@ describe("email.send handler", () => {
         template: EmailTemplate.DeliveryNotice,
         to: "ana@example.com",
         locale: "pt-BR",
-        orderNumber: "OS-9",
+        orderCode: "OS-9",
       }),
       rpc,
     );
@@ -473,7 +473,7 @@ describe("email templates", () => {
   it("renders the order confirmation with the formatted total per locale", () => {
     const input = {
       template: EmailTemplate.OrderConfirmation,
-      orderNumber: "OS-1",
+      orderCode: "OS-1",
       totalCents: 12345,
       currency: "EUR",
     } as const;
@@ -483,7 +483,7 @@ describe("email templates", () => {
   });
 
   it("renders the shipping notice with and without a tracking link", () => {
-    const base = { template: EmailTemplate.ShippingNotice, orderNumber: "OS-1" } as const;
+    const base = { template: EmailTemplate.ShippingNotice, orderCode: "OS-1" } as const;
     expect(renderEmail("en", { ...base, trackingUrl: "https://t.example/1" }).text).toContain(
       "https://t.example/1",
     );
@@ -493,7 +493,7 @@ describe("email templates", () => {
   it("renders the tracking code only when present", () => {
     const base = {
       template: EmailTemplate.ShippingNotice,
-      orderNumber: "OS-1",
+      orderCode: "OS-1",
       trackingUrl: null,
     } as const;
     expect(renderEmail("pt-BR", { ...base, trackingCode: "AB123" }).text).toContain("AB123");
@@ -506,7 +506,7 @@ describe("email.send handler, suppression", () => {
     template: EmailTemplate.DeliveryNotice,
     to: "ana@example.pt",
     locale: "pt-BR",
-    orderNumber: "OS-2027-0001",
+    orderCode: "OS-2027-0001",
   });
 
   const suppressionRpc = (answer: unknown) =>
@@ -699,16 +699,16 @@ describe("email.send handler, html allowlist", () => {
     { template: EmailTemplate.SupportReply, payload: { ticketNumber: 5 }, html: true },
     {
       template: EmailTemplate.OrderConfirmation,
-      payload: { orderNumber: "OS-1", totalCents: 1000, currency: "EUR" },
+      payload: { orderCode: "OS-1", totalCents: 1000, currency: "EUR" },
       html: false,
     },
     {
       template: EmailTemplate.ShippingNotice,
-      payload: { orderNumber: "OS-1", trackingUrl: "https://t.example/1" },
+      payload: { orderCode: "OS-1", trackingUrl: "https://t.example/1" },
       html: false,
     },
-    { template: EmailTemplate.DeliveryNotice, payload: { orderNumber: "OS-1" }, html: false },
-    { template: EmailTemplate.OrderCancelled, payload: { orderNumber: "OS-1" }, html: false },
+    { template: EmailTemplate.DeliveryNotice, payload: { orderCode: "OS-1" }, html: false },
+    { template: EmailTemplate.OrderCancelled, payload: { orderCode: "OS-1" }, html: false },
   ];
 
   const run = async (template: EmailTemplate, payload: Record<string, unknown>) => {
@@ -825,7 +825,7 @@ describe("email.send handler, order cancelled", () => {
     template: EmailTemplate.OrderCancelled,
     to: "ana@example.pt",
     locale,
-    orderNumber: "OS-2027-0009",
+    orderCode: "OS-2027-0009",
   });
 
   it("sends the notice with the account order link and no amount, then scrubs", async () => {
@@ -845,7 +845,7 @@ describe("email.send handler, order cancelled", () => {
 
   it("rejects a payload without an order number and fails closed without SITE_URL", async () => {
     const { sender, rpc, handler } = build();
-    await expect(handler(job({ ...cancelledPayload(), orderNumber: "" }), rpc)).rejects.toThrow();
+    await expect(handler(job({ ...cancelledPayload(), orderCode: "" }), rpc)).rejects.toThrow();
     const noSite = createEmailSendHandler({ sender, readEnv: () => undefined, now: () => NOW });
     await expect(noSite(job(cancelledPayload()), rpc)).rejects.toThrow();
     expect(sender.sent).toHaveLength(0);

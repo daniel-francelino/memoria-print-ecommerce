@@ -12,7 +12,7 @@ export const AccountCustomOrdersFailure = {
 
 export const customOrderSummarySchema = z
   .object({
-    number: z.string(),
+    code: z.string(),
     status: z.string(),
     createdAt: z.string(),
     dueDate: z.string().nullable(),

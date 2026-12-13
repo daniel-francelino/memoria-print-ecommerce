@@ -15,7 +15,7 @@ function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
     <li className="flex flex-col gap-2 rounded-2xl border border-borda bg-areia-clara p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="flex flex-col gap-1">
-          <span className="font-display text-xl text-tinta">{order.number}</span>
+          <span className="font-display text-xl text-tinta">{order.code}</span>
           <span className="text-sm text-tinta-suave">
             {formatDate(order.createdAt)}
             {order.dueDate ? ` · ${custom.due(formatDate(order.dueDate))}` : ""}
@@ -31,7 +31,7 @@ function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
       <p className="text-sm text-tinta-suave">
         {order.hasPortalLink ? custom.withLink : custom.withoutLink}
       </p>
-      {order.hasPortalLink ? null : <SupportLink orderNumber={order.number} />}
+      {order.hasPortalLink ? null : <SupportLink orderNumber={order.code} />}
     </li>
   );
 }
@@ -64,7 +64,7 @@ export function CustomOrdersSection({ query }: { query: UseQueryResult<CustomOrd
       </h2>
       <ul aria-label={custom.listLabel} className="flex flex-col gap-3">
         {query.data.map((order) => (
-          <CustomOrderRow key={order.number} order={order} />
+          <CustomOrderRow key={order.code} order={order} />
         ))}
       </ul>
     </section>

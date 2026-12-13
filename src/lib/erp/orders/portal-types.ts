@@ -55,7 +55,7 @@ export type PortalLine = {
 };
 
 export type PortalOrder = {
-  number: string;
+  code: string;
   status: OrderStatus;
   firstName: string | null;
   createdAt: string;

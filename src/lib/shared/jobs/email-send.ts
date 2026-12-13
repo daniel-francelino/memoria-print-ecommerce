@@ -57,20 +57,20 @@ const recipient = {
   to: z.string().max(254).email(),
   locale: z.string().min(2).max(10),
 };
-const orderNumber = z.string().min(1).max(40);
+const orderCode = z.string().min(1).max(40);
 
 export const emailPayloadSchema = z.discriminatedUnion("template", [
   z.object({
     template: z.literal(EmailTemplate.OrderConfirmation),
     ...recipient,
-    orderNumber,
+    orderCode,
     totalCents: z.number().int().nonnegative(),
     currency: z.string().length(3),
   }),
   z.object({
     template: z.literal(EmailTemplate.TrackingCode),
     ...recipient,
-    orderNumber,
+    orderCode,
     codeId: z.string().uuid(),
     code: z.string().regex(/^[0-9]{6}$/),
     expiresAt: z.string().datetime({ offset: true }),
@@ -112,7 +112,7 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
   z.object({
     template: z.literal(EmailTemplate.ShippingNotice),
     ...recipient,
-    orderNumber,
+    orderCode,
     trackingUrl: z
       .string()
       .url()
@@ -124,15 +124,22 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
   z.object({
     template: z.literal(EmailTemplate.DeliveryNotice),
     ...recipient,
-    orderNumber,
+    orderCode,
   }),
   z.object({
     template: z.literal(EmailTemplate.OrderCancelled),
     ...recipient,
-    orderNumber,
+    orderCode,
   }),
 ]);
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;
+
+export const withCurrentOrderKey = (payload: unknown): unknown => {
+  if (typeof payload !== "object" || payload === null) return payload;
+  const { orderNumber, ...rest } = payload as Record<string, unknown>;
+  if (orderNumber === undefined || "orderCode" in rest) return payload;
+  return { ...rest, orderCode: orderNumber };
+};
 
 export type EmailHandlerDeps = {
   sender: EmailSender;
@@ -201,8 +208,8 @@ const inputOf = async (
     case EmailTemplate.OrderCancelled:
       return {
         template: payload.template,
-        orderNumber: payload.orderNumber,
-        orderUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderNumber)}`,
+        orderCode: payload.orderCode,
+        orderUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderCode)}`,
       };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
@@ -355,7 +362,7 @@ export const createEmailSendHandler = ({
     if (!hasPayload(job)) return;
     let payload: EmailPayload | undefined;
     try {
-      payload = emailPayloadSchema.parse(job.payload);
+      payload = emailPayloadSchema.parse(withCurrentOrderKey(job.payload));
       if (await isSendable(payload, rpc, now())) await deliver(payload, job, rpc);
       await scrub(rpc, job);
     } catch (error) {

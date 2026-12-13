@@ -89,6 +89,6 @@ describe("resolveReturnTo", () => {
 describe("accountOrderPath", () => {
   it("encodes the number and localizes the segments", () => {
     expect(accountOrderPath("pt", "10 1")).toBe("/pt/conta/pedidos/10%201");
-    expect(accountOrderPath("en", "MP-1")).toBe("/en/account/orders/MP-1");
+    expect(accountOrderPath("en", "MP-7K2Q-9XM4")).toBe("/en/account/orders/MP-7K2Q-9XM4");
   });
 });

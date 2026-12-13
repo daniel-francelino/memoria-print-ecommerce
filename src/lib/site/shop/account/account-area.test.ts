@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   PasswordFieldIssue,
   checkNewPassword,
-  isOrderNumber,
   passwordIssueOfMessage,
   signInHref,
   stepUpHref,
@@ -35,17 +34,6 @@ describe("stepUpHref", () => {
     expect(stepUpHref("en", "/en/account/reset-password")).toBe(
       "/en/account/sign-in/code?purpose=reset&returnTo=%2Fen%2Faccount%2Freset-password",
     );
-  });
-});
-
-describe("isOrderNumber", () => {
-  it("accepts order numbers and rejects everything else", () => {
-    expect(isOrderNumber("OS-2026-0001")).toBe(true);
-    expect(isOrderNumber("")).toBe(false);
-    expect(isOrderNumber("a".repeat(41))).toBe(false);
-    expect(isOrderNumber("../x")).toBe(false);
-    expect(isOrderNumber("OS 1")).toBe(false);
-    expect(isOrderNumber(undefined)).toBe(false);
   });
 });
 

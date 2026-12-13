@@ -703,6 +703,14 @@ export interface ShopTexts {
       loadMore: string;
       loadError: string;
       support: string;
+      countLine: (count: string) => string;
+      placedOn: string;
+      shipTo: string;
+      orderNumber: string;
+      viewDetails: string;
+      viewDetailsFor: (code: string) => string;
+      moreItems: (count: number) => string;
+      quantityLabel: (count: number) => string;
     };
     customOrders: {
       heading: string;
@@ -713,7 +721,32 @@ export interface ShopTexts {
       withoutLink: string;
       loadError: string;
     };
-    orderDetail: { back: string; notFound: string; codeNote: string; codeNoteLink: string };
+    orderDetail: {
+      back: string;
+      notFound: string;
+      codeNote: string;
+      codeNoteLink: string;
+      breadcrumbLabel: string;
+      breadcrumbAccount: string;
+      breadcrumbOrders: string;
+      title: string;
+      placedOn: (date: string) => string;
+      orderNumber: (code: string) => string;
+      shipTo: string;
+      payment: string;
+      paymentMethods: { card: string; mbway: string; transfer: string; other: string };
+      paymentCard: (brand: string, last4: string) => string;
+      summary: string;
+      subtotal: string;
+      shipping: string;
+      tax: string;
+      total: string;
+      itemsLabel: string;
+      unitPrice: (amount: string) => string;
+      quantity: (count: number) => string;
+      viewProduct: string;
+      actions: string;
+    };
     nav: {
       label: string;
       orders: string;
@@ -1328,7 +1361,7 @@ const pt: ShopTexts = {
     dataHint:
       "Pode apagar a sua conta diretamente nas definições. Para receber uma cópia dos seus dados, abra este pedido: fica registado como prova.",
     dataEraseLink: "Apagar conta",
-    orderLabel: "Número da encomenda",
+    orderLabel: "Código da encomenda",
     subjectLabel: "Título",
     bodyLabel: "Mensagem",
     bodyCount: (used, max) => `${used} de ${max} caracteres`,
@@ -1346,7 +1379,7 @@ const pt: ShopTexts = {
       kind: "Escolha o que pretende.",
       subject: "O título deve ter entre 3 e 120 caracteres.",
       body: "A mensagem deve ter entre 1 e 4000 caracteres.",
-      order: "Confirme o número da encomenda.",
+      order: "Confirme o código da encomenda.",
       orderNotFound: "Não encontrámos essa encomenda nesta conta.",
       attachmentMime: "Só são aceites imagens JPEG, PNG ou WebP.",
       attachmentSize: "Cada imagem pode ter no máximo 5 MB.",
@@ -1458,7 +1491,7 @@ const pt: ShopTexts = {
     title: "Acompanhar encomenda | Memoria Print",
     heading: "Acompanhe a sua encomenda",
     lead: "Indique a encomenda e o e-mail. Enviamos um código para confirmar que é seu.",
-    order: "Número da encomenda",
+    order: "Código da encomenda",
     email: "E-mail da encomenda",
     code: "Código recebido por e-mail",
     request: "Enviar código",
@@ -1613,7 +1646,7 @@ const pt: ShopTexts = {
     submit: "Continuar",
     busy: "Aguarde…",
     orders: {
-      heading: "As suas encomendas",
+      heading: "Os meus pedidos",
       listLabel: "Lista de encomendas",
       signedInAs: (email) => `Sessão iniciada como ${email}`,
       empty: "Ainda não tem encomendas nesta conta.",
@@ -1626,6 +1659,14 @@ const pt: ShopTexts = {
       loadMore: "Ver mais encomendas",
       loadError: "Não foi possível carregar mais encomendas.",
       support: "Fale connosco",
+      countLine: (count) => (count === "1" ? "1 pedido efetuado" : `${count} pedidos efetuados`),
+      placedOn: "Pedido efetuado",
+      shipTo: "Enviar para",
+      orderNumber: "N.º do pedido",
+      viewDetails: "Ver detalhes do pedido",
+      viewDetailsFor: (code) => `Ver detalhes do pedido ${code}`,
+      moreItems: (count) => `+${count}`,
+      quantityLabel: (count) => `Qtd.: ${count}`,
     },
     customOrders: {
       heading: "Encomendas personalizadas",
@@ -1642,6 +1683,31 @@ const pt: ShopTexts = {
       notFound: "Não encontrámos esta encomenda.",
       codeNote: "Pode continuar a consultar esta encomenda com o código enviado por e-mail.",
       codeNoteLink: "Acompanhar encomenda",
+      breadcrumbLabel: "Caminho de navegação",
+      breadcrumbAccount: "A minha conta",
+      breadcrumbOrders: "Os meus pedidos",
+      title: "Detalhes do pedido",
+      placedOn: (date) => `Pedido efetuado em ${date}`,
+      orderNumber: (code) => `Pedido n.º ${code}`,
+      shipTo: "Enviar para",
+      payment: "Forma de pagamento",
+      paymentMethods: {
+        card: "Cartão",
+        mbway: "MB WAY",
+        transfer: "Transferência bancária",
+        other: "Outro",
+      },
+      paymentCard: (brand, last4) => `${brand} terminado em ${last4}`,
+      summary: "Resumo do pedido",
+      subtotal: "Subtotal dos produtos",
+      shipping: "Envio",
+      tax: "Imposto",
+      total: "Total",
+      itemsLabel: "Artigos do pedido",
+      unitPrice: (amount) => `${amount} por unidade`,
+      quantity: (count) => `Quantidade: ${count}`,
+      viewProduct: "Ver o produto",
+      actions: "Ações do pedido",
     },
     nav: {
       label: "Conta",
@@ -1665,7 +1731,7 @@ const pt: ShopTexts = {
         locked: "Demasiadas tentativas. Tente novamente mais tarde.",
         rateLimited: "Demasiadas tentativas. Tente novamente mais tarde.",
         generic: "Não foi possível concluir agora. Tente novamente.",
-        notFound: "Confirme o número da encomenda ou volte à lista de encomendas.",
+        notFound: "Confirme o código da encomenda ou volte à lista de encomendas.",
       },
       retry: "Tentar novamente",
       backToSignIn: "Voltar a entrar",
@@ -2294,7 +2360,7 @@ const en: ShopTexts = {
     dataHint:
       "You can delete your account directly in the settings. To receive a copy of your data, open this request: it is kept as a record.",
     dataEraseLink: "Delete account",
-    orderLabel: "Order number",
+    orderLabel: "Order code",
     subjectLabel: "Title",
     bodyLabel: "Message",
     bodyCount: (used, max) => `${used} of ${max} characters`,
@@ -2312,7 +2378,7 @@ const en: ShopTexts = {
       kind: "Choose what you need.",
       subject: "The title must have between 3 and 120 characters.",
       body: "The message must have between 1 and 4000 characters.",
-      order: "Check the order number.",
+      order: "Check the order code.",
       orderNotFound: "We could not find that order in this account.",
       attachmentMime: "Only JPEG, PNG or WebP images are accepted.",
       attachmentSize: "Each image can be 5 MB at most.",
@@ -2423,7 +2489,7 @@ const en: ShopTexts = {
     title: "Track order | Memoria Print",
     heading: "Track your order",
     lead: "Enter the order and the email. We send a code to confirm it is yours.",
-    order: "Order number",
+    order: "Order code",
     email: "Order email",
     code: "Code received by email",
     request: "Send code",
@@ -2574,7 +2640,7 @@ const en: ShopTexts = {
     submit: "Continue",
     busy: "Please wait…",
     orders: {
-      heading: "Your orders",
+      heading: "My orders",
       listLabel: "Order list",
       signedInAs: (email) => `Signed in as ${email}`,
       empty: "You have no orders in this account yet.",
@@ -2587,6 +2653,14 @@ const en: ShopTexts = {
       loadMore: "Load more orders",
       loadError: "We could not load more orders.",
       support: "Contact us",
+      countLine: (count) => (count === "1" ? "1 order placed" : `${count} orders placed`),
+      placedOn: "Order placed",
+      shipTo: "Ship to",
+      orderNumber: "Order no.",
+      viewDetails: "View order details",
+      viewDetailsFor: (code) => `View details of order ${code}`,
+      moreItems: (count) => `+${count}`,
+      quantityLabel: (count) => `Qty: ${count}`,
     },
     customOrders: {
       heading: "Custom orders",
@@ -2603,6 +2677,31 @@ const en: ShopTexts = {
       notFound: "We could not find this order.",
       codeNote: "You can still look up this order with the code we send by e-mail.",
       codeNoteLink: "Track an order",
+      breadcrumbLabel: "Breadcrumb",
+      breadcrumbAccount: "My account",
+      breadcrumbOrders: "My orders",
+      title: "Order details",
+      placedOn: (date) => `Order placed on ${date}`,
+      orderNumber: (code) => `Order no. ${code}`,
+      shipTo: "Ship to",
+      payment: "Payment method",
+      paymentMethods: {
+        card: "Card",
+        mbway: "MB WAY",
+        transfer: "Bank transfer",
+        other: "Other",
+      },
+      paymentCard: (brand, last4) => `${brand} ending in ${last4}`,
+      summary: "Order summary",
+      subtotal: "Items subtotal",
+      shipping: "Shipping",
+      tax: "Tax",
+      total: "Total",
+      itemsLabel: "Order items",
+      unitPrice: (amount) => `${amount} each`,
+      quantity: (count) => `Quantity: ${count}`,
+      viewProduct: "View product",
+      actions: "Order actions",
     },
     nav: {
       label: "Account",
@@ -2626,7 +2725,7 @@ const en: ShopTexts = {
         locked: "Too many attempts. Try again later.",
         rateLimited: "Too many attempts. Try again later.",
         generic: "We could not complete this right now. Please try again.",
-        notFound: "Check the order number or go back to your orders.",
+        notFound: "Check the order code or go back to your orders.",
       },
       retry: "Try again",
       backToSignIn: "Back to sign in",
@@ -3255,7 +3354,7 @@ const es: ShopTexts = {
     dataHint:
       "Puedes eliminar tu cuenta directamente en los ajustes. Para recibir una copia de tus datos, abre esta solicitud: queda registrada.",
     dataEraseLink: "Eliminar cuenta",
-    orderLabel: "Número de pedido",
+    orderLabel: "Código de pedido",
     subjectLabel: "Título",
     bodyLabel: "Mensaje",
     bodyCount: (used, max) => `${used} de ${max} caracteres`,
@@ -3273,7 +3372,7 @@ const es: ShopTexts = {
       kind: "Elige qué necesitas.",
       subject: "El título debe tener entre 3 y 120 caracteres.",
       body: "El mensaje debe tener entre 1 y 4000 caracteres.",
-      order: "Revisa el número de pedido.",
+      order: "Revisa el código de pedido.",
       orderNotFound: "No hemos encontrado ese pedido en esta cuenta.",
       attachmentMime: "Solo se aceptan imágenes JPEG, PNG o WebP.",
       attachmentSize: "Cada imagen puede pesar 5 MB como máximo.",
@@ -3385,7 +3484,7 @@ const es: ShopTexts = {
     title: "Seguir pedido | Memoria Print",
     heading: "Sigue tu pedido",
     lead: "Indica el pedido y el email. Enviamos un código para confirmar que es tuyo.",
-    order: "Número de pedido",
+    order: "Código de pedido",
     email: "Email del pedido",
     code: "Código recibido por email",
     request: "Enviar código",
@@ -3538,7 +3637,7 @@ const es: ShopTexts = {
     submit: "Continuar",
     busy: "Espera…",
     orders: {
-      heading: "Tus pedidos",
+      heading: "Mis pedidos",
       listLabel: "Lista de pedidos",
       signedInAs: (email) => `Sesión iniciada como ${email}`,
       empty: "Todavía no tienes pedidos en esta cuenta.",
@@ -3551,6 +3650,14 @@ const es: ShopTexts = {
       loadMore: "Ver más pedidos",
       loadError: "No se pudieron cargar más pedidos.",
       support: "Habla con nosotros",
+      countLine: (count) => (count === "1" ? "1 pedido realizado" : `${count} pedidos realizados`),
+      placedOn: "Pedido realizado",
+      shipTo: "Enviar a",
+      orderNumber: "N.º de pedido",
+      viewDetails: "Ver detalles del pedido",
+      viewDetailsFor: (code) => `Ver detalles del pedido ${code}`,
+      moreItems: (count) => `+${count}`,
+      quantityLabel: (count) => `Cant.: ${count}`,
     },
     customOrders: {
       heading: "Pedidos personalizados",
@@ -3567,6 +3674,31 @@ const es: ShopTexts = {
       notFound: "No encontramos este pedido.",
       codeNote: "Puedes seguir consultando este pedido con el código que enviamos por e-mail.",
       codeNoteLink: "Seguir un pedido",
+      breadcrumbLabel: "Ruta de navegación",
+      breadcrumbAccount: "Mi cuenta",
+      breadcrumbOrders: "Mis pedidos",
+      title: "Detalles del pedido",
+      placedOn: (date) => `Pedido realizado el ${date}`,
+      orderNumber: (code) => `Pedido n.º ${code}`,
+      shipTo: "Enviar a",
+      payment: "Forma de pago",
+      paymentMethods: {
+        card: "Tarjeta",
+        mbway: "MB WAY",
+        transfer: "Transferencia bancaria",
+        other: "Otro",
+      },
+      paymentCard: (brand, last4) => `${brand} terminada en ${last4}`,
+      summary: "Resumen del pedido",
+      subtotal: "Subtotal de los productos",
+      shipping: "Envío",
+      tax: "Impuestos",
+      total: "Total",
+      itemsLabel: "Artículos del pedido",
+      unitPrice: (amount) => `${amount} por unidad`,
+      quantity: (count) => `Cantidad: ${count}`,
+      viewProduct: "Ver el producto",
+      actions: "Acciones del pedido",
     },
     nav: {
       label: "Cuenta",
@@ -3590,7 +3722,7 @@ const es: ShopTexts = {
         locked: "Demasiados intentos. Inténtalo más tarde.",
         rateLimited: "Demasiados intentos. Inténtalo más tarde.",
         generic: "No se pudo completar ahora. Inténtalo de nuevo.",
-        notFound: "Revisa el número del pedido o vuelve a tus pedidos.",
+        notFound: "Revisa el código del pedido o vuelve a tus pedidos.",
       },
       retry: "Intentar de nuevo",
       backToSignIn: "Volver a iniciar sesión",

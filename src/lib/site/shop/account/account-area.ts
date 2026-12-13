@@ -12,7 +12,6 @@ export const PURPOSE_PARAM = "purpose";
 export const RESET_PURPOSE = "reset";
 export const PASSWORD_SAVED_PARAM = "passwordSaved";
 export const PASSWORD_MIN_LENGTH = 10;
-const ORDER_NUMBER_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 
 export const PasswordFieldIssue = {
   Short: "short",
@@ -21,9 +20,6 @@ export const PasswordFieldIssue = {
   Mismatch: "mismatch",
 } as const;
 export type PasswordFieldIssue = (typeof PasswordFieldIssue)[keyof typeof PasswordFieldIssue];
-
-export const isOrderNumber = (value: unknown): value is string =>
-  typeof value === "string" && ORDER_NUMBER_PATTERN.test(value);
 
 const hrefWith = (path: string, params: Record<string, string | null>): string => {
   const query = new URLSearchParams();

@@ -233,7 +233,7 @@ begin
   ord := (select number from public.orders where id = (again->>'orderId')::uuid);
 
   got := public.customer_orders_list(pg_temp.h(201), null, 10);
-  perform pg_temp.ok(jsonb_array_length(got->'items') = 1 and got->'items'->0->>'number' = ord, 'orders list: account match');
+  perform pg_temp.ok(jsonb_array_length(got->'items') = 1 and got->'items'->0->>'code' = (select public_code from public.orders where number = ord), 'orders list: account match');
   perform pg_temp.ok(public.customer_order_get(pg_temp.h(201), ord)->>'status' = 'ok', 'order detail: account match');
   perform pg_temp.ok(public.customer_order_reorder_lines(pg_temp.h(201), ord)->>'status' = 'ok', 'reorder: account match');
   perform pg_temp.ok(public.customer_cancel_order_of(pg_temp.h(201), ord) is not null, 'cancel lookup: account match');

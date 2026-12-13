@@ -9,7 +9,7 @@ describe("shipping notice", () => {
     for (const locale of Object.values(EmailLocale)) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.ShippingNotice,
-        orderNumber: "MP-1<b>",
+        orderCode: "MP-1<b>",
         trackingUrl,
       });
       expect(mail.subject).toContain("MP-1<b>");
@@ -21,7 +21,7 @@ describe("shipping notice", () => {
   it("omits the link when there is no tracking url", () => {
     const mail = renderEmail(EmailLocale.En, {
       template: EmailTemplate.ShippingNotice,
-      orderNumber: "MP-2",
+      orderCode: "MP-2",
       trackingUrl: null,
     });
     expect(mail.text).not.toContain("http");
@@ -33,7 +33,7 @@ describe("delivery notice", () => {
     for (const locale of Object.values(EmailLocale)) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.DeliveryNotice,
-        orderNumber: "MP-3<b>",
+        orderCode: "MP-3<b>",
       });
       expect(mail.subject).toContain("MP-3<b>");
       expect(mail.text).not.toMatch(/compre|promoção|exclusivo|http/i);
@@ -187,7 +187,7 @@ describe("order cancelled", () => {
     for (const locale of [...Object.values(EmailLocale), "es"]) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.OrderCancelled,
-        orderNumber: "MP-7",
+        orderCode: "MP-7",
         orderUrl: ORDER_URL,
       });
       const expected = EXPECTED[locale === "es" ? EmailLocale.En : (locale as EmailLocale)];

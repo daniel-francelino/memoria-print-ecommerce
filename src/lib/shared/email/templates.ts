@@ -12,8 +12,8 @@ export type RenderedEmail = { subject: string; text: string; html: string };
 type Content = { subject: string; preheader: string; blocks: Block[] };
 
 type Copy = {
-  orderConfirmation: (orderNumber: string, total: string) => Content;
-  trackingCode: (orderNumber: string, code: string, minutes: number) => Content;
+  orderConfirmation: (orderCode: string, total: string) => Content;
+  trackingCode: (orderCode: string, code: string, minutes: number) => Content;
   accountCode: (code: string, minutes: number, purpose?: EmailAccountCodePurpose) => Content;
   accountSecurityNotice: (event: EmailSecurityEvent) => Content;
   waitlistConfirmation: (confirmUrl: string, forgetUrl: string) => Content;
@@ -21,12 +21,12 @@ type Copy = {
   supportReceived: (ticketNumber: number, ticketUrl: string) => Content;
   supportReply: (ticketNumber: number, ticketUrl: string) => Content;
   shippingNotice: (
-    orderNumber: string,
+    orderCode: string,
     trackingUrl: string | null,
     trackingCode: string | null,
   ) => Content;
-  deliveryNotice: (orderNumber: string) => Content;
-  orderCancelled: (orderNumber: string, orderUrl: string) => Content;
+  deliveryNotice: (orderCode: string) => Content;
+  orderCancelled: (orderCode: string, orderUrl: string) => Content;
 };
 
 const text = (value: string): Block => ({ type: "paragraph", text: value });
@@ -47,16 +47,16 @@ const securityBlocks = (event: string, advice: string | null) =>
 
 const COPY: Record<EmailLocale, Copy> = {
   [EmailLocale.PtPt]: {
-    orderConfirmation: (orderNumber, total) => ({
-      subject: `Recebemos o seu pedido ${orderNumber}`,
+    orderConfirmation: (orderCode, total) => ({
+      subject: `Recebemos o seu pedido ${orderCode}`,
       preheader: "O seu pedido está confirmado.",
       blocks: blocks(
-        text(`O seu pedido ${orderNumber} está confirmado. Total: ${total}.`),
+        text(`O seu pedido ${orderCode} está confirmado. Total: ${total}.`),
         text("Avisamos quando seguir viagem."),
       ),
     }),
-    trackingCode: (orderNumber, value, minutes) => ({
-      subject: `O seu código para acompanhar o pedido ${orderNumber}`,
+    trackingCode: (orderCode, value, minutes) => ({
+      subject: `O seu código para acompanhar o pedido ${orderCode}`,
       preheader: `Vale por ${minutes} minutos.`,
       blocks: blocks(
         code("Código", value),
@@ -154,45 +154,45 @@ const COPY: Record<EmailLocale, Copy> = {
         small("Para ver a resposta, entre na sua conta."),
       ),
     }),
-    shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
-      subject: `O seu pedido ${orderNumber} seguiu viagem`,
+    shippingNotice: (orderCode, trackingUrl, trackingCode) => ({
+      subject: `O seu pedido ${orderCode} seguiu viagem`,
       preheader: "Acompanhe a entrega.",
       blocks: blocks(
-        text(`O pedido ${orderNumber} já está a caminho.`),
+        text(`O pedido ${orderCode} já está a caminho.`),
         trackingCode ? code("Código de rastreio", trackingCode) : null,
         trackingUrl ? action("Acompanhar envio", "Acompanhe aqui", trackingUrl) : null,
       ),
     }),
-    deliveryNotice: (orderNumber) => ({
-      subject: `O seu pedido ${orderNumber} chegou`,
+    deliveryNotice: (orderCode) => ({
+      subject: `O seu pedido ${orderCode} chegou`,
       preheader: "Esperamos que esta memória encontre o seu lugar.",
       blocks: blocks(
-        text(`O pedido ${orderNumber} foi entregue.`),
+        text(`O pedido ${orderCode} foi entregue.`),
         text("Esperamos que esta memória encontre o seu lugar aí em casa."),
       ),
     }),
-    orderCancelled: (orderNumber, orderUrl) => ({
-      subject: `A sua encomenda ${orderNumber} foi cancelada`,
+    orderCancelled: (orderCode, orderUrl) => ({
+      subject: `A sua encomenda ${orderCode} foi cancelada`,
       preheader: "Veja os detalhes na sua conta.",
       blocks: blocks(
         text(
-          `A encomenda ${orderNumber} foi cancelada. O valor pago será devolvido ao meio de pagamento original.`,
+          `A encomenda ${orderCode} foi cancelada. O valor pago será devolvido ao meio de pagamento original.`,
         ),
         action("Ver a encomenda", "Veja a encomenda na sua conta", orderUrl),
       ),
     }),
   },
   [EmailLocale.PtBr]: {
-    orderConfirmation: (orderNumber, total) => ({
-      subject: `Recebemos o seu pedido ${orderNumber}`,
+    orderConfirmation: (orderCode, total) => ({
+      subject: `Recebemos o seu pedido ${orderCode}`,
       preheader: "O seu pedido está confirmado.",
       blocks: blocks(
-        text(`O seu pedido ${orderNumber} está confirmado. Total: ${total}.`),
+        text(`O seu pedido ${orderCode} está confirmado. Total: ${total}.`),
         text("Avisamos quando ele seguir viagem."),
       ),
     }),
-    trackingCode: (orderNumber, value, minutes) => ({
-      subject: `Seu código para acompanhar o pedido ${orderNumber}`,
+    trackingCode: (orderCode, value, minutes) => ({
+      subject: `Seu código para acompanhar o pedido ${orderCode}`,
       preheader: `Vale por ${minutes} minutos.`,
       blocks: blocks(
         code("Código", value),
@@ -290,45 +290,45 @@ const COPY: Record<EmailLocale, Copy> = {
         small("Para ver a resposta, entre na sua conta."),
       ),
     }),
-    shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
-      subject: `Seu pedido ${orderNumber} seguiu viagem`,
+    shippingNotice: (orderCode, trackingUrl, trackingCode) => ({
+      subject: `Seu pedido ${orderCode} seguiu viagem`,
       preheader: "Acompanhe a entrega.",
       blocks: blocks(
-        text(`O pedido ${orderNumber} já está a caminho.`),
+        text(`O pedido ${orderCode} já está a caminho.`),
         trackingCode ? code("Código de rastreio", trackingCode) : null,
         trackingUrl ? action("Acompanhar envio", "Acompanhe aqui", trackingUrl) : null,
       ),
     }),
-    deliveryNotice: (orderNumber) => ({
-      subject: `Seu pedido ${orderNumber} chegou`,
+    deliveryNotice: (orderCode) => ({
+      subject: `Seu pedido ${orderCode} chegou`,
       preheader: "Esperamos que essa memória encontre o lugar dela.",
       blocks: blocks(
-        text(`O pedido ${orderNumber} foi entregue.`),
+        text(`O pedido ${orderCode} foi entregue.`),
         text("Esperamos que essa memória encontre o lugar dela na sua casa."),
       ),
     }),
-    orderCancelled: (orderNumber, orderUrl) => ({
-      subject: `Seu pedido ${orderNumber} foi cancelado`,
+    orderCancelled: (orderCode, orderUrl) => ({
+      subject: `Seu pedido ${orderCode} foi cancelado`,
       preheader: "Veja os detalhes na sua conta.",
       blocks: blocks(
         text(
-          `O pedido ${orderNumber} foi cancelado. O valor pago será devolvido ao meio de pagamento original.`,
+          `O pedido ${orderCode} foi cancelado. O valor pago será devolvido ao meio de pagamento original.`,
         ),
         action("Ver o pedido", "Veja o pedido na sua conta", orderUrl),
       ),
     }),
   },
   [EmailLocale.En]: {
-    orderConfirmation: (orderNumber, total) => ({
-      subject: `We received your order ${orderNumber}`,
+    orderConfirmation: (orderCode, total) => ({
+      subject: `We received your order ${orderCode}`,
       preheader: "Your order is confirmed.",
       blocks: blocks(
-        text(`Your order ${orderNumber} is confirmed. Total: ${total}.`),
+        text(`Your order ${orderCode} is confirmed. Total: ${total}.`),
         text("We will let you know when it ships."),
       ),
     }),
-    trackingCode: (orderNumber, value, minutes) => ({
-      subject: `Your code to follow order ${orderNumber}`,
+    trackingCode: (orderCode, value, minutes) => ({
+      subject: `Your code to follow order ${orderCode}`,
       preheader: `Valid for ${minutes} minutes.`,
       blocks: blocks(
         code("Code", value),
@@ -420,29 +420,29 @@ const COPY: Record<EmailLocale, Copy> = {
         small("To view the reply, sign in to your account."),
       ),
     }),
-    shippingNotice: (orderNumber, trackingUrl, trackingCode) => ({
-      subject: `Your order ${orderNumber} has shipped`,
+    shippingNotice: (orderCode, trackingUrl, trackingCode) => ({
+      subject: `Your order ${orderCode} has shipped`,
       preheader: "Track the delivery.",
       blocks: blocks(
-        text(`Order ${orderNumber} is on its way.`),
+        text(`Order ${orderCode} is on its way.`),
         trackingCode ? code("Tracking code", trackingCode) : null,
         trackingUrl ? action("Track shipment", "Follow it here", trackingUrl) : null,
       ),
     }),
-    deliveryNotice: (orderNumber) => ({
-      subject: `Your order ${orderNumber} has arrived`,
+    deliveryNotice: (orderCode) => ({
+      subject: `Your order ${orderCode} has arrived`,
       preheader: "We hope this memory finds its place.",
       blocks: blocks(
-        text(`Order ${orderNumber} was delivered.`),
+        text(`Order ${orderCode} was delivered.`),
         text("We hope this memory finds its place in your home."),
       ),
     }),
-    orderCancelled: (orderNumber, orderUrl) => ({
-      subject: `Order ${orderNumber} was cancelled`,
+    orderCancelled: (orderCode, orderUrl) => ({
+      subject: `Order ${orderCode} was cancelled`,
       preheader: "See the details in your account.",
       blocks: blocks(
         text(
-          `Order ${orderNumber} was cancelled. The amount paid will be returned to the original payment method.`,
+          `Order ${orderCode} was cancelled. The amount paid will be returned to the original payment method.`,
         ),
         action("View order", "See the order in your account", orderUrl),
       ),
@@ -482,13 +482,13 @@ export const formatEmailMoney = (cents: number, currency: string, locale: EmailL
 export type TemplateInput =
   | {
       template: typeof EmailTemplate.OrderConfirmation;
-      orderNumber: string;
+      orderCode: string;
       totalCents: number;
       currency: string;
     }
   | {
       template: typeof EmailTemplate.TrackingCode;
-      orderNumber: string;
+      orderCode: string;
       code: string;
       minutes: number;
     }
@@ -519,17 +519,17 @@ export type TemplateInput =
     }
   | {
       template: typeof EmailTemplate.ShippingNotice;
-      orderNumber: string;
+      orderCode: string;
       trackingUrl: string | null;
       trackingCode?: string | null;
     }
   | {
       template: typeof EmailTemplate.DeliveryNotice;
-      orderNumber: string;
+      orderCode: string;
     }
   | {
       template: typeof EmailTemplate.OrderCancelled;
-      orderNumber: string;
+      orderCode: string;
       orderUrl: string;
     };
 
@@ -538,11 +538,11 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
   switch (input.template) {
     case EmailTemplate.OrderConfirmation:
       return copy.orderConfirmation(
-        input.orderNumber,
+        input.orderCode,
         formatEmailMoney(input.totalCents, input.currency, locale),
       );
     case EmailTemplate.TrackingCode:
-      return copy.trackingCode(input.orderNumber, input.code, input.minutes);
+      return copy.trackingCode(input.orderCode, input.code, input.minutes);
     case EmailTemplate.AccountCode:
       return copy.accountCode(input.code, input.minutes, input.purpose);
     case EmailTemplate.AccountSecurityNotice:
@@ -556,11 +556,11 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
     case EmailTemplate.SupportReply:
       return copy.supportReply(input.ticketNumber, input.ticketUrl);
     case EmailTemplate.ShippingNotice:
-      return copy.shippingNotice(input.orderNumber, input.trackingUrl, input.trackingCode ?? null);
+      return copy.shippingNotice(input.orderCode, input.trackingUrl, input.trackingCode ?? null);
     case EmailTemplate.DeliveryNotice:
-      return copy.deliveryNotice(input.orderNumber);
+      return copy.deliveryNotice(input.orderCode);
     case EmailTemplate.OrderCancelled:
-      return copy.orderCancelled(input.orderNumber, input.orderUrl);
+      return copy.orderCancelled(input.orderCode, input.orderUrl);
   }
 };
 

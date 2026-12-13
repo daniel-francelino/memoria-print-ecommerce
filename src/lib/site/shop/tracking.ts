@@ -1,3 +1,4 @@
+import { normalizeOrderCode } from "@/lib/site/shop/order-code";
 import {
   ServiceRpc,
   type ServiceRpcArgs,
@@ -51,7 +52,9 @@ const withinLimits = async (
   perIp: number,
   perOrder: number,
 ) => {
-  const orderKey = await deps.hmac(`${normalize(input.order)}:${normalize(input.email)}`);
+  const orderKey = await deps.hmac(
+    `${normalizeOrderCode(input.order) ?? normalize(input.order)}:${normalize(input.email)}`,
+  );
   if (!(await deps.allowed(`${scope}:ip:${caller.ipHash}`, perIp, MINUTE))) return false;
   return deps.allowed(`${scope}:ord:${orderKey}`, perOrder, QUARTER_HOUR);
 };

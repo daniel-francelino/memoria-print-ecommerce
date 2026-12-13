@@ -105,7 +105,7 @@ begin
   select count(*) into cnt from public.jobs where kind = 'email.send' and dedupe_key = 'email.send:order_confirmation:' || o::text;
   if cnt <> 1 then raise exception 'one order confirmation per order, got %', cnt; end if;
   select * into j from public.jobs where dedupe_key = 'email.send:order_confirmation:' || o::text;
-  if j.payload ->> 'to' <> 'ana@example.pt' or j.payload ->> 'locale' <> 'pt-BR' or j.payload ->> 'orderNumber' <> num
+  if j.payload ->> 'to' <> 'ana@example.pt' or j.payload ->> 'locale' <> 'pt-BR' or j.payload ->> 'orderCode' <> (select public_code from public.orders where id = o)
      or (j.payload ->> 'totalCents')::int <> 2000 or j.payload ->> 'currency' <> 'EUR'
      or j.payload ->> 'template' <> 'order_confirmation' or j.max_attempts <> 5 or j.state <> 'queued' then
     raise exception 'order confirmation payload: %', j.payload;
@@ -127,7 +127,7 @@ begin
   if cnt <> 1 then raise exception 'only the known pair enqueues a code e-mail, got %', cnt; end if;
   select * into j from public.jobs where dedupe_key like 'email.send:tracking_code:%';
   if j.payload ->> 'template' <> 'tracking_code' or j.payload ->> 'code' !~ '^[0-9]{6}$' or j.payload ->> 'to' <> 'ana@example.pt'
-     or j.payload ->> 'orderNumber' <> num or j.payload ->> 'locale' <> 'pt-BR' or (j.payload ->> 'ttlMinutes')::int <> 15
+     or j.payload ->> 'orderCode' <> (select public_code from public.orders where id = o) or j.payload ->> 'locale' <> 'pt-BR' or (j.payload ->> 'ttlMinutes')::int <> 15
      or (j.payload ->> 'codeId')::uuid <> (select id from public.shop_tracking_codes where order_id = o)
      or (j.payload ->> 'expiresAt')::timestamptz <> (select expires_at from public.shop_tracking_codes where order_id = o) then
     raise exception 'tracking payload: %', j.payload;

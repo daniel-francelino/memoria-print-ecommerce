@@ -5,7 +5,7 @@ import {
   EmailTemplate,
 } from "@/lib/shared/email/types";
 
-const ORDER_NUMBER = "MP-2026-0042";
+const PUBLIC_ORDER_CODE = "MP-2026-0042";
 const CONFIRM_URL = "https://memoriaprint.pt/shop/waitlist/confirm?token=preview-confirm";
 const FORGET_URL = "https://memoriaprint.pt/shop/waitlist/forget?token=preview-forget";
 const NEWSLETTER_CONFIRM_URL = "https://memoriaprint.pt/newsletter/confirm?token=preview-confirm";
@@ -22,13 +22,13 @@ const CODE_MINUTES = 15;
 export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
   {
     template: EmailTemplate.OrderConfirmation,
-    orderNumber: ORDER_NUMBER,
+    orderCode: PUBLIC_ORDER_CODE,
     totalCents: 12990,
     currency: "EUR",
   },
   {
     template: EmailTemplate.TrackingCode,
-    orderNumber: ORDER_NUMBER,
+    orderCode: PUBLIC_ORDER_CODE,
     code: ORDER_CODE,
     minutes: CODE_MINUTES,
   },
@@ -63,22 +63,22 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
   { template: EmailTemplate.SupportReply, ticketNumber: 42, ticketUrl: TICKET_URL },
   {
     template: EmailTemplate.ShippingNotice,
-    orderNumber: ORDER_NUMBER,
+    orderCode: PUBLIC_ORDER_CODE,
     trackingUrl: TRACKING_URL,
     trackingCode: TRACKING_CODE,
   },
-  { template: EmailTemplate.ShippingNotice, orderNumber: ORDER_NUMBER, trackingUrl: null },
+  { template: EmailTemplate.ShippingNotice, orderCode: PUBLIC_ORDER_CODE, trackingUrl: null },
   {
     template: EmailTemplate.ShippingNotice,
-    orderNumber: ORDER_NUMBER,
+    orderCode: PUBLIC_ORDER_CODE,
     trackingUrl: null,
     trackingCode: TRACKING_CODE,
   },
   {
     template: EmailTemplate.ShippingNotice,
-    orderNumber: ORDER_NUMBER,
+    orderCode: PUBLIC_ORDER_CODE,
     trackingUrl: TRACKING_URL,
   },
-  { template: EmailTemplate.DeliveryNotice, orderNumber: ORDER_NUMBER },
-  { template: EmailTemplate.OrderCancelled, orderNumber: ORDER_NUMBER, orderUrl: ORDER_URL },
+  { template: EmailTemplate.DeliveryNotice, orderCode: PUBLIC_ORDER_CODE },
+  { template: EmailTemplate.OrderCancelled, orderCode: PUBLIC_ORDER_CODE, orderUrl: ORDER_URL },
 ];

@@ -74,6 +74,9 @@ const messages: Record<string, string> = {
   whole_minimum: "O mínimo precisa ser um número inteiro para unidades e folhas.",
   stock_items_name_uniq: "Já existe um item com este nome.",
   order_not_found: "Encomenda não encontrada.",
+  order_public_code_immutable: "O código público da encomenda não pode ser alterado.",
+  order_public_code_unavailable:
+    "Não foi possível gerar o código público da encomenda. Tente novamente.",
   order_closed: "Esta encomenda já está concluída ou cancelada.",
   order_not_confirmed:
     "Enquanto a encomenda é um rascunho, as linhas se editam no próprio formulário.",

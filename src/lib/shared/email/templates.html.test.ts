@@ -126,7 +126,7 @@ describe("special characters in payloads", () => {
   const special = (input: TemplateInput): TemplateInput => {
     const copy: Record<string, unknown> = { ...input };
     for (const key of Object.keys(copy)) {
-      if (key === "orderNumber") copy[key] = `MP-<b>&"1"`;
+      if (key === "orderCode") copy[key] = `MP-<b>&"1"`;
       if (URL_FIELDS.includes(key) && typeof copy[key] === "string") copy[key] = SPECIAL_URL;
     }
     return copy as TemplateInput;
@@ -173,7 +173,7 @@ describe("safeHttpsUrl", () => {
 describe("site url", () => {
   const input = {
     template: EmailTemplate.OrderCancelled,
-    orderNumber: "MP-1",
+    orderCode: "MP-1",
     orderUrl: "https://shop.example/pt/conta/pedidos/MP-1",
   } as const;
 
@@ -229,7 +229,7 @@ describe("escaping and links", () => {
     for (const locale of LOCALES) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.ShippingNotice,
-        orderNumber: ORDER,
+        orderCode: ORDER,
         trackingUrl: URL_WITH_MARKUP,
         trackingCode: `C<1>&"2"`,
       });
@@ -250,7 +250,7 @@ describe("escaping and links", () => {
     ]) {
       const mail = renderEmail(EmailLocale.En, {
         template: EmailTemplate.ShippingNotice,
-        orderNumber: "MP-1",
+        orderCode: "MP-1",
         trackingUrl: bad,
       });
       expect(mail.html).not.toContain(`href="${bad}`);
@@ -349,7 +349,7 @@ describe("structure", () => {
   it("renders a bulletproof button with a VML fallback and at least 44px of height", () => {
     const { html } = renderEmail(EmailLocale.En, {
       template: EmailTemplate.OrderCancelled,
-      orderNumber: "MP-1",
+      orderCode: "MP-1",
       orderUrl: "https://memoriaprint.pt/en/account/orders/MP-1",
     });
     expect(html).toContain("<!--[if mso]><v:roundrect");

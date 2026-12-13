@@ -11,7 +11,7 @@ import type { AccountOrdersDeps } from "@/lib/site/shop/account/account-orders";
 
 const IP = "ab".repeat(32);
 const item = {
-  number: "OS-2027-0001",
+  code: "MP-7K2Q-9XM4",
   status: "in_progress",
   createdAt: "2027-01-01T12:00:00Z",
   dueDate: "2027-02-01",

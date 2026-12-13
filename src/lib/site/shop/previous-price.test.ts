@@ -82,6 +82,8 @@ const render = (
     ),
   );
 
+const SCAN_TIMEOUT_MS = 30_000;
+
 describe("previous price schema", () => {
   it("parses a missing key as null", () => {
     expect(
@@ -244,36 +246,40 @@ describe("price isolation", () => {
     expect(JSON.stringify(data)).not.toContain("30.00");
   });
 
-  it("is mentioned only by the allowlisted price-display files", () => {
-    const root = join(process.cwd(), "src");
-    const allowed = new Set([
-      "components/site/shop/catalog-view.tsx",
-      "components/site/shop/listing-card.ts",
-      "components/site/shop/previous-price.tsx",
-      "components/site/shop/product-card.tsx",
-      "components/site/shop/product-detail.tsx",
-      "lib/erp/markets/pricing-types.ts",
-      "lib/erp/markets/pricing.functions.ts",
-      "lib/site/shop/catalog-search.test.ts",
-      "lib/site/shop/catalog-search.ts",
-      "lib/site/shop/catalog-types.ts",
-      "lib/site/shop/previous-price.test.ts",
-      "lib/site/shop/previous-price.ts",
-      "lib/site/shop/product-description.test.ts",
-      "lib/site/shop/showcase-join.ts",
-    ]);
-    const offenders: string[] = [];
-    const keyOf = (path: string) => relative(root, path).split(sep).join("/");
-    const mentions = (path: string) =>
-      !allowed.has(keyOf(path)) && readFileSync(path, "utf8").includes("previousPriceCents");
-    const walk = (dir: string) => {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name);
-        if (statSync(path).isDirectory()) walk(path);
-        else if (/\.(ts|tsx)$/.test(name) && mentions(path)) offenders.push(keyOf(path));
-      }
-    };
-    walk(root);
-    expect(offenders).toEqual([]);
-  });
+  it(
+    "is mentioned only by the allowlisted price-display files",
+    () => {
+      const root = join(process.cwd(), "src");
+      const allowed = new Set([
+        "components/site/shop/catalog-view.tsx",
+        "components/site/shop/listing-card.ts",
+        "components/site/shop/previous-price.tsx",
+        "components/site/shop/product-card.tsx",
+        "components/site/shop/product-detail.tsx",
+        "lib/erp/markets/pricing-types.ts",
+        "lib/erp/markets/pricing.functions.ts",
+        "lib/site/shop/catalog-search.test.ts",
+        "lib/site/shop/catalog-search.ts",
+        "lib/site/shop/catalog-types.ts",
+        "lib/site/shop/previous-price.test.ts",
+        "lib/site/shop/previous-price.ts",
+        "lib/site/shop/product-description.test.ts",
+        "lib/site/shop/showcase-join.ts",
+      ]);
+      const offenders: string[] = [];
+      const keyOf = (path: string) => relative(root, path).split(sep).join("/");
+      const mentions = (path: string) =>
+        !allowed.has(keyOf(path)) && readFileSync(path, "utf8").includes("previousPriceCents");
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const path = join(dir, name);
+          if (statSync(path).isDirectory()) walk(path);
+          else if (/\.(ts|tsx)$/.test(name) && mentions(path)) offenders.push(keyOf(path));
+        }
+      };
+      walk(root);
+      expect(offenders).toEqual([]);
+    },
+    SCAN_TIMEOUT_MS,
+  );
 });

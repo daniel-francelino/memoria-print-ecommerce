@@ -177,14 +177,14 @@ begin
     raise exception 'a replay never ships twice';
   end if;
   if (select tracking_url from public.pod_shipments where id = ship) <> 'https://track.example/T1-new' then raise exception 'a replay may refresh the url'; end if;
-  if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%' and (payload ->> 'orderNumber') = (select number from public.orders where id = oa)) <> 1 then
+  if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%' and (payload ->> 'orderCode') = (select public_code from public.orders where id = oa)) <> 1 then
     raise exception 'a replay never queues a second e-mail';
   end if;
 
   r3 := public.pod_shipment_record(pod, (select version from public.pod_orders where id = pod), admin_id, 'manual', 'DHL', 'T2');
   if (r3 ->> 'replay')::boolean or (r3 ->> 'shipment_id')::uuid = ship then raise exception 'second parcel is a new shipment: %', r3; end if;
   if not exists (select 1 from public.order_items where id = item and quantity_shipped = 3) then raise exception 'default ships the remaining quantity'; end if;
-  if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%' and (payload ->> 'orderNumber') = (select number from public.orders where id = oa)) <> 2 then
+  if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%' and (payload ->> 'orderCode') = (select public_code from public.orders where id = oa)) <> 2 then
     raise exception 'one e-mail per shipment';
   end if;
 
