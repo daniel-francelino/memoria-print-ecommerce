@@ -140,7 +140,7 @@ begin
     raise exception 'orders must be newest first: %', got;
   end if;
   if (select array_agg(k order by k) from jsonb_object_keys(got -> 'items' -> 0) k)
-     <> array['code', 'createdAt', 'currency', 'itemCount', 'items', 'shipToName', 'status', 'totalCents'] then
+     <> array['code', 'createdAt', 'currency', 'itemCount', 'items', 'shipToName', 'stage', 'status', 'totalCents'] then
     raise exception 'summary must expose only the documented fields: %', got -> 'items' -> 0;
   end if;
   if (got -> 'items' -> 0 ->> 'totalCents')::int <> 2000 or (got -> 'items' -> 0 ->> 'itemCount')::int <> 2
