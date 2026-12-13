@@ -14,6 +14,11 @@ import { cn } from "@/lib/shared/utils";
 import { CART_MAX_QUANTITY, type CartItem } from "@/lib/site/shop/cart-types";
 import { variantShortLabel } from "@/lib/site/shop/variant-short-label";
 
+const compactButtonClass = cn(
+  shopIconButtonClass,
+  "relative size-7 pointer-coarse:after:absolute pointer-coarse:after:-inset-2 pointer-coarse:after:content-['']",
+);
+
 const SECTION_CLASS = "bg-areia-clara";
 const QUANTITY_STEP = 1;
 
@@ -40,9 +45,9 @@ function CheckoutItemRow({
   return (
     <li
       data-variant-id={item.variantId}
-      className="grid grid-cols-[4rem_minmax(0,1fr)_2.75rem] items-start gap-x-3 gap-y-3 border-b border-borda py-4 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[5rem_minmax(0,1fr)_auto_auto_2.75rem] sm:items-center sm:gap-x-4"
+      className="grid grid-cols-[3.5rem_minmax(0,1fr)_1.75rem] items-start gap-x-3 gap-y-2 border-b border-borda py-3 first:pt-0 last:border-b-0 last:pb-0 sm:grid-cols-[4rem_minmax(0,1fr)_auto_auto_1.75rem] sm:items-center sm:gap-x-4"
     >
-      <div className="w-16 sm:w-20">
+      <div className="w-14 sm:w-16">
         <ProductImage image={item.image} name={item.productName} source={ImageSource.Thumb} />
       </div>
       <div className="flex min-w-0 flex-col gap-1">
@@ -63,9 +68,9 @@ function CheckoutItemRow({
         aria-label={texts.line.remove(item.productName)}
         aria-disabled={busy}
         onClick={removeNow}
-        className={cn(shopIconButtonClass, "sm:col-start-5 sm:row-start-1")}
+        className={cn(compactButtonClass, "sm:col-start-5 sm:row-start-1")}
       >
-        <X className="size-4" aria-hidden />
+        <X className="size-3.5" aria-hidden />
       </button>
       <div className="col-span-3 flex items-center justify-between gap-3 sm:contents">
         <div
@@ -73,20 +78,19 @@ function CheckoutItemRow({
           aria-label={texts.product.quantity}
           className="flex items-center gap-1 sm:col-start-3 sm:row-start-1"
         >
-          <span className="mr-1 text-sm text-tinta-suave">{texts.product.quantity}:</span>
           <button
             type="button"
             aria-label={texts.line.decrease(item.productName)}
             aria-disabled={busy || item.quantity <= QUANTITY_STEP}
             onClick={() => change(item.quantity - QUANTITY_STEP)}
-            className={shopIconButtonClass}
+            className={compactButtonClass}
           >
-            <Minus className="size-4" aria-hidden />
+            <Minus className="size-3.5" aria-hidden />
           </button>
           <span
             role="status"
             aria-label={texts.drawer.quantityOf(item.quantity)}
-            className="min-w-8 text-center tabular-nums"
+            className="min-w-6 text-center text-sm tabular-nums"
           >
             {item.quantity}
           </span>
@@ -95,9 +99,9 @@ function CheckoutItemRow({
             aria-label={texts.line.increase(item.productName)}
             aria-disabled={busy || item.quantity >= CART_MAX_QUANTITY}
             onClick={() => change(item.quantity + QUANTITY_STEP)}
-            className={shopIconButtonClass}
+            className={compactButtonClass}
           >
-            <Plus className="size-4" aria-hidden />
+            <Plus className="size-3.5" aria-hidden />
           </button>
         </div>
         {item.lineCents === null ? null : (

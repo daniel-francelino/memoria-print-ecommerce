@@ -37,7 +37,7 @@ Status: migration applied in production (2026-12-12); `shipping_live_quote` and 
 ## Open
 
 - Gelato: `price` net/gross, billing currency, method uid stable.
-- VAT is not modelled (checkout writes `tax_cents = 0`). If retail and Gelato prices include 23% PT VAT, real margins at qty 1 would be about 10.55 / 9.79 / 8.32 EUR for the 6.74 / 10.56 / 17.79 shipping options against a 10 EUR floor. Owner and accountant decision.
+- VAT is not modelled (checkout writes `tax_cents = 0`). If retail and Gelato prices include 23% PT VAT, real margins at qty 1 would be about 10.55 / 9.79 / 8.32 EUR for the 6.74 / 10.56 / 17.79 shipping options against a 10 EUR floor. Owner decision (2026-12-12): VAT stays NOT modelled for now (`tax_mode = not_collected`, 23% for PT noted only); revisit once the business activity is opened and the accountant gives the opinion (criterion E5). Until then, margins are on the gross price.
 - No payment fees are seeded: `shop_live_option_ok` returns false while any enabled method has null fee, so live quotes end `no_options` until fees are set for every enabled method of the market.
 - Gelato may split a cart into several quote groups; only a single group covering every line is offered (`no_single_quote` otherwise). Merging groups is not implemented.
 - `SearchReferenceFilter=true`: an empty search is `none_confirmed`. If Gelato indexes a new order late, an immediate resend could duplicate it. Mitigations: deterministic `orderReferenceId`, operator-gated resend after `POD_RESEND_MIN_AGE_MS`. Confirm the index lag with an order created seconds before the search.

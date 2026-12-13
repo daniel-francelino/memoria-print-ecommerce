@@ -95,5 +95,6 @@ Evidence must be true. A test database may use "local test" evidence; production
 
 - Whether the "active tax rule blocks catalog" gate is intended for the pilot (section 5).
 - Margin base is without VAT: accountant to confirm; also whether Gelato cost is net or gross of VAT.
+- VAT decision (owner, 2026-12-12): not modelled for now. PT stays `not_collected` (checkout `tax_cents = 0`, margin checks on the gross price); PT rate is 23%, noted only. Revisit after the business activity is opened and the accountant gives the opinion (E5). Net-of-VAT margins, a tax rate on the market and an "IVA incluído" label are NOT built.
 - Production `PT` row is still untouched (`closed`, fields null); no write was made.
 - All Gelato fields marked `[confirmar]` stay unverified until a sandbox pass.

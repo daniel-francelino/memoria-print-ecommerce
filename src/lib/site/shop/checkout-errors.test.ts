@@ -172,7 +172,8 @@ describe("CheckoutForm contact section", () => {
     const html = render(full, undefined, [item]);
     expect(html).toContain(shopTexts.en.payFlow.itemsTitle);
     expect(html).toContain("Print Aurora");
-    expect(html).toContain(shopTexts.en.line.quantityShort(2));
+    expect(html).toContain(shopTexts.en.drawer.quantityOf(2));
+    expect(html).toContain(shopTexts.en.line.remove("Print Aurora"));
     expect(html).not.toContain("cart-qty-");
   });
 

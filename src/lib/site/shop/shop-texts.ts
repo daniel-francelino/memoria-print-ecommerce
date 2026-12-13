@@ -611,7 +611,6 @@ export interface ShopTexts {
     products: string;
     shipping: string;
     total: string;
-    vatNote: string;
     atPayment: string;
     totalAtPayment: string;
     shippingUnknown: string;
@@ -1489,7 +1488,6 @@ const pt: ShopTexts = {
     products: "Produtos",
     shipping: "Envio",
     total: "Valor total",
-    vatNote: "IVA incluído quando aplicável.",
     atPayment: "No pagamento",
     totalAtPayment: "Calculado no pagamento",
     shippingUnknown: "Envio por calcular",
@@ -2459,7 +2457,6 @@ const en: ShopTexts = {
     products: "Products",
     shipping: "Shipping",
     total: "Order total",
-    vatNote: "VAT included where applicable.",
     atPayment: "At payment",
     totalAtPayment: "Calculated at payment",
     shippingUnknown: "Shipping to be calculated",
@@ -3424,7 +3421,6 @@ const es: ShopTexts = {
     products: "Productos",
     shipping: "Envío",
     total: "Total del pedido",
-    vatNote: "IVA incluido cuando corresponda.",
     atPayment: "En el pago",
     totalAtPayment: "Calculado en el pago",
     shippingUnknown: "Envío por calcular",

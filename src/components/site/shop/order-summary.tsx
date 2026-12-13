@@ -96,7 +96,6 @@ export function OrderSummary({
           <Row strong label={texts.summary.total} value={totalValue} />
         </div>
       </dl>
-      <p className="text-sm text-tinta-suave">{texts.summary.vatNote}</p>
       {children}
     </section>
   );
