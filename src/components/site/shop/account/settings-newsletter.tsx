@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Newspaper } from "lucide-react";
+import { AccountCard } from "@/components/site/shop/account/account-card";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { NewsletterConsentField } from "@/components/site/shop/account/newsletter-consent-field";
+import { SettingsNewsletterSkeleton } from "@/components/site/shop/account/settings-skeleton";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import {
@@ -18,8 +21,6 @@ type SectionState = (typeof SectionState)[keyof typeof SectionState];
 
 export function SettingsNewsletter() {
   const texts = useShopTexts().newsletterAccount;
-  const headingId = useId();
-  const noteId = useId();
   const [state, setState] = useState<SectionState>(SectionState.Loading);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -82,15 +83,8 @@ export function SettingsNewsletter() {
   };
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 border-t border-borda pt-6">
-      <h2 id={headingId} className="font-display text-2xl text-tinta">
-        {texts.heading}
-      </h2>
-      {state === SectionState.Loading ? (
-        <p role="status" className="text-sm text-tinta-suave">
-          {texts.loading}
-        </p>
-      ) : null}
+    <AccountCard title={texts.heading} icon={Newspaper} index={2}>
+      {state === SectionState.Loading ? <SettingsNewsletterSkeleton /> : null}
       {state === SectionState.Failed ? (
         <div className="flex flex-col gap-2 sm:items-start">
           <AccountMessage message={texts.loadFailed} kind={AccountMessageKind.Error} />
@@ -105,17 +99,13 @@ export function SettingsNewsletter() {
             <NewsletterConsentField
               checked={on}
               disabled={busy}
-              describedBy={noteId}
               onCheckedChange={(next) => void change(next)}
             />
           </div>
-          <p id={noteId} className="text-sm text-tinta-suave">
-            {texts.unsubscribeNote}
-          </p>
           <AccountMessage message={status} />
           <AccountMessage message={error} kind={AccountMessageKind.Error} />
         </>
       ) : null}
-    </section>
+    </AccountCard>
   );
 }

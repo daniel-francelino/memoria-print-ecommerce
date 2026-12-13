@@ -122,7 +122,7 @@ begin
   values (link, 'PT', 'verified', 'l58 evidence', admin_id, now());
   foreach att_order in array array[o1, o2, o3] loop
     insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-    values (att_order, 'Art', 'l58/a.png', 'l58a', 'image/png', 100) returning id into att;
+    values (att_order, 'Art', 'l58/att-' || gen_random_uuid()::text, 'l58a', 'image/png', 100) returning id into att;
     insert into public.print_files
       (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
     values (link, var, att, 'l58/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');
@@ -159,13 +159,13 @@ begin
     '{"externalId":"l58-ext-1","status":"shipped","tracking":{"carrier":"dhl","code":"T58","url":"https://track.example/T58"}}'));
   if r ->> 'state' <> 'processed' then raise exception 'shipped applies: %', r; end if;
   if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%'
-        and payload ->> 'orderNumber' = (select number from public.orders where id = o1)) <> 1 then
+        and payload ->> 'orderCode' = (select public_code from public.orders where id = o1)) <> 1 then
     raise exception 'one shipping notice';
   end if;
   if (select payload ->> 'trackingCode' from public.jobs where dedupe_key like 'email.send:shipping_notice:%'
-        and payload ->> 'orderNumber' = (select number from public.orders where id = o1)) <> 'T58'
+        and payload ->> 'orderCode' = (select public_code from public.orders where id = o1)) <> 'T58'
      or (select payload ->> 'trackingUrl' from public.jobs where dedupe_key like 'email.send:shipping_notice:%'
-        and payload ->> 'orderNumber' = (select number from public.orders where id = o1)) <> 'https://track.example/T58' then
+        and payload ->> 'orderCode' = (select public_code from public.orders where id = o1)) <> 'https://track.example/T58' then
     raise exception 'shipping notice carries tracking code and https url';
   end if;
   if exists (select 1 from public.jobs where dedupe_key = 'email.send:pod_milestone:' || p1 || ':delivered') then
@@ -257,7 +257,7 @@ begin
   r := pg_temp.cprocess('delivered', pg_temp.ingest('l58-late-trk', 'order_status_updated', false,
     '{"externalId":"l58-ext-1","tracking":{"carrier":"dhl","code":"T58B","url":"https://track.example/T58B"}}'));
   if (select count(*) from public.jobs where dedupe_key like 'email.send:shipping_notice:%'
-        and payload ->> 'orderNumber' = (select number from public.orders where id = o1)) <> 1 then
+        and payload ->> 'orderCode' = (select public_code from public.orders where id = o1)) <> 1 then
     raise exception 'tracking after delivery sends no shipping mail';
   end if;
   perform pg_temp.as_role('service_role');

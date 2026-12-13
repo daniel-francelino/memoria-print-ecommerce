@@ -14,13 +14,13 @@ export function TrackingOrderView({
   const texts = useShopTexts().track;
   return (
     <section aria-live="polite" className="flex flex-col gap-2">
-      {showNumber ? <h2 className="font-display text-xl text-tinta">{order.number}</h2> : null}
+      {showNumber ? <h2 className="font-display text-xl text-tinta">{order.code}</h2> : null}
       {isTrackingStatus(order.status) ? null : (
         <p className="text-tinta">
           {texts.status}: {trackingStatusLabel(order.status, texts)}
         </p>
       )}
-      <OrderTimeline status={order.status} />
+      <OrderTimeline status={order.status} stage={order.stage} />
       <ul className="text-sm text-tinta-suave">
         {order.lines.map((line) => (
           <li key={`${line.name}-${line.quantity}-${line.lineCents}`}>

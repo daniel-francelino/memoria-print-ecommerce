@@ -125,7 +125,7 @@ export const listOrders = createServerFn({ method: "GET" })
     let query = caller.supabase
       .from("orders")
       .select(
-        "id, number, status, due_date, priority, channel, responsible_id, blocked_reason, customers(name), order_items(quantity, quantity_cancelled, quantity_prepared, quantity_delivered, unit_price_cents, discount_cents)",
+        "id, number, status, due_date, priority, channel, responsible_id, blocked_reason, currency, customers(name), order_items(quantity, quantity_cancelled, quantity_prepared, quantity_delivered, unit_price_cents, discount_cents)",
         { count: "exact" },
       )
       .range(from, to);
@@ -195,6 +195,7 @@ export const listOrders = createServerFn({ method: "GET" })
           channel: row.channel as Channel,
           responsibleName: assignees.get(row.responsible_id as string) ?? null,
           blockedReason: row.blocked_reason,
+          currency: row.currency,
           totalCents: lines.reduce(
             (sum, line) =>
               sum +
@@ -322,6 +323,7 @@ export const getOrder = createServerFn({ method: "GET" })
         })),
         agreedCents: Number(totals.data?.agreed_cents ?? 0),
         currentCents: Number(totals.data?.current_cents ?? 0),
+        currency: row.currency,
       },
     };
   });

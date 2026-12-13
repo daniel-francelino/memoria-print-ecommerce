@@ -16,7 +16,7 @@ const caller = { ipHash: "ab".repeat(32) };
 const request = { order: "OS-2027-0001", email: "a@b.pt" };
 const verify = { ...request, code: "123456" };
 const order = {
-  number: "OS-2027-0001",
+  code: "MP-7K2Q-9XM4",
   status: "confirmed",
   createdAt: "2027-01-01T00:00:00Z",
   confirmedAt: null,
@@ -84,7 +84,7 @@ describe("runTrackingVerify", () => {
   it("returns the public order on ok", async () => {
     const t = build({ status: "ok", order });
     const out = await runTrackingVerify(t.deps, caller, verify);
-    expect(out).toEqual({ ok: true, order });
+    expect(out).toEqual({ ok: true, order: { ...order, number: order.code } });
     expect(t.rpc).toHaveBeenCalledWith(ServiceRpc.ShopTrackingVerify, {
       p_order_ref: request.order,
       p_email: request.email,

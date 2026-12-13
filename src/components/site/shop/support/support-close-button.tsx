@@ -1,3 +1,4 @@
+import { CheckCheck, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import {
   AlertDialog,
@@ -9,7 +10,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shared/ui/alert-dialog";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shared/ui/tooltip";
+import { shopIconButtonClass } from "@/components/site/shop/shop-styles";
+import { cn } from "@/lib/shared/utils";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { closeSupportTicket } from "@/lib/site/shop/support/support.functions";
 import { supportFailureMessage } from "@/lib/site/shop/support/support-view";
@@ -47,14 +50,24 @@ export function SupportCloseButton({
 
   return (
     <>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => setOpen(true)}
-        className={shopSecondaryButtonClass}
-      >
-        {busy ? texts.closing : texts.closeButton}
-      </button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            disabled={busy}
+            aria-label={busy ? texts.closing : texts.closeButton}
+            onClick={() => setOpen(true)}
+            className={cn(shopIconButtonClass, "disabled:cursor-not-allowed disabled:opacity-60")}
+          >
+            {busy ? (
+              <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden />
+            ) : (
+              <CheckCheck className="size-5" aria-hidden />
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>{texts.closeButton}</TooltipContent>
+      </Tooltip>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>

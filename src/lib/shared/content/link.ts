@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BAG_PATH, collectionIndexPath, collectionPath, productPath } from "./store-paths";
+import { bagPath, collectionIndexPath, collectionPath, productPath } from "./store-paths";
 import { SUPPORTED_LANGUAGES, type Language, type Translatable } from "./types";
 
 export type Link =
@@ -102,15 +102,27 @@ export function emptyLink(kind: LinkKind): Link {
   }
 }
 
+export type ProductSlugs = Partial<Record<Language, string>>;
+
 export type LinkContext = {
   pages: Record<string, { paths: Record<Language, string>; anchors: Record<string, string> }>;
   collections: Record<string, { slug: string }>;
+  productSlugs: Record<string, ProductSlugs>;
   catalogPageId: string | null;
   homePageId: string | null;
   whatsapp: string;
   email: string;
   languageInUrl: boolean;
   defaultLanguage: Language;
+};
+
+export const productRefFor = (
+  productSlugs: Record<string, ProductSlugs>,
+  productId: string,
+  lang: Language,
+): string => {
+  const slugs = productSlugs[productId];
+  return slugs?.[lang] || slugs?.pt || productId;
 };
 
 export type ResolvedLink = { href: string; newTab: boolean };
@@ -158,10 +170,13 @@ export function resolveLink(
     }
     case "product":
       return link.productId
-        ? { href: productPath(lang, link.productId), newTab: Boolean(link.newTab) }
+        ? {
+            href: productPath(lang, productRefFor(ctx.productSlugs, link.productId, lang)),
+            newTab: Boolean(link.newTab),
+          }
         : null;
     case "bag":
-      return { href: BAG_PATH, newTab: Boolean(link.newTab) };
+      return { href: bagPath(lang), newTab: Boolean(link.newTab) };
     case "url":
       return link.url
         ? { href: link.url, newTab: Boolean(link.newTab) || link.url.startsWith("https://") }

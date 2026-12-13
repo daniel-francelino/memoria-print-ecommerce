@@ -5,11 +5,11 @@ import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-t
 import type { ShopImage } from "@/lib/site/shop/catalog-types";
 
 export function UnavailableCard({
-  id,
+  slug,
   name,
   image,
 }: {
-  id: string;
+  slug: string;
   name: string;
   image: ShopImage | null;
 }) {
@@ -19,7 +19,7 @@ export function UnavailableCard({
     <article className="flex h-full flex-col gap-3">
       <Link
         to="/$lang/product/$productId"
-        params={{ lang, productId: id }}
+        params={{ lang, productId: slug }}
         aria-label={texts.catalog.unavailableAction(name)}
         className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -29,7 +29,7 @@ export function UnavailableCard({
         <h2 className="font-display text-lg leading-snug text-tinta">
           <Link
             to="/$lang/product/$productId"
-            params={{ lang, productId: id }}
+            params={{ lang, productId: slug }}
             className="rounded-sm hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {name}

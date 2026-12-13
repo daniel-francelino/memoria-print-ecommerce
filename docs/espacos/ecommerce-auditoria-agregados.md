@@ -123,7 +123,7 @@ Problema (L14/F1): `orders_generate_sale` (`20261005001300_fairs.sql:800-803`, `
 
 ## 5. Decisão pendente ligada a este lote (D-FX)
 
-Margem e resultado de venda em moeda diferente do custo (custos, despesas e compras em EUR) não podem ser calculados sem conversão, e DI-4 diz "sem conversão de câmbio". Opções para o dono e o contador: (a) margem de venda não-base fica "não comparável" (null) nos relatórios; (b) taxa de câmbio registrada no momento do recebimento (ex.: a do Stripe no `balance_transaction`) e margem calculada em EUR com essa taxa; (c) custo de POD lançado na moeda do mercado e margem por moeda. Não inventar regra: **pendente**.
+Margem e resultado de venda em moeda diferente do custo (custos, despesas e compras em EUR) não podem ser calculados sem conversão, e DI-4 diz "sem conversão de câmbio". Opções para o dono e o contador: (a) margem de venda não-base fica "não comparável" (null) nos relatórios; (b) taxa de câmbio registrada no momento do recebimento (ex.: a do Stripe no `balance_transaction`) e margem calculada em EUR com essa taxa; (c) custo de POD lançado na moeda do mercado e margem por moeda. Não inventar regra: **pendente**. Decisões de 2026-12-06 em `market-restructure.md`: D6 (piso de margem não-EUR = 10 EUR convertidos à taxa de referência), D8 (taxa de referência por feed público diário, arredondar para cima a .90) e D15 (moeda escolhida pelo cliente, qualquer moeda em qualquer país, preços fixos por moeda). A regra contábil (D10) segue pendente.
 
 ## 6. Condição de liberação de `multi_currency_ready`
 

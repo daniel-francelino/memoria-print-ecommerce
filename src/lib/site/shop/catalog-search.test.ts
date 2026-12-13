@@ -15,7 +15,8 @@ const entry = (id: string, fromPriceCents: number | null): CatalogEntry => ({
   text: "",
   collectionId: null,
   image: null,
-  buyable: fromPriceCents === null ? null : { fromPriceCents, variantCount: 1 },
+  buyable:
+    fromPriceCents === null ? null : { fromPriceCents, previousPriceCents: null, variantCount: 1 },
 });
 
 const idsOf = (entries: CatalogEntry[]): string[] => entries.map((item) => item.id);

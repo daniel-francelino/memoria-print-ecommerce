@@ -45,7 +45,7 @@ begin
   v_job := public.jobs_enqueue('email.send', 'email.send:l71-code', jsonb_build_object('template', 'account_code', 'to', e,
              'locale', 'pt', 'codeId', gen_random_uuid(), 'code', '123456', 'expiresAt', '2099-01-01T00:00:00Z', 'ttlMinutes', 10));
   v_keep_job := public.jobs_enqueue('email.send', 'email.send:l71-order', jsonb_build_object('template', 'order_confirmation',
-             'to', e, 'locale', 'pt', 'orderNumber', 'X1', 'totalCents', 100, 'currency', 'EUR'));
+             'to', e, 'locale', 'pt', 'orderCode', 'MP-ABCD-EFGH', 'totalCents', 100, 'currency', 'EUR'));
   perform public.jobs_enqueue('email.send', 'email.send:l71-other', jsonb_build_object('template', 'account_code', 'to', other,
              'locale', 'pt', 'codeId', gen_random_uuid(), 'code', '123456', 'expiresAt', '2099-01-01T00:00:00Z', 'ttlMinutes', 10));
 

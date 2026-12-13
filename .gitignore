@@ -37,6 +37,7 @@ dist-ssr
 .claude/settings.local.json
 .design-audit/
 .help-shot-state.json
+.email-preview/
 
 # Local secrets and production-derived data
 .env

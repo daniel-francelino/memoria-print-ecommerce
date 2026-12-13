@@ -50,6 +50,10 @@
   --color-amarelo: var(--amarelo);
   --color-argila: var(--argila);
   --color-borda: var(--borda);
+  --color-google-red: #ea4335;
+  --color-google-blue: #4285f4;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
 
   /* Mapeamento shadcn */
   --color-background: var(--background);
@@ -364,5 +368,37 @@
 @utility page-enter {
   @media (prefers-reduced-motion: no-preference) {
     animation: page-enter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes account-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@utility account-card-enter {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: account-card-enter 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(min(var(--i, 0), 4) * 30ms);
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility animate-caret-blink {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: caret-blink 1.25s ease-out infinite;
   }
 }

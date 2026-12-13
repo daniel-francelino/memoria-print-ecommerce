@@ -1,0 +1,39 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { ClaimCta } from "@/components/site/shop/claim-cta";
+import { PaymentNotice } from "@/components/site/shop/payment-notice";
+import { shopLinkClass } from "@/components/site/shop/shop-styles";
+import { useAccountSignedIn } from "@/components/site/shop/use-favorites";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { shopTextsOf } from "@/lib/site/shop/shop-head";
+import { accountPath } from "@/lib/shared/content/store-paths";
+
+const ROBOTS_NOINDEX = "noindex";
+
+export const Route = createFileRoute("/(site)/_store/$lang/thanks")({
+  head: ({ matches }) => ({
+    meta: [
+      { title: shopTextsOf(matches).thanks.title },
+      { name: "robots", content: ROBOTS_NOINDEX },
+    ],
+  }),
+  component: ThanksPage,
+});
+
+function ThanksPage() {
+  const language = useShopLanguage();
+  const texts = useShopTexts().thanks;
+  const signedIn = useAccountSignedIn();
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <PaymentNotice title={texts.heading} lead={texts.lead} note={texts.note} />
+      {signedIn ? (
+        <div>
+          <a href={accountPath(language)} className={shopLinkClass}>
+            {texts.accountOrders}
+          </a>
+        </div>
+      ) : null}
+      <ClaimCta />
+    </div>
+  );
+}

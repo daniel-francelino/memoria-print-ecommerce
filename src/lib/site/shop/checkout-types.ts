@@ -1,16 +1,23 @@
 import { z } from "zod";
+import {
+  ADDRESS_CITY_MAX,
+  ADDRESS_LINE_MAX,
+  ADDRESS_NAME_MAX,
+  ADDRESS_PHONE_MAX,
+  ADDRESS_POSTAL_MAX,
+  ADDRESS_REGION_MAX,
+  isRegionRequired,
+  REGION_REQUIRED_ISSUE,
+} from "@/lib/shared/address/recipient-rules";
+import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
+
+export const ATTEMPT_EXPIRED_DIAGNOSTIC = "attempt_expired";
 import { PaymentSessionState } from "@/lib/shared/payments/records";
 import { CheckoutState } from "@/lib/shared/shop/types";
 
 export const CheckoutBeginStatus = { Ok: "ok", CapReached: "cap_reached" } as const;
 
-const CHECKOUT_NAME_MAX = 120;
-const CHECKOUT_LINE_MAX = 120;
-const CHECKOUT_CITY_MAX = 80;
-const CHECKOUT_POSTAL_MAX = 20;
-const CHECKOUT_EMAIL_MAX = 254;
 const CHECKOUT_PHONE_MIN = 3;
-const CHECKOUT_PHONE_MAX = 40;
 
 const hasControl = (value: string) =>
   [...value].some((char) => {
@@ -21,28 +28,51 @@ const clean = (schema: z.ZodString) =>
   schema.refine((value) => !hasControl(value), "invalid_characters");
 const text = (max: number) => clean(z.string().trim().min(1).max(max));
 
-export const checkoutShipToSchema = z.object({
-  name: text(CHECKOUT_NAME_MAX),
-  line1: text(CHECKOUT_LINE_MAX),
-  line2: clean(z.string().trim().max(CHECKOUT_LINE_MAX)).optional(),
-  city: text(CHECKOUT_CITY_MAX),
-  region: clean(z.string().trim().max(CHECKOUT_CITY_MAX)).optional(),
-  postalCode: text(CHECKOUT_POSTAL_MAX),
+export const checkoutAddressShape = {
+  line1: text(ADDRESS_LINE_MAX),
+  line2: clean(z.string().trim().max(ADDRESS_LINE_MAX)).optional(),
+  city: text(ADDRESS_CITY_MAX),
+  region: clean(z.string().trim().max(ADDRESS_REGION_MAX)).optional(),
+  postalCode: text(ADDRESS_POSTAL_MAX),
   country: clean(z.string().trim().length(2)),
-});
+};
+
+export const checkoutShipToShape = {
+  firstName: text(ADDRESS_NAME_MAX),
+  lastName: text(ADDRESS_NAME_MAX),
+  ...checkoutAddressShape,
+};
+
+export const refineRegionRequired = (
+  value: { country: string; region?: string | undefined },
+  context: z.RefinementCtx,
+) => {
+  if (!isRegionRequired(value.country) || value.region?.trim()) return;
+  context.addIssue({ code: "custom", path: ["region"], message: REGION_REQUIRED_ISSUE });
+};
+
+export const checkoutShipToSchema = z.object(checkoutShipToShape).superRefine(refineRegionRequired);
 
 export const checkoutCustomerSchema = z.object({
-  email: clean(z.string().trim().email().max(CHECKOUT_EMAIL_MAX)),
-  name: text(CHECKOUT_NAME_MAX),
-  phone: clean(z.string().trim().min(CHECKOUT_PHONE_MIN).max(CHECKOUT_PHONE_MAX)).optional(),
+  phone: clean(z.string().trim().min(CHECKOUT_PHONE_MIN).max(ADDRESS_PHONE_MAX)).optional(),
+});
+
+const CHECKOUT_SHIPMENT_METHOD_MAX = 200;
+const CHECKOUT_SHIPPING_CENTS_MAX = 2_147_483_647;
+
+export const checkoutShipmentSchema = z.object({
+  method: clean(z.string().trim().min(1).max(CHECKOUT_SHIPMENT_METHOD_MAX)),
+  expectedShippingCents: z.number().int().min(0).max(CHECKOUT_SHIPPING_CENTS_MAX),
 });
 
 export const checkoutStartSchema = z.object({
   attemptId: z.string().uuid(),
+  language: z.enum(SUPPORTED_LANGUAGES),
   termsVersionId: z.string().uuid(),
   termsAccepted: z.literal(true),
   shipTo: checkoutShipToSchema,
   customer: checkoutCustomerSchema,
+  shipment: checkoutShipmentSchema.optional(),
 });
 export type CheckoutStart = z.infer<typeof checkoutStartSchema>;
 

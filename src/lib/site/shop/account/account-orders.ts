@@ -3,6 +3,8 @@ import {
   type ServiceRpcArgs,
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
+import { withOrderImages } from "@/lib/site/shop/account/account-order-images";
+import type { ShowcaseSite } from "@/lib/site/shop/showcase-join";
 import {
   ACCOUNT_ORDER_NOT_FOUND_MESSAGE,
   ACCOUNT_ORDERS_ERROR_MESSAGE,
@@ -14,12 +16,15 @@ import {
   AccountPreferencesStatus,
   accountOrderAnswerSchema,
   accountOrdersAnswerSchema,
+  accountCurrencyAnswerSchema,
   accountPreferencesAnswerSchema,
   type AccountOrderOutcome,
   type AccountOrdersOutcome,
+  type AccountCurrencyOutcome,
   type AccountPreferencesOutcome,
   type GetAccountOrder,
   type ListAccountOrders,
+  type UpdateAccountCurrency,
   type UpdateAccountPreferences,
 } from "@/lib/site/shop/account/account-orders-types";
 
@@ -34,6 +39,7 @@ export type AccountOrdersDeps = {
   allowed: (key: string, limit: number, window: string) => Promise<boolean>;
   tokenHash: (token: string) => Promise<string>;
   fail: (reason: string) => void;
+  site?: () => Promise<ShowcaseSite | null>;
 };
 
 const listFailure = (): AccountOrdersOutcome => ({
@@ -75,7 +81,15 @@ export const runListAccountOrders = async (
     });
     const parsed = accountOrdersAnswerSchema.safeParse(raw);
     if (!parsed.success || parsed.data.status !== AccountOrdersStatus.Ok) return listFailure();
-    return { ok: true, items: parsed.data.items, next: parsed.data.next };
+    const site = deps.site ? await deps.site() : null;
+    return {
+      ok: true,
+      items: parsed.data.items.map((item) => ({
+        ...item,
+        items: withOrderImages(item.items, site),
+      })),
+      next: parsed.data.next,
+    };
   } catch {
     deps.fail(AccountOrdersFailure.ListFailed);
     return listFailure();
@@ -101,7 +115,9 @@ export const runGetAccountOrder = async (
       return { ok: false, notFound: true, message: ACCOUNT_ORDER_NOT_FOUND_MESSAGE };
     }
     if (parsed.data.status !== AccountOrderStatus.Ok) return orderFailure();
-    return { ok: true, order: parsed.data.order };
+    const site = deps.site ? await deps.site() : null;
+    const { order } = parsed.data;
+    return { ok: true, order: { ...order, lines: withOrderImages(order.lines, site) } };
   } catch {
     deps.fail(AccountOrdersFailure.GetFailed);
     return orderFailure();
@@ -137,5 +153,29 @@ export const runUpdateAccountPreferences = async (
   } catch {
     deps.fail(AccountOrdersFailure.PreferencesFailed);
     return preferencesFailure();
+  }
+};
+
+export const runUpdateAccountCurrency = async (
+  deps: AccountOrdersDeps,
+  ipHash: string,
+  token: string | null,
+  input: UpdateAccountCurrency,
+): Promise<AccountCurrencyOutcome> => {
+  if (!token) return { ok: false };
+  if (!(await deps.allowed(`${SCOPE_PREFERENCES}:ip:${ipHash}`, PREFERENCES_PER_IP, HOUR))) {
+    deps.fail(AccountOrdersFailure.RateLimited);
+    return { ok: false };
+  }
+  try {
+    const raw = await deps.rpc(ServiceRpc.CustomerAccountCurrencySet, {
+      p_token_hash: await deps.tokenHash(token),
+      p_currency: input.currency,
+    });
+    const parsed = accountCurrencyAnswerSchema.safeParse(raw);
+    return { ok: parsed.success && parsed.data.status === AccountPreferencesStatus.Ok };
+  } catch {
+    deps.fail(AccountOrdersFailure.PreferencesFailed);
+    return { ok: false };
   }
 };

@@ -17,8 +17,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { InfoTip } from "@/components/shared/admin/info-tip";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/shared/format";
-import { getOverview, getSeries } from "@/lib/erp/reports/reports.functions";
+import { formatDate, formatDateTime } from "@/lib/shared/format";
+import { useReportMoney } from "./report-currency";
+import { getOverview, getReportOptions, getSeries } from "@/lib/erp/reports/reports.functions";
+import { otherCurrenciesNotice } from "@/lib/erp/reports/currency-notice";
 import { bucketLabel } from "@/lib/erp/reports/dates";
 import {
   bucketFor,
@@ -38,7 +40,11 @@ const stateLabel: Record<CostState, string> = {
   [CostState.Pending]: "Resultado a apurar",
 };
 
+const NOT_COMPARABLE_NOTICE = (currency: string) =>
+  `Valores em ${currency}. Custos, despesas, pagamentos a fornecedores e resultado estão em moeda base e não se convertem: nesta moeda só se mostram vendas, recebimentos e saldos.`;
+
 export function OverviewTab({ filters }: { filters: ReportFilters }) {
+  const formatMoney = useReportMoney();
   const [compare, setCompare] = useState(false);
   const previous = previousRange(filters.from, filters.to);
   const bucket = bucketFor(filters.from, filters.to);
@@ -47,6 +53,11 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
     queryKey: [QueryKey.ReportOverview, filters],
     queryFn: () => getOverview({ data: filters }),
     placeholderData: keepPreviousData,
+  });
+  const options = useQuery({
+    queryKey: [QueryKey.ReportOptions],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
   });
   const before = useQuery({
     queryKey: [QueryKey.ReportOverview, { ...filters, ...previous }],
@@ -106,6 +117,12 @@ export function OverviewTab({ filters }: { filters: ReportFilters }) {
           Com um canal escolhido, o resultado global e os pagamentos ficam ocultos: as despesas
           gerais e o dinheiro não estão atribuídos a canais.
         </Notice>
+      ) : null}
+
+      {!o.costComparable ? (
+        <Notice>{NOT_COMPARABLE_NOTICE(o.currency)}</Notice>
+      ) : options.data?.ok && options.data.options.currencies.length > 1 ? (
+        <Notice>{otherCurrenciesNotice(options.data.options.baseCurrency)}</Notice>
       ) : null}
 
       <section aria-labelledby="rep-sales" className="space-y-3">

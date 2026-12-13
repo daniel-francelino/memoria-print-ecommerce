@@ -10,13 +10,25 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { getVariantMarketPricing } from "@/lib/erp/markets/pricing.functions";
 import { listVariantQuoteDetails } from "@/lib/erp/markets/quote-details.functions";
 import {
+  getVariantPodAvailability,
   getVariantPodLink,
   getVariantPodReadiness,
   listPodProviders,
 } from "@/lib/erp/pod/links.functions";
+import {
+  PodAvailabilityState,
+  podAvailabilityMessages,
+  type PodAvailabilityView,
+} from "@/lib/erp/pod/product-availability";
 import { QueryKey } from "@/lib/shared/query-keys";
 
 const READINESS = "readiness";
+const AVAILABILITY_STALE_MS = 60_000;
+const FAILED_AVAILABILITY: PodAvailabilityView = {
+  state: PodAvailabilityState.Unknown,
+  message: podAvailabilityMessages.unknown,
+  regions: [],
+};
 
 export function VariantExternalSupply({
   variantId,
@@ -53,6 +65,12 @@ export function VariantExternalSupply({
     queryKey: [QueryKey.PodLinks, READINESS, variantId],
     queryFn: () => getVariantPodReadiness({ data: { variantId } }),
     enabled: canPod && canCosts && canMarkets,
+  });
+  const availability = useQuery({
+    queryKey: [QueryKey.PodLinks, "availability", variantId],
+    queryFn: () => getVariantPodAvailability({ data: { variantId } }),
+    enabled: canPod,
+    staleTime: AVAILABILITY_STALE_MS,
   });
   const pricing = useQuery({
     queryKey: [QueryKey.MarketPrices, variantId],
@@ -135,7 +153,21 @@ export function VariantExternalSupply({
           onRetry={() => readiness.refetch()}
           errorTitle="Não foi possível avaliar a prontidão"
         >
-          {(data) => <VariantPodReadinessCard countries={data.countries} names={countries} />}
+          {(data) => (
+            <VariantPodReadinessCard
+              countries={data.countries}
+              names={countries}
+              availability={
+                availability.isError
+                  ? FAILED_AVAILABILITY
+                  : availability.data === undefined
+                    ? null
+                    : availability.data.ok
+                      ? availability.data.availability
+                      : FAILED_AVAILABILITY
+              }
+            />
+          )}
         </QueryGate>
       ) : (
         <InlineNote>

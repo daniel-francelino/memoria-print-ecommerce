@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { CircleAlert } from "lucide-react";
 import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import type { AccountStateKey } from "@/lib/site/shop/shop-texts";
 
@@ -24,6 +24,7 @@ export function AccountState({
   onRetry?: (() => void) | undefined;
   compact?: boolean;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account.state;
   const toOrders = kind === AccountStateKind.NotFound;
   const showRetry = kind === AccountStateKind.Generic && onRetry;
@@ -60,11 +61,11 @@ export function AccountState({
         </button>
       ) : null}
       {toOrders ? (
-        <Link to="/account" className={linkClass}>
+        <Link to="/$lang/account" params={{ lang }} className={linkClass}>
           {texts.backToOrders}
         </Link>
       ) : (
-        <Link to="/account/sign-in" className={linkClass}>
+        <Link to="/$lang/account/sign-in" params={{ lang }} className={linkClass}>
           {texts.backToSignIn}
         </Link>
       )}

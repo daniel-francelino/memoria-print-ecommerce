@@ -193,7 +193,7 @@ describe("search and paths", () => {
       category: "data_request",
       kind: "access",
     });
-    expect(supportThreadPath(12)).toBe("/account/support/12");
+    expect(supportThreadPath("es", 12)).toBe("/es/cuenta/soporte/12");
   });
 });
 

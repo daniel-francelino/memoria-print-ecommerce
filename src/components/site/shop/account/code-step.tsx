@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Mail, RotateCw } from "lucide-react";
+import { FieldGroup } from "@/components/shared/admin/field-group";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
+import { BusySpinner } from "@/components/site/shop/busy-spinner";
 import { AccountShell } from "@/components/site/shop/account/account-shell";
 import { requestCodeFor } from "@/components/site/shop/account/email-code-request";
 import { useFinishSignIn } from "@/components/site/shop/account/use-finish-sign-in";
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { CodeEntry } from "@/components/site/shop/code-entry";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopCodeActionsClass,
+  shopCodePlaceholderClass,
+  shopGhostButtonClass,
+  shopSecondaryButtonClass,
+  shopSkeletonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -48,12 +59,15 @@ const TICK_MS = 1000;
 export function CodeStep({
   purpose,
   returnTo,
+  signUp,
   stepUpEmail,
 }: {
   purpose: AccountCodeFlow;
   returnTo: string | undefined;
+  signUp: boolean;
   stepUpEmail: string | null;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const { busy, error, setError, run } = useAccountRun();
@@ -61,7 +75,7 @@ export function CodeStep({
   const [ready, setReady] = useState(false);
   const [email, setEmail] = useState<string | null>(stepUpEmail);
   const stepUpRequested = useRef(false);
-  const focusTimer = useRef<number | undefined>(undefined);
+  const refocusCode = useRef(false);
   const [draft, setDraft] = useState("");
   const [code, setCode] = useState("");
   const sentText = stepUpEmail ? texts.stepUpSent(maskEmail(stepUpEmail)) : texts.sent;
@@ -92,7 +106,15 @@ export function CodeStep({
       });
   }, [stepUpEmail, setError, texts.state.body.generic]);
 
-  useEffect(() => () => window.clearTimeout(focusTimer.current), []);
+  useEffect(() => {
+    if (busy || !refocusCode.current) return;
+    refocusCode.current = false;
+    const field = document.getElementById(CODE_FIELD_ID);
+    if (field instanceof HTMLInputElement) {
+      field.focus();
+      field.select();
+    }
+  }, [busy]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -100,9 +122,25 @@ export function CodeStep({
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
-  const title = texts.code.title[purpose];
+  const leadOf = signUp
+    ? texts.lead.signUp
+    : purpose === AccountCodeFlow.Reset
+      ? texts.lead.forgot
+      : texts.lead.signIn;
+  const title = signUp ? texts.code.title.signUp : texts.code.title[purpose];
 
-  if (!ready) return <AccountShell heading={title}>{null}</AccountShell>;
+  if (!ready) {
+    return (
+      <AccountShell heading={title}>
+        <div className={shopCodePlaceholderClass} aria-hidden="true">
+          <div className={cn(shopSkeletonClass, "h-4 w-24")} />
+          <div className={cn(shopSkeletonClass, "h-11 w-full")} />
+          <div className={cn(shopSkeletonClass, "h-12 w-full rounded-full")} />
+          <div className={cn(shopSkeletonClass, "h-11 w-full rounded-full")} />
+        </div>
+      </AccountShell>
+    );
+  }
 
   const requestFor = (address: string) =>
     run(async () => {
@@ -123,14 +161,14 @@ export function CodeStep({
     const outcome = await verifyStepUp({ data: { code } });
     if (!outcome.ok) return outcome.message;
     clearStepUpRequestedAt();
-    await finishSignIn(destinationAfterStepUp(returnTo));
+    await finishSignIn(destinationAfterStepUp(lang, returnTo));
     return null;
   };
 
   const confirmLogin = async (address: string): Promise<string | null> => {
     const outcome = await verifyAccountCode({ data: { email: address, code, purpose } });
     if (!outcome.ok) return outcome.message;
-    if (purpose === AccountCodeFlow.Login) {
+    if (purpose === AccountCodeFlow.Login || signUp) {
       await applySignUpNewsletterChoice({
         readChoice: () => readNewsletterChoice(address),
         clearChoice: clearNewsletterChoice,
@@ -138,7 +176,7 @@ export function CodeStep({
       });
     }
     clearAccountFlowStorage();
-    await finishSignIn(destinationAfterVerify(purpose, outcome.next, returnTo));
+    await finishSignIn(destinationAfterVerify(lang, purpose, outcome.next, returnTo, signUp));
     return null;
   };
 
@@ -148,14 +186,7 @@ export function CodeStep({
       setNotice(null);
       const failure = await (stepUpEmail ? confirmStepUp() : confirmLogin(email));
       if (failure === null) return null;
-      window.clearTimeout(focusTimer.current);
-      focusTimer.current = window.setTimeout(() => {
-        const field = document.getElementById(CODE_FIELD_ID);
-        if (field instanceof HTMLInputElement) {
-          field.focus();
-          field.select();
-        }
-      }, 0);
+      refocusCode.current = true;
       return failure === ACCOUNT_GENERIC_MESSAGE ? texts.state.body.generic : texts.code.invalid;
     });
   };
@@ -175,33 +206,43 @@ export function CodeStep({
       void requestFor(draft);
     };
     return (
-      <AccountShell
-        heading={title}
-        lead={purpose === AccountCodeFlow.Reset ? texts.lead.forgot : texts.lead.signIn}
-      >
-        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
-          <CheckoutField
-            name="email"
-            label={texts.email}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            required
-          />
-          <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
-            {busy ? texts.busy : texts.method.code}
-          </button>
-          <AccountMessage message={error} kind={AccountMessageKind.Error} />
+      <AccountShell heading={title} lead={leadOf}>
+        <form method="post" onSubmit={submit} aria-busy={busy} className="flex flex-col gap-4">
+          <FieldGroup
+            legend={texts.method.code}
+            hideLegend
+            disabled={busy}
+            bodyClassName="flex flex-col gap-4"
+          >
+            <CheckoutField
+              name="email"
+              label={texts.email}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+            >
+              {busy ? <BusySpinner /> : <Mail className={shopButtonIconClass} aria-hidden />}
+              {busy ? texts.busy : texts.method.code}
+            </button>
+            <AccountMessage message={error} kind={AccountMessageKind.Error} />
+          </FieldGroup>
         </form>
       </AccountShell>
     );
   }
 
   const canResend = cooldown <= 0 && !busy;
+  const resendAnnouncement = cooldown <= 0 ? texts.code.resendReady : null;
 
   return (
     <AccountShell
@@ -220,21 +261,28 @@ export function CodeStep({
         autoFocus
       >
         <AccountMessage message={notice} />
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <AccountMessage message={resendAnnouncement} className="sr-only" />
+        <div className={shopCodeActionsClass}>
           <button
             type="button"
             onClick={() => void requestFor(email)}
             disabled={!canResend}
-            className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+            className={cn(
+              shopSecondaryButtonClass,
+              "w-full gap-2 sm:w-auto",
+              "disabled:opacity-100 disabled:text-tinta-suave",
+            )}
           >
+            <RotateCw className={shopButtonIconClass} aria-hidden />
             {cooldown > 0 ? texts.code.resendIn(cooldown) : texts.code.resend}
           </button>
           {stepUpEmail ? null : (
             <button
               type="button"
               onClick={useAnotherEmail}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+              className={cn(shopGhostButtonClass, "w-full gap-2 sm:w-auto")}
             >
+              <ArrowLeft className={shopButtonIconClass} aria-hidden />
               {texts.code.another}
             </button>
           )}

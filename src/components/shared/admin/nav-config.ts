@@ -12,6 +12,7 @@ import {
   FileCode2,
   FileText,
   Folders,
+  Funnel,
   Earth,
   Globe,
   HandCoins,
@@ -216,6 +217,23 @@ export const navigation: NavSection[] = [
 export const inSiteSpace = (pathname: string) =>
   pathname === "/admin/site" || pathname.startsWith("/admin/site/");
 
+export const inAnalyticsSpace = (pathname: string) =>
+  pathname === "/admin/analytics" || pathname.startsWith("/admin/analytics/");
+
+export const analyticsNavigation: NavSection[] = [
+  {
+    items: [
+      {
+        title: "Visão geral",
+        icon: Funnel,
+        to: "/admin/analytics",
+        exact: true,
+        action: Action.Shop.View,
+      },
+    ],
+  },
+];
+
 export const siteNavigation: NavSection[] = [
   {
     items: [
@@ -332,11 +350,17 @@ const isVisible = (item: NavItem, auth: Pick<AuthState, "actions">): boolean => 
   return !item.action || can(auth, item.action);
 };
 
+const navigationOf = (pathname: string): NavSection[] => {
+  if (inSiteSpace(pathname)) return siteNavigation;
+  if (inAnalyticsSpace(pathname)) return analyticsNavigation;
+  return navigation;
+};
+
 export const visibleNavigation = (
   auth: Pick<AuthState, "actions">,
   pathname: string,
 ): NavSection[] =>
-  (inSiteSpace(pathname) ? siteNavigation : navigation)
+  navigationOf(pathname)
     .map((section) => ({
       ...section,
       items: section.items

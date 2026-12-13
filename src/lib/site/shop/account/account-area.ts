@@ -1,8 +1,6 @@
-import {
-  ACCOUNT_SIGN_IN_CODE_PATH,
-  ACCOUNT_SIGN_IN_PATH,
-  safeReturnTo,
-} from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import type { Language } from "@/lib/shared/content/types";
+import { safeReturnTo } from "@/lib/site/shop/account/account-paths";
 import {
   ACCOUNT_PASSWORD_COMMON_MESSAGE,
   ACCOUNT_PASSWORD_EMAIL_MESSAGE,
@@ -14,7 +12,6 @@ export const PURPOSE_PARAM = "purpose";
 export const RESET_PURPOSE = "reset";
 export const PASSWORD_SAVED_PARAM = "passwordSaved";
 export const PASSWORD_MIN_LENGTH = 10;
-const ORDER_NUMBER_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 
 export const PasswordFieldIssue = {
   Short: "short",
@@ -23,9 +20,6 @@ export const PasswordFieldIssue = {
   Mismatch: "mismatch",
 } as const;
 export type PasswordFieldIssue = (typeof PasswordFieldIssue)[keyof typeof PasswordFieldIssue];
-
-export const isOrderNumber = (value: unknown): value is string =>
-  typeof value === "string" && ORDER_NUMBER_PATTERN.test(value);
 
 const hrefWith = (path: string, params: Record<string, string | null>): string => {
   const query = new URLSearchParams();
@@ -36,20 +30,13 @@ const hrefWith = (path: string, params: Record<string, string | null>): string =
   return text ? `${path}?${text}` : path;
 };
 
-const SIGN_IN_PATH_PATTERN = new RegExp(`^${ACCOUNT_SIGN_IN_PATH}(?:[/?#]|$)`);
-
-const isSignInPath = (path: string | null): boolean =>
-  path !== null && SIGN_IN_PATH_PATTERN.test(path);
-
-export const signInHref = (returnTo: unknown): string => {
-  const safe = safeReturnTo(returnTo);
-  return hrefWith(ACCOUNT_SIGN_IN_PATH, {
-    [RETURN_TO_PARAM]: isSignInPath(safe) ? null : safe,
+export const signInHref = (language: Language, returnTo: unknown): string =>
+  hrefWith(accountPath(language, AccountRoute.SignIn), {
+    [RETURN_TO_PARAM]: safeReturnTo(returnTo),
   });
-};
 
-export const stepUpHref = (returnTo: unknown): string =>
-  hrefWith(ACCOUNT_SIGN_IN_CODE_PATH, {
+export const stepUpHref = (language: Language, returnTo: unknown): string =>
+  hrefWith(accountPath(language, AccountRoute.SignIn, AccountRoute.Code), {
     [PURPOSE_PARAM]: RESET_PURPOSE,
     [RETURN_TO_PARAM]: safeReturnTo(returnTo),
   });

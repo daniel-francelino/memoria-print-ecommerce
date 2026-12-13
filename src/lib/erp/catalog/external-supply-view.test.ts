@@ -14,6 +14,7 @@ import {
   quoteSourceLabel,
   quoteValidity,
   readinessLines,
+  snapshotLines,
   specToForm,
   validateDestination,
   validateProductUid,
@@ -249,6 +250,14 @@ describe("specOrProductChanged", () => {
     expect(specOrProductChanged(link, "canvas2", form)).toBe(true);
     expect(specOrProductChanged(link, "canvas", { ...form, widthPx: "101" })).toBe(true);
   });
+
+  it("ignores the provider snapshot stored in the spec", () => {
+    const withSnapshot = {
+      ...link,
+      spec: { ...link.spec, provider_snapshot: { width_mm: 300, attributes: { A: "b" } } },
+    };
+    expect(specOrProductChanged(withSnapshot, "canvas", form)).toBe(false);
+  });
 });
 
 describe("quoteBlockHint", () => {
@@ -257,5 +266,27 @@ describe("quoteBlockHint", () => {
     expect(quoteBlockHint("production", "manual", "valid")).toContain("manual");
     expect(quoteBlockHint("production", "provider", "expired")).toContain("Atualizar cotação");
     expect(quoteBlockHint("production", "provider", "valid")).toBeNull();
+  });
+});
+
+describe("snapshotLines", () => {
+  it("summarizes the provider snapshot and skips unknown values", () => {
+    expect(
+      snapshotLines({
+        attributes: { Orientation: "ver" },
+        widthMm: 300,
+        heightMm: 400,
+        orientation: "ver",
+        isStockable: false,
+        supportedCount: 2,
+        notSupportedCount: null,
+      }),
+    ).toEqual([
+      "Dimensões: 300 × 400 mm",
+      "Orientação: ver",
+      "Estoque limitado: não",
+      "Países suportados: 2",
+      "Atributos: Orientation=ver",
+    ]);
   });
 });

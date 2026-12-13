@@ -1,3 +1,11 @@
+import {
+  createFxRefreshHandler,
+  FX_REFRESH_JOB_KIND,
+} from "@/lib/erp/payments/gateway/jobs/fx-refresh";
+import {
+  createFxRecordHandler,
+  FX_RECORD_JOB_KIND,
+} from "@/lib/erp/payments/gateway/jobs/fx-record";
 import { expireSiblingSessions } from "@/lib/erp/payments/gateway/expire-siblings";
 import { REFUND_ORPHANS_JOB_KIND, sweepRefundOrphans } from "@/lib/shared/jobs/refund-execute";
 import { reconcileSessions } from "@/lib/erp/payments/gateway/jobs/reconcile";
@@ -19,6 +27,8 @@ import { createEmailSender } from "@/lib/shared/email/factory";
 import type { JobContext, JobHandler, JobHandlers, JobRpc } from "@/lib/shared/jobs/runner";
 import type { ServerStorage } from "@/lib/shared/storage/types";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
+import type { SettlementReader } from "@/lib/shared/payments/settlement";
+import { createStripeSettlementReader } from "@/lib/shared/payments/stripe/settlement";
 import { ServiceRpc, type ServiceRpcName } from "@/lib/shared/supabase/service.server";
 
 const SWEEP_LIMIT = 20;
@@ -147,6 +157,8 @@ export const createPaymentReconcileHandler =
 export const createGatewayHandlers = (
   readEnv: (name: string) => string | undefined,
   createGateway: (secretKey: string) => PaymentGateway,
+  createSettlementReader: (secretKey: string) => SettlementReader = (secretKey) =>
+    createStripeSettlementReader({ secretKey }),
 ): JobHandlers => ({
   [GatewayJobKind.Sweep]: createGatewaySweepHandler(readEnv, createGateway),
   [GatewayJobKind.RefundOrphans]: createRefundOrphansHandler(readEnv, createGateway),
@@ -161,5 +173,7 @@ export const createGatewayHandlers = (
     signUrl: signPrintUrl,
   }),
   [POD_EVENTS_JOB_KIND]: createPodEventsHandler(readEnv),
+  [FX_REFRESH_JOB_KIND]: createFxRefreshHandler(),
+  [FX_RECORD_JOB_KIND]: createFxRecordHandler(readEnv, createSettlementReader),
   ...createEmailHandlers({ sender: createEmailSender({ readEnv }), readEnv }),
 });

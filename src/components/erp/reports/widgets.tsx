@@ -2,7 +2,8 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { InfoTip } from "@/components/shared/admin/info-tip";
 import { Skeleton } from "@/components/shared/ui/skeleton";
-import { formatMoney, formatNumber } from "@/lib/shared/format";
+import { formatNumber } from "@/lib/shared/format";
+import { useReportMoney } from "./report-currency";
 import { SectionCard } from "@/components/shared/admin/section-card";
 
 export function Kpi({
@@ -37,6 +38,7 @@ export function Kpi({
 }
 
 export function Delta({ current, previous }: { current: number; previous: number | null }) {
+  const formatMoney = useReportMoney();
   if (previous === null) return null;
   if (previous === 0) return <span>Sem base de comparação</span>;
   const change = ((current - previous) / Math.abs(previous)) * 100;

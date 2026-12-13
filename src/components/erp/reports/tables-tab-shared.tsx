@@ -1,4 +1,4 @@
-import { formatMoney } from "@/lib/shared/format";
+import { useReportMoney } from "./report-currency";
 
 export const PAGE_SIZE = 10;
 
@@ -13,6 +13,7 @@ export function Margin({
   costCents: number | null;
   missing: boolean | null;
 }) {
+  const formatMoney = useReportMoney();
   if (costCents === null) return <span className="text-muted-foreground">—</span>;
   return (
     <span>

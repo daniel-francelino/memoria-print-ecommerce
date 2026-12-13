@@ -2,6 +2,7 @@
 -- Needs the migrations up to 20270102000100, an approved system admin profile, the seeded PT market and two product variants.
 -- It opens PT as a pilot inside the transaction (rolled back). Every expectation compares the exact error code.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$
@@ -90,7 +91,7 @@ begin
   -- Settings -----------------------------------------------------------------------------------------------------
   select * into s from public.shop_settings;
   perform pg_temp.ok(s.store_paused = false and s.max_quantity_per_item = 10 and s.max_cart_lines = 20
-    and s.checkout_ttl_minutes = 31 and s.weekly_order_cap_default = 10 and not s.weekly_order_cap_active
+    and s.checkout_ttl_minutes = 45 and s.weekly_order_cap_default = 10 and not s.weekly_order_cap_active and s.daily_order_cap is null and s.weekly_order_cap is null
     and s.checkout_retention_days = 30 and not s.checkout_retention_active and s.pii_retention_days is null
     and not s.pod_auto_send and s.version = 1, 'seeds: DI-12, DI-14, DI-16, DI-29, DI-33');
   perform pg_temp.expect($q$insert into public.shop_settings (singleton) values (false)$q$, 'shop_settings_singleton_check');

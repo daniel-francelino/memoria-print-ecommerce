@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useViewEvent } from "@/components/site/consent/use-client-event";
+import { ClientEvent } from "@/lib/shared/consent/consent-constants";
 import { CatalogSkeleton } from "@/components/site/shop/catalog-skeleton";
 import { ProductCard } from "@/components/site/shop/product-card";
 import { ShopError } from "@/components/site/shop/shop-states";
@@ -11,6 +13,8 @@ import {
 import { UnavailableCard } from "@/components/site/shop/unavailable-card";
 import { useOpenListingState } from "@/components/site/shop/use-open-listing";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useRender } from "@/hooks/site/render/use-render";
+import { productRefFor } from "@/lib/shared/content/link";
 import { cn } from "@/lib/shared/utils";
 import {
   batchEntries,
@@ -140,15 +144,21 @@ function CardOf({
   country: string;
   marketId: string;
 }) {
+  const { site } = useRender();
+  const lang = useShopLanguage();
+  const slug = productRefFor(site.links.productSlugs, entry.id, lang);
   if (!entry.buyable) {
-    return <UnavailableCard id={entry.id} name={entry.name} image={entry.image} />;
+    return <UnavailableCard slug={slug} name={entry.name} image={entry.image} />;
   }
   return (
     <ProductCard
       item={{
         id: entry.id,
         name: entry.name,
+        slug,
+        slugs: site.links.productSlugs[entry.id] ?? {},
         fromPriceCents: entry.buyable.fromPriceCents,
+        previousPriceCents: entry.buyable.previousPriceCents,
         variantCount: entry.buyable.variantCount,
         image: entry.image,
       }}
@@ -245,6 +255,9 @@ export function CatalogView({
   const texts = useShopTexts();
   const language = useShopLanguage();
   const { open, pending, failed, retry } = useOpenListingState({});
+  const viewedCollectionId =
+    open && slug ? open.listing.collections.find((item) => item.slug === slug)?.id : undefined;
+  useViewEvent(ClientEvent.CollectionView, viewedCollectionId, viewedCollectionId !== undefined);
 
   const heading = (title: string, lead: string) => (
     <header className="flex max-w-2xl flex-col gap-2">

@@ -1,9 +1,3 @@
-import { ACCOUNT_SETTINGS_PATH } from "@/lib/site/shop/account/account-paths";
-
-export const ACCOUNT_SESSIONS_PATH = `${ACCOUNT_SETTINGS_PATH}/sessions`;
-export const ACCOUNT_EMAIL_PATH = `${ACCOUNT_SETTINGS_PATH}/email`;
-export const ACCOUNT_DELETE_PATH = `${ACCOUNT_SETTINGS_PATH}/delete`;
-
 export const ACCOUNT_ROBOTS_NOINDEX = "noindex";
 
 export const AccountQuery = {

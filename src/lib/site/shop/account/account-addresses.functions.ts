@@ -6,6 +6,7 @@ import {
   runCreateAccountAddress,
   runDeleteAccountAddress,
   runListAccountAddresses,
+  runSetDefaultAccountAddress,
   runUpdateAccountAddress,
   type AccountAddressesDeps,
 } from "@/lib/site/shop/account/account-addresses";
@@ -15,9 +16,11 @@ import {
   AccountAddressFailureKind,
   accountAddressInputSchema,
   deleteAccountAddressSchema,
+  setDefaultAccountAddressSchema,
   updateAccountAddressSchema,
   type AccountAddressDeleteOutcome,
   type AccountAddressSaveOutcome,
+  type AccountAddressSetDefaultOutcome,
   type AccountAddressesOutcome,
 } from "@/lib/site/shop/account/account-addresses-types";
 import { byteaOf, clientIp, isSameOrigin, sha256Hex } from "@/lib/site/shop/cart-cookie";
@@ -79,4 +82,13 @@ export const deleteAccountAddress = createServerFn({ method: "POST" })
     const ipHash = await ipHashOf();
     if (!ipHash) return { ok: false, message: ACCOUNT_ADDRESSES_SAVE_ERROR_MESSAGE };
     return runDeleteAccountAddress(buildDeps(), ipHash, readAccountToken(), data);
+  });
+
+export const setDefaultAccountAddress = createServerFn({ method: "POST" })
+  .validator(setDefaultAccountAddressSchema)
+  .handler(async ({ data }): Promise<AccountAddressSetDefaultOutcome> => {
+    markNoStore();
+    const ipHash = await ipHashOf();
+    if (!ipHash) return { ok: false, message: ACCOUNT_ADDRESSES_SAVE_ERROR_MESSAGE };
+    return runSetDefaultAccountAddress(buildDeps(), ipHash, readAccountToken(), data);
   });

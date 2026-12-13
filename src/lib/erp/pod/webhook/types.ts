@@ -11,7 +11,18 @@ export const POD_WEBHOOK_INVALID_TYPE = "invalid_shape";
 export const PodWebhookEnv = {
   Secret: "GELATO_WEBHOOK_SECRET",
   AppEnv: "APP_ENV",
+  StoreId: "GELATO_STORE_ID",
 } as const;
+
+export const PodStoreEventType = {
+  Created: "store_product_created",
+  Updated: "store_product_updated",
+  Deleted: "store_product_deleted",
+} as const;
+export type PodStoreEventType = ValueOf<typeof PodStoreEventType>;
+
+export const POD_STORE_EVENT_PREFIX = "store_product_";
+export const POD_STORE_ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;
 
 export const PodWebhookOutcome = {
   Processed: "processed",
@@ -67,6 +78,8 @@ export const normalizedPodEventSchema = z.object({
   status: z.string().trim().min(1).max(60).optional(),
   tracking: trackingSchema.optional(),
   occurredAt: z.string().trim().min(1).max(40).optional(),
+  storeProductId: z.string().regex(POD_STORE_ID_PATTERN).optional(),
+  storeId: z.string().regex(POD_STORE_ID_PATTERN).optional(),
   envUnverified: z.boolean().optional(),
 });
 
@@ -81,6 +94,8 @@ export const PodConfirmOutcome = {
   NoOrder: "no_order",
   NotConfigured: "not_configured",
   Mismatch: "mismatch",
+  StoreObserved: "store_observed",
+  StoreNoProduct: "store_no_product",
   UnknownStatus: "unknown_status",
   TimedOut: "timed_out",
   Failed: "failed",

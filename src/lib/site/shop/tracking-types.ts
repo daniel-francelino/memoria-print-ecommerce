@@ -25,9 +25,16 @@ export const trackingVerifySchema = z.object({
 });
 export type TrackingVerify = z.infer<typeof trackingVerifySchema>;
 
-export const trackingOrderSchema = z.object({
-  number: z.string(),
+export const trackingLineSchema = z.object({
+  name: z.string(),
+  quantity: z.number().int(),
+  lineCents: z.number().int(),
+});
+
+export const trackingOrderObjectSchema = z.object({
+  code: z.string(),
   status: z.string(),
+  stage: z.string().optional(),
   createdAt: z.string(),
   confirmedAt: z.string().nullable(),
   completedAt: z.string().nullable(),
@@ -38,14 +45,13 @@ export const trackingOrderSchema = z.object({
   etaMaxDays: z.number().int().nullable(),
   chargesCents: z.number().int(),
   totalCents: z.number().int(),
-  lines: z.array(
-    z.object({
-      name: z.string(),
-      quantity: z.number().int(),
-      lineCents: z.number().int(),
-    }),
-  ),
+  lines: z.array(trackingLineSchema),
 });
+
+export const trackingOrderSchema = trackingOrderObjectSchema.transform((order) => ({
+  ...order,
+  number: order.code,
+}));
 export type TrackingOrder = z.infer<typeof trackingOrderSchema>;
 
 export const trackingVerifyAnswerSchema = z.union([

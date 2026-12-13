@@ -2,6 +2,11 @@ import { Offer } from "@/lib/erp/catalog/types";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { ReportFilterBar, type FilterState } from "@/components/erp/reports/filter-bar";
+import { ReportCurrencyProvider } from "@/components/erp/reports/report-currency";
+import { useQuery } from "@tanstack/react-query";
+import { getReportOptions } from "@/lib/erp/reports/reports.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { CURRENCY } from "@/lib/shared/format";
 import { OverviewTab } from "@/components/erp/reports/overview-tab";
 import { CashTab, ChannelsTab, FairsTab, ProductsTab } from "@/components/erp/reports/tables-tab";
 import { Tabs, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
@@ -19,6 +24,7 @@ type Search = {
   from: string;
   to: string;
   channel?: string | undefined;
+  currency?: string | undefined;
   offer?: Offer | undefined;
   category?: string | undefined;
   collection?: string | undefined;
@@ -41,6 +47,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/reports/")({
       from: isDate(search["from"]) ? search["from"] : month.from,
       to: isDate(search["to"]) ? search["to"] : month.to,
       channel: text(search["channel"]),
+      currency: text(search["currency"]),
       offer,
       category: text(search["category"]),
       collection: text(search["collection"]),
@@ -68,6 +75,7 @@ function ReportsPage() {
     from: search.from,
     to: search.to,
     channel: search.channel,
+    currency: search.currency,
     offer: search.offer,
     categoryId: search.category,
     collectionId: search.collection,
@@ -78,6 +86,7 @@ function ReportsPage() {
     from: filters.from,
     to: filters.to,
     channel: filters.channel,
+    currency: filters.currency,
     offer: filters.offer,
     categoryId: filters.categoryId,
     collectionId: filters.collectionId,
@@ -94,6 +103,7 @@ function ReportsPage() {
         from: next.from,
         to: next.to,
         channel: next.channel,
+        currency: next.currency,
         offer: next.offer,
         category: next.categoryId,
         collection: next.collectionId,
@@ -101,6 +111,13 @@ function ReportsPage() {
         productName: next.productName,
       }),
     });
+
+  const options = useQuery({
+    queryKey: [QueryKey.ReportOptions],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
+  });
+  const baseCurrency = options.data?.ok ? options.data.options.baseCurrency : CURRENCY;
 
   const invalid = search.to < search.from;
 
@@ -119,6 +136,7 @@ function ReportsPage() {
           search.area === "channels" || search.area === "fairs" || search.area === "cash"
         }
         hideArticleFilters={search.area === "fairs" || search.area === "cash"}
+        hideCurrency={search.area === "fairs"}
       />
 
       <Tabs
@@ -146,16 +164,20 @@ function ReportsPage() {
         >
           A data final é anterior à inicial. Corrija o período.
         </p>
-      ) : search.area === "overview" ? (
-        <OverviewTab filters={reportFilters} />
-      ) : search.area === "products" ? (
-        <ProductsTab filters={reportFilters} />
-      ) : search.area === "channels" ? (
-        <ChannelsTab filters={reportFilters} />
       ) : search.area === "fairs" ? (
         <FairsTab filters={reportFilters} />
       ) : (
-        <CashTab filters={reportFilters} />
+        <ReportCurrencyProvider value={search.currency ?? baseCurrency}>
+          {search.area === "overview" ? (
+            <OverviewTab filters={reportFilters} />
+          ) : search.area === "products" ? (
+            <ProductsTab filters={reportFilters} />
+          ) : search.area === "channels" ? (
+            <ChannelsTab filters={reportFilters} />
+          ) : (
+            <CashTab filters={reportFilters} />
+          )}
+        </ReportCurrencyProvider>
       )}
     </div>
   );

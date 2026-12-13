@@ -166,6 +166,7 @@ export function RichTextEditor({
   pictureOf,
   rememberPicture,
   label,
+  images = true,
 }: {
   value: RichDoc;
   onChange: (doc: RichDoc) => void;
@@ -178,6 +179,7 @@ export function RichTextEditor({
   pictureOf: (versionId: string) => string | null;
   rememberPicture: (versionId: string, url: string | null) => void;
   label: string;
+  images?: boolean;
 }) {
   const auth = useAuth();
   const [linkOpen, setLinkOpen] = useState(false);
@@ -256,7 +258,7 @@ export function RichTextEditor({
         editor={editor}
         disabled={disabled}
         onLink={openLink}
-        onImage={() => setImageOpen(true)}
+        onImage={images ? () => setImageOpen(true) : undefined}
       />
       <EditorContent editor={editor} />
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-1.5 text-xs text-muted-foreground">

@@ -141,7 +141,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
   const draft = order.status === OrderStatus.Draft;
   const phase = overallPhase(order);
   const pickup = order.deliveryMethod === DeliveryMethod.Pickup;
-  const whatsapp = whatsappUrl(`Olá! Sobre a encomenda ${order.number}.`);
+  const whatsapp = whatsappUrl(`Olá! Sobre a encomenda ${order.code}.`);
 
   return (
     <div className="space-y-6">
@@ -149,7 +149,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
         <h1 className="heading-page text-foreground">
           {order.firstName ? `Olá, ${order.firstName}.` : "Olá."}
         </h1>
-        <p className="text-foreground">Esta é a sua encomenda {order.number}.</p>
+        <p className="text-foreground">Esta é a sua encomenda {order.code}.</p>
         <p className="text-sm text-muted-foreground">
           Pedido em {formatDate(order.createdAt)} · Prazo:{" "}
           {order.dueDate ? formatDate(order.dueDate) : "a combinar"}
@@ -157,7 +157,7 @@ function OrderContent({ order, token }: { order: PortalOrder; token: string }) {
       </div>
 
       {cancelled ? null : (
-        <PortalQuoteBlock token={token} number={order.number} defaultName={order.firstName ?? ""} />
+        <PortalQuoteBlock token={token} number={order.code} defaultName={order.firstName ?? ""} />
       )}
       {cancelled || draft ? null : (
         <PortalArtBlock token={token} defaultName={order.firstName ?? ""} />

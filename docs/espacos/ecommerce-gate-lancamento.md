@@ -54,7 +54,7 @@ Owner handover and step-by-step roteiro: `ecommerce-entrega-final.md`.
 
 | Item | Owner | Status | Blocking |
 |---|---|---|---|
-| `SUPABASE_SERVICE_ROLE_KEY`, Stripe key and webhook secret, Gelato key, `JOBS_TICK_SECRET`, `SITE_URL`, `IP_HASH_SECRET`, `APP_ENV`, `GELATO_WEBHOOK_SECRET` (4B; route answers 401 without it; MUST differ per environment, because events without a livemode marker are stored as the expected environment and noted `env_unverified`) | Ops | open | yes |
+| `SUPABASE_SERVICE_ROLE_KEY`, Stripe key and webhook secret, Gelato key, `JOBS_TICK_SECRET`, `SITE_URL`, `IP_HASH_SECRET`, `CUSTOMER_CODE_SECRET` (>= 32 chars, customer account), `CUSTOMER_PASSWORD_PEPPER` (>= 32 chars, customer account passwords; missing or short disables password sign-in and set), `APP_ENV`, `GELATO_WEBHOOK_SECRET` (4B; route answers 401 without it; MUST differ per environment, because events without a livemode marker are stored as the expected environment and noted `env_unverified`) | Ops | open | yes |
 
 ### E-mail, anti-abuse, legal
 
@@ -73,7 +73,7 @@ Owner handover and step-by-step roteiro: `ecommerce-entrega-final.md`.
 |---|---|---|---|
 | Tax/VAT/OSS rule and DAP/DDP per market, with accountant (DI-2); whether tax/duty counts as revenue (L27) | Acct | open | yes |
 | Invoice rule: manual certified issue, `invoice_required_to_release`, paid-then-cancelled order (DI-3, L41, L43) | Acct/Owner | open | yes |
-| Minimum margin (25% is an inactive seed, DI-6), rounding (DI-4) | Owner/Acct | open | yes |
+| Minimum margin: global floor per currency, EUR 10.00 (`shop_margin_floors`, supersedes DI-6 25% seed; see `market-restructure.md`), rounding (DI-4) | Owner/Acct | open | yes |
 | DI-7 formal approval (Sales/Payments rule changes) | Owner | open | yes |
 | DI-31 formal approval (gateway refund limit "to refund"); real refunds blocked until approved | Owner | open | yes |
 | D-FX (cross-currency margin) and F1 decided before `multi_currency_ready`; stays off for the EUR pilot | Owner/Acct | open | no |
@@ -84,7 +84,8 @@ Owner handover and step-by-step roteiro: `ecommerce-entrega-final.md`.
 
 | Item | Owner | Status | Blocking |
 |---|---|---|---|
-| Set `shop_settings`: weekly cap (seed 10 paid orders/market/week), max per item, checkout expiry 31 min (DI-12, DI-29, DI-33); confirm values | Owner | open | yes |
+| Phase A migrations `20270203000100`-`400` (`shop_margin_floors`, `shop_economics_log`, `shop_margin_floor_set`, global `shop_cap_reached`, `shop_cap_usage`) are written but **not applied or executed**; apply, run SQL tests and `db:types` before any market opens | Dev/Owner | open | yes |
+| Set `shop_settings`: order cap is optional, global and OFF by default (never required to open a market; 3 orders/day is a goal, not a cap; supersedes DI-12 seed 10/market/week), max per item, checkout expiry 31 min (DI-12, DI-29, DI-33); confirm values | Owner | open | yes |
 | Test store pause and market pause in UI (L51); `shop.manage` / `markets.switch` assigned to roles (DI-10) | Owner | open | yes |
 | Monitoring panels M3 (margin), M4 (conversion), M5 (quality, alert > 2 per 100), cost divergence (5% and 100 cents) checked with real data (L53) | Ops/Acct | open | no |
 | Alert when `pod_not_found:N` attempt past 60 min needs human reconciliation (L45/L46) | Ops | open | no |
@@ -97,7 +98,7 @@ Rules: Stripe test mode keys and Gelato sandbox only; isolated DB or staging; ne
 | Scenario | Load | Target |
 |---|---|---|
 | Quote (`shop_quote` via server function) | 20 rps for 2 min, mixed carts of 1-20 lines | p95 < 500 ms, 0 errors; anonymous response has no internal reason codes (DI-30) |
-| Begin checkout at cap (market cap seed 10) | 30 parallel begins on one market | Never more than the cap accepted (advisory lock per market, L31); rest get `cap_reached`; no duplicate checkouts per attempt id |
+| Begin checkout at cap (only if the optional global cap is turned on, e.g. 3) | 30 parallel begins across two markets | Never more than the cap accepted (global advisory lock `shop_cap:global`, L31); rest get `cap_reached`; no duplicate checkouts per attempt id |
 | Webhook burst with duplicate events | 200 events, 50% repeated ids, signed with test secret | Each event stored once; 2xx fast (p95 < 1 s); one payment per `external_ref`; no double settle |
 | `pod.resume` sweep | 100 stuck attempts, tick every 5-10 min | No createOrder before `findOrderByReference`; no duplicate Gelato order; lists capped, notification deduped |
 

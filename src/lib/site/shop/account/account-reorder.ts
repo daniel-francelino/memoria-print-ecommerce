@@ -28,6 +28,7 @@ const CLOSED_CODES = ["market_not_open", "store_paused"];
 export type AccountReorderDeps = AccountOrdersDeps & {
   cartMarket: () => Promise<string | null>;
   defaultMarket: () => Promise<string | null>;
+  isOpenMarket: (marketId: string) => Promise<boolean>;
   addLine: (marketId: string, variantId: string, quantity: number) => Promise<ReorderAddResult>;
 };
 
@@ -50,8 +51,10 @@ export const pickReorderMarket = (
   cartMarket: string | null,
   order: { marketId: string; marketOpen: boolean },
   defaultMarket: string | null,
+  selectedMarket: string | null = null,
 ): string | null => {
   if (cartMarket) return cartMarket;
+  if (selectedMarket) return selectedMarket;
   if (order.marketOpen) return order.marketId;
   return defaultMarket;
 };
@@ -103,8 +106,14 @@ export const runReorderAccountOrder = async (
     deps.fail(AccountReorderFailure.MarketFailed);
     return failure(ReorderFailureKind.Failed);
   }
-  const fallback = cartMarket || order.marketOpen ? null : await safely(deps.defaultMarket, null);
-  const marketId = pickReorderMarket(cartMarket, order, fallback);
+  const requested = input.marketId;
+  const selected =
+    !cartMarket && requested && (await safely(() => deps.isOpenMarket(requested), false))
+      ? requested
+      : null;
+  const fallback =
+    cartMarket || selected || order.marketOpen ? null : await safely(deps.defaultMarket, null);
+  const marketId = pickReorderMarket(cartMarket, order, fallback, selected);
   if (!marketId) return failure(ReorderFailureKind.MarketClosed, ACCOUNT_REORDER_CLOSED_MESSAGE);
 
   const results: ReorderLineResult[] = [];

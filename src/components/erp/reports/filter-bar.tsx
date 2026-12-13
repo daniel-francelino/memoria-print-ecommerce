@@ -11,6 +11,7 @@ import { getReportOptions, searchReportProducts } from "@/lib/erp/reports/report
 import { presets, todayLisbon } from "@/lib/erp/reports/dates";
 import type { ReportFilters } from "@/lib/erp/reports/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { CURRENCY } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 
 const ALL = "all";
@@ -22,11 +23,13 @@ export function ReportFilterBar({
   onChange,
   hideChannel = false,
   hideArticleFilters = false,
+  hideCurrency = false,
 }: {
   value: FilterState;
   onChange: (next: FilterState) => void;
   hideChannel?: boolean;
   hideArticleFilters?: boolean;
+  hideCurrency?: boolean;
 }) {
   const options = useQuery({
     queryKey: [QueryKey.ReportOptions],
@@ -35,7 +38,7 @@ export function ReportFilterBar({
   });
   const opts = options.data?.ok
     ? options.data.options
-    : { channels: [], categories: [], collections: [] };
+    : { channels: [], categories: [], collections: [], currencies: [], baseCurrency: CURRENCY };
 
   const [productSearch, setProductSearch] = useState("");
   const debounced = useDebouncedValue(productSearch.trim(), 300);
@@ -78,6 +81,18 @@ export function ReportFilterBar({
           value={value.to}
           onChange={(to) => set({ to })}
         />
+
+        {!hideCurrency && opts.currencies.length > 1 ? (
+          <SelectField
+            id="rep-currency"
+            label="Moeda"
+            value={value.currency ?? opts.currencies[0] ?? ""}
+            onValueChange={(next) =>
+              set({ currency: next === opts.currencies[0] ? undefined : next })
+            }
+            options={opts.currencies.map((code) => ({ value: code, label: code }))}
+          />
+        ) : null}
 
         {!hideChannel ? (
           <SelectField

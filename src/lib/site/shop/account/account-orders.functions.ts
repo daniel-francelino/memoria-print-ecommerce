@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import { readCached } from "@/lib/site/public/published-read";
 import { logError } from "@/lib/shared/logger";
 import { serviceRpc } from "@/lib/shared/supabase/service.server";
 import { markNoStore, readAccountToken } from "@/lib/site/shop/account/account-cookie";
 import {
   runGetAccountOrder,
   runListAccountOrders,
+  runUpdateAccountCurrency,
   runUpdateAccountPreferences,
   type AccountOrdersDeps,
 } from "@/lib/site/shop/account/account-orders";
@@ -13,7 +15,9 @@ import {
   ACCOUNT_PREFERENCES_ERROR_MESSAGE,
   getAccountOrderSchema,
   listAccountOrdersSchema,
+  updateAccountCurrencySchema,
   updateAccountPreferencesSchema,
+  type AccountCurrencyOutcome,
   type AccountOrderOutcome,
   type AccountOrdersOutcome,
   type AccountPreferencesOutcome,
@@ -29,6 +33,10 @@ const buildDeps = (): AccountOrdersDeps => ({
   allowed,
   tokenHash: async (token) => byteaOf(await sha256Hex(token)),
   fail: (reason) => logError(LOG_TAG, reason),
+  site: async () => {
+    const read = await readCached();
+    return read.kind === "ok" ? read.site : null;
+  },
 });
 
 const ipHashOf = async (): Promise<string | null> => {
@@ -62,4 +70,13 @@ export const updateAccountPreferences = createServerFn({ method: "POST" })
     const ipHash = await ipHashOf();
     if (!ipHash) return { ok: false, conflict: false, message: ACCOUNT_PREFERENCES_ERROR_MESSAGE };
     return runUpdateAccountPreferences(buildDeps(), ipHash, readAccountToken(), data);
+  });
+
+export const updateAccountCurrency = createServerFn({ method: "POST" })
+  .validator(updateAccountCurrencySchema)
+  .handler(async ({ data }): Promise<AccountCurrencyOutcome> => {
+    markNoStore();
+    const ipHash = await ipHashOf();
+    if (!ipHash) return { ok: false };
+    return runUpdateAccountCurrency(buildDeps(), ipHash, readAccountToken(), data);
   });

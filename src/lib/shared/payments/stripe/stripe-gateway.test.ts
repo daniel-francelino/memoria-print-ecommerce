@@ -270,7 +270,11 @@ describe("stripe gateway: create session", () => {
     expect(state.paymentMethodTypes).toEqual(["card", "link"]);
   });
 
-  it.each(["sk_test_abcdefghijklmnopqrstu", "whsec_abcdefghijklmnopqrstu", "", "rk_", "rk_test_x"])(
+  it("accepts a standard test key for test mode only", () => {
+    expect(() => createStripeGateway({ secretKey: "sk_test_abcdefghijklmnopqrstu" })).not.toThrow();
+  });
+
+  it.each(["sk_live_abcdefghijklmnopqrstu", "whsec_abcdefghijklmnopqrstu", "", "rk_", "rk_test_x"])(
     "rejects key %j at construction without echoing it",
     (secretKey) => {
       try {
@@ -538,6 +542,31 @@ describe("stripe gateway: retrieve, expire, refund", () => {
     );
     const error = await failure(gatewayWith(fetchFn).refund(refundInput));
     expect(error).toMatchObject({ code: "unexpected_response", outcomeUnknown: true });
+  });
+
+  describe("retrieveReceiptUrl", () => {
+    const charge = (receipt_url: string | null) => ({ id: "pi_1", latest_charge: { receipt_url } });
+
+    it("expands the latest charge and returns its hosted receipt", async () => {
+      const url = "https://pay.stripe.com/receipts/payment/abc";
+      const { calls, fetchFn } = recorder(() => json(200, charge(url)));
+      expect(await gatewayWith(fetchFn).retrieveReceiptUrl("pi_1")).toBe(url);
+      expect(calls[0]?.url).toContain("/v1/payment_intents/pi_1?expand%5B%5D=latest_charge");
+      expect(calls[0]?.init.method).toBe("GET");
+    });
+
+    it("returns null when there is no receipt or the host is not Stripe", async () => {
+      for (const value of [null, "https://evil.example.com/r", "http://pay.stripe.com/r"]) {
+        const { fetchFn } = recorder(() => json(200, charge(value)));
+        expect(await gatewayWith(fetchFn).retrieveReceiptUrl("pi_1")).toBeNull();
+      }
+    });
+
+    it("rejects a malformed payment id before any request", async () => {
+      const { calls, fetchFn } = recorder(() => json(200, charge(null)));
+      await expect(gatewayWith(fetchFn).retrieveReceiptUrl("../x")).rejects.toThrow();
+      expect(calls).toHaveLength(0);
+    });
   });
 
   describe("findRefund", () => {

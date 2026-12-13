@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ORDER_PAGE_PATH, renderEmail } from "@/lib/shared/email/templates";
+import { renderEmail } from "@/lib/shared/email/templates";
 import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
 
 describe("shipping notice", () => {
@@ -9,19 +9,19 @@ describe("shipping notice", () => {
     for (const locale of Object.values(EmailLocale)) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.ShippingNotice,
-        orderNumber: "MP-1<b>",
+        orderCode: "MP-1<b>",
         trackingUrl,
       });
       expect(mail.subject).toContain("MP-1<b>");
       expect(mail.text).toContain(trackingUrl);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 
   it("omits the link when there is no tracking url", () => {
     const mail = renderEmail(EmailLocale.En, {
       template: EmailTemplate.ShippingNotice,
-      orderNumber: "MP-2",
+      orderCode: "MP-2",
       trackingUrl: null,
     });
     expect(mail.text).not.toContain("http");
@@ -33,11 +33,25 @@ describe("delivery notice", () => {
     for (const locale of Object.values(EmailLocale)) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.DeliveryNotice,
-        orderNumber: "MP-3<b>",
+        orderCode: "MP-3<b>",
       });
       expect(mail.subject).toContain("MP-3<b>");
       expect(mail.text).not.toMatch(/compre|promoção|exclusivo|http/i);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
+    }
+  });
+});
+
+describe("production notice", () => {
+  it("renders every locale with the order number, plain text and no sales language", () => {
+    for (const locale of Object.values(EmailLocale)) {
+      const mail = renderEmail(locale, {
+        template: EmailTemplate.ProductionNotice,
+        orderCode: "MP-3<b>",
+      });
+      expect(mail.subject).toContain("MP-3<b>");
+      expect(mail.text).not.toMatch(/compre|promoção|exclusivo|http/i);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 });
@@ -89,7 +103,7 @@ describe("account security notice", () => {
         expect(mail.subject.length).toBeGreaterThan(0);
         expect(mail.text).toMatch(SECURITY_COPY[locale][event]);
         expect(mail.text).not.toContain("http");
-        expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+        expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
       }
     }
   });
@@ -121,7 +135,7 @@ describe("newsletter confirm", () => {
       expect(mail.text).toContain("https://shop.example/newsletter/confirm?token=abc");
       expect(mail.text).toContain("https://shop.example/newsletter/unsubscribe?token=def");
       expect(`${mail.subject} ${mail.text}`).not.toMatch(/compre|promoção|exclusivo|buy|sale/i);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 
@@ -139,17 +153,17 @@ describe("support e-mails", () => {
   const ticketUrl = "https://shop.example/account/support/42";
   const templates = [EmailTemplate.SupportReceived, EmailTemplate.SupportReply] as const;
 
-  it("renders every locale with the number and link, no sales language or customer text", () => {
+  it("renders every locale with the link and no ticket number, no sales language or customer text", () => {
     for (const template of templates) {
       for (const locale of [...Object.values(EmailLocale), "es", "pt"]) {
         const mail = renderEmail(locale, { template, ticketNumber: 42, ticketUrl });
-        expect(mail.subject).toContain("#42");
+        expect(`${mail.subject} ${mail.text.replace(ticketUrl, "")}`).not.toMatch(/#|42/);
         expect(mail.text).toContain(ticketUrl);
         expect(mail.text).not.toContain("?");
         expect(`${mail.subject} ${mail.text}`).not.toMatch(
           /compre|promoção|exclusivo|buy|sale|undefined|\{|\$|<|assunto|subject|horas|hours/i,
         );
-        expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+        expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
       }
     }
   });
@@ -167,7 +181,7 @@ describe("support e-mails", () => {
 });
 
 describe("order cancelled", () => {
-  const ORDER_URL = `https://shop.invalid${ORDER_PAGE_PATH}/MP-7`;
+  const ORDER_URL = `https://shop.invalid/pt/conta/pedidos/MP-7`;
   const EXPECTED: Record<EmailLocale, { subject: string; body: string }> = {
     [EmailLocale.PtPt]: {
       subject: "A sua encomenda MP-7 foi cancelada",
@@ -187,14 +201,14 @@ describe("order cancelled", () => {
     for (const locale of [...Object.values(EmailLocale), "es"]) {
       const mail = renderEmail(locale, {
         template: EmailTemplate.OrderCancelled,
-        orderNumber: "MP-7",
+        orderCode: "MP-7",
         orderUrl: ORDER_URL,
       });
       const expected = EXPECTED[locale === "es" ? EmailLocale.En : (locale as EmailLocale)];
       expect(mail.subject).toBe(expected.subject);
       expect(mail.text).toContain(expected.body);
       expect(mail.text).toContain(ORDER_URL);
-      expect(Object.keys(mail).sort()).toEqual(["subject", "text"]);
+      expect(Object.keys(mail).sort()).toEqual(["html", "subject", "text"]);
     }
   });
 

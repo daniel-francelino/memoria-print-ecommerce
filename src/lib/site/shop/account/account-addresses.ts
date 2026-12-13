@@ -11,12 +11,15 @@ import {
   AccountAddressesStatus,
   addressDeleteAnswerSchema,
   addressItemAnswerSchema,
+  addressSetDefaultAnswerSchema,
   addressListAnswerSchema,
   type AccountAddressDeleteOutcome,
   type AccountAddressInput,
   type AccountAddressSaveOutcome,
+  type AccountAddressSetDefaultOutcome,
   type AccountAddressesOutcome,
   type DeleteAccountAddress,
+  type SetDefaultAccountAddress,
   type UpdateAccountAddress,
 } from "@/lib/site/shop/account/account-addresses-types";
 
@@ -56,7 +59,6 @@ const withinLimit = async (
 
 export const addressPayload = (address: AccountAddressInput) => ({
   label: address.label,
-  name: address.name,
   line1: address.line1,
   line2: address.line2,
   city: address.city,
@@ -165,6 +167,30 @@ export const runDeleteAccountAddress = async (
     return { ok: true };
   } catch {
     deps.fail(AccountAddressesFailure.DeleteFailed);
+    return deleteFailure();
+  }
+};
+
+export const runSetDefaultAccountAddress = async (
+  deps: AccountAddressesDeps,
+  ipHash: string,
+  token: string | null,
+  input: SetDefaultAccountAddress,
+): Promise<AccountAddressSetDefaultOutcome> => {
+  if (!token) return deleteFailure();
+  if (!(await withinLimit(deps, SCOPE_WRITE, WRITE_PER_IP, ipHash))) return deleteFailure();
+  try {
+    const raw = await deps.rpc(ServiceRpc.CustomerAddressSetDefault, {
+      p_token_hash: await deps.tokenHash(token),
+      p_id: input.id,
+    });
+    const parsed = addressSetDefaultAnswerSchema.safeParse(raw);
+    if (!parsed.success || parsed.data.status !== AccountAddressesStatus.Ok) {
+      return deleteFailure();
+    }
+    return { ok: true };
+  } catch {
+    deps.fail(AccountAddressesFailure.SetDefaultFailed);
     return deleteFailure();
   }
 };

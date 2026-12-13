@@ -3,6 +3,8 @@
 -- the legal texts are samples, no tax is collected (tax_mode = not_collected) and no Stripe/Gelato key is stored.
 -- Direct DML exists only where the project has no RPC: pod_providers (gelato flagged active/production so the catalog gate passes;
 -- real Gelato calls still depend on an API key, which this seed never sets) and the zero-stock variant conversion uses save_variant.
+-- The EUR margin floor (10.00 EUR in production) is lowered to 0.50 EUR in the dev database only, because the placeholder costs
+-- (30 % of price plus 2.50 shipping) would make every variant under about 18.61 EUR fail margin_below_minimum.
 -- Idempotent: every step checks current state first and uses the protected functions (guards and state machine intact).
 
 select set_config(
@@ -23,6 +25,7 @@ declare
   c_fee_fixed_cents constant int := 25;
   c_product_cost_percent constant int := 30;
   c_max_products constant int := 6;
+  c_dev_floor_cents constant int := 50;
   m public.markets;
   v_id uuid;
   c record;
@@ -55,9 +58,6 @@ begin
       'tax_mode', 'not_collected',
       'duty_mode', 'not_applicable',
       'shipping_mode', 'flat_zone',
-      'min_margin_kind', 'percent_bps',
-      'min_margin_value', 1000,
-      'weekly_order_cap', 100,
       'payment_methods', jsonb_build_array('card'),
       'notes', 'DEV SEED: pilot market with placeholder values.'
     ), m.version);
@@ -68,6 +68,11 @@ begin
   end if;
 
   select * into m from public.markets where id = m.id;
+
+  select version into v_version from public.shop_margin_floors where currency = c_currency and min_cents > c_dev_floor_cents;
+  if found then
+    perform public.shop_margin_floor_set(c_currency, c_dev_floor_cents, 'DEV SEED: placeholder costs cannot reach the production floor', v_version);
+  end if;
 
   select version into v_version from public.payment_method_catalog where code = 'card' and fee_bps is null;
   if found then

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Offer } from "@/lib/erp/catalog/types";
 import { ProductRanking, Bucket, Group } from "@/lib/erp/reports/types";
+import { CURRENCY } from "@/lib/shared/format";
 import { pageField, pageSizeField } from "@/lib/shared/pagination";
 
 const id = z.string().uuid();
@@ -10,6 +11,7 @@ export const reportFiltersSchema = z.object({
   from: date,
   to: date,
   channel: z.string().max(31).optional(),
+  currency: z.string().length(3).optional(),
   offer: z.nativeEnum(Offer).optional(),
   categoryId: id.optional(),
   collectionId: id.optional(),
@@ -43,7 +45,12 @@ export const fairsSchema = z.object({
   pageSize: pageSizeField(100),
 });
 
-export const cashflowSchema = z.object({ from: date, to: date, bucket: bucketSchema });
+export const cashflowSchema = z.object({
+  from: date,
+  to: date,
+  bucket: bucketSchema,
+  currency: z.string().length(3).optional(),
+});
 
 export const productSearchSchema = z.object({ search: z.string().trim().max(80).optional() });
 
@@ -51,4 +58,6 @@ export const filterOptionsSchema = z.object({
   channels: z.array(z.object({ key: z.string(), name: z.string() })).default([]),
   categories: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
   collections: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+  currencies: z.array(z.string()).default([]),
+  baseCurrency: z.string().length(3).default(CURRENCY),
 });

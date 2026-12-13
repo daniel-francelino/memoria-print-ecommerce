@@ -2,6 +2,7 @@
 -- Needs the migrations up to 20270125000100, the seeded PT market, the seeded provider 'gelato', one product variant without a
 -- pod link, and an approved system admin profile. NOT executed yet. Two-session concurrency is NOT covered here.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$
@@ -91,7 +92,7 @@ begin
   values (link, 'PT', 'verified', 'l57 evidence', admin_id, now());
   foreach att_order in array array[o1, o2, o3] loop
     insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-    values (att_order, 'Art', 'l57/a.png', 'l57a', 'image/png', 100) returning id into att;
+    values (att_order, 'Art', 'l57/att-' || gen_random_uuid()::text, 'l57a', 'image/png', 100) returning id into att;
     insert into public.print_files
       (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
     values (link, var, att, 'l57/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');

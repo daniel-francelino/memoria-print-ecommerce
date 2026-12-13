@@ -4,6 +4,7 @@
 -- Not covered here: true concurrency (two sessions at once). The race branches are exercised by replaying the
 -- same external_ref under different event ids, which takes the same ON CONFLICT path.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$

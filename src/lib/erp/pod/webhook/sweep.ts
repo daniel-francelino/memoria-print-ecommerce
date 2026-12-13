@@ -9,7 +9,7 @@ import {
 } from "@/lib/erp/pod/events-types";
 import { confirmPodEvent } from "@/lib/erp/pod/webhook/confirm";
 import { resolveConfirmProvider } from "@/lib/erp/pod/webhook/confirm-provider.server";
-import type { PodProviderResolver } from "@/lib/erp/pod/webhook/types";
+import { PodWebhookEnv, type PodProviderResolver } from "@/lib/erp/pod/webhook/types";
 import { resolveExpectedPodLivemode } from "@/lib/erp/pod/webhook/verifier";
 
 export const POD_EVENTS_JOB_KIND = "pod.events";
@@ -28,11 +28,12 @@ export const createPodEventsHandler =
     job.signal.throwIfAborted();
     const env = resolveExpectedPodLivemode(readEnv);
     if (!env.ok) throw new Error(env.issue);
+    const expectedStoreId = readEnv(PodWebhookEnv.StoreId)?.trim() || undefined;
     const due = dueSchema.parse(await rpc(ServiceRpc.PodEventsDue, { p_limit: POD_EVENTS_LIMIT }));
     for (const eventId of due) {
       job.signal.throwIfAborted();
       try {
-        await confirmPodEvent({ rpc, resolveProvider }, eventId);
+        await confirmPodEvent({ rpc, resolveProvider, expectedStoreId }, eventId);
         await rpc(ServiceRpc.PodEventProcess, {
           p_event: eventId,
           p_expected_livemode: env.livemode,

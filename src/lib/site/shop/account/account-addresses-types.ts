@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { checkoutShipToSchema } from "@/lib/site/shop/checkout-types";
+import { checkoutAddressShape, refineRegionRequired } from "@/lib/site/shop/checkout-types";
 
 export const ACCOUNT_ADDRESSES_MAX = 5;
 export const ACCOUNT_ADDRESS_LABEL_MAX = 40;
@@ -26,6 +26,7 @@ export const AccountAddressesFailure = {
   CreateFailed: "account_addresses_create_failed",
   UpdateFailed: "account_addresses_update_failed",
   DeleteFailed: "account_addresses_delete_failed",
+  SetDefaultFailed: "account_addresses_set_default_failed",
   RateLimited: "account_addresses_rate_limited",
 } as const;
 
@@ -35,18 +36,34 @@ const hasControl = (value: string) =>
     return code < 32 || code === 127;
   });
 
-export const accountAddressInputSchema = checkoutShipToSchema.extend({
-  label: z
-    .string()
-    .trim()
-    .max(ACCOUNT_ADDRESS_LABEL_MAX)
-    .refine((value) => !hasControl(value), "invalid_characters")
-    .optional(),
-  country: checkoutShipToSchema.shape.country.refine(
-    (value) => /^[A-Za-z]{2}$/.test(value),
-    "invalid_country",
-  ),
-});
+export const POSTAL_PORTUGAL_ISSUE = "invalid_postal_portugal";
+const PORTUGAL_COUNTRY = "PT";
+const PORTUGAL_POSTAL = /^\d{4}-\d{3}$/;
+
+export const accountAddressInputSchema = z
+  .object({
+    ...checkoutAddressShape,
+    label: z
+      .string()
+      .trim()
+      .max(ACCOUNT_ADDRESS_LABEL_MAX)
+      .refine((value) => !hasControl(value), "invalid_characters")
+      .optional(),
+    country: checkoutAddressShape.country.refine(
+      (value) => /^[A-Za-z]{2}$/.test(value),
+      "invalid_country",
+    ),
+  })
+  .superRefine(refineRegionRequired)
+  .superRefine((value, context) => {
+    if (value.country.toUpperCase() !== PORTUGAL_COUNTRY) return;
+    if (PORTUGAL_POSTAL.test(value.postalCode)) return;
+    context.addIssue({
+      code: "custom",
+      path: ["postalCode"],
+      message: POSTAL_PORTUGAL_ISSUE,
+    });
+  });
 export type AccountAddressInput = z.infer<typeof accountAddressInputSchema>;
 
 export const updateAccountAddressSchema = z.object({
@@ -59,11 +76,13 @@ export type UpdateAccountAddress = z.infer<typeof updateAccountAddressSchema>;
 export const deleteAccountAddressSchema = z.object({ id: z.string().uuid() });
 export type DeleteAccountAddress = z.infer<typeof deleteAccountAddressSchema>;
 
+export const setDefaultAccountAddressSchema = z.object({ id: z.string().uuid() });
+export type SetDefaultAccountAddress = z.infer<typeof setDefaultAccountAddressSchema>;
+
 export const accountAddressSchema = z
   .object({
     id: z.string().uuid(),
     label: z.string().nullable(),
-    name: z.string(),
     line1: z.string(),
     line2: z.string().nullable(),
     city: z.string(),
@@ -71,6 +90,7 @@ export const accountAddressSchema = z
     postalCode: z.string(),
     country: z.string().regex(/^[A-Z]{2}$/),
     version: z.number().int().min(1),
+    isDefault: z.boolean(),
   })
   .strict();
 export type AccountAddress = z.infer<typeof accountAddressSchema>;
@@ -100,6 +120,10 @@ export const addressDeleteAnswerSchema = z.object({
   status: z.nativeEnum(AccountAddressesStatus),
 });
 
+export const addressSetDefaultAnswerSchema = z.object({
+  status: z.nativeEnum(AccountAddressesStatus),
+});
+
 export const AccountAddressFailureKind = {
   Generic: "generic",
   Limit: "limit",
@@ -117,3 +141,5 @@ export type AccountAddressSaveOutcome =
   | { ok: false; kind: AccountAddressFailureKind; message: string };
 
 export type AccountAddressDeleteOutcome = { ok: true } | { ok: false; message: string };
+
+export type AccountAddressSetDefaultOutcome = { ok: true } | { ok: false; message: string };

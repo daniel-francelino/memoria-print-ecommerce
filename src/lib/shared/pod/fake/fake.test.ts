@@ -37,6 +37,16 @@ describe("fake pod provider", () => {
     expect((await provider.getProduct("fake-poster-50x70")).title).toBe("Poster 50x70");
   });
 
+  it("returns typed product fields", async () => {
+    const product = await createFakePodProvider().getProduct("fake-poster-50x70");
+    expect(product).toMatchObject({
+      dimensionsMm: { widthMm: 500, heightMm: 700 },
+      supportedCountries: ["PT"],
+      notSupportedCountries: ["BR", "US"],
+      isStockable: false,
+    });
+  });
+
   it("rejects unknown product and uncovered destination", async () => {
     const provider = createFakePodProvider();
     await expect(provider.getProduct("nope")).rejects.toMatchObject({

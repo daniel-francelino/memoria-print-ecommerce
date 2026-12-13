@@ -1,31 +1,97 @@
 import { Link } from "@tanstack/react-router";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { formatDate, formatMoney } from "@/lib/shared/format";
-import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
+import { ReorderButton } from "@/components/site/shop/account/reorder-button";
+import { ImageSource } from "@/components/site/shop/image-source";
+import { ProductImage } from "@/components/site/shop/product-image";
+import { shopCompactButtonClass } from "@/components/site/shop/shop-styles";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { formatDayIn, formatMoney } from "@/lib/shared/format";
 import type { OrderSummary } from "@/lib/site/shop/account/account-orders-types";
+import { orderStageLabel } from "@/lib/site/shop/tracking-status";
+
+const labelClass = "text-xs font-semibold uppercase tracking-wide text-tinta-suave";
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <dt className={labelClass}>{label}</dt>
+      <dd className="break-words text-sm text-tinta">{value}</dd>
+    </div>
+  );
+}
 
 export function OrderRow({ order }: { order: OrderSummary }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts();
+  const orders = texts.account.orders;
+  const hidden = order.itemCount - order.items.length;
+  const detailsLabel = orders.viewDetailsFor(order.code);
   return (
-    <li className="border-b border-borda">
-      <Link
-        to="/account/orders/$number"
-        params={{ number: order.number }}
-        className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span className="flex flex-col gap-1">
-          <span className="font-display text-xl text-tinta">{order.number}</span>
-          <span className="text-sm text-tinta-suave">
-            {formatDate(order.createdAt)} · {texts.account.orders.items(order.itemCount)}
-          </span>
-        </span>
-        <span className="flex flex-col items-end gap-1">
-          <span className="rounded-md border border-borda px-2 py-0.5 text-xs font-semibold text-tinta">
-            {trackingStatusLabel(order.status, texts.track)}
-          </span>
-          <span className="text-tinta">{formatMoney(order.totalCents, order.currency)}</span>
-        </span>
-      </Link>
+    <li className="overflow-hidden rounded-2xl border border-borda bg-areia-clara">
+      <div className="flex flex-col gap-3 border-b border-borda bg-areia-escura px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-8">
+          <Field label={orders.placedOn} value={formatDayIn(order.createdAt, lang)} />
+          <Field label={orders.total} value={formatMoney(order.totalCents, order.currency)} />
+          {order.shipToName ? <Field label={orders.shipTo} value={order.shipToName} /> : null}
+        </dl>
+        <div className="flex min-w-0 flex-col gap-0.5 sm:items-end">
+          <p className={labelClass}>
+            {orders.orderNumber} <span className="break-all text-tinta">{order.code}</span>
+          </p>
+          <Link
+            to="/$lang/account/orders/$number"
+            params={{ lang, number: order.code }}
+            aria-label={detailsLabel}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-terracota-escura underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {orders.viewDetails}
+          </Link>
+        </div>
+      </div>
+      <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-3">
+          <h3 className="font-display text-xl text-tinta">{orderStageLabel(order, texts.track)}</h3>
+          <ul className="flex gap-4 overflow-x-auto pb-2">
+            {order.items.map((item) => (
+              <li
+                key={`${item.productId}-${item.variantId}`}
+                className="flex w-28 shrink-0 flex-col gap-2"
+              >
+                <div className="aspect-square w-28 overflow-hidden rounded-lg bg-areia-escura">
+                  <ProductImage
+                    image={item.image}
+                    name={item.name}
+                    source={ImageSource.Thumb}
+                    className="size-full object-cover"
+                  />
+                </div>
+                <p className="line-clamp-2 text-sm font-semibold text-tinta">{item.name}</p>
+                {item.sizeLabel ? (
+                  <p className="text-xs text-tinta-suave">{item.sizeLabel}</p>
+                ) : null}
+                {item.quantity > 1 ? (
+                  <p className="text-xs text-tinta-suave">{orders.quantityLabel(item.quantity)}</p>
+                ) : null}
+              </li>
+            ))}
+            {hidden > 0 ? (
+              <li className="flex w-12 shrink-0 items-center text-sm font-semibold text-tinta-suave">
+                {orders.moreItems(hidden)}
+              </li>
+            ) : null}
+          </ul>
+        </div>
+        <div className="flex flex-wrap items-start gap-2 lg:w-56 lg:shrink-0 lg:flex-col">
+          <ReorderButton number={order.code} />
+          <Link
+            to="/$lang/account/support/new"
+            params={{ lang }}
+            search={{ order: order.code }}
+            className={shopCompactButtonClass}
+          >
+            {texts.support.orderHelp}
+          </Link>
+        </div>
+      </div>
     </li>
   );
 }

@@ -79,13 +79,13 @@ describe("paused to open", () => {
 describe("edits while selling", () => {
   it("blocks gate fields in pilot and open, allows them when closed or paused", () => {
     expect(canEditMarket(MarketState.Pilot, ["currency"])).toBe(false);
-    expect(canEditMarket(MarketState.Open, ["notes", "weekly_order_cap"])).toBe(false);
+    expect(canEditMarket(MarketState.Open, ["notes", "locales"])).toBe(false);
     expect(canEditMarket(MarketState.Paused, ["currency"])).toBe(true);
     expect(canEditMarket(MarketState.Closed, ["tax_mode"])).toBe(true);
   });
 
   it("allows non-gate fields while selling", () => {
-    expect(canEditMarket(MarketState.Open, ["name", "notes", "url_prefix"])).toBe(true);
+    expect(canEditMarket(MarketState.Open, ["name", "notes"])).toBe(true);
   });
 
   it("blocks returning a criterion to pending while selling", () => {

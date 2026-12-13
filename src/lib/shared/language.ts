@@ -13,6 +13,8 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 
 export const LANGUAGE_FLAGS: Record<Language, string> = { pt: "BR", en: "GB", es: "ES" };
 
+export const DEFAULT_LANGUAGE_CODE: Language = "pt";
+
 export const LANGUAGE_COOKIE = "memoria-print-language";
 
 export function languageFromHeader(header: string | null | undefined): Language | null {
@@ -21,6 +23,11 @@ export function languageFromHeader(header: string | null | undefined): Language 
     if (isSupportedLanguage(code)) return code;
   }
   return null;
+}
+
+export function languageFromLocale(locale: string | null | undefined): Language | null {
+  const code = (locale ?? "").split("-")[0]?.toLowerCase() ?? "";
+  return isSupportedLanguage(code) ? code : null;
 }
 
 export function rememberLanguage(next: Language) {

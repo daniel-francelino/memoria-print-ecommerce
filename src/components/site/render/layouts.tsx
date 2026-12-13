@@ -9,8 +9,10 @@ import { siteFocusRingClass } from "@/components/site/shop/shop-styles";
 import type { BlockContent } from "@/lib/shared/content/blocks";
 import type { RenderLayout, RenderMenuItem } from "@/lib/shared/content/render-model";
 import type { Language, Translatable } from "@/lib/shared/content/types";
+import { formatPhone } from "@/lib/shared/phone";
 import { cn } from "@/lib/shared/utils";
 import { siteButtonClass } from "@/lib/site/button-class";
+import { copyrightLine } from "@/lib/shared/content/copyright";
 import { useRender } from "@/hooks/site/render/use-render";
 
 const LOGO_WIDTH = 740;
@@ -56,13 +58,13 @@ function Logo() {
     ? resolve({ kind: "page", pageId: site.links.homePageId })
     : null;
   return (
-    <a href={home?.href ?? "/"} className={cn("flex items-center", siteFocusRingClass)}>
+    <a href={home?.href ?? "/"} className={cn("flex shrink-0 items-center", siteFocusRingClass)}>
       <img
         src={logoMemoria}
         alt="Memoria Print"
         width={LOGO_WIDTH}
         height={LOGO_HEIGHT}
-        className="h-12 w-auto sm:h-14"
+        className="h-12 w-auto min-w-20 shrink-0 object-contain sm:h-14"
       />
     </a>
   );
@@ -72,7 +74,7 @@ const linkProps = (entry: { newTab: boolean }) =>
   entry.newTab ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
 function HeaderStandard({ content }: { content: BlockContent }) {
-  const { site, language, setLanguage, resolve } = useRender();
+  const { site, language, setLanguage, resolve, preferences } = useRender();
   const [open, setOpen] = useState(false);
   const menu = useMenu(content["menuId"]);
   const cta = resolve(content["ctaLink"] as never);
@@ -88,10 +90,10 @@ function HeaderStandard({ content }: { content: BlockContent }) {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-6 py-3 sm:py-4">
         <Logo />
-        <div className="flex items-center gap-3 sm:gap-6">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <nav
             aria-label="Menu principal"
-            className="hidden items-center gap-8 text-sm font-medium text-tinta-suave md:flex"
+            className="mr-3 hidden items-center gap-8 text-sm font-medium text-tinta-suave md:mr-5 md:flex"
           >
             {menu.map((item) =>
               item.children.length > 0 ? (
@@ -136,15 +138,17 @@ function HeaderStandard({ content }: { content: BlockContent }) {
               ),
             )}
           </nav>
+          {content["languageSwitcher"] !== false
+            ? (preferences ?? (
+                <LanguageSwitcher
+                  language={language}
+                  onChange={setLanguage}
+                  languages={site.languages.active}
+                />
+              ))
+            : null}
           <ShopAccountLink />
           <ShopBagLink />
-          {content["languageSwitcher"] !== false ? (
-            <LanguageSwitcher
-              language={language}
-              onChange={setLanguage}
-              languages={site.languages.active}
-            />
-          ) : null}
           {cta && ctaLabel ? (
             <MotionLink
               href={cta.href}
@@ -255,15 +259,21 @@ function Contacts({ content }: { content: BlockContent }) {
   const { whatsapp, email } = site.contacts;
   const instagram = site.social.instagram;
   const row = cn(
-    "flex items-center gap-2 text-sm font-medium text-tinta-suave transition-colors hover:text-terracota",
+    "flex min-h-9 items-center gap-2 text-sm font-medium text-tinta-suave transition-colors hover:text-terracota",
     siteFocusRingClass,
   );
   return (
-    <div className="flex flex-col items-center gap-2 md:items-end">
+    <div className="flex flex-col items-center md:items-end">
       {content["showInstagram"] !== false && instagram ? (
         <a href={instagram} target="_blank" rel="noopener noreferrer" className={row}>
           <Instagram className="size-4" aria-hidden />
           {instagram.replace(/\/+$/, "").split("/").pop()}
+        </a>
+      ) : null}
+      {content["showEmail"] !== false && email ? (
+        <a href={`mailto:${email}`} className={row}>
+          <Mail className="size-4" aria-hidden />
+          {email}
         </a>
       ) : null}
       {content["showWhatsapp"] !== false && whatsapp ? (
@@ -273,15 +283,27 @@ function Contacts({ content }: { content: BlockContent }) {
           rel="noopener noreferrer"
           className={row}
         >
-          <WhatsAppIcon className="size-4" />+{whatsapp}
+          <WhatsAppIcon className="size-4" />
+          {formatPhone(`+${whatsapp}`)}
         </a>
       ) : null}
-      {content["showEmail"] !== false && email ? (
-        <a href={`mailto:${email}`} className={row}>
-          <Mail className="size-4" aria-hidden />
-          {email}
-        </a>
-      ) : null}
+    </div>
+  );
+}
+
+function FooterLegalBar({ content, className }: { content: BlockContent; className: string }) {
+  const { language, year, footerLegal } = useRender();
+  return (
+    <div
+      className={cn(
+        "mx-auto max-w-6xl border-t border-borda/70 text-center text-xs text-tinta-suave",
+        className,
+      )}
+    >
+      {footerLegal}
+      <p className="mt-2">
+        {copyrightLine(content["copyright"] as Translatable | undefined, language, year)}
+      </p>
     </div>
   );
 }
@@ -293,10 +315,9 @@ function FooterColumns({ content }: { content: BlockContent }) {
     menuId?: unknown;
   }[];
   const tagline = text(content["tagline"], language);
-  const copyright = text(content["copyright"], language);
   return (
-    <footer className="border-t border-borda px-6 py-14">
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 md:flex-row md:justify-between">
+    <footer className="border-t border-borda px-6 py-8 md:py-10">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 md:flex-row md:justify-between">
         <div className="text-center md:text-left">
           <img
             src={logoMemoria}
@@ -312,11 +333,7 @@ function FooterColumns({ content }: { content: BlockContent }) {
         ))}
         <Contacts content={content} />
       </div>
-      {copyright ? (
-        <p className="mx-auto mt-10 max-w-6xl text-center text-xs text-tinta-suave md:text-left">
-          {copyright}
-        </p>
-      ) : null}
+      <FooterLegalBar content={content} className="mt-6 pt-4" />
     </footer>
   );
 }
@@ -327,13 +344,16 @@ function FooterColumn({ title, menuId }: { title: string; menuId: unknown }) {
   return (
     <nav aria-label={title || "Links"} className="text-center md:text-left">
       {title ? <p className="font-display text-lg font-semibold text-tinta">{title}</p> : null}
-      <ul className="mt-3 space-y-2 text-sm font-medium text-tinta-suave">
+      <ul className="mt-3 text-sm font-medium text-tinta-suave">
         {menu.map((item) => (
           <li key={item.id}>
             <a
               href={item.href}
               {...linkProps(item)}
-              className={cn("transition-colors hover:text-terracota", siteFocusRingClass)}
+              className={cn(
+                "inline-flex min-h-9 items-center transition-colors hover:text-terracota",
+                siteFocusRingClass,
+              )}
             >
               {item.label}
             </a>
@@ -348,7 +368,7 @@ function FooterMinimal({ content }: { content: BlockContent }) {
   const { language } = useRender();
   const tagline = text(content["tagline"], language);
   return (
-    <footer className="border-t border-borda px-6 py-8">
+    <footer className="border-t border-borda px-6 py-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 text-center md:flex-row md:justify-between md:text-left">
         <div className="flex flex-col items-center gap-2 md:flex-row md:gap-4">
           <img
@@ -362,6 +382,7 @@ function FooterMinimal({ content }: { content: BlockContent }) {
         </div>
         <Contacts content={content} />
       </div>
+      <FooterLegalBar content={content} className="mt-4 pt-3" />
     </footer>
   );
 }

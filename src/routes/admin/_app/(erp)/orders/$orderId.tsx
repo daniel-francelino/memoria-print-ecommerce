@@ -153,7 +153,10 @@ function OrderPage() {
           <Indicator label="Trabalho" value={`${prepared}/${active} preparados`} />
           <Indicator label="Entrega" value={deliveryState(order.lines)} />
           <Indicator label="Pagamento" value={paymentIndicator} />
-          <Indicator label="Total acordado" value={formatMoney(order.agreedCents)} />
+          <Indicator
+            label="Total acordado"
+            value={formatMoney(order.agreedCents, order.currency)}
+          />
           <Indicator label="Prazo" value={order.dueDate ? formatDate(order.dueDate) : "—"} />
           <Indicator label="Responsável" value={order.responsibleName ?? "—"} />
           <Indicator label="Canal" value={channelLabels[order.channel]} />

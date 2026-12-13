@@ -1,16 +1,27 @@
 import { ListChecks } from "lucide-react";
 import { InlineNote, ToneBadge } from "@/components/erp/catalog/external-supply-parts";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { readinessLines } from "@/lib/erp/catalog/external-supply-view";
+import {
+  AVAILABILITY_DISPLAY_ONLY_NOTE,
+  AVAILABILITY_LOADING_NOTE,
+  AVAILABILITY_TITLE,
+  readinessLines,
+  stockRegionLabel,
+  stockStatusLabels,
+  stockStatusTones,
+} from "@/lib/erp/catalog/external-supply-view";
 import { formatMoneyIn } from "@/lib/erp/markets/pricing-view";
+import { PodAvailabilityState, type PodAvailabilityView } from "@/lib/erp/pod/product-availability";
 import type { PodCountryReadiness } from "@/lib/erp/pod/readiness";
 
 export function VariantPodReadinessCard({
   countries,
   names,
+  availability,
 }: {
   countries: PodCountryReadiness[];
   names: { code: string; name: string }[];
+  availability?: PodAvailabilityView | null | undefined;
 }) {
   const nameOf = new Map(names.map((item) => [item.code, item.name]));
   return (
@@ -62,6 +73,43 @@ export function VariantPodReadinessCard({
             </li>
           ))}
         </ul>
+      )}
+      {availability === undefined ? null : (
+        <div className="space-y-2 rounded-lg border border-border bg-card px-4 py-3 text-sm">
+          <p className="font-medium text-foreground">{AVAILABILITY_TITLE}</p>
+          {availability === null ? (
+            <p className="text-xs text-muted-foreground">{AVAILABILITY_LOADING_NOTE}</p>
+          ) : (
+            <>
+              {availability.message ? (
+                <p className="text-xs text-muted-foreground">{availability.message}</p>
+              ) : null}
+              {availability.state === PodAvailabilityState.Known ? (
+                <ul className="space-y-1">
+                  {availability.regions.map((region) => (
+                    <li
+                      key={region.regionUid}
+                      className="flex flex-wrap items-center justify-between gap-2"
+                    >
+                      <span>{stockRegionLabel(region.regionUid)}</span>
+                      <span className="flex items-center gap-2">
+                        <ToneBadge tone={stockStatusTones[region.status]}>
+                          {stockStatusLabels[region.status]}
+                        </ToneBadge>
+                        {region.replenishmentDate ? (
+                          <span className="text-xs text-muted-foreground">
+                            {region.replenishmentDate}
+                          </span>
+                        ) : null}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p className="text-xs text-muted-foreground">{AVAILABILITY_DISPLAY_ONLY_NOTE}</p>
+            </>
+          )}
+        </div>
       )}
     </SectionCard>
   );

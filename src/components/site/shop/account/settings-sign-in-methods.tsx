@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,13 +10,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/shared/ui/alert-dialog";
+import { KeyRound, Mail, Unlink } from "lucide-react";
+import { GoogleIcon } from "@/components/site/shop/account/google-button";
+import { AccountCard } from "@/components/site/shop/account/account-card";
+import { AccountSettingRow } from "@/components/site/shop/account/account-setting-row";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { shopActionButtonClass, shopButtonIconClass } from "@/components/site/shop/shop-styles";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { removeCredential } from "@/lib/site/shop/account/account.functions";
 import { startGoogleAuth } from "@/lib/site/shop/account/account-google.functions";
+import { rememberLanguage } from "@/lib/shared/language";
 import { stepUpHref } from "@/lib/site/shop/account/account-area";
-import { ACCOUNT_SETTINGS_PATH, accountHref } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import {
   GOOGLE_LINK_INTENT,
   SettingsStepUpAction,
@@ -25,9 +30,6 @@ import {
   type SignInMethods,
 } from "@/lib/site/shop/account/account-settings";
 import { AccountActionReason, AccountCredentialKind } from "@/lib/site/shop/account/account-types";
-import { cn } from "@/lib/shared/utils";
-
-const ROW_CLASS = "flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between";
 
 export function SettingsSignInMethods({
   methods,
@@ -40,8 +42,8 @@ export function SettingsSignInMethods({
   googleAvailable: boolean;
   notice: string | null;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account.settings;
-  const headingId = useId();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -49,7 +51,7 @@ export function SettingsSignInMethods({
   const [error, setError] = useState<string | null>(null);
 
   const goToStepUp = () => {
-    window.location.assign(accountHref(stepUpHref(ACCOUNT_SETTINGS_PATH)));
+    window.location.assign(stepUpHref(lang, accountPath(lang, AccountRoute.Settings)));
   };
 
   const linkGoogle = async () => {
@@ -62,6 +64,7 @@ export function SettingsSignInMethods({
     setError(null);
     setStatus(null);
     try {
+      rememberLanguage(lang);
       const result = await startGoogleAuth({ data: { intent: GOOGLE_LINK_INTENT } });
       if (result.ok) {
         window.location.assign(result.url);
@@ -113,57 +116,53 @@ export function SettingsSignInMethods({
   const rows = texts.methods;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 border-t border-borda pt-6">
-      <h2 id={headingId} className="font-display text-2xl text-tinta">
-        {rows.heading}
-      </h2>
-      <ul className="flex flex-col divide-y divide-borda">
-        <li className={ROW_CLASS}>
-          <span className="flex flex-col">
-            <span className="text-tinta">{rows.code}</span>
-            <span className="text-sm text-tinta-suave">{rows.codeState}</span>
-          </span>
-        </li>
-        <li className={ROW_CLASS}>
-          <span className="flex flex-col">
-            <span className="text-tinta">{rows.password}</span>
-            <span className="text-sm text-tinta-suave">
-              {methods.password ? rows.passwordSet : rows.passwordNotSet}
-            </span>
-          </span>
-          <Link to="/account/reset-password" className={shopLinkClass}>
-            {methods.password ? rows.changePassword : rows.setPassword}
-          </Link>
-        </li>
-        <li className={ROW_CLASS}>
-          <span className="flex flex-col">
-            <span className="text-tinta">{rows.google}</span>
-            <span className="text-sm text-tinta-suave">
-              {methods.google ? rows.googleLinked : rows.googleNotLinked}
-            </span>
-          </span>
-          {methods.google ? (
-            <button
-              type="button"
-              onClick={askUnlink}
-              disabled={busy}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
+    <AccountCard title={rows.heading} icon={KeyRound} index={1}>
+      <div className="flex flex-col">
+        <AccountSettingRow icon={Mail} label={rows.code} state={rows.codeState} />
+        <AccountSettingRow
+          icon={KeyRound}
+          label={rows.password}
+          state={methods.password ? rows.passwordSet : rows.passwordNotSet}
+          action={
+            <Link
+              to="/$lang/account/reset-password"
+              params={{ lang }}
+              className={shopActionButtonClass}
             >
-              {rows.unlink}
-            </button>
-          ) : googleAvailable ? (
-            <button
-              type="button"
-              onClick={() => void linkGoogle()}
-              disabled={busy}
-              className={cn(shopSecondaryButtonClass, "w-full sm:w-auto")}
-            >
-              {rows.linkGoogle}
-            </button>
-          ) : null}
-        </li>
-      </ul>
-      {stepUpActive ? null : <p className="text-sm text-tinta-suave">{rows.stepUpHint}</p>}
+              <KeyRound className={shopButtonIconClass} aria-hidden />
+              {methods.password ? rows.changePassword : rows.setPassword}
+            </Link>
+          }
+        />
+        <AccountSettingRow
+          icon={GoogleIcon}
+          label={rows.google}
+          state={methods.google ? rows.googleLinked : rows.googleNotLinked}
+          action={
+            methods.google ? (
+              <button
+                type="button"
+                onClick={askUnlink}
+                disabled={busy}
+                className={shopActionButtonClass}
+              >
+                <Unlink className={shopButtonIconClass} aria-hidden />
+                {rows.unlink}
+              </button>
+            ) : googleAvailable ? (
+              <button
+                type="button"
+                onClick={() => void linkGoogle()}
+                disabled={busy}
+                className={shopActionButtonClass}
+              >
+                <GoogleIcon className="size-4 shrink-0" />
+                {rows.linkGoogle}
+              </button>
+            ) : null
+          }
+        />
+      </div>
       <AccountMessage message={status} />
       <AccountMessage message={error} kind={AccountMessageKind.Error} />
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
@@ -180,6 +179,6 @@ export function SettingsSignInMethods({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </AccountCard>
   );
 }

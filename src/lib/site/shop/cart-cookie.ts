@@ -80,15 +80,20 @@ const ipv6Prefix = (ip: string, size: number = IPV6_PREFIX_GROUPS): string => {
     .join(":");
 };
 
+const edgeIp = (): string | null =>
+  getRequestHeader("cf-connecting-ip")?.trim() ||
+  getRequestHeader("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+  null;
+
 export const clientIp = (): string | null => {
-  const raw = getRequestHeader("cf-connecting-ip")?.trim();
+  const raw = edgeIp();
   if (raw) return raw.includes(":") ? ipv6Prefix(raw) : raw;
   if (IS_PROD) return null;
   return getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() || "dev";
 };
 
 export const clientIpv6Block = (): string | null => {
-  const raw = getRequestHeader("cf-connecting-ip")?.trim();
+  const raw = edgeIp();
   return raw?.includes(":") ? ipv6Prefix(raw, IPV6_BLOCK_GROUPS) : null;
 };
 

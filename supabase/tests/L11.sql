@@ -236,8 +236,9 @@ begin
   update public.payment_method_catalog set fee_bps = 150, fee_fixed_cents = 25, fee_currency = 'EUR' where code = 'card';
   update public.markets
      set tax_mode = 'not_collected', duty_mode = 'dap', shipping_mode = 'quoted',
-         min_margin_kind = 'percent_bps', min_margin_value = 2500, weekly_order_cap = 10, state = 'pilot'
+         state = 'pilot'
    where id = pt;
+  update public.shop_margin_floors set min_cents = 352 where currency = 'EUR';
   insert into public.market_payment_methods (market_id, method, enabled) values (pt, 'card', true);
 
   perform pg_temp.mk(a, 'uid-l11-a', 1000, 500, 'production', 'provider', interval '1 minute', true);
@@ -438,7 +439,7 @@ begin
                     '[]', '[]', '1406', '500', '1906');
 
   got := pg_temp.v('V19', pt, 'PT', jsonb_build_array(pg_temp.ln(m, '1')), 'blocked',
-                   '["price_currency_mismatch"]', '["item_unavailable"]', null, null, null);
+                   '["price_unavailable"]', '["item_unavailable"]', null, null, null);
   if got->>'currency' <> 'EUR' then raise exception 'V19 currency must be the market currency'; end if;
 
   perform pg_temp.owner();

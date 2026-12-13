@@ -35,14 +35,12 @@ export type MarketDetail = {
   currency: string;
   defaultLocale: string | null;
   locales: string[];
-  urlPrefix: string | null;
   offers: string[];
   taxMode: string | null;
   dutyMode: string | null;
   shippingMode: string | null;
-  minMarginKind: string | null;
-  minMarginValue: number | null;
-  weeklyOrderCap: number | null;
+  shippingMethodChoice: boolean;
+  shippingLiveQuote: boolean;
   paymentMethods: string[];
   notes: string | null;
   version: number;

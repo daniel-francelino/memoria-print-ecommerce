@@ -58,7 +58,11 @@ export type CatalogEntry = {
   text: string;
   collectionId: string | null;
   image: ShopImage | null;
-  buyable: { fromPriceCents: number; variantCount: number } | null;
+  buyable: {
+    fromPriceCents: number;
+    previousPriceCents: number | null;
+    variantCount: number;
+  } | null;
 };
 
 export const catalogEntryOf = (item: ListingItem, language: Language): CatalogEntry => ({

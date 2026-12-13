@@ -26,7 +26,7 @@ export const receivableColumns = (
     label: "Conta",
     cell: (item) => (
       <RecordCell
-        subtitle={`Devido ${formatMoney(item.dueCents)} · recebido ${formatMoney(item.receivedCents)}`}
+        subtitle={`Devido ${formatMoney(item.dueCents, item.currency)} · recebido ${formatMoney(item.receivedCents, item.currency)}`}
         truncateSubtitle
       >
         <span>
@@ -53,7 +53,8 @@ export const receivableColumns = (
   {
     id: "amount",
     label: view === "to_collect" ? "Por receber" : "Por devolver",
-    cell: (item) => formatMoney(view === "to_collect" ? item.toCollectCents : item.toRefundCents),
+    cell: (item) =>
+      formatMoney(view === "to_collect" ? item.toCollectCents : item.toRefundCents, item.currency),
   },
 ];
 
@@ -79,6 +80,7 @@ export const movementColumns: DataTableColumn<PaymentRow>[] = [
   {
     id: "amount",
     label: "Valor",
-    cell: (item) => `${item.effectCents < 0 ? "−" : ""}${formatMoney(item.amountCents)}`,
+    cell: (item) =>
+      `${item.effectCents < 0 ? "−" : ""}${formatMoney(item.amountCents, item.currency)}`,
   },
 ];

@@ -9,8 +9,11 @@ import { QueryKey } from "@/lib/shared/query-keys";
 export function CashTab({ filters }: { filters: ReportFilters }) {
   const bucket = bucketFor(filters.from, filters.to);
   const { data, isLoading } = useQuery({
-    queryKey: [QueryKey.ReportCash, filters.from, filters.to, bucket],
-    queryFn: () => getCashflow({ data: { from: filters.from, to: filters.to, bucket } }),
+    queryKey: [QueryKey.ReportCash, filters.from, filters.to, bucket, filters.currency],
+    queryFn: () =>
+      getCashflow({
+        data: { from: filters.from, to: filters.to, bucket, currency: filters.currency },
+      }),
     placeholderData: keepPreviousData,
   });
 

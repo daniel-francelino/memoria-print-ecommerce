@@ -37,7 +37,7 @@ declare r jsonb;
 begin
   r := public.shop_current_terms(array['zz']);
   if r ->> 'versionLabel' <> 'v2' then raise exception 'not newest terms: %', r; end if;
-  if (select count(*) from jsonb_object_keys(r)) <> 3 or r ? 'content_hash' or r ? 'source_ref' then
+  if (select count(*) from jsonb_object_keys(r)) <> 5 or r ? 'content_hash' or r ? 'source_ref' then
     raise exception 'leak: %', r;
   end if;
   if public.shop_current_terms(array['qq']) <> 'null'::jsonb then raise exception 'expected null'; end if;

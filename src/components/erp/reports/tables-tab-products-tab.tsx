@@ -20,7 +20,7 @@ import {
 } from "@/hooks/erp/catalog/use-thumbs";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
-import { formatMoney } from "@/lib/shared/format";
+import { useReportMoney } from "./report-currency";
 import { exportTopItems, getTopItems } from "@/lib/erp/reports/reports.functions";
 import {
   Group,
@@ -36,6 +36,7 @@ import { formatCount } from "@/lib/erp/reports/format";
 import { QueryKey } from "@/lib/shared/query-keys";
 
 export function ProductsTab({ filters }: { filters: ReportFilters }) {
+  const formatMoney = useReportMoney();
   const auth = useAuth();
   const [group, setGroup] = useState<Group>("variant");
   const [order, setOrder] = useState<ProductRanking>("units");

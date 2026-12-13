@@ -204,6 +204,7 @@ export type OrderDetail = {
   log: LogEntry[];
   agreedCents: number;
   currentCents: number;
+  currency: string;
 };
 
 export type OrderListItem = {
@@ -217,6 +218,7 @@ export type OrderListItem = {
   responsibleName: string | null;
   blockedReason: string | null;
   totalCents: number;
+  currency: string;
   quantity: number;
   prepared: number;
   delivered: number;

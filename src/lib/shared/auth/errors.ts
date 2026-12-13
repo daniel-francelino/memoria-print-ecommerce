@@ -74,6 +74,9 @@ const messages: Record<string, string> = {
   whole_minimum: "O mínimo precisa ser um número inteiro para unidades e folhas.",
   stock_items_name_uniq: "Já existe um item com este nome.",
   order_not_found: "Encomenda não encontrada.",
+  order_public_code_immutable: "O código público da encomenda não pode ser alterado.",
+  order_public_code_unavailable:
+    "Não foi possível gerar o código público da encomenda. Tente novamente.",
   order_closed: "Esta encomenda já está concluída ou cancelada.",
   order_not_confirmed:
     "Enquanto a encomenda é um rascunho, as linhas se editam no próprio formulário.",
@@ -174,6 +177,7 @@ const messages: Record<string, string> = {
   range_too_large:
     "Período demasiado longo para este detalhe. Reduza o período ou agrupe por semana ou mês.",
   bucket_invalid: "Agrupamento inválido.",
+  currency_invalid: "Moeda inválida para este relatório.",
   group_invalid: "Agrupamento do ranking inválido.",
   fair_not_found: "Feira não encontrada.",
   fair_invalid: "Dados da feira inválidos: confirme o nome e que o fim não é anterior ao início.",
@@ -315,6 +319,15 @@ const messages: Record<string, string> = {
   pod_link_not_found: "Vínculo com o fornecedor de impressão não encontrado.",
   pod_provider_not_found: "Fornecedor de impressão não encontrado.",
   pod_variant_already_linked: "Esta variação já tem um vínculo ativo com outro fornecedor.",
+  store_not_found: "Produto da loja Gelato não encontrado.",
+  store_state_invalid: "Esta mudança de estado do produto da loja Gelato não é permitida.",
+  store_in_flight:
+    "Já há uma operação em andamento neste produto da loja Gelato. Aguarde ou verifique o estado.",
+  store_duplicate:
+    "Já existe um produto da loja Gelato para este produto e template, ou a variação já está vinculada a outro produto.",
+  store_uid_mismatch: "A Gelato devolveu um produto diferente do template. Nada foi vinculado.",
+  store_open_orders: "Há pedidos em produção para estas variações.",
+  store_links_pending: "Vincule as variações antes de publicar o produto na Gelato.",
   pod_provider_inactive: "O fornecedor de impressão está inativo.",
   pod_provider_not_configured: "A conexão com o fornecedor de impressão não está configurada.",
   pod_provider_auth: "O fornecedor de impressão recusou as credenciais configuradas.",
@@ -353,8 +366,9 @@ const messages: Record<string, string> = {
     "O preço está abaixo do custo, frete, taxa do método e margem mínima. Veja o valor em falta no cálculo.",
   multi_currency_not_ready:
     "Há mais de uma moeda ativa e a liberação de várias moedas não foi feita.",
-  currency_not_released:
-    "Só a moeda base é aceita enquanto a liberação de várias moedas não for feita.",
+  currency_not_released: "Esta moeda ainda não foi liberada para a loja.",
+  fx_buffer_unknown: "A margem de câmbio das moedas não base ainda não foi definida.",
+  fx_rate_missing: "Não há taxa de câmbio de referência para esta moeda.",
   currency_mismatch: "A moeda do pagamento, do recebível e do pedido precisa ser a mesma.",
   currency_immutable: "A moeda de um registro de dinheiro não pode ser alterada.",
   currency_not_base: "Vendas de feira e do PDV, e pedidos de feira, só aceitam a moeda base.",
@@ -592,9 +606,12 @@ const messages: Record<string, string> = {
     "Este pedido já virou uma encomenda: o estado dele não pode mais ser alterado aqui.",
   order_already_linked: "Esta encomenda já está vinculada a outro pedido.",
   analytics_invalid: "O período ou o evento de estatística não é válido.",
+  analytics_country_not_empty:
+    "A migração dos países das estatísticas foi interrompida: há contadores por produto ou coleção.",
   analytics_purge_invalid: "O limite da limpeza de estatísticas da loja não é válido.",
   ops_panel_invalid: "O período do painel é inválido. Escolha entre 1 e 365 dias.",
   cap_reached: SHOP_CAP_REACHED_MESSAGE,
+  fx_rate_invalid: "A taxa de câmbio informada não é válida.",
   cart_not_found: "Carrinho não encontrado.",
   cart_item_not_found: "Este item não está no carrinho.",
   tracking_purge_invalid: "O limite da limpeza de códigos de acompanhamento não é válido.",
@@ -619,6 +636,13 @@ const messages: Record<string, string> = {
   waitlist_purge_invalid: "O limite da limpeza da lista de espera não é válido.",
   cart_purge_invalid: "O limite da limpeza de carrinhos não é válido.",
   cart_immutable: "A identificação do carrinho não pode ser alterada.",
+  account_required: "Entre na sua conta para continuar.",
+  cart_not_claimed: "O carrinho ainda não está associado à sua conta. Tente novamente.",
+  cart_handle_limit: "O carrinho atingiu o máximo de dispositivos associados.",
+  cart_token_conflict: "A identificação do carrinho já está em uso.",
+  cart_token_invalid: "A identificação do carrinho não é válida.",
+  product_slug_immutable: "O endereço do produto não pode ser alterado nem removido.",
+  product_slug_locale_invalid: "O idioma do endereço do produto não é válido.",
   cart_market_mismatch: "O país do carrinho não corresponde ao mercado.",
   cart_too_many_lines: "O carrinho atingiu o máximo de itens diferentes.",
   checkout_record_invalid: "Os dados do checkout não são válidos.",
@@ -642,6 +666,12 @@ const messages: Record<string, string> = {
   checkout_ship_to_invalid: "Confira o endereço de entrega: faltam dados ou há campos inválidos.",
   checkout_customer_invalid: "Confira o nome e o e-mail informados.",
   checkout_blocked: "Indisponível no momento. Tente novamente mais tarde.",
+  shipping_method_unavailable: "Esta opção de envio já não está disponível. Escolha outra opção.",
+  shipping_price_changed: "O preço do envio mudou. Confira o novo total antes de pagar.",
+  shipping_quote_stale: "A cotação de envio expirou. Confira as opções de envio atualizadas.",
+  shipping_quote_immutable: "A cotação de envio guardada não pode ser alterada.",
+  shipping_method_invalid: "A opção de envio escolhida não é válida.",
+  order_shipping_immutable: "O método de envio do pedido não pode ser alterado desta forma.",
   checkout_expired: "Esta tentativa de pagamento expirou. Volte ao carrinho e comece de novo.",
   checkout_idempotency_conflict: "Esta tentativa pertence a outro carrinho. Comece de novo.",
   checkout_not_found: "Checkout não encontrado.",
@@ -662,7 +692,34 @@ export const dbErrorMessage = (raw: string, fallback = "Não foi possível salva
 };
 
 export type ErrorCode =
-  "denied" | "not_found" | "conflict" | "in_use" | "invalid" | "unavailable" | "unknown";
+  | "denied"
+  | "not_found"
+  | "conflict"
+  | "in_use"
+  | "invalid"
+  | "unavailable"
+  | "account_required"
+  | "cart_not_claimed"
+  | "cart_handle_limit"
+  | "cart_token_conflict"
+  | "cart_changed"
+  | "checkout_in_progress"
+  | "shipping_price_changed"
+  | "shipping_quote_stale"
+  | "shipping_method_unavailable"
+  | "unknown";
+
+const PASSTHROUGH_CODES: readonly string[] = [
+  "account_required",
+  "cart_not_claimed",
+  "cart_handle_limit",
+  "cart_token_conflict",
+  "cart_changed",
+  "checkout_in_progress",
+  "shipping_price_changed",
+  "shipping_quote_stale",
+  "shipping_method_unavailable",
+];
 
 const deniedKeys = [
   "forbidden",
@@ -673,8 +730,11 @@ const deniedKeys = [
 ];
 
 export const dbErrorCode = (raw: string): ErrorCode => {
-  const key = Object.keys(messages).find((candidate) => raw.includes(candidate));
+  const key = Object.keys(messages)
+    .filter((candidate) => raw.includes(candidate))
+    .sort((a, b) => b.length - a.length)[0];
   if (!key) return raw.includes("foreign key") ? "in_use" : "unknown";
+  if (PASSTHROUGH_CODES.includes(key)) return key as ErrorCode;
   if (deniedKeys.some((denied) => key.includes(denied))) return "denied";
   if (key.endsWith("_not_found")) return "not_found";
   if (key === "version_conflict" || key.endsWith("_uniq") || key.endsWith("_key")) {

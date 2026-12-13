@@ -12,10 +12,10 @@ function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
   const texts = useShopTexts();
   const custom = texts.account.customOrders;
   return (
-    <li className="flex flex-col gap-2 border-b border-borda py-4">
+    <li className="flex flex-col gap-2 rounded-2xl border border-borda bg-areia-clara p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="flex flex-col gap-1">
-          <span className="font-display text-xl text-tinta">{order.number}</span>
+          <span className="font-display text-xl text-tinta">{order.code}</span>
           <span className="text-sm text-tinta-suave">
             {formatDate(order.createdAt)}
             {order.dueDate ? ` · ${custom.due(formatDate(order.dueDate))}` : ""}
@@ -31,7 +31,7 @@ function CustomOrderRow({ order }: { order: CustomOrderSummary }) {
       <p className="text-sm text-tinta-suave">
         {order.hasPortalLink ? custom.withLink : custom.withoutLink}
       </p>
-      {order.hasPortalLink ? null : <SupportLink orderNumber={order.number} />}
+      {order.hasPortalLink ? null : <SupportLink orderNumber={order.code} />}
     </li>
   );
 }
@@ -50,30 +50,21 @@ function CustomOrdersSkeleton() {
   );
 }
 
-export function CustomOrdersSection({
-  ordersEmpty,
-  query,
-}: {
-  ordersEmpty: boolean;
-  query: UseQueryResult<CustomOrderSummary[]>;
-}) {
+export function CustomOrdersSection({ query }: { query: UseQueryResult<CustomOrderSummary[]> }) {
   const custom = useShopTexts().account.customOrders;
   if (query.isPending) return <CustomOrdersSkeleton />;
   if (query.isError || !query.data) {
     return <ShopError message={custom.loadError} onRetry={() => void query.refetch()} />;
   }
-  if (query.data.length === 0) {
-    return ordersEmpty ? <p className="text-sm text-tinta-suave">{custom.hint}</p> : null;
-  }
+  if (query.data.length === 0) return null;
   return (
     <section className="flex flex-col gap-2" aria-labelledby="custom-orders-heading">
       <h2 id="custom-orders-heading" className="font-display text-xl text-tinta">
         {custom.heading}
       </h2>
-      <p className="text-sm text-tinta-suave">{custom.hint}</p>
-      <ul aria-label={custom.listLabel} className="flex flex-col">
+      <ul aria-label={custom.listLabel} className="flex flex-col gap-3">
         {query.data.map((order) => (
-          <CustomOrderRow key={order.number} order={order} />
+          <CustomOrderRow key={order.code} order={order} />
         ))}
       </ul>
     </section>

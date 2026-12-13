@@ -424,11 +424,12 @@ export default tseslint.config(
     },
   },
   // Boundaries between the spaces. The point of sale builds on the ERP (one way only).
-  ...boundary("erp", ["pdv", "cms", "site"]),
-  ...boundary("pdv", ["cms", "site"]),
-  ...boundary("cms", ["erp", "pdv", "site"]),
-  ...boundary("site", ["erp", "pdv", "cms"]),
-  ...boundary("shared", ["erp", "pdv", "cms", "site"]),
+  ...boundary("erp", ["pdv", "cms", "site", "analytics"]),
+  ...boundary("pdv", ["cms", "site", "analytics"]),
+  ...boundary("cms", ["erp", "pdv", "site", "analytics"]),
+  ...boundary("analytics", ["erp", "pdv", "cms", "site"]),
+  ...boundary("site", ["erp", "pdv", "cms", "analytics"]),
+  ...boundary("shared", ["erp", "pdv", "cms", "site", "analytics"]),
   {
     files: serviceRoleAllowed.routes,
     rules: {

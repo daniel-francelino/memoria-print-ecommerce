@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowRight, Package } from "lucide-react";
+import { AccountEmptyState } from "@/components/site/shop/account/account-empty-state";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { CustomOrdersSection } from "@/components/site/shop/account/custom-orders-section";
@@ -6,11 +8,15 @@ import { useCustomOrders } from "@/components/site/shop/account/use-custom-order
 import { OrderRow } from "@/components/site/shop/account/order-row";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { listAccountOrders } from "@/lib/site/shop/account/account-orders.functions";
-import { SupportLink } from "@/components/site/shop/support-link";
 import { siteButtonClass } from "@/lib/site/button-class";
 
 const PAGE_SIZE = 10;
@@ -21,17 +27,38 @@ function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> })
   const language = useShopLanguage();
   const customHasItems = custom.isSuccess && custom.data.length > 0;
   if (custom.isPending || customHasItems) {
-    return <CustomOrdersSection ordersEmpty query={custom} />;
+    return <CustomOrdersSection query={custom} />;
   }
   return (
-    <div className="flex flex-col items-start gap-3">
-      <h2 className="font-display text-xl text-tinta">{texts.empty}</h2>
-      <p className="text-sm text-tinta-suave">{texts.emptyHint}</p>
-      <Link to="/$lang/collection" params={{ lang: language }} className={siteButtonClass("md")}>
-        {texts.emptyCta}
-      </Link>
-      <SupportLink />
-      <CustomOrdersSection ordersEmpty query={custom} />
+    <div className="flex flex-col gap-4">
+      <AccountEmptyState
+        icon={Package}
+        title={texts.empty}
+        action={
+          <Link
+            to="/$lang/collection"
+            params={{ lang: language }}
+            className={siteButtonClass("md", shopButtonContentClass)}
+          >
+            {texts.emptyCta}
+            <ArrowRight className={shopButtonIconClass} aria-hidden />
+          </Link>
+        }
+        secondary={
+          <p className="text-sm text-tinta-suave">
+            {texts.emptyFavoritesBefore}
+            <Link
+              to="/$lang/account/favorites"
+              params={{ lang: language }}
+              className={shopLinkClass}
+            >
+              {texts.emptyFavoritesLink}
+            </Link>
+            {texts.emptyFavoritesAfter}
+          </p>
+        }
+      />
+      <CustomOrdersSection query={custom} />
     </div>
   );
 }
@@ -63,12 +90,15 @@ export function OrdersList() {
   if (items.length === 0) return <OrdersEmpty custom={custom} />;
   return (
     <div className="flex flex-col gap-4">
-      <CustomOrdersSection ordersEmpty={false} query={custom} />
-      <ul aria-label={texts.listLabel} className="flex flex-col">
+      <CustomOrdersSection query={custom} />
+      <ul aria-label={texts.listLabel} className="flex flex-col gap-4">
         {items.map((order) => (
-          <OrderRow key={order.number} order={order} />
+          <OrderRow key={order.code} order={order} />
         ))}
       </ul>
+      <p className="text-sm text-tinta-suave">
+        {texts.countLine(query.hasNextPage ? `${items.length}+` : String(items.length))}
+      </p>
       {query.isFetchNextPageError ? (
         <div className="flex flex-col items-start gap-1">
           <AccountMessage message={texts.loadError} kind={AccountMessageKind.Error} />

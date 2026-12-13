@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import { shopCompactButtonClass, shopLinkClass } from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { reorderAccountOrder } from "@/lib/site/shop/account/account-reorder.functions";
 import {
@@ -11,7 +12,7 @@ import {
   ReorderLineStatus,
   type AccountReorderOutcome,
 } from "@/lib/site/shop/account/account-reorder-types";
-import { BAG_PATH } from "@/lib/site/shop/shop-paths";
+import { bagPath } from "@/lib/shared/content/store-paths";
 
 type ReorderTexts = ReturnType<typeof useShopTexts>["reorder"];
 
@@ -30,8 +31,10 @@ const reasonText = (texts: ReorderTexts, status: ReorderLineStatus): string => {
 };
 
 export function ReorderButton({ number }: { number: string }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().reorder;
   const queryClient = useQueryClient();
+  const { market } = useSelectedMarket();
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [outcome, setOutcome] = useState<AccountReorderOutcome | null>(null);
@@ -42,7 +45,7 @@ export function ReorderButton({ number }: { number: string }) {
     setBusy(true);
     setOutcome(null);
     try {
-      const result = await reorderAccountOrder({ data: { number } });
+      const result = await reorderAccountOrder({ data: { number, marketId: market?.id } });
       setOutcome(result);
       if (result.ok && result.added > 0) {
         await queryClient.invalidateQueries({ queryKey: [QueryKey.ShopCart] });
@@ -67,11 +70,10 @@ export function ReorderButton({ number }: { number: string }) {
         disabled={busy}
         aria-label={busy ? texts.adding : texts.buttonFor(number)}
         onClick={() => void run()}
-        className={shopSecondaryButtonClass}
+        className={shopCompactButtonClass}
       >
         {busy ? texts.adding : texts.button}
       </button>
-      <p className="text-xs text-tinta-suave">{texts.priceNote}</p>
       {outcome && !outcome.ok ? (
         <AccountMessage
           message={failureText(texts, outcome.kind)}
@@ -98,7 +100,7 @@ export function ReorderButton({ number }: { number: string }) {
         </ul>
       ) : null}
       {outcome?.ok && outcome.added > 0 ? (
-        <a href={BAG_PATH} className={shopLinkClass}>
+        <a href={bagPath(lang)} className={shopLinkClass}>
           {texts.viewBag}
         </a>
       ) : null}

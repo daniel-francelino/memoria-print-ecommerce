@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { marketCriterionInput, marketPatch, marketStateInput } from "@/lib/shared/markets/schemas";
+import {
+  marketCriterionInput,
+  marketPatch,
+  marketShippingSwitchInput,
+  marketStateInput,
+} from "@/lib/shared/markets/schemas";
 
 export const marketIdSchema = z.object({ id: z.string().uuid() });
 
@@ -11,3 +16,4 @@ export const saveMarketSchema = z.object({
 
 export const setMarketCriterionSchema = marketCriterionInput;
 export const setMarketStateSchema = marketStateInput;
+export const setMarketShippingSwitchSchema = marketShippingSwitchInput;

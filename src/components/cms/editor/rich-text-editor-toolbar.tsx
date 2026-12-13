@@ -133,7 +133,7 @@ export function Toolbar({
   editor: Editor;
   disabled: boolean;
   onLink: () => void;
-  onImage: () => void;
+  onImage?: (() => void) | undefined;
 }) {
   const state = useEditorState({
     editor,
@@ -332,9 +332,11 @@ export function Toolbar({
           <Link2Off aria-hidden />
         </Tool>
       ) : null}
-      <Tool label="Imagem da biblioteca" disabled={disabled} onClick={onImage}>
-        <ImagePlus aria-hidden />
-      </Tool>
+      {onImage ? (
+        <Tool label="Imagem da biblioteca" disabled={disabled} onClick={onImage}>
+          <ImagePlus aria-hidden />
+        </Tool>
+      ) : null}
       <Tool
         label="Limpar a formatação"
         disabled={disabled}

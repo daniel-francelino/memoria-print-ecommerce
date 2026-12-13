@@ -1,14 +1,15 @@
 import { z } from "zod";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import { DEFAULT_LANGUAGE_CODE, languageFromLocale } from "@/lib/shared/language";
 import {
   renderEmail,
   NEWSLETTER_CONFIRM_PATH,
   NEWSLETTER_UNSUBSCRIBE_PATH,
-  ORDER_PAGE_PATH,
-  SUPPORT_TICKET_PATH,
   WAITLIST_CONFIRM_PATH,
   WAITLIST_FORGET_PATH,
   type TemplateInput,
 } from "@/lib/shared/email/templates";
+import { buildListUnsubscribeHeaders } from "@/lib/shared/email/headers";
 import {
   buildNewsletterUnsubscribeToken,
   newsletterUnsubscribeSecretOf,
@@ -50,24 +51,26 @@ export const EMAIL_PROVIDER_CONFIG_LOG_TAG = "email_provider_config";
 export const EMAIL_SCRUB_FAILED_LOG_TAG = "email_scrub_failed";
 export const EMAIL_SCRUB_FAILED = "email_scrub_failed";
 
+const languageOf = (locale: string) => languageFromLocale(locale) ?? DEFAULT_LANGUAGE_CODE;
+
 const recipient = {
   to: z.string().max(254).email(),
   locale: z.string().min(2).max(10),
 };
-const orderNumber = z.string().min(1).max(40);
+const orderCode = z.string().min(1).max(40);
 
 export const emailPayloadSchema = z.discriminatedUnion("template", [
   z.object({
     template: z.literal(EmailTemplate.OrderConfirmation),
     ...recipient,
-    orderNumber,
+    orderCode,
     totalCents: z.number().int().nonnegative(),
     currency: z.string().length(3),
   }),
   z.object({
     template: z.literal(EmailTemplate.TrackingCode),
     ...recipient,
-    orderNumber,
+    orderCode,
     codeId: z.string().uuid(),
     code: z.string().regex(/^[0-9]{6}$/),
     expiresAt: z.string().datetime({ offset: true }),
@@ -109,7 +112,7 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
   z.object({
     template: z.literal(EmailTemplate.ShippingNotice),
     ...recipient,
-    orderNumber,
+    orderCode,
     trackingUrl: z
       .string()
       .url()
@@ -119,17 +122,29 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     trackingCode: z.string().min(1).max(120).nullable().default(null),
   }),
   z.object({
+    template: z.literal(EmailTemplate.ProductionNotice),
+    ...recipient,
+    orderCode,
+  }),
+  z.object({
     template: z.literal(EmailTemplate.DeliveryNotice),
     ...recipient,
-    orderNumber,
+    orderCode,
   }),
   z.object({
     template: z.literal(EmailTemplate.OrderCancelled),
     ...recipient,
-    orderNumber,
+    orderCode,
   }),
 ]);
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;
+
+export const withCurrentOrderKey = (payload: unknown): unknown => {
+  if (typeof payload !== "object" || payload === null) return payload;
+  const { orderNumber, ...rest } = payload as Record<string, unknown>;
+  if (orderNumber === undefined || "orderCode" in rest) return payload;
+  return { ...rest, orderCode: orderNumber };
+};
 
 export type EmailHandlerDeps = {
   sender: EmailSender;
@@ -143,6 +158,9 @@ const siteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
   if (!raw) throw new Error(SITE_URL_MISSING);
   return raw;
 };
+
+const optionalSiteUrlOf = (readEnv: EmailHandlerDeps["readEnv"]) =>
+  readEnv(SITE_URL_ENV)?.trim().replace(/\/+$/, "") || undefined;
 
 const unsubscribeSecretOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
   const secret = newsletterUnsubscribeSecretOf(
@@ -190,20 +208,34 @@ const inputOf = async (
       return {
         template: payload.template,
         ticketNumber: payload.ticketNumber,
-        ticketUrl: `${siteUrlOf(readEnv)}${SUPPORT_TICKET_PATH}/${payload.ticketNumber}`,
+        ticketUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Support)}/${payload.ticketNumber}`,
       };
     case EmailTemplate.OrderCancelled:
       return {
         template: payload.template,
-        orderNumber: payload.orderNumber,
-        orderUrl: `${siteUrlOf(readEnv)}${ORDER_PAGE_PATH}/${encodeURIComponent(payload.orderNumber)}`,
+        orderCode: payload.orderCode,
+        orderUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderCode)}`,
       };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
+    case EmailTemplate.ProductionNotice:
     case EmailTemplate.DeliveryNotice:
       return payload;
   }
 };
+
+export const HTML_TEMPLATES: ReadonlySet<EmailTemplate> = new Set([
+  EmailTemplate.AccountCode,
+  EmailTemplate.TrackingCode,
+  EmailTemplate.AccountSecurityNotice,
+  EmailTemplate.NewsletterConfirm,
+  EmailTemplate.WaitlistConfirmation,
+  EmailTemplate.SupportReceived,
+  EmailTemplate.SupportReply,
+]);
+
+const unsubscribeHeadersOf = (unsubscribeUrl: string) =>
+  buildListUnsubscribeHeaders({ httpsUrl: unsubscribeUrl });
 
 const DEFER_SECONDS = 3600;
 
@@ -303,7 +335,14 @@ export const createEmailSendHandler = ({
   kindOf = defaultKindOf,
 }: EmailHandlerDeps): JobHandler => {
   const deliver = async (payload: EmailPayload, job: JobContext, rpc: JobRpc) => {
-    const rendered = renderEmail(payload.locale, await inputOf(payload, readEnv));
+    const input = await inputOf(payload, readEnv);
+    const { subject, text, html } = renderEmail(payload.locale, input, {
+      siteUrl: optionalSiteUrlOf(readEnv),
+    });
+    const headers =
+      input.template === EmailTemplate.NewsletterConfirm
+        ? unsubscribeHeadersOf(input.unsubscribeUrl)
+        : {};
     const kind = kindOf(payload.template);
     const decision = await checkSuppression(rpc, recipientSecretOf(readEnv), payload.to, kind);
     if (decision.suppressed) {
@@ -316,7 +355,10 @@ export const createEmailSendHandler = ({
         idempotencyKey: job.id,
         kind,
         tags: { template: payload.template },
-        ...rendered,
+        subject,
+        text,
+        ...(HTML_TEMPLATES.has(payload.template) ? { html } : {}),
+        ...(Object.keys(headers).length > 0 ? { headers } : {}),
       },
       job.signal,
     );
@@ -326,7 +368,7 @@ export const createEmailSendHandler = ({
     if (!hasPayload(job)) return;
     let payload: EmailPayload | undefined;
     try {
-      payload = emailPayloadSchema.parse(job.payload);
+      payload = emailPayloadSchema.parse(withCurrentOrderKey(job.payload));
       if (await isSendable(payload, rpc, now())) await deliver(payload, job, rpc);
       await scrub(rpc, job);
     } catch (error) {

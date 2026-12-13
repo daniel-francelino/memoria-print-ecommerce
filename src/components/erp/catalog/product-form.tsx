@@ -16,6 +16,8 @@ import {
   ProductVariantsField,
   type VariantsPermissions,
 } from "@/components/erp/catalog/product-variants-field";
+import { ProductGelatoStoreCard } from "@/components/erp/catalog/product-gelato-store-card";
+import { ProductPodGroupLinkCard } from "@/components/erp/catalog/product-pod-group-link-card";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
 import { Switch } from "@/components/shared/ui/switch";
@@ -335,6 +337,16 @@ export function ProductForm({
           canEdit={gallery.canEdit}
           canPick={gallery.canPick}
           disabled={form.busy}
+        />
+      ) : null}
+
+      {product && variants ? <ProductPodGroupLinkCard productId={product.id} /> : null}
+
+      {product && variants ? (
+        <ProductGelatoStoreCard
+          productId={product.id}
+          productName={product.name}
+          variants={variants.rows}
         />
       ) : null}
 

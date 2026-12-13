@@ -81,12 +81,13 @@ export const toPublic = (result: Called | CartResult): CartResult => {
 
 export const hashOf = async (token: string) => byteaOf(await sha256Hex(token));
 
-const createCart = async (marketId: string, ipHash: string) => {
+const createCart = async (marketId: string, currency: string | null, ipHash: string) => {
   if (!(await allowed(`cart:new:${ipHash}`, CREATE_PER_IP, HOUR))) return tooMany;
   const token = newCartToken();
   const created = await callCart(ServiceRpc.ShopCartCreate, {
     p_token_hash: await hashOf(token),
     p_market: marketId,
+    p_currency: currency,
   });
   return created.ok ? { ...created, token } : created;
 };
@@ -95,6 +96,7 @@ type Mutation = {
   name: ServiceRpcName;
   args: Record<string, unknown>;
   createInMarket?: string;
+  createCurrency?: string | null;
 };
 
 const mutateExisting = async (token: string, { name, args }: Mutation): Promise<Called> => {
@@ -112,7 +114,7 @@ const mutateInner = async (
   mutation: Mutation,
   session: CartSession,
 ): Promise<Called | CartResult> => {
-  const { name, args, createInMarket } = mutation;
+  const { name, args, createInMarket, createCurrency = null } = mutation;
   if (!isSameOrigin()) return denied;
   const ipHash = await ipHashOf();
   if (!ipHash) return denied;
@@ -123,7 +125,7 @@ const mutateInner = async (
   session.token = null;
   if (!createInMarket) return existing ?? fail({ message: CART_NOT_FOUND });
 
-  const created = await createCart(createInMarket, ipHash);
+  const created = await createCart(createInMarket, createCurrency, ipHash);
   if (!created.ok) return created;
   session.token = created.token;
   writeCartToken(created.token, created.cart.expiresAt);
@@ -135,10 +137,16 @@ const mutateInner = async (
 export const mutate = async (mutation: Mutation): Promise<CartResult> =>
   toPublic(await mutateInner(mutation, { token: readCartToken() }));
 
-export const addMutation = (marketId: string, variantId: string, quantity: number): Mutation => ({
+export const addMutation = (
+  marketId: string,
+  variantId: string,
+  quantity: number,
+  currency: string | null = null,
+): Mutation => ({
   name: ServiceRpc.ShopCartAdd,
   args: { p_market: marketId, p_variant: variantId, p_quantity: quantity },
   createInMarket: marketId,
+  createCurrency: currency,
 });
 
 export const createCartLineAdder = () => {

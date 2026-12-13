@@ -173,6 +173,11 @@ export const accountSessionAnswerSchema = z.union([
     email: z.string(),
     locale: z.string().nullable(),
     version: z.number().int(),
+    name: z.string().nullable().default(null),
+    firstName: z.string().nullable().default(null),
+    lastName: z.string().nullable().default(null),
+    phone: z.string().nullable().default(null),
+    phoneCountry: z.string().nullable().default(null),
     credentials: z.array(z.nativeEnum(AccountCredentialKind)),
     stepUpActive: z.boolean(),
     expiresAt: z.string().datetime({ offset: true }),
@@ -208,6 +213,11 @@ export type AccountSessionView =
       email: string;
       locale: string | null;
       version: number;
+      name: string | null;
+      firstName: string | null;
+      lastName: string | null;
+      phone: string | null;
+      phoneCountry: string | null;
       credentials: AccountCredentialKind[];
       stepUpActive: boolean;
     };

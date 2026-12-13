@@ -50,7 +50,7 @@ describe("gelato adapter", () => {
       currency: "EUR",
       minDeliveryDays: 3,
       maxDeliveryDays: 5,
-      validUntil: "1970-01-01T00:15:00.000Z",
+      validUntil: "1970-01-31T00:00:00.000Z",
     });
     const init = fetchImpl.mock.calls[0]?.[1];
     expect((init?.headers as Record<string, string>)[GELATO_API_KEY_HEADER]).toBe("test-key");
@@ -59,6 +59,177 @@ describe("gelato adapter", () => {
   it("maps a product keeping the rest unknown", async () => {
     const provider = build(async () => json({ productUid: "uid-1", title: "T", x: 1 }));
     expect(await provider.getProduct("uid-1")).toMatchObject({ productUid: "uid-1", title: "T" });
+  });
+
+  it("parses a full product response into typed fields", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () =>
+      json({
+        productUid: "uid-1",
+        attributes: { Orientation: "hor", PaperFormat: "A4", Weird: 3 },
+        weight: { value: 10, measureUnit: "grams" },
+        dimensions: {
+          Width: { value: 297, measureUnit: "mm" },
+          Height: { value: 210, measureUnit: "mm" },
+          Thickness: { value: 0.1, measureUnit: "mm" },
+        },
+        supportedCountries: ["pt", "PT", "BR", "XXX"],
+        notSupportedCountries: ["US"],
+        isStockable: false,
+        isPrintable: true,
+      }),
+    );
+    const product = await build(fetchImpl).getProduct("uid-1");
+    expect(product).toMatchObject({
+      productUid: "uid-1",
+      title: null,
+      orientation: "hor",
+      attributes: { Orientation: "hor", PaperFormat: "A4" },
+      dimensionsMm: { widthMm: 297, heightMm: 210 },
+      supportedCountries: ["BR", "PT"],
+      notSupportedCountries: ["US"],
+      isStockable: false,
+    });
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe("https://product.gelatoapis.com/v3/products/uid-1");
+  });
+
+  it("tolerates a product response with missing or malformed optional fields", async () => {
+    const minimal = await build(async () => json({ productUid: "uid-1" })).getProduct("uid-1");
+    expect(minimal).toMatchObject({ productUid: "uid-1", title: null });
+    expect(minimal.supportedCountries).toBeUndefined();
+    expect(minimal.dimensionsMm).toBeUndefined();
+    expect(minimal.isStockable).toBeUndefined();
+
+    const malformed = await build(async () =>
+      json({
+        productUid: "uid-1",
+        attributes: "x",
+        dimensions: [1, 2],
+        supportedCountries: "PT",
+        notSupportedCountries: [1],
+        isStockable: "yes",
+      }),
+    ).getProduct("uid-1");
+    expect(malformed.attributes).toBeUndefined();
+    expect(malformed.dimensionsMm).toBeUndefined();
+    expect(malformed.supportedCountries).toBeUndefined();
+    expect(malformed.notSupportedCountries).toBeUndefined();
+    expect(malformed.isStockable).toBeUndefined();
+  });
+
+  it("keeps width and height when another dimension entry is malformed", async () => {
+    const product = await build(async () =>
+      json({
+        productUid: "uid-1",
+        dimensions: {
+          Width: { value: 100, measureUnit: "mm" },
+          Height: { value: 200, measureUnit: "mm" },
+          Weight: { value: null, measureUnit: "g" },
+        },
+      }),
+    ).getProduct("uid-1");
+    expect(product.dimensionsMm).toEqual({ widthMm: 100, heightMm: 200 });
+  });
+
+  it("posts the filters to the catalog search and skips malformed products", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () =>
+      json({
+        products: [
+          { productUid: "uid-1", attributes: { PaperFormat: "A4" } },
+          { nothing: true },
+          "x",
+          { productUid: "uid-2", supportedCountries: "PT" },
+        ],
+        hits: {},
+      }),
+    );
+    const found = await build(fetchImpl).searchProducts?.({
+      catalogUid: "posters",
+      attributeFilters: { PaperFormat: ["A4"] },
+      limit: 5,
+    });
+    expect(found?.map((item) => item.productUid)).toEqual(["uid-1", "uid-2"]);
+    expect(found?.[1]?.supportedCountries).toBeUndefined();
+    const [url, init] = fetchImpl.mock.calls[0] ?? [];
+    expect(url).toBe("https://product.gelatoapis.com/v3/catalogs/posters/products:search");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      attributeFilters: { PaperFormat: ["A4"] },
+      limit: 5,
+      offset: 0,
+    });
+  });
+
+  it("types a malformed catalog search response and a missing catalog", async () => {
+    const input = { catalogUid: "posters", attributeFilters: {} };
+    await expect(
+      build(async () => json({ nothing: true })).searchProducts?.(input),
+    ).rejects.toMatchObject({ code: PodErrorCode.UnexpectedResponse });
+    await expect(build(async () => json({}, 404)).searchProducts?.(input)).rejects.toMatchObject({
+      code: PodErrorCode.NotFound,
+    });
+  });
+
+  it("parses region availability, mapping statuses and skipping malformed entries", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () =>
+      json({
+        productsAvailability: [
+          {
+            productUid: "uid-1",
+            availability: [
+              { stockRegionUid: "EU", status: "in-stock", replenishmentDate: null },
+              {
+                stockRegionUid: "SA",
+                status: "out-of-stock-replenishable",
+                replenishmentDate: "2026-12-20",
+              },
+              { stockRegionUid: "AS", status: "something-new" },
+              { status: "in-stock" },
+            ],
+          },
+          { nothing: true },
+        ],
+      }),
+    );
+    const result = await build(fetchImpl).getRegionAvailability?.(["uid-1", "uid-1"]);
+    expect(result).toEqual([
+      {
+        productUid: "uid-1",
+        regions: [
+          { regionUid: "EU", status: "in_stock", replenishmentDate: null },
+          {
+            regionUid: "SA",
+            status: "out_of_stock_replenishable",
+            replenishmentDate: "2026-12-20",
+          },
+          { regionUid: "AS", status: "unknown", replenishmentDate: null },
+        ],
+      },
+    ]);
+    const [url, init] = fetchImpl.mock.calls[0] ?? [];
+    expect(url).toBe("https://product.gelatoapis.com/v3/stock/region-availability");
+    expect(JSON.parse(String(init?.body))).toEqual({ products: ["uid-1"] });
+  });
+
+  it("rejects an availability request outside 1 to 250 products and malformed bodies", async () => {
+    const provider = build(async () => json({ nothing: true }));
+    await expect(provider.getRegionAvailability?.([])).rejects.toMatchObject({
+      code: PodErrorCode.InvalidRequest,
+    });
+    const tooMany = Array.from({ length: 251 }, (_, index) => `uid-${index}`);
+    await expect(provider.getRegionAvailability?.(tooMany)).rejects.toMatchObject({
+      code: PodErrorCode.InvalidRequest,
+    });
+    await expect(provider.getRegionAvailability?.(["uid-1"])).rejects.toMatchObject({
+      code: PodErrorCode.UnexpectedResponse,
+    });
+  });
+
+  it("types a 404 product as not_found without retrying", async () => {
+    const fetchImpl = vi.fn<GelatoFetch>(async () => json({ message: "x" }, 404));
+    await expect(build(fetchImpl).getProduct("nope")).rejects.toMatchObject({
+      code: PodErrorCode.NotFound,
+      retryable: false,
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -193,10 +364,10 @@ describe("gelato order writes", () => {
     expect(lookup).toMatchObject({ kind: "found", order: { externalId: "g-1" } });
   });
 
-  it("never reports none while the search filter is unconfirmed", async () => {
+  it("reports none only for an empty search and stays inconclusive for unrelated orders", async () => {
     const empty = build(async () => json({ orders: [] }));
     expect(await empty.findOrderByReference("MP-1001-R2")).toMatchObject({
-      kind: "inconclusive",
+      kind: "none_confirmed",
     });
     const unrelated = build(async () =>
       json({ orders: [{ ...orderBody, id: "g-9", orderReferenceId: "MP-OTHER" }] }),
@@ -259,27 +430,28 @@ describe("gelato order writes", () => {
     });
   });
 
-  it("marks quote prices unconfirmed with the reasons", async () => {
+  it("marks country-level quote prices unconfirmed and full-recipient quotes confirmed", async () => {
     const body = {
       quotes: [{ shipmentMethods: [{ shipmentMethodUid: "m1", price: 1, currency: "EUR" }] }],
     };
     const [country] = await build(async () => json(body)).quote(quoteInput);
     expect(country).toMatchObject({
       confidence: "unconfirmed",
-      unconfirmedReasons: ["quote_contract_unconfirmed", "quote_country_level_recipient"],
+      unconfirmedReasons: ["quote_country_level_recipient"],
     });
     const [full] = await build(async () => json(body)).quote({
       ...quoteInput,
       shipTo: {
         country: "PT",
-        name: "Ana Silva",
+        firstName: "Ana",
+        lastName: "Silva",
         email: "a@b.c",
         postalCode: "1000-001",
         city: "Lisboa",
         addressLine1: "Rua A 1",
       },
     });
-    expect(full?.unconfirmedReasons).toEqual(["quote_contract_unconfirmed"]);
+    expect(full).toMatchObject({ confidence: "confirmed", unconfirmedReasons: [] });
   });
 
   it("quotes on the v4 path", async () => {

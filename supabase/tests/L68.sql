@@ -1,6 +1,7 @@
 -- Usage: psql -v ON_ERROR_STOP=1 -f supabase/tests/L68.sql "$DATABASE_URL"   (rolls back; ISOLATED/LOCAL DATABASE ONLY)
 -- Needs the migrations up to 20270202000500 and the seeded PT market.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$
@@ -135,11 +136,11 @@ begin
   if got ->> 'status' <> 'ok' or jsonb_array_length(got -> 'items') <> 3 or got -> 'next' <> 'null'::jsonb then
     raise exception 'ana must see exactly her 3 orders: %', got;
   end if;
-  if got -> 'items' -> 0 ->> 'number' <> n3 or got -> 'items' -> 2 ->> 'number' <> n1 then
+  if got -> 'items' -> 0 ->> 'code' <> (select public_code from public.orders where number = n3) or got -> 'items' -> 2 ->> 'code' <> (select public_code from public.orders where number = n1) then
     raise exception 'orders must be newest first: %', got;
   end if;
   if (select array_agg(k order by k) from jsonb_object_keys(got -> 'items' -> 0) k)
-     <> array['createdAt', 'currency', 'itemCount', 'number', 'status', 'totalCents'] then
+     <> array['code', 'createdAt', 'currency', 'itemCount', 'items', 'shipToName', 'stage', 'status', 'totalCents'] then
     raise exception 'summary must expose only the documented fields: %', got -> 'items' -> 0;
   end if;
   if (got -> 'items' -> 0 ->> 'totalCents')::int <> 2000 or (got -> 'items' -> 0 ->> 'itemCount')::int <> 2
@@ -150,7 +151,7 @@ begin
     raise exception 'list leaked foreign or internal data: %', got;
   end if;
   got := public.customer_orders_list(pg_temp.h('tok-bia'), null, 10);
-  if jsonb_array_length(got -> 'items') <> 1 or got -> 'items' -> 0 ->> 'number' <> nb then
+  if jsonb_array_length(got -> 'items') <> 1 or got -> 'items' -> 0 ->> 'code' <> (select public_code from public.orders where number = nb) then
     raise exception 'bia must see only her order: %', got;
   end if;
 
@@ -160,7 +161,7 @@ begin
     raise exception 'first page must hold 2 and a cursor: %', got;
   end if;
   page2 := public.customer_orders_list(pg_temp.h('tok-ana'), got ->> 'next', 2);
-  if jsonb_array_length(page2 -> 'items') <> 1 or page2 -> 'items' -> 0 ->> 'number' <> n1 or page2 -> 'next' <> 'null'::jsonb then
+  if jsonb_array_length(page2 -> 'items') <> 1 or page2 -> 'items' -> 0 ->> 'code' <> (select public_code from public.orders where number = n1) or page2 -> 'next' <> 'null'::jsonb then
     raise exception 'second page must hold the oldest order and no cursor: %', page2;
   end if;
   got := public.customer_orders_list(pg_temp.h('tok-ana'), null, 3);

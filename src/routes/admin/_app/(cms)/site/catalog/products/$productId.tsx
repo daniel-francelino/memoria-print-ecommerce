@@ -13,6 +13,7 @@ import { PublishButton } from "@/components/cms/publishing/publish-dialog";
 import { WarningTip } from "@/components/shared/admin/warning-tip";
 import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { ListingStatus } from "@/components/cms/showcase/showcase-parts";
+import { ProductDescriptionField } from "@/components/cms/showcase/product-description-field";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { PrintCard } from "@/components/site/print/print-card";
 import { Label } from "@/components/shared/ui/label";
@@ -25,6 +26,8 @@ import { formatMoney } from "@/lib/shared/format";
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import { getProductGallery } from "@/lib/erp/catalog/media-links.functions";
 import type { GalleryImage } from "@/lib/shared/media/types";
+import { readDescription } from "@/lib/shared/content/product-description";
+import { emptyRich } from "@/lib/shared/content/richtext";
 import { saveProductListingSchema } from "@/lib/shared/content/schemas";
 import { productMissing } from "@/lib/cms/showcase/showcase-rules";
 import { getShowcaseProduct, saveProductListing } from "@/lib/cms/showcase/showcase.functions";
@@ -211,6 +214,7 @@ function ProductForm({
       title: product.titleRaw,
       text: product.textRaw,
       alt: product.altRaw,
+      description: readDescription(product.descriptionRaw) ?? emptyRich(),
       imageVersionId: product.imageCustom ? product.imageVersionId : null,
       showPrice: product.showPrice,
     },
@@ -307,6 +311,14 @@ function ProductForm({
           onChange={setText("text")}
           activeLanguages={active}
           errors={translatableErrors(form.errors, "text")}
+          disabled={disabled}
+        />
+
+        <ProductDescriptionField
+          value={form.value.description}
+          onChange={(description) => form.update({ description })}
+          activeLanguages={active}
+          errors={form.errors}
           disabled={disabled}
         />
 

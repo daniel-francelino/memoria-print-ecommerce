@@ -12,10 +12,19 @@ export const TRACKING_STATUS_KEYS = [
   "cancelled",
 ] as const;
 
+export const ORDER_STAGE_KEYS = [
+  "awaiting_production",
+  "in_production",
+  "printed",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "issue",
+] as const;
+
 export const CHECKOUT_FIELD_KEYS = [
-  "email",
-  "name",
-  "phone",
+  "firstName",
+  "lastName",
   "line1",
   "line2",
   "postalCode",
@@ -87,7 +96,6 @@ export interface ShopTexts {
     emptyLead: string;
     browse: string;
     subtotal: string;
-    totalsNote: string;
     viewBag: string;
     checkout: string;
     quantityOf: (quantity: number) => string;
@@ -98,7 +106,32 @@ export interface ShopTexts {
     error: string;
   };
   state: { loading: string; retry: string; emptyTitle: string; emptyLead: string; home: string };
-  errors: { catalog: string; product: string; cart: string; checkout: string; cartAction: string };
+  consent: {
+    purpose: string;
+    accept: string;
+    reject: string;
+    privacy: string;
+    footerLink: string;
+    savedGranted: string;
+    savedDenied: string;
+  };
+  footer: { legalNav: string; terms: string; privacy: string };
+  errors: {
+    catalog: string;
+    product: string;
+    cart: string;
+    checkout: string;
+    cartAction: string;
+    accountRequired: string;
+    cartNotClaimed: string;
+    cartHandleLimit: string;
+    cartTokenConflict: string;
+    cartChanged: string;
+    checkoutInProgress: string;
+    shippingChanged: string;
+    shippingStale: string;
+    shippingMethodUnavailable: string;
+  };
   status: Record<BlockedStatus, string>;
   index: {
     title: string;
@@ -107,11 +140,22 @@ export interface ShopTexts {
     lead: string;
   };
   market: {
+    buyingIn: string;
+    changeTitle: string;
+    changeBody: string;
+    changeConfirm: string;
+    changeCancel: string;
     country: string;
     language: string;
     closedOption: string;
     closedPick: string;
     placeholder: string;
+  };
+  preferences: {
+    trigger: string;
+    language: string;
+    currency: string;
+    currencyChangeFailed: string;
   };
   waitlist: {
     title: string;
@@ -149,7 +193,6 @@ export interface ShopTexts {
     savedOff: string;
     failed: string;
     rateLimited: string;
-    unsubscribeNote: string;
     policy: string;
   };
   waitlistPages: {
@@ -178,6 +221,7 @@ export interface ShopTexts {
     leadTime: (days: number) => string;
     variantLegend: string;
     from: string;
+    previousPrice: string;
     quantity: string;
     add: string;
     adding: string;
@@ -209,8 +253,10 @@ export interface ShopTexts {
     chooseOptions: string;
     failedItem: string;
     addSummary: (added: number, total: number) => string;
-    unavailableNote: string;
-    removeButton: string;
+    unavailable: string;
+    unavailableName: string;
+    removeTooltip: string;
+    removing: string;
     addToBagFor: (name: string) => string;
     removedMessage: (name: string) => string;
   };
@@ -242,12 +288,18 @@ export interface ShopTexts {
     retry: string;
     failed: string;
   };
+  receipt: {
+    button: string;
+    buttonFor: (number: string) => string;
+    opening: string;
+    retry: string;
+    failed: string;
+  };
   reorder: {
     button: string;
     buttonFor: (number: string) => string;
     adding: string;
     summary: (added: number, total: number) => string;
-    priceNote: string;
     viewBag: string;
     noneAdded: string;
     notFound: string;
@@ -273,17 +325,24 @@ export interface ShopTexts {
     addTitle: string;
     editTitle: string;
     loadError: string;
-    optional: string;
     fields: {
       label: string;
-      name: string;
       line1: string;
       line2: string;
       city: string;
       region: string;
       postalCode: string;
       country: string;
-      countryHint: string;
+      countryPlaceholder: string;
+      countryEmpty: string;
+    };
+    errors: {
+      required: string;
+      tooLong: (max: number) => string;
+      characters: string;
+      postalPortugal: string;
+      country: string;
+      regionRequired: string;
     };
     save: string;
     saving: string;
@@ -295,16 +354,18 @@ export interface ShopTexts {
     deleteTitle: string;
     deleteBody: string;
     deleteConfirm: string;
-    saved: string;
     deleted: string;
+    setDefault: string;
+    setDefaultFor: (name: string) => string;
+    defaultBadge: string;
+    defaultSet: string;
+    setDefaultFailed: string;
     saveFailed: string;
     deleteFailed: string;
     limit: string;
     conflict: string;
     gone: string;
     invalid: string;
-    privacy: string;
-    back: string;
   };
   card: {
     quickAdd: (name: string) => string;
@@ -344,35 +405,72 @@ export interface ShopTexts {
     blockedNote: string;
     paymentNotCompleted: string;
     update: string;
-    remove: string;
     unavailable: string;
     sku: string;
+    clearTitle: string;
+    clearBody: string;
+    clearCancel: string;
+    clearConfirm: string;
+    liveRemoved: (name: string) => string;
+    liveCleared: string;
+    liveSubtotal: (amount: string) => string;
   };
   checkout: {
     title: string;
     heading: string;
     lead: string;
     empty: string;
-    backToBag: string;
     submit: string;
     sending: string;
     invalidField: string;
-    emailInvalid: string;
-    termsRequired: string;
+    postalCodeRequired: string;
+    regionRequiredLabel: string;
     termsUnavailable: string;
     genericError: string;
-    termsLink: string;
+    attemptExpired: string;
     formInvalid: string;
-    termsText: string;
-    termsVersion: string;
-    country: string;
+    saveToAccount: string;
+    saveToAccountHint: string;
+    saveToAccountFailed: string;
+    saveAddress: string;
+    countryMismatch: (name: string) => string;
+    orderNotice: { lead: string; terms: string; join: string; privacy: string; end: string };
     fields: Record<CheckoutFieldKey, string>;
   };
+  checkoutGate: {
+    heading: string;
+    lead: string;
+    bagKept: string;
+    termsNote: string;
+    mergedNotice: (count: number) => string;
+    droppedNotice: (count: number) => string;
+  };
+  shipping: {
+    title: string;
+    loading: string;
+    error: string;
+    retry: string;
+    unavailable: string;
+    noSingleQuote: string;
+    cartBlocked: string;
+    eta: (min: number, max: number) => string;
+    etaUpTo: (max: number) => string;
+    fallbackName: (position: number) => string;
+    delivery: (date: string) => string;
+    confirmChanged: string;
+    confirmButton: string;
+    priceChanged: (previous: string, current: string) => string;
+    optionsLabel: string;
+    needsAddress: string;
+  };
   checkoutAddresses: {
-    label: string;
-    manual: string;
-    filled: (label: string) => string;
-    reverted: string;
+    deliverTo: (name: string) => string;
+    deliverToAddress: string;
+    change: string;
+    choose: string;
+    newAddress: string;
+    newAddressTitle: string;
+    useSaved: string;
     otherCountry: string;
   };
   thanks: {
@@ -380,8 +478,7 @@ export interface ShopTexts {
     heading: string;
     lead: string;
     note: string;
-    track: string;
-    catalog: string;
+    accountOrders: string;
   };
   support: {
     link: string;
@@ -390,16 +487,13 @@ export interface ShopTexts {
     newTitle: string;
     newHeading: string;
     newLead: string;
-    cardWarning: string;
     categoryLabel: string;
     categories: { order: string; dataRequest: string; other: string };
     kindLabel: string;
     kinds: { access: string; erasure: string; rectification: string; other: string };
     dataHint: string;
-    dataExportLink: string;
     dataEraseLink: string;
     orderLabel: string;
-    orderHint: string;
     subjectLabel: string;
     bodyLabel: string;
     bodyCount: (used: number, max: number) => string;
@@ -429,9 +523,10 @@ export interface ShopTexts {
       generic: string;
     };
     successHeading: string;
-    successNumber: (number: number) => string;
     successBody: string;
     successView: string;
+    successSubject: string;
+    successBack: string;
     successAgain: string;
     emailFallback: string;
     navLabel: string;
@@ -453,24 +548,19 @@ export interface ShopTexts {
     statusHints: { open: string; answered: string; waitingCustomer: string; closed: string };
     threadTitle: string;
     back: string;
-    ticketNumber: (number: number) => string;
     openedOn: (date: string) => string;
     messagesLabel: string;
     authors: { customer: string; staff: string };
     notFoundTitle: string;
     notFoundBody: string;
     attachmentsShown: string;
-    attachmentView: (name: string) => string;
     attachmentLoading: string;
     attachmentError: string;
     attachmentOpen: (name: string) => string;
     attachmentAlt: (name: string) => string;
     attachmentNameless: string;
-    replyHeading: string;
     replyLabel: string;
-    replySubmit: string;
     replySending: string;
-    replyDone: string;
     closedReopen: string;
     closedExpired: string;
     replyUnavailable: string;
@@ -484,6 +574,20 @@ export interface ShopTexts {
     expired: string;
     messageLimit: string;
     attachmentLimit: string;
+    emptyChat: string;
+    today: string;
+    yesterday: string;
+    notSent: string;
+    discard: string;
+    newMessages: string;
+    sendTooltipEnter: string;
+    retry: string;
+    closedBanner: string;
+    sendLabel: string;
+    sendTooltip: string;
+    attachLabel: string;
+    backShort: string;
+    typeMessage: string;
   };
   dataRequest: {
     heading: string;
@@ -492,14 +596,6 @@ export interface ShopTexts {
     link: string;
     requestHeading: string;
     eraseHint: string;
-  };
-  dataExport: {
-    heading: string;
-    body: string;
-    button: string;
-    busy: string;
-    done: string;
-    error: string;
   };
   claim: {
     heading: string;
@@ -520,6 +616,8 @@ export interface ShopTexts {
     status: string;
     total: string;
     statuses: Record<(typeof TRACKING_STATUS_KEYS)[number], string>;
+    stages: Record<(typeof ORDER_STAGE_KEYS)[number], string>;
+    paymentConfirmed: string;
     statusFallback: string;
     invalid: string;
   };
@@ -527,11 +625,14 @@ export interface ShopTexts {
     title: string;
     items: (count: number) => string;
     subtotal: string;
+    products: string;
     shipping: string;
     total: string;
     atPayment: string;
     totalAtPayment: string;
-    note: string;
+    shippingUnknown: string;
+    shippingPending: string;
+    shippingUnavailable: string;
   };
   line: {
     decrease: (name: string) => string;
@@ -543,24 +644,22 @@ export interface ShopTexts {
   payFlow: {
     contactTitle: string;
     deliveryTitle: string;
-    termsTitle: string;
-    beforePayTitle: string;
-    pay: string;
-    card: string;
-    confirmation: string;
-    withdrawal: string;
-    secure: string;
+    itemsTitle: string;
   };
   pdp: {
     addToBag: string;
-    shippingTitle: string;
-    shippingBody: string;
     decrease: string;
     increase: string;
     quantityOf: (count: number) => string;
     defaultVariant: string;
     galleryLabel: string;
     added: string;
+    zoomOpen: string;
+    zoomTitle: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomClose: string;
+    zoomHint: string;
   };
   timeline: {
     label: string;
@@ -572,7 +671,6 @@ export interface ShopTexts {
     heading: Record<AccountFormKey, string>;
     lead: Record<AccountFormKey, string>;
     email: string;
-    emailHint: string;
     password: {
       label: string;
       show: string;
@@ -588,12 +686,19 @@ export interface ShopTexts {
     terms: { lead: string; terms: string; join: string; privacy: string; end: string };
     skip: string;
     code: {
-      title: { login: string; reset: string; linkGoogle: string; changeEmail: string };
+      title: {
+        login: string;
+        reset: string;
+        signUp: string;
+        linkGoogle: string;
+        changeEmail: string;
+      };
       help: (email: string, minutes: number) => string;
       label: string;
       confirm: string;
       resend: string;
       resendIn: (seconds: number) => string;
+      resendReady: string;
       another: string;
       invalid: string;
       expired: string;
@@ -607,25 +712,57 @@ export interface ShopTexts {
       listLabel: string;
       signedInAs: (email: string) => string;
       empty: string;
-      emptyHint: string;
       emptyCta: string;
+      emptyFavoritesBefore: string;
+      emptyFavoritesLink: string;
+      emptyFavoritesAfter: string;
       total: string;
       items: (count: number) => string;
       loadMore: string;
       loadError: string;
       support: string;
+      countLine: (count: string) => string;
+      placedOn: string;
+      shipTo: string;
+      orderNumber: string;
+      viewDetails: string;
+      viewDetailsFor: (code: string) => string;
+      moreItems: (count: number) => string;
+      quantityLabel: (count: number) => string;
     };
     customOrders: {
       heading: string;
       listLabel: string;
-      hint: string;
       due: (date: string) => string;
       awaitingApproval: string;
       withLink: string;
       withoutLink: string;
       loadError: string;
     };
-    orderDetail: { back: string; notFound: string; codeNote: string; codeNoteLink: string };
+    orderDetail: {
+      back: string;
+      notFound: string;
+      breadcrumbLabel: string;
+      breadcrumbAccount: string;
+      breadcrumbOrders: string;
+      title: string;
+      placedOn: (date: string) => string;
+      orderNumber: (code: string) => string;
+      shipTo: string;
+      payment: string;
+      paymentMethods: { card: string; mbway: string; transfer: string; other: string };
+      paymentCard: (brand: string, last4: string) => string;
+      summary: string;
+      subtotal: string;
+      shipping: string;
+      tax: string;
+      total: string;
+      itemsLabel: string;
+      unitPrice: (amount: string) => string;
+      quantity: (count: number) => string;
+      viewProduct: string;
+      actions: string;
+    };
     nav: {
       label: string;
       orders: string;
@@ -634,6 +771,7 @@ export interface ShopTexts {
       signingOut: string;
     };
     signOutFailed: string;
+    header: { greeting: string; greetingNamed: (first: string) => string };
     state: {
       title: Record<AccountStateKey, string>;
       body: Record<AccountStateKey, string>;
@@ -646,6 +784,23 @@ export interface ShopTexts {
     settings: {
       heading: string;
       lead: string;
+      manage: string;
+      profile: {
+        heading: string;
+        firstName: string;
+        lastName: string;
+        phone: string;
+        phoneCountry: string;
+        save: string;
+        saved: string;
+        nameTooLong: (max: number) => string;
+        nameInvalid: string;
+        phoneInvalid: string;
+        failed: string;
+        conflict: string;
+        reload: string;
+      };
+      danger: { heading: string; body: string; action: string };
       linkedNotice: string;
       unlinkedNotice: string;
       failed: string;
@@ -667,26 +822,11 @@ export interface ShopTexts {
         unlinkBody: string;
         unlinkConfirm: string;
         cancel: string;
-        stepUpHint: string;
-      };
-      language: {
-        heading: string;
-        label: string;
-        save: string;
-        saving: string;
-        saved: string;
-        conflict: string;
-        reload: string;
-        failed: string;
-        options: { pt: string; en: string; es: string };
       };
       more: {
         heading: string;
         email: string;
         sessions: string;
-        erase: string;
-        addressesHeading: string;
-        addressesLink: string;
       };
     };
     linkGoogle: {
@@ -701,18 +841,23 @@ export interface ShopTexts {
       listLabel: string;
       current: string;
       unknownDevice: string;
-      country: (name: string) => string;
-      createdAt: (date: string) => string;
-      lastSeen: (date: string) => string;
       revoke: string;
       revokeFor: (label: string) => string;
       revoked: string;
       revokeOthers: string;
       revokeOthersDone: string;
       stepUpHint: string;
-      noOthers: string;
       loadError: string;
       listUnavailable: string;
+      devicesHeading: string;
+      deviceCount: (count: number) => string;
+      lastSeenLabel: string;
+      startedLabel: string;
+      countryLabel: string;
+      justNow: string;
+      onlyThisDeviceTitle: string;
+      onlyThisDeviceBody: string;
+      revoking: string;
       back: string;
       activity: {
         heading: string;
@@ -720,6 +865,8 @@ export interface ShopTexts {
         empty: string;
         loadError: string;
         unknown: string;
+        today: string;
+        yesterday: string;
         events: Record<AccountSecurityEventKey, string>;
       };
     };
@@ -778,7 +925,6 @@ const pt: ShopTexts = {
     emptyLead: "Quando escolher um print, ele aparece aqui.",
     browse: "Ver os prints",
     subtotal: "Subtotal",
-    totalsNote: "Os portes e o total são calculados no pagamento.",
     viewBag: "Ver sacola",
     checkout: "Continuar",
     quantityOf: (quantity) => `Quantidade: ${quantity}`,
@@ -787,6 +933,20 @@ const pt: ShopTexts = {
     remove: (name) => `Retirar ${name} da sacola`,
     unavailable: "Indisponível de momento.",
     error: "Não foi possível atualizar a sacola. Tente novamente.",
+  },
+  consent: {
+    purpose: "Usamos medição anónima para melhorar a loja.",
+    accept: "Aceitar",
+    reject: "Recusar",
+    privacy: "Política de privacidade",
+    footerLink: "Preferências de cookies",
+    savedGranted: "Preferência guardada: estatísticas aceites.",
+    savedDenied: "Preferência guardada: estatísticas recusadas.",
+  },
+  footer: {
+    legalNav: "Informação legal",
+    terms: "Termos de compra",
+    privacy: "Política de privacidade",
   },
   state: {
     loading: "A carregar…",
@@ -801,6 +961,18 @@ const pt: ShopTexts = {
     cart: "Não foi possível carregar a sacola neste momento.",
     checkout: "Não foi possível carregar o pagamento neste momento.",
     cartAction: "Não foi possível atualizar a sacola. Confirme os artigos e tente novamente.",
+    accountRequired: "Entre na sua conta para continuar. A sua sacola foi mantida.",
+    cartNotClaimed: "A sacola ainda não está associada à sua conta. Tente novamente.",
+    cartHandleLimit:
+      "A sacola atingiu o máximo de dispositivos associados. Tente novamente mais tarde.",
+    cartTokenConflict: "Não foi possível associar a sacola a este dispositivo. Tente novamente.",
+    cartChanged: "A sua sacola mudou. Confira os artigos e o resumo e volte a confirmar.",
+    checkoutInProgress:
+      "Há um pagamento em curso para esta sacola. Aguarde a confirmação antes de tentar de novo.",
+    shippingChanged: "O preço do envio mudou. Confira o novo total antes de pagar.",
+    shippingStale:
+      "As opções de envio foram atualizadas. Confira o envio e o total antes de pagar.",
+    shippingMethodUnavailable: "Esta opção de envio já não está disponível. Escolha outra opção.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "A loja ainda não envia para o seu país.",
@@ -815,11 +987,24 @@ const pt: ShopTexts = {
     lead: "Escolha um print, o formato que lhe serve e leve-o para casa.",
   },
   market: {
+    buyingIn: "A comprar em",
+    changeTitle: "Mudar de país?",
+    changeBody:
+      "O seu saco tem artigos de outro país. Ao mudar, o saco atual é descartado e começa um novo.",
+    changeConfirm: "Mudar e começar novo saco",
+    changeCancel: "Manter o país atual",
     country: "País de entrega",
     language: "Idioma",
     closedOption: "O meu país não está na lista",
     closedPick: "Qual é o seu país?",
     placeholder: "Escolha o país",
+  },
+  preferences: {
+    trigger: "Idioma e moeda",
+    language: "Idioma",
+    currency: "Moeda",
+    currencyChangeFailed:
+      "Não foi possível mudar de moeda agora. A sua sacola mantém a moeda anterior.",
   },
   waitlist: {
     title: "A loja ainda não chegou ao seu país",
@@ -860,8 +1045,6 @@ const pt: ShopTexts = {
     savedOff: "Deixará de receber novidades por e-mail.",
     failed: "Não foi possível guardar a alteração. Tente novamente.",
     rateLimited: "Fez várias alterações seguidas. Aguarde um pouco e tente novamente.",
-    unsubscribeNote:
-      "Cada e-mail de novidades inclui a sua própria ligação para cancelar a subscrição.",
     policy: "Política de privacidade",
   },
   waitlistPages: {
@@ -891,6 +1074,7 @@ const pt: ShopTexts = {
     leadTime: (days) => `Produzido por encomenda, em cerca de ${days} dias.`,
     variantLegend: "Escolha o formato",
     from: "A partir de",
+    previousPrice: "Preço anterior",
     quantity: "Quantidade",
     add: "Levar para a sacola",
     adding: "A adicionar…",
@@ -906,7 +1090,7 @@ const pt: ShopTexts = {
     heading: "Os seus favoritos",
     lead: "Os prints que guardou para ver mais tarde.",
     add: (name) => `Guardar ${name} nos favoritos`,
-    remove: (name) => `Retirar ${name} dos favoritos`,
+    remove: (name) => `Remover ${name} dos favoritos`,
     signIn: (name) => `Entrar para guardar ${name} nos favoritos`,
     saveFailed: "Não foi possível atualizar os favoritos. Tente novamente.",
     limit: "Atingiu o limite de favoritos. Retire algum para guardar outro.",
@@ -922,8 +1106,10 @@ const pt: ShopTexts = {
     chooseOptions: "Escolher opções",
     failedItem: "Não foi possível adicionar. Tente novamente.",
     addSummary: (added, total) => `${added} de ${total} adicionados à sacola.`,
-    unavailableNote: "Os prints que deixaram de estar disponíveis não aparecem nesta lista.",
-    removeButton: "Retirar",
+    unavailable: "Indisponível",
+    unavailableName: "Print indisponível",
+    removeTooltip: "Remover dos favoritos",
+    removing: "A remover…",
     addToBagFor: (name) => `Adicionar à sacola: ${name}`,
     removedMessage: (name) => `${name} foi retirado dos favoritos.`,
   },
@@ -957,13 +1143,18 @@ const pt: ShopTexts = {
     retry: "Tentar novamente",
     failed: "Não foi possível abrir o documento. Tente novamente.",
   },
+  receipt: {
+    button: "Ver recibo de pagamento",
+    buttonFor: (number) => `Ver recibo de pagamento da encomenda ${number}`,
+    opening: "A abrir…",
+    retry: "Tentar novamente",
+    failed: "O recibo ainda não está disponível. Tente mais tarde.",
+  },
   reorder: {
     button: "Pedir de novo",
     buttonFor: (number) => `Pedir de novo a encomenda ${number}`,
     adding: "A adicionar…",
     summary: (added, total) => `Adicionámos ${added} de ${total} prints à sacola.`,
-    priceNote:
-      "Os preços e a disponibilidade são os de hoje e podem diferir da encomenda original.",
     viewBag: "Ver sacola",
     noneAdded: "Não foi possível adicionar nenhum print à sacola.",
     notFound: "Não encontrámos esta encomenda.",
@@ -989,17 +1180,24 @@ const pt: ShopTexts = {
     addTitle: "Nova morada",
     editTitle: "Editar morada",
     loadError: "Não foi possível carregar as moradas. Tente novamente.",
-    optional: "(opcional)",
     fields: {
-      label: "Etiqueta (por exemplo, Casa)",
-      name: "Nome do destinatário",
+      label: "Etiqueta",
       line1: "Morada",
       line2: "Andar, porta ou complemento",
       city: "Localidade",
-      region: "Região",
+      region: "Distrito ou estado",
       postalCode: "Código postal",
-      country: "País (2 letras)",
-      countryHint: "Use o código de 2 letras, por exemplo PT.",
+      country: "País",
+      countryPlaceholder: "Escreva ou escolha um país",
+      countryEmpty: "Nenhum país encontrado.",
+    },
+    errors: {
+      required: "Preencha este campo.",
+      tooLong: (max) => `Use no máximo ${max} caracteres.`,
+      characters: "Não use caracteres especiais.",
+      postalPortugal: "Use o formato 0000-000, por exemplo 4200-044.",
+      country: "Escolha um país da lista.",
+      regionRequired: "Indique o estado, a província ou o território.",
     },
     save: "Guardar morada",
     saving: "A guardar…",
@@ -1011,17 +1209,18 @@ const pt: ShopTexts = {
     deleteTitle: "Retirar esta morada?",
     deleteBody: "A morada deixa de estar guardada na sua conta. As encomendas já feitas não mudam.",
     deleteConfirm: "Retirar morada",
-    saved: "Morada guardada.",
     deleted: "Morada retirada.",
+    setDefault: "Definir como padrão",
+    setDefaultFor: (name) => `Definir a morada ${name} como padrão`,
+    defaultBadge: "Padrão",
+    defaultSet: "Morada padrão atualizada.",
+    setDefaultFailed: "Não foi possível definir a morada padrão. Tente novamente.",
     saveFailed: "Não foi possível guardar a morada. Verifique os campos e tente novamente.",
     deleteFailed: "Não foi possível retirar a morada. Tente novamente.",
     limit: "Atingiu o limite de 5 moradas. Retire uma para adicionar outra.",
     conflict: "Esta morada foi alterada noutro dispositivo. Atualizámos a lista; tente de novo.",
     gone: "Esta morada já não existe.",
     invalid: "Verifique os campos da morada.",
-    privacy:
-      "Guardamos estes dados só para si e pode apagá-los quando quiser. Ao apagar a conta, as moradas também são apagadas.",
-    back: "Voltar às definições",
   },
   card: {
     quickAdd: (name) => `Adicionar ${name} à sacola`,
@@ -1061,32 +1260,47 @@ const pt: ShopTexts = {
     blockedNote: "Retire da sacola os prints indisponíveis para continuar.",
     paymentNotCompleted: "O pagamento não foi concluído. A sua sacola continua aqui.",
     update: "Atualizar",
-    remove: "Retirar da sacola",
     unavailable: "Este print não está disponível de momento. Retire-o da sacola para continuar.",
     sku: "Ref.",
+    clearTitle: "Esvaziar a sacola?",
+    clearBody: "Os prints saem da sacola. Pode voltar a escolhê-los quando quiser.",
+    clearCancel: "Manter",
+    clearConfirm: "Esvaziar",
+    liveRemoved: (name) => `${name} saiu da sacola.`,
+    liveCleared: "A sacola foi esvaziada.",
+    liveSubtotal: (amount) => `Subtotal atualizado: ${amount}.`,
   },
   checkout: {
     title: "Pagamento | Memoria Print",
     heading: "Para onde levamos os seus prints?",
-    lead: "Confirme os seus dados. O pagamento é feito num ambiente seguro, no passo seguinte.",
+    lead: "Indique os dados de contacto e de entrega.",
     empty: "A sua sacola está vazia.",
-    backToBag: "Voltar à sacola",
-    submit: "Ir para o pagamento",
+    submit: "Comprar agora",
     sending: "A abrir o pagamento…",
     invalidField: "Confirme este campo.",
-    emailInvalid: "Confirme o e-mail: tem de ter o formato nome@exemplo.com.",
-    termsRequired: "Para continuar, aceite os termos de compra.",
+    postalCodeRequired: "Indique o código postal.",
+    regionRequiredLabel: "Estado, província ou território",
     termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
     genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
-    termsLink: "Ler os termos",
+    attemptExpired:
+      "A tentativa anterior de pagamento expirou. Clique em Comprar agora para tentar de novo.",
     formInvalid: "Reveja os campos assinalados antes de continuar.",
-    termsText: "Li e aceito os termos de compra",
-    termsVersion: "versão",
-    country: "País de entrega",
+    saveToAccount: "Guardar o meu nome e telemóvel na minha conta para a próxima vez.",
+    saveToAccountHint: "Pode alterar quando quiser em Definições.",
+    saveToAccountFailed:
+      "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
+    saveAddress: "Guardar esta morada para compras futuras",
+    countryMismatch: (name) => `Esta sacola só pode ser entregue em ${name}.`,
+    orderNotice: {
+      lead: "Ao concluir o pedido, concorda com os ",
+      terms: "Termos e Condições",
+      join: " e com a ",
+      privacy: "Política de Privacidade",
+      end: ".",
+    },
     fields: {
-      email: "E-mail",
-      name: "Nome completo",
-      phone: "Telefone (opcional)",
+      firstName: "Nome",
+      lastName: "Apelido",
       line1: "Morada",
       line2: "Complemento (opcional)",
       postalCode: "Código postal",
@@ -1094,11 +1308,48 @@ const pt: ShopTexts = {
       region: "Distrito ou região (opcional)",
     },
   },
+  checkoutGate: {
+    heading: "Entre para finalizar a compra",
+    lead: "Para pagar precisa de uma conta. Leva cerca de um minuto e pode entrar com um código enviado por e-mail.",
+    bagKept: "A sua sacola fica guardada.",
+    termsNote: "Ao criar conta ou entrar, aplicam-se os ",
+    mergedNotice: (count) =>
+      count === 1
+        ? "Juntámos 1 artigo da sua sacola anterior à sacola da sua conta."
+        : `Juntámos ${count} artigos da sua sacola anterior à sacola da sua conta.`,
+    droppedNotice: (count) =>
+      count === 1
+        ? "1 artigo deixou de estar disponível e foi retirado da sacola."
+        : `${count} artigos deixaram de estar disponíveis e foram retirados da sacola.`,
+  },
+  shipping: {
+    title: "Envio",
+    loading: "A calcular as opções de envio…",
+    error: "Não foi possível obter as opções de envio. Tente de novo.",
+    retry: "Tentar de novo",
+    unavailable:
+      "Não conseguimos calcular o envio deste pedido agora. Tente de novo dentro de instantes.",
+    noSingleQuote:
+      "Os artigos da sua sacola não podem seguir juntos num único envio. Faça pedidos separados ou fale connosco.",
+    cartBlocked: "Não é possível calcular o envio para este pedido. Reveja a sacola e a morada.",
+    eta: (min, max) => (min === max ? `${max} dias úteis` : `${min}-${max} dias úteis`),
+    etaUpTo: (max) => `Até ${max} dias úteis`,
+    fallbackName: (position) => `Opção de envio ${position}`,
+    delivery: (date) => `Previsão de entrega: ${date}`,
+    confirmChanged: "O envio mudou. Confira o novo total e confirme de novo.",
+    confirmButton: "Confirmar novo preço",
+    priceChanged: (previous, current) => `Antes ${previous}, agora ${current}`,
+    optionsLabel: "Opções de envio",
+    needsAddress: "Indique a morada de entrega para ver as opções de envio.",
+  },
   checkoutAddresses: {
-    label: "Usar morada guardada",
-    manual: "Escrever outra morada",
-    filled: (label) => `Morada preenchida: ${label}`,
-    reverted: "Morada editada. A seleção passou a «Escrever outra morada».",
+    deliverTo: (name) => `A entregar a ${name}`,
+    deliverToAddress: "A entregar nesta morada",
+    change: "Alterar",
+    choose: "Escolher morada de entrega",
+    newAddress: "Usar outra morada",
+    newAddressTitle: "Nova morada",
+    useSaved: "Usar uma morada guardada",
     otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
   },
   thanks: {
@@ -1106,8 +1357,7 @@ const pt: ShopTexts = {
     heading: "Estamos a confirmar o seu pagamento",
     lead: "Assim que o pagamento for confirmado, receberá uma mensagem por e-mail. Pode demorar alguns minutos.",
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
-    track: "Acompanhar uma encomenda",
-    catalog: "Voltar aos prints",
+    accountOrders: "Ver as minhas encomendas",
   },
   support: {
     link: "Fale connosco",
@@ -1116,7 +1366,6 @@ const pt: ShopTexts = {
     newTitle: "Novo pedido de apoio",
     newHeading: "Fale connosco",
     newLead: "Conte-nos o que se passa. A equipa responde na sua conta e por e-mail.",
-    cardWarning: "Não envie dados de cartão nem palavras-passe.",
     categoryLabel: "Assunto do pedido",
     categories: {
       order: "Encomenda",
@@ -1131,15 +1380,13 @@ const pt: ShopTexts = {
       other: "Outro pedido",
     },
     dataHint:
-      "Pode exportar ou apagar os seus dados diretamente nas definições da conta. Este pedido fica registado como prova.",
-    dataExportLink: "Exportar os meus dados",
+      "Pode apagar a sua conta diretamente nas definições. Para receber uma cópia dos seus dados, abra este pedido: fica registado como prova.",
     dataEraseLink: "Apagar conta",
-    orderLabel: "Número da encomenda (opcional)",
-    orderHint: "Só encomendas feitas com o e-mail desta conta.",
+    orderLabel: "Código da encomenda",
     subjectLabel: "Título",
     bodyLabel: "Mensagem",
     bodyCount: (used, max) => `${used} de ${max} caracteres`,
-    attachmentsLabel: "Imagens (opcional)",
+    attachmentsLabel: "Imagens",
     attachmentsHint: "Até 3 imagens JPEG, PNG ou WebP, com no máximo 5 MB cada.",
     addImages: "Adicionar imagens",
     removeImage: (name) => `Remover a imagem ${name}`,
@@ -1147,13 +1394,13 @@ const pt: ShopTexts = {
     imageCount: (used, max) => `${used} de ${max} imagens`,
     honeypotLabel: "Deixe este campo vazio",
     submit: "Enviar pedido",
-    sending: "A enviar...",
+    sending: "A enviar…",
     errors: {
       category: "Escolha o assunto do pedido.",
       kind: "Escolha o que pretende.",
       subject: "O título deve ter entre 3 e 120 caracteres.",
       body: "A mensagem deve ter entre 1 e 4000 caracteres.",
-      order: "Confirme o número da encomenda.",
+      order: "Confirme o código da encomenda.",
       orderNotFound: "Não encontrámos essa encomenda nesta conta.",
       attachmentMime: "Só são aceites imagens JPEG, PNG ou WebP.",
       attachmentSize: "Cada imagem pode ter no máximo 5 MB.",
@@ -1166,9 +1413,10 @@ const pt: ShopTexts = {
       generic: "Não foi possível enviar o pedido. Tente novamente.",
     },
     successHeading: "Pedido enviado",
-    successNumber: (number) => `O seu pedido tem o número ${number}.`,
     successBody: "A equipa vai responder na sua conta e por e-mail.",
     successView: "Ver o pedido",
+    successSubject: "Assunto",
+    successBack: "Voltar ao apoio",
     successAgain: "Enviar outro pedido",
     emailFallback: "Prefere e-mail?",
     navLabel: "Suporte",
@@ -1194,7 +1442,7 @@ const pt: ShopTexts = {
       closed: "Fechado",
     },
     statusHints: {
-      open: "Recebemos o seu pedido. A equipa vai responder nesta página e por e-mail.",
+      open: "Recebemos o seu pedido. A equipa vai responder em breve.",
       answered:
         "A equipa respondeu. Se ficou resolvido, pode fechar o pedido; se não, responda abaixo.",
       waitingCustomer: "A equipa precisa de mais informações suas. Responda abaixo para continuar.",
@@ -1202,24 +1450,19 @@ const pt: ShopTexts = {
     },
     threadTitle: "Pedido de apoio",
     back: "Voltar aos pedidos de apoio",
-    ticketNumber: (number) => `Pedido n.º ${number}`,
     openedOn: (date) => `Aberto em ${date}`,
     messagesLabel: "Mensagens",
     authors: { customer: "Você", staff: "Equipa Memoria Print" },
     notFoundTitle: "Pedido não encontrado",
     notFoundBody: "Este pedido de apoio não existe ou não pertence a esta conta.",
     attachmentsShown: "Imagens anexadas",
-    attachmentView: (name) => `Ver a imagem ${name}`,
     attachmentLoading: "A carregar a imagem...",
     attachmentError: "Não foi possível abrir a imagem. Tente novamente.",
     attachmentOpen: (name) => `Abrir a imagem ${name} num novo separador`,
     attachmentAlt: (name) => `Imagem anexada: ${name}`,
     attachmentNameless: "imagem",
-    replyHeading: "Responder",
     replyLabel: "A sua resposta",
-    replySubmit: "Enviar resposta",
-    replySending: "A enviar...",
-    replyDone: "Resposta enviada.",
+    replySending: "A enviar…",
     closedReopen:
       "Este pedido está fechado. Se responder nos próximos 30 dias, volta a ser aberto.",
     closedExpired:
@@ -1236,26 +1479,32 @@ const pt: ShopTexts = {
     expired: "Este pedido já não pode ser reaberto. Abra um novo pedido.",
     messageLimit: "Este pedido atingiu o limite de mensagens. Abra um novo pedido.",
     attachmentLimit: "Este pedido atingiu o limite de imagens.",
+    emptyChat: "Ainda não há mensagens.",
+    today: "Hoje",
+    yesterday: "Ontem",
+    notSent: "Não enviada",
+    discard: "Descartar",
+    newMessages: "Novas mensagens",
+    sendTooltipEnter: "Enviar (Enter)",
+    retry: "Tentar novamente",
+    closedBanner: "Pedido fechado",
+    sendLabel: "Enviar",
+    sendTooltip: "Enviar (Ctrl+Enter)",
+    attachLabel: "Anexar imagens",
+    backShort: "Pedidos",
+    typeMessage: "Escreva a sua mensagem",
   },
   dataRequest: {
     heading: "Os seus dados",
-    body: "Para qualquer outro pedido sobre dados pessoais, abra um pedido de dados. A equipa responde depois de confirmar a sua identidade.",
+    body: "Para receber uma cópia dos seus dados ou fazer qualquer outro pedido sobre dados pessoais, abra um pedido de dados. A equipa responde depois de confirmar a sua identidade.",
     subject: "Pedido sobre dados pessoais",
     link: "Abrir pedido de dados",
     requestHeading: "Pedido de dados",
     eraseHint: "Pode também apagar a sua conta diretamente:",
   },
-  dataExport: {
-    heading: "Descarregar os seus dados",
-    body: "Receba um ficheiro JSON com os dados da sua conta: e-mail, idioma, métodos de entrada, sessões, resumo das encomendas, favoritos e moradas guardadas. Não inclui palavras-passe nem códigos. Por segurança, vamos pedir-lhe que confirme a sua identidade.",
-    button: "Descarregar os meus dados",
-    busy: "A preparar o ficheiro…",
-    done: "O ficheiro foi descarregado. Guarde-o num local seguro.",
-    error: "Não foi possível preparar o ficheiro. Tente novamente mais tarde.",
-  },
   claim: {
-    heading: "Guarde as suas encomendas",
-    body: "Crie uma conta para ver esta e as próximas encomendas num só lugar.",
+    heading: "As suas encomendas ficam na conta",
+    body: "Entre na sua conta para ver esta e as próximas encomendas num só lugar.",
     signUp: "Criar conta",
     signIn: "Já tem conta? Entrar",
   },
@@ -1263,7 +1512,7 @@ const pt: ShopTexts = {
     title: "Acompanhar encomenda | Memoria Print",
     heading: "Acompanhe a sua encomenda",
     lead: "Indique a encomenda e o e-mail. Enviamos um código para confirmar que é seu.",
-    order: "Número da encomenda",
+    order: "Código da encomenda",
     email: "E-mail da encomenda",
     code: "Código recebido por e-mail",
     request: "Enviar código",
@@ -1279,6 +1528,16 @@ const pt: ShopTexts = {
       completed: "Entregue",
       cancelled: "Cancelado",
     },
+    stages: {
+      awaiting_production: "A aguardar produção",
+      in_production: "Em produção",
+      printed: "Impresso, a preparar o envio",
+      shipped: "Enviado",
+      delivered: "Entregue",
+      cancelled: "Cancelado",
+      issue: "Estamos a tratar de um problema",
+    },
+    paymentConfirmed: "Pagamento confirmado",
     statusFallback: "Em curso",
     invalid:
       "Não foi possível confirmar. Confirme a encomenda, o e-mail e o código e tente novamente.",
@@ -1287,11 +1546,14 @@ const pt: ShopTexts = {
     title: "Resumo",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
-    shipping: "Portes",
-    total: "Total",
+    products: "Produtos",
+    shipping: "Envio",
+    total: "Valor total",
     atPayment: "No pagamento",
     totalAtPayment: "Calculado no pagamento",
-    note: "Os portes e o total são calculados por nós e mostrados na página de pagamento da Stripe, antes de confirmar.",
+    shippingUnknown: "Envio por calcular",
+    shippingPending: "A calcular…",
+    shippingUnavailable: "Indisponível",
   },
   line: {
     decrease: (name) => `Diminuir a quantidade de ${name}`,
@@ -1303,26 +1565,23 @@ const pt: ShopTexts = {
   payFlow: {
     contactTitle: "Os seus dados",
     deliveryTitle: "Entrega",
-    termsTitle: "Termos de compra",
-    beforePayTitle: "Antes de pagar",
-    pay: "Vai pagar o total calculado por nós, com os portes, que lhe mostramos na página de pagamento da Stripe antes de confirmar.",
-    card: "Os dados do cartão são tratados pela Stripe. Não passam pelos nossos servidores.",
-    confirmation:
-      "O pagamento só fica confirmado quando o recebemos da Stripe, e não pela página a que regressa.",
-    withdrawal: "Consulte os termos de compra para as condições de devolução e de livre resolução.",
-    secure: "A seguir, será levado para o ambiente seguro da Stripe.",
+    itemsTitle: "Revise os seus produtos",
   },
   pdp: {
     addToBag: "Adicionar à sacola",
-    shippingTitle: "Envio e pagamento",
-    shippingBody:
-      "Os portes e o total são calculados e mostrados na página de pagamento seguro da Stripe, antes de confirmar.",
     decrease: "Diminuir quantidade",
     increase: "Aumentar quantidade",
     quantityOf: (count) => `Quantidade: ${count}`,
     defaultVariant: "Formato único",
     galleryLabel: "Imagens do print",
     added: "Print adicionado à sacola.",
+    zoomOpen: "Ampliar imagem",
+    zoomTitle: "Imagem ampliada",
+    zoomIn: "Aumentar zoom",
+    zoomOut: "Diminuir zoom",
+    zoomClose: "Fechar",
+    zoomHint:
+      "Use a roda do rato, os botões ou o gesto de pinça para ampliar e arraste para mover.",
   },
   timeline: {
     label: "Estado da encomenda",
@@ -1349,14 +1608,14 @@ const pt: ShopTexts = {
       resetPassword: "Definir palavra-passe",
     },
     lead: {
-      signIn: "Indique o seu e-mail. Enviamos um código para entrar, sem palavra-passe.",
-      signUp: "Indique o seu e-mail. Enviamos um código para criar a sua conta.",
+      signIn: "Entre com o seu e-mail e a sua palavra-passe.",
+      signUp:
+        "Indique o seu e-mail. Confirmamos com um código e depois define a sua palavra-passe.",
       forgot: "Indique o seu e-mail. Enviamos um código para definir uma nova palavra-passe.",
       password: "Entre com o seu e-mail e a sua palavra-passe.",
       resetPassword: "Escolha a palavra-passe da sua conta.",
     },
     email: "E-mail",
-    emailHint: "As encomendas feitas com este e-mail aparecem na sua conta.",
     password: {
       label: "Palavra-passe",
       show: "Mostrar palavra-passe",
@@ -1398,6 +1657,7 @@ const pt: ShopTexts = {
       title: {
         login: "Introduza o código",
         reset: "Introduza o código",
+        signUp: "Confirme o seu e-mail",
         linkGoogle: "Confirme que a conta é sua",
         changeEmail: "Confirme o novo e-mail",
       },
@@ -1407,6 +1667,7 @@ const pt: ShopTexts = {
       confirm: "Confirmar",
       resend: "Reenviar código",
       resendIn: (seconds) => `Reenviar em ${seconds} s`,
+      resendReady: "Já pode reenviar o código.",
       another: "Usar outro e-mail",
       invalid: "Esse código não funcionou. Confirme-o ou peça um novo.",
       expired: "O código expirou. Peça um novo.",
@@ -1416,22 +1677,31 @@ const pt: ShopTexts = {
     submit: "Continuar",
     busy: "Aguarde…",
     orders: {
-      heading: "As suas encomendas",
+      heading: "Os meus pedidos",
       listLabel: "Lista de encomendas",
       signedInAs: (email) => `Sessão iniciada como ${email}`,
       empty: "Ainda não tem encomendas nesta conta.",
-      emptyHint: "As encomendas feitas com outro e-mail não aparecem aqui.",
       emptyCta: "Ver os prints",
+      emptyFavoritesBefore: "Veja os seus produtos guardados nos ",
+      emptyFavoritesLink: "favoritos",
+      emptyFavoritesAfter: ".",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Ver mais encomendas",
       loadError: "Não foi possível carregar mais encomendas.",
       support: "Fale connosco",
+      countLine: (count) => (count === "1" ? "1 pedido efetuado" : `${count} pedidos efetuados`),
+      placedOn: "Pedido efetuado",
+      shipTo: "Enviar para",
+      orderNumber: "N.º do pedido",
+      viewDetails: "Ver detalhes do pedido",
+      viewDetailsFor: (code) => `Ver detalhes do pedido ${code}`,
+      moreItems: (count) => `+${count}`,
+      quantityLabel: (count) => `Qtd.: ${count}`,
     },
     customOrders: {
       heading: "Encomendas personalizadas",
       listLabel: "Lista de encomendas personalizadas",
-      hint: "As encomendas personalizadas são acompanhadas e aprovadas através da ligação da nossa equipa.",
       due: (date) => `Entrega prevista: ${date}`,
       awaitingApproval: "Aguarda a sua aprovação",
       withLink:
@@ -1442,8 +1712,31 @@ const pt: ShopTexts = {
     orderDetail: {
       back: "As suas encomendas",
       notFound: "Não encontrámos esta encomenda.",
-      codeNote: "Pode continuar a consultar esta encomenda com o código enviado por e-mail.",
-      codeNoteLink: "Acompanhar encomenda",
+      breadcrumbLabel: "Caminho de navegação",
+      breadcrumbAccount: "A minha conta",
+      breadcrumbOrders: "Os meus pedidos",
+      title: "Detalhes do pedido",
+      placedOn: (date) => `Pedido efetuado em ${date}`,
+      orderNumber: (code) => `Pedido n.º ${code}`,
+      shipTo: "Enviar para",
+      payment: "Forma de pagamento",
+      paymentMethods: {
+        card: "Cartão",
+        mbway: "MB WAY",
+        transfer: "Transferência bancária",
+        other: "Outro",
+      },
+      paymentCard: (brand, last4) => `${brand} terminado em ${last4}`,
+      summary: "Resumo do pedido",
+      subtotal: "Subtotal dos produtos",
+      shipping: "Envio",
+      tax: "Imposto",
+      total: "Total",
+      itemsLabel: "Artigos do pedido",
+      unitPrice: (amount) => `${amount} por unidade`,
+      quantity: (count) => `Quantidade: ${count}`,
+      viewProduct: "Ver o produto",
+      actions: "Ações do pedido",
     },
     nav: {
       label: "Conta",
@@ -1453,6 +1746,7 @@ const pt: ShopTexts = {
       signingOut: "A sair…",
     },
     signOutFailed: "Não foi possível terminar a sessão agora. Tente novamente.",
+    header: { greeting: "Olá", greetingNamed: (first) => `Olá ${first}` },
     state: {
       title: {
         expired: "A sessão terminou",
@@ -1466,7 +1760,7 @@ const pt: ShopTexts = {
         locked: "Demasiadas tentativas. Tente novamente mais tarde.",
         rateLimited: "Demasiadas tentativas. Tente novamente mais tarde.",
         generic: "Não foi possível concluir agora. Tente novamente.",
-        notFound: "Confirme o número da encomenda ou volte à lista de encomendas.",
+        notFound: "Confirme o código da encomenda ou volte à lista de encomendas.",
       },
       retry: "Tentar novamente",
       backToSignIn: "Voltar a entrar",
@@ -1479,6 +1773,27 @@ const pt: ShopTexts = {
     settings: {
       heading: "Definições",
       lead: "Gira a forma como entra e as suas preferências.",
+      manage: "Gerir",
+      profile: {
+        heading: "Perfil",
+        firstName: "Nome",
+        lastName: "Apelido",
+        phone: "Telemóvel",
+        phoneCountry: "Indicativo do país",
+        save: "Guardar",
+        saved: "Dados guardados.",
+        nameTooLong: (max) => `O nome pode ter no máximo ${max} caracteres.`,
+        nameInvalid: "Use apenas letras, números e sinais comuns.",
+        phoneInvalid: "O telemóvel não parece válido para este país.",
+        failed: "Não foi possível guardar. Tente novamente.",
+        conflict: "Os seus dados foram alterados noutro lugar. Recarregue e tente novamente.",
+        reload: "Recarregar",
+      },
+      danger: {
+        heading: "Apagar conta",
+        body: "Apaga a sua conta, os métodos de entrada e as sessões abertas. Encomendas, pagamentos e faturas são mantidos porque a lei obriga a conservá-los. Antes de apagar, pedimos um código de confirmação.",
+        action: "Apagar a minha conta",
+      },
       linkedNotice: "Google ligado à sua conta.",
       unlinkedNotice: "Google desligado da sua conta.",
       failed: "Não foi possível concluir agora. Tente novamente.",
@@ -1501,26 +1816,11 @@ const pt: ShopTexts = {
           "Deixa de poder entrar com Google. Pode continuar a entrar com um código por e-mail.",
         unlinkConfirm: "Desligar",
         cancel: "Cancelar",
-        stepUpHint: "Vamos pedir-lhe que confirme que é você antes de continuar.",
-      },
-      language: {
-        heading: "Idioma",
-        label: "Idioma preferido",
-        save: "Guardar idioma",
-        saving: "A guardar…",
-        saved: "Idioma guardado.",
-        conflict: "As preferências mudaram noutro lugar. Recarregue a página e tente novamente.",
-        reload: "Recarregar",
-        failed: "Não foi possível guardar o idioma. Tente novamente.",
-        options: { pt: "Português", en: "English", es: "Español" },
       },
       more: {
         heading: "Conta e segurança",
         email: "Alterar e-mail",
         sessions: "Sessões ativas",
-        erase: "Apagar conta",
-        addressesHeading: "Moradas guardadas",
-        addressesLink: "Gerir moradas",
       },
     },
     linkGoogle: {
@@ -1536,19 +1836,27 @@ const pt: ShopTexts = {
       listLabel: "Lista de sessões",
       current: "Este dispositivo",
       unknownDevice: "Dispositivo desconhecido",
-      country: (name) => `País: ${name}`,
-      createdAt: (date) => `Iniciada em ${date}`,
-      lastSeen: (date) => `Última utilização: ${date}`,
       revoke: "Terminar sessão",
       revokeFor: (label) => `Terminar a sessão em ${label}`,
       revoked: "Sessão terminada nesse dispositivo.",
       revokeOthers: "Terminar sessão nos outros dispositivos",
       revokeOthersDone: "Terminou a sessão nos outros dispositivos.",
       stepUpHint: "Por segurança, pedimos um código antes de terminar todas as sessões.",
-      noOthers: "Não há outras sessões ativas.",
       loadError: "Não foi possível carregar as sessões.",
       listUnavailable:
         "Não conseguimos mostrar a lista completa agora. Tente novamente dentro de instantes.",
+      devicesHeading: "Dispositivos",
+      deviceCount: (count) =>
+        count === 1
+          ? "1 dispositivo com sessão iniciada"
+          : `${count} dispositivos com sessão iniciada`,
+      lastSeenLabel: "Última utilização",
+      startedLabel: "Iniciada",
+      countryLabel: "País",
+      justNow: "agora mesmo",
+      onlyThisDeviceTitle: "Só este dispositivo tem a sessão iniciada",
+      onlyThisDeviceBody: "Se iniciar sessão noutro lugar, aparece aqui e pode terminá-la.",
+      revoking: "A terminar...",
       back: "Voltar às definições",
       activity: {
         heading: "Atividade de segurança recente",
@@ -1556,6 +1864,8 @@ const pt: ShopTexts = {
         empty: "Ainda não há atividade de segurança.",
         loadError: "Não foi possível carregar a atividade.",
         unknown: "Atividade na conta",
+        today: "Hoje",
+        yesterday: "Ontem",
         events: {
           passwordChanged: "Palavra-passe alterada",
           passwordReset: "Palavra-passe redefinida",
@@ -1633,7 +1943,6 @@ const en: ShopTexts = {
     emptyLead: "When you pick a print, it shows up here.",
     browse: "Browse the prints",
     subtotal: "Subtotal",
-    totalsNote: "Shipping and the total are calculated at payment.",
     viewBag: "View bag",
     checkout: "Continue",
     quantityOf: (quantity) => `Quantity: ${quantity}`,
@@ -1642,6 +1951,20 @@ const en: ShopTexts = {
     remove: (name) => `Remove ${name} from your bag`,
     unavailable: "Not available right now.",
     error: "We could not update your bag. Please try again.",
+  },
+  consent: {
+    purpose: "We use anonymous analytics to improve the store.",
+    accept: "Accept",
+    reject: "Decline",
+    privacy: "Privacy policy",
+    footerLink: "Cookie preferences",
+    savedGranted: "Preference saved: statistics accepted.",
+    savedDenied: "Preference saved: statistics declined.",
+  },
+  footer: {
+    legalNav: "Legal information",
+    terms: "Terms of purchase",
+    privacy: "Privacy policy",
   },
   state: {
     loading: "Loading…",
@@ -1656,6 +1979,17 @@ const en: ShopTexts = {
     cart: "We could not load your bag right now.",
     checkout: "We could not load the payment step right now.",
     cartAction: "We could not update your bag. Please check the items and try again.",
+    accountRequired: "Sign in to your account to continue. Your bag has been kept.",
+    cartNotClaimed: "Your bag is not linked to your account yet. Please try again.",
+    cartHandleLimit: "Your bag has reached the maximum number of linked devices. Try again later.",
+    cartTokenConflict: "We could not link your bag to this device. Please try again.",
+    cartChanged: "Your bag has changed. Check the items and the summary, then confirm again.",
+    checkoutInProgress:
+      "A payment is already pending for this bag. Wait for the confirmation before trying again.",
+    shippingChanged: "The shipping price has changed. Check the new total before paying.",
+    shippingStale:
+      "The shipping options were updated. Check the shipping and the total before paying.",
+    shippingMethodUnavailable: "This shipping option is no longer available. Choose another one.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "The shop does not ship to your country yet.",
@@ -1670,11 +2004,24 @@ const en: ShopTexts = {
     lead: "Pick a print, choose the size that suits you and take it home.",
   },
   market: {
+    buyingIn: "Shopping in",
+    changeTitle: "Change country?",
+    changeBody:
+      "Your bag has items for another country. If you change, the current bag is discarded and a new one starts.",
+    changeConfirm: "Change and start a new bag",
+    changeCancel: "Keep current country",
     country: "Delivery country",
     language: "Language",
     closedOption: "My country is not on the list",
     closedPick: "What is your country?",
     placeholder: "Choose a country",
+  },
+  preferences: {
+    trigger: "Language and currency",
+    language: "Language",
+    currency: "Currency",
+    currencyChangeFailed:
+      "Could not change currency right now. Your bag keeps its previous currency.",
   },
   waitlist: {
     title: "The shop has not reached your country yet",
@@ -1715,7 +2062,6 @@ const en: ShopTexts = {
     savedOff: "You will no longer receive news by email.",
     failed: "We could not save the change. Please try again.",
     rateLimited: "You made several changes in a row. Wait a moment and try again.",
-    unsubscribeNote: "Every news email includes its own link to unsubscribe.",
     policy: "Privacy policy",
   },
   waitlistPages: {
@@ -1745,6 +2091,7 @@ const en: ShopTexts = {
     leadTime: (days) => `Made to order, in about ${days} days.`,
     variantLegend: "Choose the size",
     from: "From",
+    previousPrice: "Previous price",
     quantity: "Quantity",
     add: "Add to bag",
     adding: "Adding…",
@@ -1776,8 +2123,10 @@ const en: ShopTexts = {
     chooseOptions: "Choose options",
     failedItem: "We could not add it. Please try again.",
     addSummary: (added, total) => `${added} of ${total} added to your bag.`,
-    unavailableNote: "Prints that are no longer available do not appear in this list.",
-    removeButton: "Remove",
+    unavailable: "Unavailable",
+    unavailableName: "Unavailable print",
+    removeTooltip: "Remove from favorites",
+    removing: "Removing…",
     addToBagFor: (name) => `Add to bag: ${name}`,
     removedMessage: (name) => `${name} was removed from favorites.`,
   },
@@ -1810,12 +2159,18 @@ const en: ShopTexts = {
     retry: "Try again",
     failed: "We could not open the document. Please try again.",
   },
+  receipt: {
+    button: "View payment receipt",
+    buttonFor: (number) => `View payment receipt for order ${number}`,
+    opening: "Opening…",
+    retry: "Try again",
+    failed: "The receipt is not available yet. Please try again later.",
+  },
   reorder: {
     button: "Order again",
     buttonFor: (number) => `Order again from order ${number}`,
     adding: "Adding…",
     summary: (added, total) => `We added ${added} of ${total} prints to your bag.`,
-    priceNote: "Prices and availability are today's and may differ from the original order.",
     viewBag: "View bag",
     noneAdded: "We could not add any print to your bag.",
     notFound: "We could not find this order.",
@@ -1841,17 +2196,24 @@ const en: ShopTexts = {
     addTitle: "New address",
     editTitle: "Edit address",
     loadError: "We could not load your addresses. Please try again.",
-    optional: "(optional)",
     fields: {
-      label: "Label (for example, Home)",
-      name: "Recipient name",
+      label: "Label",
       line1: "Address",
       line2: "Apartment, door or extra details",
       city: "City",
-      region: "Region",
+      region: "State or province",
       postalCode: "Postal code",
-      country: "Country (2 letters)",
-      countryHint: "Use the 2-letter code, for example PT.",
+      country: "Country",
+      countryPlaceholder: "Type or choose a country",
+      countryEmpty: "No country found.",
+    },
+    errors: {
+      required: "Fill in this field.",
+      tooLong: (max) => `Use at most ${max} characters.`,
+      characters: "Please avoid special characters.",
+      postalPortugal: "Use the format 0000-000, for example 4200-044.",
+      country: "Choose a country from the list.",
+      regionRequired: "Enter the state, province or territory.",
     },
     save: "Save address",
     saving: "Saving…",
@@ -1864,8 +2226,12 @@ const en: ShopTexts = {
     deleteBody:
       "The address is no longer saved in your account. Orders already placed do not change.",
     deleteConfirm: "Delete address",
-    saved: "Address saved.",
     deleted: "Address deleted.",
+    setDefault: "Set as default",
+    setDefaultFor: (name) => `Set the address ${name} as default`,
+    defaultBadge: "Default",
+    defaultSet: "Default address updated.",
+    setDefaultFailed: "We could not set the default address. Please try again.",
     saveFailed: "We could not save the address. Check the fields and try again.",
     deleteFailed: "We could not delete the address. Please try again.",
     limit: "You reached the limit of 5 addresses. Delete one to add another.",
@@ -1873,9 +2239,6 @@ const en: ShopTexts = {
       "This address was changed on another device. We refreshed the list; please try again.",
     gone: "This address no longer exists.",
     invalid: "Check the address fields.",
-    privacy:
-      "We keep this data only for you and you can delete it whenever you want. Deleting your account erases the addresses.",
-    back: "Back to settings",
   },
   card: {
     quickAdd: (name) => `Add ${name} to your bag`,
@@ -1915,32 +2278,46 @@ const en: ShopTexts = {
     blockedNote: "Remove the unavailable prints from your bag to continue.",
     paymentNotCompleted: "The payment was not completed. Your bag is still here.",
     update: "Update",
-    remove: "Remove from bag",
     unavailable: "This print is not available right now. Remove it from your bag to continue.",
     sku: "Ref.",
+    clearTitle: "Empty your bag?",
+    clearBody: "The prints will leave your bag. You can choose them again whenever you like.",
+    clearCancel: "Keep",
+    clearConfirm: "Empty",
+    liveRemoved: (name) => `${name} was removed from your bag.`,
+    liveCleared: "Your bag was emptied.",
+    liveSubtotal: (amount) => `Subtotal updated: ${amount}.`,
   },
   checkout: {
     title: "Payment | Memoria Print",
     heading: "Where should we send your prints?",
-    lead: "Confirm your details. Payment happens in a secure environment, in the next step.",
+    lead: "Enter your contact and delivery details.",
     empty: "Your bag is empty.",
-    backToBag: "Back to bag",
-    submit: "Go to payment",
+    submit: "Buy now",
     sending: "Opening payment…",
     invalidField: "Please check this field.",
-    emailInvalid: "Please check the email: it must look like name@example.com.",
-    termsRequired: "To continue, accept the terms of purchase.",
+    postalCodeRequired: "Enter the postal code.",
+    regionRequiredLabel: "State, province or territory",
     termsUnavailable: "The terms of purchase are not available right now. Please try later.",
     genericError: "We could not open the payment. Please try again; your bag was kept.",
-    termsLink: "Read the terms",
+    attemptExpired: "The previous payment attempt expired. Click Buy now to try again.",
     formInvalid: "Please review the highlighted fields before continuing.",
-    termsText: "I have read and accept the terms of purchase",
-    termsVersion: "version",
-    country: "Delivery country",
+    saveToAccount: "Save my name and phone to my account for next time.",
+    saveToAccountHint: "You can change this any time in Settings.",
+    saveToAccountFailed:
+      "We couldn't save your name and phone to your account. You can do it in Settings.",
+    saveAddress: "Save this address for future purchases",
+    countryMismatch: (name) => `This bag can only be delivered to ${name}.`,
+    orderNotice: {
+      lead: "By placing your order, you agree to our ",
+      terms: "Terms and Conditions",
+      join: " and ",
+      privacy: "Privacy Policy",
+      end: ".",
+    },
     fields: {
-      email: "Email",
-      name: "Full name",
-      phone: "Phone (optional)",
+      firstName: "First name",
+      lastName: "Last name",
       line1: "Address",
       line2: "Apartment, suite (optional)",
       postalCode: "Postal code",
@@ -1948,11 +2325,48 @@ const en: ShopTexts = {
       region: "State or region (optional)",
     },
   },
+  checkoutGate: {
+    heading: "Sign in to complete your purchase",
+    lead: "You need an account to pay. It takes about a minute and you can sign in with a code sent by email.",
+    bagKept: "Your bag is kept safe.",
+    termsNote: "By creating an account or signing in, the ",
+    mergedNotice: (count) =>
+      count === 1
+        ? "We added 1 item from your previous bag to your account bag."
+        : `We added ${count} items from your previous bag to your account bag.`,
+    droppedNotice: (count) =>
+      count === 1
+        ? "1 item is no longer available and was removed from your bag."
+        : `${count} items are no longer available and were removed from your bag.`,
+  },
+  shipping: {
+    title: "Shipping",
+    loading: "Calculating shipping options…",
+    error: "We could not load the shipping options. Please try again.",
+    retry: "Try again",
+    unavailable:
+      "We cannot calculate shipping for this order right now. Please try again in a moment.",
+    noSingleQuote:
+      "The items in your bag cannot ship together in a single shipment. Place separate orders or contact us.",
+    cartBlocked: "Shipping cannot be calculated for this order. Check your bag and address.",
+    eta: (min, max) => (min === max ? `${max} business days` : `${min}-${max} business days`),
+    etaUpTo: (max) => `Up to ${max} business days`,
+    fallbackName: (position) => `Shipping option ${position}`,
+    delivery: (date) => `Estimated delivery: ${date}`,
+    confirmChanged: "Shipping has changed. Check the new total and confirm again.",
+    confirmButton: "Confirm new price",
+    priceChanged: (previous, current) => `Was ${previous}, now ${current}`,
+    optionsLabel: "Shipping options",
+    needsAddress: "Add your delivery address to see the shipping options.",
+  },
   checkoutAddresses: {
-    label: "Use a saved address",
-    manual: "Enter another address",
-    filled: (label) => `Address filled in: ${label}`,
-    reverted: 'Address edited. The selection changed to "Enter another address".',
+    deliverTo: (name) => `Delivering to ${name}`,
+    deliverToAddress: "Delivering to this address",
+    change: "Change",
+    choose: "Choose a delivery address",
+    newAddress: "Use another address",
+    newAddressTitle: "New address",
+    useSaved: "Use a saved address",
     otherCountry: "You have saved addresses, but none for this delivery country.",
   },
   thanks: {
@@ -1960,8 +2374,7 @@ const en: ShopTexts = {
     heading: "We are confirming your payment",
     lead: "Once the payment is confirmed, you will receive an email. It may take a few minutes.",
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
-    track: "Track an order",
-    catalog: "Back to prints",
+    accountOrders: "View my orders",
   },
   support: {
     link: "Contact us",
@@ -1970,7 +2383,6 @@ const en: ShopTexts = {
     newTitle: "New support request",
     newHeading: "Contact us",
     newLead: "Tell us what is going on. The team replies in your account and by e-mail.",
-    cardWarning: "Do not send card details or passwords.",
     categoryLabel: "Request topic",
     categories: { order: "Order", dataRequest: "Data request", other: "Something else" },
     kindLabel: "What you need",
@@ -1981,15 +2393,13 @@ const en: ShopTexts = {
       other: "Other request",
     },
     dataHint:
-      "You can export or delete your data directly in the account settings. This request is kept as a record.",
-    dataExportLink: "Export my data",
+      "You can delete your account directly in the settings. To receive a copy of your data, open this request: it is kept as a record.",
     dataEraseLink: "Delete account",
-    orderLabel: "Order number (optional)",
-    orderHint: "Only orders placed with this account e-mail.",
+    orderLabel: "Order code",
     subjectLabel: "Title",
     bodyLabel: "Message",
     bodyCount: (used, max) => `${used} of ${max} characters`,
-    attachmentsLabel: "Images (optional)",
+    attachmentsLabel: "Images",
     attachmentsHint: "Up to 3 JPEG, PNG or WebP images, 5 MB each at most.",
     addImages: "Add images",
     removeImage: (name) => `Remove image ${name}`,
@@ -1997,13 +2407,13 @@ const en: ShopTexts = {
     imageCount: (used, max) => `${used} of ${max} images`,
     honeypotLabel: "Leave this field empty",
     submit: "Send request",
-    sending: "Sending...",
+    sending: "Sending…",
     errors: {
       category: "Choose the request topic.",
       kind: "Choose what you need.",
       subject: "The title must have between 3 and 120 characters.",
       body: "The message must have between 1 and 4000 characters.",
-      order: "Check the order number.",
+      order: "Check the order code.",
       orderNotFound: "We could not find that order in this account.",
       attachmentMime: "Only JPEG, PNG or WebP images are accepted.",
       attachmentSize: "Each image can be 5 MB at most.",
@@ -2016,9 +2426,10 @@ const en: ShopTexts = {
       generic: "The request could not be sent. Please try again.",
     },
     successHeading: "Request sent",
-    successNumber: (number) => `Your request number is ${number}.`,
     successBody: "The team will reply in your account and by e-mail.",
     successView: "View the request",
+    successSubject: "Subject",
+    successBack: "Back to support",
     successAgain: "Send another request",
     emailFallback: "Prefer e-mail?",
     navLabel: "Support",
@@ -2044,7 +2455,7 @@ const en: ShopTexts = {
       closed: "Closed",
     },
     statusHints: {
-      open: "We received your request. The team will reply on this page and by e-mail.",
+      open: "We received your request. The team will reply shortly.",
       answered:
         "The team has replied. If it is sorted, you can close the request; if not, reply below.",
       waitingCustomer: "The team needs more information from you. Reply below to continue.",
@@ -2052,24 +2463,19 @@ const en: ShopTexts = {
     },
     threadTitle: "Support request",
     back: "Back to support requests",
-    ticketNumber: (number) => `Request no. ${number}`,
     openedOn: (date) => `Opened on ${date}`,
     messagesLabel: "Messages",
     authors: { customer: "You", staff: "Memoria Print team" },
     notFoundTitle: "Request not found",
     notFoundBody: "This support request does not exist or does not belong to this account.",
     attachmentsShown: "Attached images",
-    attachmentView: (name) => `View image ${name}`,
     attachmentLoading: "Loading the image...",
     attachmentError: "We could not open the image. Please try again.",
     attachmentOpen: (name) => `Open image ${name} in a new tab`,
     attachmentAlt: (name) => `Attached image: ${name}`,
     attachmentNameless: "image",
-    replyHeading: "Reply",
     replyLabel: "Your reply",
-    replySubmit: "Send reply",
-    replySending: "Sending...",
-    replyDone: "Reply sent.",
+    replySending: "Sending…",
     closedReopen: "This request is closed. If you reply within 30 days, it will be reopened.",
     closedExpired:
       "This request has been closed too long to be reopened. Please open a new request.",
@@ -2085,26 +2491,32 @@ const en: ShopTexts = {
     expired: "This request can no longer be reopened. Please open a new request.",
     messageLimit: "This request reached its message limit. Please open a new request.",
     attachmentLimit: "This request reached its image limit.",
+    emptyChat: "There are no messages yet.",
+    today: "Today",
+    yesterday: "Yesterday",
+    notSent: "Not sent",
+    discard: "Discard",
+    newMessages: "New messages",
+    sendTooltipEnter: "Send (Enter)",
+    retry: "Try again",
+    closedBanner: "Request closed",
+    sendLabel: "Send",
+    sendTooltip: "Send (Ctrl+Enter)",
+    attachLabel: "Attach images",
+    backShort: "Requests",
+    typeMessage: "Write your message",
   },
   dataRequest: {
     heading: "Your data",
-    body: "For any other request about personal data, open a data request. The team replies after confirming your identity.",
+    body: "To receive a copy of your data or make any other request about personal data, open a data request. The team replies after confirming your identity.",
     subject: "Personal data request",
     link: "Open a data request",
     requestHeading: "Data request",
     eraseHint: "You can also delete your account directly:",
   },
-  dataExport: {
-    heading: "Download your data",
-    body: "Get a JSON file with your account data: e-mail, language, sign-in methods, sessions, order summaries, favorites and saved addresses. It does not include passwords or codes. For your security, we will ask you to confirm your identity.",
-    button: "Download my data",
-    busy: "Preparing the file…",
-    done: "The file was downloaded. Keep it somewhere safe.",
-    error: "We could not prepare the file. Please try again later.",
-  },
   claim: {
-    heading: "Keep your orders",
-    body: "Create an account to see this and future orders in one place.",
+    heading: "Your orders live in your account",
+    body: "Sign in to see this and future orders in one place.",
     signUp: "Create account",
     signIn: "Already have an account? Sign in",
   },
@@ -2112,7 +2524,7 @@ const en: ShopTexts = {
     title: "Track order | Memoria Print",
     heading: "Track your order",
     lead: "Enter the order and the email. We send a code to confirm it is yours.",
-    order: "Order number",
+    order: "Order code",
     email: "Order email",
     code: "Code received by email",
     request: "Send code",
@@ -2128,6 +2540,16 @@ const en: ShopTexts = {
       completed: "Delivered",
       cancelled: "Cancelled",
     },
+    stages: {
+      awaiting_production: "Awaiting production",
+      in_production: "In production",
+      printed: "Printed, preparing shipment",
+      shipped: "Shipped",
+      delivered: "Delivered",
+      cancelled: "Cancelled",
+      issue: "We are looking into a problem",
+    },
+    paymentConfirmed: "Payment confirmed",
     statusFallback: "In progress",
     invalid:
       "We could not confirm it. Please check the order, the email and the code and try again.",
@@ -2136,11 +2558,14 @@ const en: ShopTexts = {
     title: "Summary",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
+    products: "Products",
     shipping: "Shipping",
-    total: "Total",
+    total: "Order total",
     atPayment: "At payment",
     totalAtPayment: "Calculated at payment",
-    note: "Shipping and the total are calculated by us and shown on the Stripe payment page, before you confirm.",
+    shippingUnknown: "Shipping to be calculated",
+    shippingPending: "Calculating…",
+    shippingUnavailable: "Unavailable",
   },
   line: {
     decrease: (name) => `Decrease the quantity of ${name}`,
@@ -2152,26 +2577,22 @@ const en: ShopTexts = {
   payFlow: {
     contactTitle: "Your details",
     deliveryTitle: "Delivery",
-    termsTitle: "Terms of purchase",
-    beforePayTitle: "Before you pay",
-    pay: "You will pay the total calculated by us, with shipping, shown on the Stripe payment page before you confirm.",
-    card: "Card details are handled by Stripe. They never pass through our servers.",
-    confirmation:
-      "The payment is only confirmed when we receive it from Stripe, not by the page you return to.",
-    withdrawal: "See the terms of purchase for the return and withdrawal conditions.",
-    secure: "Next, you will be taken to Stripe's secure environment.",
+    itemsTitle: "Review your items",
   },
   pdp: {
     addToBag: "Add to bag",
-    shippingTitle: "Shipping and payment",
-    shippingBody:
-      "Shipping and the total are calculated and shown on Stripe's secure payment page before you confirm.",
     decrease: "Decrease quantity",
     increase: "Increase quantity",
     quantityOf: (count) => `Quantity: ${count}`,
     defaultVariant: "Single size",
     galleryLabel: "Print images",
     added: "Print added to your bag.",
+    zoomOpen: "Enlarge image",
+    zoomTitle: "Enlarged image",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomClose: "Close",
+    zoomHint: "Use the mouse wheel, the buttons or a pinch gesture to zoom, and drag to move.",
   },
   timeline: {
     label: "Order status",
@@ -2198,14 +2619,13 @@ const en: ShopTexts = {
       resetPassword: "Set password",
     },
     lead: {
-      signIn: "Enter your email. We send a code so you can sign in, no password needed.",
-      signUp: "Enter your email. We send a code to create your account.",
+      signIn: "Sign in with your email and password.",
+      signUp: "Enter your email. We confirm it with a code, then you set your password.",
       forgot: "Enter your email. We send a code to set a new password.",
       password: "Sign in with your email and password.",
       resetPassword: "Choose a password for your account.",
     },
     email: "Email",
-    emailHint: "Orders placed with this email show up in your account.",
     password: {
       label: "Password",
       show: "Show password",
@@ -2246,6 +2666,7 @@ const en: ShopTexts = {
       title: {
         login: "Enter the code",
         reset: "Enter the code",
+        signUp: "Confirm your email",
         linkGoogle: "Confirm it is your account",
         changeEmail: "Confirm your new email",
       },
@@ -2254,6 +2675,7 @@ const en: ShopTexts = {
       confirm: "Confirm",
       resend: "Resend code",
       resendIn: (seconds) => `Resend in ${seconds} s`,
+      resendReady: "You can now resend the code.",
       another: "Use another email",
       invalid: "That code did not work. Check it or ask for a new one.",
       expired: "The code expired. Ask for a new one.",
@@ -2263,22 +2685,31 @@ const en: ShopTexts = {
     submit: "Continue",
     busy: "Please wait…",
     orders: {
-      heading: "Your orders",
+      heading: "My orders",
       listLabel: "Order list",
       signedInAs: (email) => `Signed in as ${email}`,
       empty: "You have no orders in this account yet.",
-      emptyHint: "Orders placed with another email are not shown here.",
       emptyCta: "Browse the prints",
+      emptyFavoritesBefore: "Check your saved items in your ",
+      emptyFavoritesLink: "favorites",
+      emptyFavoritesAfter: ".",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Load more orders",
       loadError: "We could not load more orders.",
       support: "Contact us",
+      countLine: (count) => (count === "1" ? "1 order placed" : `${count} orders placed`),
+      placedOn: "Order placed",
+      shipTo: "Ship to",
+      orderNumber: "Order no.",
+      viewDetails: "View order details",
+      viewDetailsFor: (code) => `View details of order ${code}`,
+      moreItems: (count) => `+${count}`,
+      quantityLabel: (count) => `Qty: ${count}`,
     },
     customOrders: {
       heading: "Custom orders",
       listLabel: "Custom order list",
-      hint: "Custom orders are followed and approved through our team's link.",
       due: (date) => `Expected delivery: ${date}`,
       awaitingApproval: "Waiting for your approval",
       withLink:
@@ -2289,8 +2720,31 @@ const en: ShopTexts = {
     orderDetail: {
       back: "Your orders",
       notFound: "We could not find this order.",
-      codeNote: "You can still look up this order with the code we send by e-mail.",
-      codeNoteLink: "Track an order",
+      breadcrumbLabel: "Breadcrumb",
+      breadcrumbAccount: "My account",
+      breadcrumbOrders: "My orders",
+      title: "Order details",
+      placedOn: (date) => `Order placed on ${date}`,
+      orderNumber: (code) => `Order no. ${code}`,
+      shipTo: "Ship to",
+      payment: "Payment method",
+      paymentMethods: {
+        card: "Card",
+        mbway: "MB WAY",
+        transfer: "Bank transfer",
+        other: "Other",
+      },
+      paymentCard: (brand, last4) => `${brand} ending in ${last4}`,
+      summary: "Order summary",
+      subtotal: "Items subtotal",
+      shipping: "Shipping",
+      tax: "Tax",
+      total: "Total",
+      itemsLabel: "Order items",
+      unitPrice: (amount) => `${amount} each`,
+      quantity: (count) => `Quantity: ${count}`,
+      viewProduct: "View product",
+      actions: "Order actions",
     },
     nav: {
       label: "Account",
@@ -2300,6 +2754,7 @@ const en: ShopTexts = {
       signingOut: "Signing out…",
     },
     signOutFailed: "We could not sign you out right now. Please try again.",
+    header: { greeting: "Hello", greetingNamed: (first) => `Hello ${first}` },
     state: {
       title: {
         expired: "Your session ended",
@@ -2313,7 +2768,7 @@ const en: ShopTexts = {
         locked: "Too many attempts. Try again later.",
         rateLimited: "Too many attempts. Try again later.",
         generic: "We could not complete this right now. Please try again.",
-        notFound: "Check the order number or go back to your orders.",
+        notFound: "Check the order code or go back to your orders.",
       },
       retry: "Try again",
       backToSignIn: "Back to sign in",
@@ -2326,6 +2781,27 @@ const en: ShopTexts = {
     settings: {
       heading: "Settings",
       lead: "Manage how you sign in and your preferences.",
+      manage: "Manage",
+      profile: {
+        heading: "Profile",
+        firstName: "First name",
+        lastName: "Last name",
+        phone: "Mobile phone",
+        phoneCountry: "Country calling code",
+        save: "Save",
+        saved: "Details saved.",
+        nameTooLong: (max) => `The name can have at most ${max} characters.`,
+        nameInvalid: "Use only letters, numbers and common marks.",
+        phoneInvalid: "The mobile number does not look valid for this country.",
+        failed: "We could not save. Try again.",
+        conflict: "Your details were changed elsewhere. Reload and try again.",
+        reload: "Reload",
+      },
+      danger: {
+        heading: "Delete account",
+        body: "Deletes your account, sign-in methods and open sessions. Orders, payments and invoices are kept because the law requires it. Before deleting, we ask for a confirmation code.",
+        action: "Delete my account",
+      },
       linkedNotice: "Google is now linked to your account.",
       unlinkedNotice: "Google was unlinked from your account.",
       failed: "We could not finish that now. Try again.",
@@ -2348,26 +2824,11 @@ const en: ShopTexts = {
           "You will no longer be able to sign in with Google. You can still sign in with an e-mail code.",
         unlinkConfirm: "Unlink",
         cancel: "Cancel",
-        stepUpHint: "We will ask you to confirm it is you before continuing.",
-      },
-      language: {
-        heading: "Language",
-        label: "Preferred language",
-        save: "Save language",
-        saving: "Saving…",
-        saved: "Language saved.",
-        conflict: "Your preferences changed elsewhere. Reload the page and try again.",
-        reload: "Reload",
-        failed: "We could not save the language. Try again.",
-        options: { pt: "Português", en: "English", es: "Español" },
       },
       more: {
         heading: "Account and security",
         email: "Change e-mail",
         sessions: "Active sessions",
-        erase: "Delete account",
-        addressesHeading: "Saved addresses",
-        addressesLink: "Manage addresses",
       },
     },
     linkGoogle: {
@@ -2383,18 +2844,23 @@ const en: ShopTexts = {
       listLabel: "Session list",
       current: "This device",
       unknownDevice: "Unknown device",
-      country: (name) => `Country: ${name}`,
-      createdAt: (date) => `Signed in on ${date}`,
-      lastSeen: (date) => `Last used: ${date}`,
       revoke: "Sign out",
       revokeFor: (label) => `Sign out of ${label}`,
       revoked: "Signed out of that device.",
       revokeOthers: "Sign out of all other devices",
       revokeOthersDone: "You were signed out of all other devices.",
       stepUpHint: "For your security, we will ask for a code before signing out everywhere.",
-      noOthers: "There are no other active sessions.",
       loadError: "We could not load your sessions.",
       listUnavailable: "We cannot show the full list right now. Please try again in a moment.",
+      devicesHeading: "Devices",
+      deviceCount: (count) => (count === 1 ? "1 device signed in" : `${count} devices signed in`),
+      lastSeenLabel: "Last active",
+      startedLabel: "Started",
+      countryLabel: "Country",
+      justNow: "just now",
+      onlyThisDeviceTitle: "Only this device is signed in",
+      onlyThisDeviceBody: "If you sign in somewhere else, it will show up here and you can end it.",
+      revoking: "Ending...",
       back: "Back to settings",
       activity: {
         heading: "Recent security activity",
@@ -2402,6 +2868,8 @@ const en: ShopTexts = {
         empty: "No security activity yet.",
         loadError: "We could not load the activity.",
         unknown: "Account activity",
+        today: "Today",
+        yesterday: "Yesterday",
         events: {
           passwordChanged: "Password changed",
           passwordReset: "Password reset",
@@ -2479,7 +2947,6 @@ const es: ShopTexts = {
     emptyLead: "Cuando elijas un print, aparecerá aquí.",
     browse: "Ver los prints",
     subtotal: "Subtotal",
-    totalsNote: "Los gastos de envío y el total se calculan en el pago.",
     viewBag: "Ver cesta",
     checkout: "Continuar",
     quantityOf: (quantity) => `Cantidad: ${quantity}`,
@@ -2488,6 +2955,20 @@ const es: ShopTexts = {
     remove: (name) => `Quitar ${name} de la cesta`,
     unavailable: "No disponible por ahora.",
     error: "No pudimos actualizar la cesta. Inténtalo de nuevo.",
+  },
+  consent: {
+    purpose: "Usamos medición anónima para mejorar la tienda.",
+    accept: "Aceptar",
+    reject: "Rechazar",
+    privacy: "Política de privacidad",
+    footerLink: "Preferencias de cookies",
+    savedGranted: "Preferencia guardada: estadísticas aceptadas.",
+    savedDenied: "Preferencia guardada: estadísticas rechazadas.",
+  },
+  footer: {
+    legalNav: "Información legal",
+    terms: "Condiciones de compra",
+    privacy: "Política de privacidad",
   },
   state: {
     loading: "Cargando…",
@@ -2502,6 +2983,18 @@ const es: ShopTexts = {
     cart: "No se pudo cargar la cesta en este momento.",
     checkout: "No se pudo cargar el pago en este momento.",
     cartAction: "No se pudo actualizar la cesta. Revisa los artículos e inténtalo de nuevo.",
+    accountRequired: "Inicia sesión en tu cuenta para continuar. Tu cesta se ha conservado.",
+    cartNotClaimed: "Tu cesta aún no está asociada a tu cuenta. Inténtalo de nuevo.",
+    cartHandleLimit:
+      "Tu cesta ha alcanzado el máximo de dispositivos asociados. Inténtalo más tarde.",
+    cartTokenConflict: "No se pudo asociar la cesta a este dispositivo. Inténtalo de nuevo.",
+    cartChanged: "Tu cesta ha cambiado. Revisa los artículos y el resumen y confirma de nuevo.",
+    checkoutInProgress:
+      "Hay un pago en curso para esta cesta. Espera la confirmación antes de intentarlo de nuevo.",
+    shippingChanged: "El precio del envío ha cambiado. Revisa el nuevo total antes de pagar.",
+    shippingStale:
+      "Las opciones de envío se han actualizado. Revisa el envío y el total antes de pagar.",
+    shippingMethodUnavailable: "Esta opción de envío ya no está disponible. Elige otra.",
   },
   status: {
     [CatalogStatus.MarketNotOpen]: "La tienda todavía no envía a tu país.",
@@ -2516,11 +3009,24 @@ const es: ShopTexts = {
     lead: "Elige un print, el formato que te encaje y llévalo a casa.",
   },
   market: {
+    buyingIn: "Comprando en",
+    changeTitle: "¿Cambiar de país?",
+    changeBody:
+      "Tu bolsa tiene artículos de otro país. Si cambias, la bolsa actual se descarta y empieza una nueva.",
+    changeConfirm: "Cambiar y empezar una bolsa nueva",
+    changeCancel: "Mantener el país actual",
     country: "País de entrega",
     language: "Idioma",
     closedOption: "Mi país no está en la lista",
     closedPick: "¿Cuál es tu país?",
     placeholder: "Elige el país",
+  },
+  preferences: {
+    trigger: "Idioma y moneda",
+    language: "Idioma",
+    currency: "Moneda",
+    currencyChangeFailed:
+      "No se pudo cambiar la moneda ahora. Tu bolsa mantiene la moneda anterior.",
   },
   waitlist: {
     title: "La tienda todavía no ha llegado a tu país",
@@ -2561,7 +3067,6 @@ const es: ShopTexts = {
     savedOff: "Dejarás de recibir novedades por correo electrónico.",
     failed: "No pudimos guardar el cambio. Inténtalo de nuevo.",
     rateLimited: "Hiciste varios cambios seguidos. Espera un momento e inténtalo de nuevo.",
-    unsubscribeNote: "Cada correo de novedades incluye su propio enlace para darte de baja.",
     policy: "Política de privacidad",
   },
   waitlistPages: {
@@ -2591,6 +3096,7 @@ const es: ShopTexts = {
     leadTime: (days) => `Fabricado bajo pedido, en unos ${days} días.`,
     variantLegend: "Elige el formato",
     from: "Desde",
+    previousPrice: "Precio anterior",
     quantity: "Cantidad",
     add: "Añadir a la cesta",
     adding: "Añadiendo…",
@@ -2622,8 +3128,10 @@ const es: ShopTexts = {
     chooseOptions: "Elegir opciones",
     failedItem: "No pudimos añadirlo. Inténtalo de nuevo.",
     addSummary: (added, total) => `${added} de ${total} añadidos a la cesta.`,
-    unavailableNote: "Los prints que ya no están disponibles no aparecen en esta lista.",
-    removeButton: "Quitar",
+    unavailable: "No disponible",
+    unavailableName: "Print no disponible",
+    removeTooltip: "Quitar de favoritos",
+    removing: "Quitando…",
     addToBagFor: (name) => `Añadir a la cesta: ${name}`,
     removedMessage: (name) => `${name} se quitó de favoritos.`,
   },
@@ -2657,13 +3165,18 @@ const es: ShopTexts = {
     retry: "Intentar de nuevo",
     failed: "No se pudo abrir el documento. Inténtalo de nuevo.",
   },
+  receipt: {
+    button: "Ver recibo de pago",
+    buttonFor: (number) => `Ver recibo de pago del pedido ${number}`,
+    opening: "Abriendo…",
+    retry: "Intentar de nuevo",
+    failed: "El recibo aún no está disponible. Inténtalo más tarde.",
+  },
   reorder: {
     button: "Pedir de nuevo",
     buttonFor: (number) => `Pedir de nuevo el pedido ${number}`,
     adding: "Añadiendo…",
     summary: (added, total) => `Hemos añadido ${added} de ${total} prints a la cesta.`,
-    priceNote:
-      "Los precios y la disponibilidad son los de hoy y pueden diferir del pedido original.",
     viewBag: "Ver cesta",
     noneAdded: "No hemos podido añadir ningún print a la cesta.",
     notFound: "No encontramos este pedido.",
@@ -2689,17 +3202,24 @@ const es: ShopTexts = {
     addTitle: "Nueva dirección",
     editTitle: "Editar dirección",
     loadError: "No pudimos cargar tus direcciones. Inténtalo de nuevo.",
-    optional: "(opcional)",
     fields: {
-      label: "Etiqueta (por ejemplo, Casa)",
-      name: "Nombre del destinatario",
+      label: "Etiqueta",
       line1: "Dirección",
       line2: "Piso, puerta o complemento",
       city: "Localidad",
-      region: "Región",
+      region: "Provincia o estado",
       postalCode: "Código postal",
-      country: "País (2 letras)",
-      countryHint: "Usa el código de 2 letras, por ejemplo PT.",
+      country: "País",
+      countryPlaceholder: "Escribe o elige un país",
+      countryEmpty: "No se encontró ningún país.",
+    },
+    errors: {
+      required: "Rellena este campo.",
+      tooLong: (max) => `Usa como máximo ${max} caracteres.`,
+      characters: "No uses caracteres especiales.",
+      postalPortugal: "Usa el formato 0000-000, por ejemplo 4200-044.",
+      country: "Elige un país de la lista.",
+      regionRequired: "Indica el estado, la provincia o el territorio.",
     },
     save: "Guardar dirección",
     saving: "Guardando…",
@@ -2712,8 +3232,12 @@ const es: ShopTexts = {
     deleteBody:
       "La dirección deja de estar guardada en tu cuenta. Los pedidos ya hechos no cambian.",
     deleteConfirm: "Eliminar dirección",
-    saved: "Dirección guardada.",
     deleted: "Dirección eliminada.",
+    setDefault: "Establecer como predeterminada",
+    setDefaultFor: (name) => `Establecer la dirección ${name} como predeterminada`,
+    defaultBadge: "Predeterminada",
+    defaultSet: "Dirección predeterminada actualizada.",
+    setDefaultFailed: "No se pudo establecer la dirección predeterminada. Inténtalo de nuevo.",
     saveFailed: "No pudimos guardar la dirección. Revisa los campos e inténtalo de nuevo.",
     deleteFailed: "No pudimos eliminar la dirección. Inténtalo de nuevo.",
     limit: "Has alcanzado el límite de 5 direcciones. Elimina una para añadir otra.",
@@ -2721,9 +3245,6 @@ const es: ShopTexts = {
       "Esta dirección se cambió en otro dispositivo. Actualizamos la lista; inténtalo de nuevo.",
     gone: "Esta dirección ya no existe.",
     invalid: "Revisa los campos de la dirección.",
-    privacy:
-      "Guardamos estos datos solo para ti y puedes eliminarlos cuando quieras. Eliminar la cuenta borra las direcciones.",
-    back: "Volver a ajustes",
   },
   card: {
     quickAdd: (name) => `Añadir ${name} a la cesta`,
@@ -2763,32 +3284,47 @@ const es: ShopTexts = {
     blockedNote: "Quita de la cesta los prints no disponibles para continuar.",
     paymentNotCompleted: "El pago no se completó. Tu cesta sigue aquí.",
     update: "Actualizar",
-    remove: "Quitar de la cesta",
     unavailable: "Este print no está disponible por ahora. Quítalo de la cesta para continuar.",
     sku: "Ref.",
+    clearTitle: "¿Vaciar la cesta?",
+    clearBody: "Los prints saldrán de la cesta. Puedes volver a elegirlos cuando quieras.",
+    clearCancel: "Mantener",
+    clearConfirm: "Vaciar",
+    liveRemoved: (name) => `${name} salió de la cesta.`,
+    liveCleared: "La cesta se ha vaciado.",
+    liveSubtotal: (amount) => `Subtotal actualizado: ${amount}.`,
   },
   checkout: {
     title: "Pago | Memoria Print",
     heading: "¿Adónde llevamos tus prints?",
-    lead: "Confirma tus datos. El pago se hace en un entorno seguro, en el paso siguiente.",
+    lead: "Indica tus datos de contacto y de entrega.",
     empty: "Tu cesta está vacía.",
-    backToBag: "Volver a la cesta",
-    submit: "Ir al pago",
+    submit: "Comprar ahora",
     sending: "Abriendo el pago…",
     invalidField: "Revisa este campo.",
-    emailInvalid: "Revisa el email: debe tener el formato nombre@ejemplo.com.",
-    termsRequired: "Para continuar, acepta los términos de compra.",
+    postalCodeRequired: "Indica el código postal.",
+    regionRequiredLabel: "Estado, provincia o territorio",
     termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
     genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
-    termsLink: "Leer los términos",
+    attemptExpired:
+      "El intento de pago anterior ha caducado. Haz clic en Comprar ahora para intentarlo de nuevo.",
     formInvalid: "Revisa los campos marcados antes de continuar.",
-    termsText: "He leído y acepto los términos de compra",
-    termsVersion: "versión",
-    country: "País de entrega",
+    saveToAccount: "Guardar mi nombre y teléfono en mi cuenta para la próxima vez.",
+    saveToAccountHint: "Puedes cambiarlo cuando quieras en Ajustes.",
+    saveToAccountFailed:
+      "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
+    saveAddress: "Guardar esta dirección para futuras compras",
+    countryMismatch: (name) => `Esta cesta solo se puede entregar en ${name}.`,
+    orderNotice: {
+      lead: "Al completar el pedido, aceptas nuestros ",
+      terms: "Términos y Condiciones",
+      join: " y la ",
+      privacy: "Política de Privacidad",
+      end: ".",
+    },
     fields: {
-      email: "Email",
-      name: "Nombre completo",
-      phone: "Teléfono (opcional)",
+      firstName: "Nombre",
+      lastName: "Apellidos",
       line1: "Dirección",
       line2: "Complemento (opcional)",
       postalCode: "Código postal",
@@ -2796,11 +3332,48 @@ const es: ShopTexts = {
       region: "Provincia o región (opcional)",
     },
   },
+  checkoutGate: {
+    heading: "Inicia sesión para finalizar la compra",
+    lead: "Para pagar necesitas una cuenta. Lleva cerca de un minuto y puedes entrar con un código enviado por e-mail.",
+    bagKept: "Tu cesta queda guardada.",
+    termsNote: "Al crear una cuenta o iniciar sesión, se aplican los ",
+    mergedNotice: (count) =>
+      count === 1
+        ? "Hemos añadido 1 artículo de tu cesta anterior a la cesta de tu cuenta."
+        : `Hemos añadido ${count} artículos de tu cesta anterior a la cesta de tu cuenta.`,
+    droppedNotice: (count) =>
+      count === 1
+        ? "1 artículo ya no está disponible y se ha retirado de la cesta."
+        : `${count} artículos ya no están disponibles y se han retirado de la cesta.`,
+  },
+  shipping: {
+    title: "Envío",
+    loading: "Calculando las opciones de envío…",
+    error: "No se pudieron cargar las opciones de envío. Inténtalo de nuevo.",
+    retry: "Intentar de nuevo",
+    unavailable:
+      "No podemos calcular el envío de este pedido ahora. Inténtalo de nuevo en unos instantes.",
+    noSingleQuote:
+      "Los artículos de tu cesta no pueden enviarse juntos en un solo envío. Haz pedidos separados o contáctanos.",
+    cartBlocked: "No se puede calcular el envío de este pedido. Revisa la cesta y la dirección.",
+    eta: (min, max) => (min === max ? `${max} días hábiles` : `${min}-${max} días hábiles`),
+    etaUpTo: (max) => `Hasta ${max} días hábiles`,
+    fallbackName: (position) => `Opción de envío ${position}`,
+    delivery: (date) => `Entrega prevista: ${date}`,
+    confirmChanged: "El envío ha cambiado. Revisa el nuevo total y confirma de nuevo.",
+    confirmButton: "Confirmar nuevo precio",
+    priceChanged: (previous, current) => `Antes ${previous}, ahora ${current}`,
+    optionsLabel: "Opciones de envío",
+    needsAddress: "Indica la dirección de entrega para ver las opciones de envío.",
+  },
   checkoutAddresses: {
-    label: "Usar una dirección guardada",
-    manual: "Escribir otra dirección",
-    filled: (label) => `Dirección rellenada: ${label}`,
-    reverted: "Dirección editada. La selección pasó a «Escribir otra dirección».",
+    deliverTo: (name) => `Entregar a ${name}`,
+    deliverToAddress: "Entregar en esta dirección",
+    change: "Cambiar",
+    choose: "Elegir dirección de entrega",
+    newAddress: "Usar otra dirección",
+    newAddressTitle: "Nueva dirección",
+    useSaved: "Usar una dirección guardada",
     otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
   },
   thanks: {
@@ -2808,8 +3381,7 @@ const es: ShopTexts = {
     heading: "Estamos confirmando tu pago",
     lead: "En cuanto se confirme el pago, recibirás un email. Puede tardar unos minutos.",
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
-    track: "Seguir un pedido",
-    catalog: "Volver a los prints",
+    accountOrders: "Ver mis pedidos",
   },
   support: {
     link: "Habla con nosotros",
@@ -2818,7 +3390,6 @@ const es: ShopTexts = {
     newTitle: "Nueva solicitud de ayuda",
     newHeading: "Escríbenos",
     newLead: "Cuéntanos qué pasa. El equipo responde en tu cuenta y por correo.",
-    cardWarning: "No envíes datos de tarjeta ni contraseñas.",
     categoryLabel: "Asunto de la solicitud",
     categories: { order: "Pedido", dataRequest: "Solicitud de datos", other: "Otro asunto" },
     kindLabel: "Qué necesitas",
@@ -2829,15 +3400,13 @@ const es: ShopTexts = {
       other: "Otra solicitud",
     },
     dataHint:
-      "Puedes exportar o eliminar tus datos directamente en los ajustes de la cuenta. Esta solicitud queda registrada.",
-    dataExportLink: "Exportar mis datos",
+      "Puedes eliminar tu cuenta directamente en los ajustes. Para recibir una copia de tus datos, abre esta solicitud: queda registrada.",
     dataEraseLink: "Eliminar cuenta",
-    orderLabel: "Número de pedido (opcional)",
-    orderHint: "Solo pedidos hechos con el correo de esta cuenta.",
+    orderLabel: "Código de pedido",
     subjectLabel: "Título",
     bodyLabel: "Mensaje",
     bodyCount: (used, max) => `${used} de ${max} caracteres`,
-    attachmentsLabel: "Imágenes (opcional)",
+    attachmentsLabel: "Imágenes",
     attachmentsHint: "Hasta 3 imágenes JPEG, PNG o WebP, de 5 MB como máximo cada una.",
     addImages: "Añadir imágenes",
     removeImage: (name) => `Quitar la imagen ${name}`,
@@ -2845,13 +3414,13 @@ const es: ShopTexts = {
     imageCount: (used, max) => `${used} de ${max} imágenes`,
     honeypotLabel: "Deja este campo vacío",
     submit: "Enviar solicitud",
-    sending: "Enviando...",
+    sending: "Enviando…",
     errors: {
       category: "Elige el asunto de la solicitud.",
       kind: "Elige qué necesitas.",
       subject: "El título debe tener entre 3 y 120 caracteres.",
       body: "El mensaje debe tener entre 1 y 4000 caracteres.",
-      order: "Revisa el número de pedido.",
+      order: "Revisa el código de pedido.",
       orderNotFound: "No hemos encontrado ese pedido en esta cuenta.",
       attachmentMime: "Solo se aceptan imágenes JPEG, PNG o WebP.",
       attachmentSize: "Cada imagen puede pesar 5 MB como máximo.",
@@ -2864,9 +3433,10 @@ const es: ShopTexts = {
       generic: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     },
     successHeading: "Solicitud enviada",
-    successNumber: (number) => `Tu solicitud tiene el número ${number}.`,
     successBody: "El equipo responderá en tu cuenta y por correo.",
     successView: "Ver la solicitud",
+    successSubject: "Asunto",
+    successBack: "Volver a atención",
     successAgain: "Enviar otra solicitud",
     emailFallback: "¿Prefieres el correo?",
     navLabel: "Soporte",
@@ -2892,7 +3462,7 @@ const es: ShopTexts = {
       closed: "Cerrada",
     },
     statusHints: {
-      open: "Hemos recibido tu solicitud. El equipo responderá en esta página y por correo.",
+      open: "Hemos recibido tu solicitud. El equipo responderá en breve.",
       answered:
         "El equipo ha respondido. Si ya está resuelto, puedes cerrarla; si no, responde abajo.",
       waitingCustomer: "El equipo necesita más información tuya. Responde abajo para continuar.",
@@ -2900,24 +3470,19 @@ const es: ShopTexts = {
     },
     threadTitle: "Solicitud de ayuda",
     back: "Volver a las solicitudes de ayuda",
-    ticketNumber: (number) => `Solicitud n.º ${number}`,
     openedOn: (date) => `Abierta el ${date}`,
     messagesLabel: "Mensajes",
     authors: { customer: "Tú", staff: "Equipo Memoria Print" },
     notFoundTitle: "Solicitud no encontrada",
     notFoundBody: "Esta solicitud de ayuda no existe o no pertenece a esta cuenta.",
     attachmentsShown: "Imágenes adjuntas",
-    attachmentView: (name) => `Ver la imagen ${name}`,
     attachmentLoading: "Cargando la imagen...",
     attachmentError: "No hemos podido abrir la imagen. Inténtalo de nuevo.",
     attachmentOpen: (name) => `Abrir la imagen ${name} en una pestaña nueva`,
     attachmentAlt: (name) => `Imagen adjunta: ${name}`,
     attachmentNameless: "imagen",
-    replyHeading: "Responder",
     replyLabel: "Tu respuesta",
-    replySubmit: "Enviar respuesta",
-    replySending: "Enviando...",
-    replyDone: "Respuesta enviada.",
+    replySending: "Enviando…",
     closedReopen:
       "Esta solicitud está cerrada. Si respondes en los próximos 30 días, se vuelve a abrir.",
     closedExpired:
@@ -2934,34 +3499,40 @@ const es: ShopTexts = {
     expired: "Esta solicitud ya no puede reabrirse. Abre una nueva solicitud.",
     messageLimit: "Esta solicitud alcanzó el límite de mensajes. Abre una nueva solicitud.",
     attachmentLimit: "Esta solicitud alcanzó el límite de imágenes.",
+    emptyChat: "Todavía no hay mensajes.",
+    today: "Hoy",
+    yesterday: "Ayer",
+    notSent: "No enviado",
+    discard: "Descartar",
+    newMessages: "Nuevos mensajes",
+    sendTooltipEnter: "Enviar (Enter)",
+    retry: "Intentar de nuevo",
+    closedBanner: "Solicitud cerrada",
+    sendLabel: "Enviar",
+    sendTooltip: "Enviar (Ctrl+Enter)",
+    attachLabel: "Adjuntar imágenes",
+    backShort: "Solicitudes",
+    typeMessage: "Escribe tu mensaje",
   },
   dataRequest: {
     heading: "Tus datos",
-    body: "Para cualquier otra solicitud sobre datos personales, abre una solicitud de datos. El equipo responde tras confirmar tu identidad.",
+    body: "Para recibir una copia de tus datos o hacer cualquier otra solicitud sobre datos personales, abre una solicitud de datos. El equipo responde tras confirmar tu identidad.",
     subject: "Solicitud sobre datos personales",
     link: "Abrir solicitud de datos",
     requestHeading: "Solicitud de datos",
     eraseHint: "También puedes eliminar tu cuenta directamente:",
   },
-  dataExport: {
-    heading: "Descargar tus datos",
-    body: "Recibe un archivo JSON con los datos de tu cuenta: correo, idioma, métodos de acceso, sesiones, resumen de pedidos, favoritos y direcciones guardadas. No incluye contraseñas ni códigos. Por seguridad, te pediremos que confirmes tu identidad.",
-    button: "Descargar mis datos",
-    busy: "Preparando el archivo…",
-    done: "El archivo se ha descargado. Guárdalo en un lugar seguro.",
-    error: "No pudimos preparar el archivo. Inténtalo de nuevo más tarde.",
-  },
   claim: {
-    heading: "Guarda tus pedidos",
-    body: "Crea una cuenta para ver este y los próximos pedidos en un solo lugar.",
+    heading: "Tus pedidos están en tu cuenta",
+    body: "Inicia sesión para ver este y los próximos pedidos en un solo lugar.",
     signUp: "Crear cuenta",
-    signIn: "¿Ya tienes cuenta? Entrar",
+    signIn: "¿Ya tienes cuenta? Iniciar sesión",
   },
   track: {
     title: "Seguir pedido | Memoria Print",
     heading: "Sigue tu pedido",
     lead: "Indica el pedido y el email. Enviamos un código para confirmar que es tuyo.",
-    order: "Número de pedido",
+    order: "Código de pedido",
     email: "Email del pedido",
     code: "Código recibido por email",
     request: "Enviar código",
@@ -2977,6 +3548,16 @@ const es: ShopTexts = {
       completed: "Entregado",
       cancelled: "Cancelado",
     },
+    stages: {
+      awaiting_production: "A la espera de producción",
+      in_production: "En producción",
+      printed: "Impreso, preparando el envío",
+      shipped: "Enviado",
+      delivered: "Entregado",
+      cancelled: "Cancelado",
+      issue: "Estamos revisando un problema",
+    },
+    paymentConfirmed: "Pago confirmado",
     statusFallback: "En curso",
     invalid: "No se pudo confirmar. Revisa el pedido, el email y el código e inténtalo de nuevo.",
   },
@@ -2984,11 +3565,14 @@ const es: ShopTexts = {
     title: "Resumen",
     items: (count) => (count === 1 ? "1 print" : `${count} prints`),
     subtotal: "Subtotal",
-    shipping: "Gastos de envío",
-    total: "Total",
+    products: "Productos",
+    shipping: "Envío",
+    total: "Total del pedido",
     atPayment: "En el pago",
     totalAtPayment: "Calculado en el pago",
-    note: "Los gastos de envío y el total los calculamos nosotros y se muestran en la página de pago de Stripe, antes de confirmar.",
+    shippingUnknown: "Envío por calcular",
+    shippingPending: "Calculando…",
+    shippingUnavailable: "No disponible",
   },
   line: {
     decrease: (name) => `Reducir la cantidad de ${name}`,
@@ -3000,27 +3584,23 @@ const es: ShopTexts = {
   payFlow: {
     contactTitle: "Tus datos",
     deliveryTitle: "Entrega",
-    termsTitle: "Términos de compra",
-    beforePayTitle: "Antes de pagar",
-    pay: "Pagarás el total calculado por nosotros, con el envío, que te mostramos en la página de pago de Stripe antes de confirmar.",
-    card: "Los datos de la tarjeta los gestiona Stripe. No pasan por nuestros servidores.",
-    confirmation:
-      "El pago solo queda confirmado cuando lo recibimos de Stripe, y no por la página a la que vuelves.",
-    withdrawal:
-      "Consulta los términos de compra para las condiciones de devolución y desistimiento.",
-    secure: "A continuación, irás al entorno seguro de Stripe.",
+    itemsTitle: "Revise sus productos",
   },
   pdp: {
     addToBag: "Añadir a la cesta",
-    shippingTitle: "Envío y pago",
-    shippingBody:
-      "El envío y el total se calculan y se muestran en la página de pago seguro de Stripe antes de confirmar.",
     decrease: "Disminuir cantidad",
     increase: "Aumentar cantidad",
     quantityOf: (count) => `Cantidad: ${count}`,
     defaultVariant: "Formato único",
     galleryLabel: "Imágenes del print",
     added: "Print añadido a tu cesta.",
+    zoomOpen: "Ampliar imagen",
+    zoomTitle: "Imagen ampliada",
+    zoomIn: "Acercar",
+    zoomOut: "Alejar",
+    zoomClose: "Cerrar",
+    zoomHint:
+      "Usa la rueda del ratón, los botones o el gesto de pellizco para ampliar y arrastra para mover.",
   },
   timeline: {
     label: "Estado del pedido",
@@ -3047,14 +3627,13 @@ const es: ShopTexts = {
       resetPassword: "Definir contraseña",
     },
     lead: {
-      signIn: "Indica tu correo. Te enviamos un código para entrar, sin contraseña.",
-      signUp: "Indica tu correo. Te enviamos un código para crear tu cuenta.",
+      signIn: "Entra con tu correo y tu contraseña.",
+      signUp: "Indica tu correo. Lo confirmamos con un código y después defines tu contraseña.",
       forgot: "Indica tu correo. Te enviamos un código para definir una nueva contraseña.",
       password: "Entra con tu correo y tu contraseña.",
       resetPassword: "Elige la contraseña de tu cuenta.",
     },
     email: "Correo electrónico",
-    emailHint: "Los pedidos hechos con este correo aparecen en tu cuenta.",
     password: {
       label: "Contraseña",
       show: "Mostrar contraseña",
@@ -3096,6 +3675,7 @@ const es: ShopTexts = {
       title: {
         login: "Introduce el código",
         reset: "Introduce el código",
+        signUp: "Confirma tu correo",
         linkGoogle: "Confirma que es tu cuenta",
         changeEmail: "Confirma tu nuevo correo",
       },
@@ -3105,6 +3685,7 @@ const es: ShopTexts = {
       confirm: "Confirmar",
       resend: "Reenviar código",
       resendIn: (seconds) => `Reenviar en ${seconds} s`,
+      resendReady: "Ya puedes reenviar el código.",
       another: "Usar otro correo",
       invalid: "Ese código no funcionó. Revísalo o pide uno nuevo.",
       expired: "El código caducó. Pide uno nuevo.",
@@ -3114,22 +3695,31 @@ const es: ShopTexts = {
     submit: "Continuar",
     busy: "Espera…",
     orders: {
-      heading: "Tus pedidos",
+      heading: "Mis pedidos",
       listLabel: "Lista de pedidos",
       signedInAs: (email) => `Sesión iniciada como ${email}`,
       empty: "Todavía no tienes pedidos en esta cuenta.",
-      emptyHint: "Los pedidos hechos con otro correo no aparecen aquí.",
       emptyCta: "Ver los prints",
+      emptyFavoritesBefore: "Revisa tus productos guardados en ",
+      emptyFavoritesLink: "favoritos",
+      emptyFavoritesAfter: ".",
       total: "Total",
       items: (count) => (count === 1 ? "1 print" : `${count} prints`),
       loadMore: "Ver más pedidos",
       loadError: "No se pudieron cargar más pedidos.",
       support: "Habla con nosotros",
+      countLine: (count) => (count === "1" ? "1 pedido realizado" : `${count} pedidos realizados`),
+      placedOn: "Pedido realizado",
+      shipTo: "Enviar a",
+      orderNumber: "N.º de pedido",
+      viewDetails: "Ver detalles del pedido",
+      viewDetailsFor: (code) => `Ver detalles del pedido ${code}`,
+      moreItems: (count) => `+${count}`,
+      quantityLabel: (count) => `Cant.: ${count}`,
     },
     customOrders: {
       heading: "Pedidos personalizados",
       listLabel: "Lista de pedidos personalizados",
-      hint: "Los pedidos personalizados se siguen y se aprueban con el enlace de nuestro equipo.",
       due: (date) => `Entrega prevista: ${date}`,
       awaitingApproval: "A la espera de tu aprobación",
       withLink:
@@ -3140,8 +3730,31 @@ const es: ShopTexts = {
     orderDetail: {
       back: "Tus pedidos",
       notFound: "No encontramos este pedido.",
-      codeNote: "Puedes seguir consultando este pedido con el código que enviamos por e-mail.",
-      codeNoteLink: "Seguir un pedido",
+      breadcrumbLabel: "Ruta de navegación",
+      breadcrumbAccount: "Mi cuenta",
+      breadcrumbOrders: "Mis pedidos",
+      title: "Detalles del pedido",
+      placedOn: (date) => `Pedido realizado el ${date}`,
+      orderNumber: (code) => `Pedido n.º ${code}`,
+      shipTo: "Enviar a",
+      payment: "Forma de pago",
+      paymentMethods: {
+        card: "Tarjeta",
+        mbway: "MB WAY",
+        transfer: "Transferencia bancaria",
+        other: "Otro",
+      },
+      paymentCard: (brand, last4) => `${brand} terminada en ${last4}`,
+      summary: "Resumen del pedido",
+      subtotal: "Subtotal de los productos",
+      shipping: "Envío",
+      tax: "Impuestos",
+      total: "Total",
+      itemsLabel: "Artículos del pedido",
+      unitPrice: (amount) => `${amount} por unidad`,
+      quantity: (count) => `Cantidad: ${count}`,
+      viewProduct: "Ver el producto",
+      actions: "Acciones del pedido",
     },
     nav: {
       label: "Cuenta",
@@ -3151,6 +3764,7 @@ const es: ShopTexts = {
       signingOut: "Cerrando sesión…",
     },
     signOutFailed: "No se pudo cerrar la sesión ahora. Inténtalo de nuevo.",
+    header: { greeting: "Hola", greetingNamed: (first) => `Hola ${first}` },
     state: {
       title: {
         expired: "Tu sesión terminó",
@@ -3164,7 +3778,7 @@ const es: ShopTexts = {
         locked: "Demasiados intentos. Inténtalo más tarde.",
         rateLimited: "Demasiados intentos. Inténtalo más tarde.",
         generic: "No se pudo completar ahora. Inténtalo de nuevo.",
-        notFound: "Revisa el número del pedido o vuelve a tus pedidos.",
+        notFound: "Revisa el código del pedido o vuelve a tus pedidos.",
       },
       retry: "Intentar de nuevo",
       backToSignIn: "Volver a iniciar sesión",
@@ -3177,7 +3791,28 @@ const es: ShopTexts = {
     passwordSaved: "Contraseña guardada. Se cerró la sesión en los demás dispositivos.",
     settings: {
       heading: "Ajustes",
-      lead: "Gestione cómo entra y sus preferencias.",
+      lead: "Gestiona cómo entras y tus preferencias.",
+      manage: "Gestionar",
+      profile: {
+        heading: "Perfil",
+        firstName: "Nombre",
+        lastName: "Apellidos",
+        phone: "Teléfono móvil",
+        phoneCountry: "Prefijo del país",
+        save: "Guardar",
+        saved: "Datos guardados.",
+        nameTooLong: (max) => `El nombre puede tener como máximo ${max} caracteres.`,
+        nameInvalid: "Usa solo letras, números y signos comunes.",
+        phoneInvalid: "El teléfono no parece válido para este país.",
+        failed: "No se pudo guardar. Inténtalo de nuevo.",
+        conflict: "Tus datos se cambiaron en otro lugar. Recarga e inténtalo de nuevo.",
+        reload: "Recargar",
+      },
+      danger: {
+        heading: "Eliminar cuenta",
+        body: "Elimina tu cuenta, los métodos de acceso y las sesiones abiertas. Los pedidos, pagos y facturas se conservan porque la ley obliga a ello. Antes de eliminar, te pedimos un código de confirmación.",
+        action: "Eliminar mi cuenta",
+      },
       linkedNotice: "Google quedó vinculado a su cuenta.",
       unlinkedNotice: "Google se desvinculó de su cuenta.",
       failed: "No se pudo completar ahora. Inténtelo de nuevo.",
@@ -3200,27 +3835,11 @@ const es: ShopTexts = {
           "Ya no podrá entrar con Google. Podrá seguir entrando con un código por correo.",
         unlinkConfirm: "Desvincular",
         cancel: "Cancelar",
-        stepUpHint: "Le pediremos que confirme que es usted antes de continuar.",
-      },
-      language: {
-        heading: "Idioma",
-        label: "Idioma preferido",
-        save: "Guardar idioma",
-        saving: "Guardando…",
-        saved: "Idioma guardado.",
-        conflict:
-          "Las preferencias cambiaron en otro lugar. Recargue la página e inténtelo de nuevo.",
-        reload: "Recargar",
-        failed: "No se pudo guardar el idioma. Inténtelo de nuevo.",
-        options: { pt: "Português", en: "English", es: "Español" },
       },
       more: {
         heading: "Cuenta y seguridad",
         email: "Cambiar correo",
         sessions: "Sesiones activas",
-        erase: "Eliminar cuenta",
-        addressesHeading: "Direcciones guardadas",
-        addressesLink: "Gestionar direcciones",
       },
     },
     linkGoogle: {
@@ -3236,19 +3855,27 @@ const es: ShopTexts = {
       listLabel: "Lista de sesiones",
       current: "Este dispositivo",
       unknownDevice: "Dispositivo desconocido",
-      country: (name) => `País: ${name}`,
-      createdAt: (date) => `Iniciada el ${date}`,
-      lastSeen: (date) => `Último uso: ${date}`,
       revoke: "Cerrar sesión",
       revokeFor: (label) => `Cerrar la sesión en ${label}`,
       revoked: "Sesión cerrada en ese dispositivo.",
       revokeOthers: "Cerrar sesión en los demás dispositivos",
       revokeOthersDone: "Cerraste la sesión en los demás dispositivos.",
       stepUpHint: "Por seguridad, te pediremos un código antes de cerrar todas las sesiones.",
-      noOthers: "No hay otras sesiones activas.",
       loadError: "No se pudieron cargar las sesiones.",
       listUnavailable:
         "Ahora no podemos mostrar la lista completa. Inténtalo de nuevo en un momento.",
+      devicesHeading: "Dispositivos",
+      deviceCount: (count) =>
+        count === 1
+          ? "1 dispositivo con sesión iniciada"
+          : `${count} dispositivos con sesión iniciada`,
+      lastSeenLabel: "Último uso",
+      startedLabel: "Iniciada",
+      countryLabel: "País",
+      justNow: "justo ahora",
+      onlyThisDeviceTitle: "Solo este dispositivo tiene la sesión iniciada",
+      onlyThisDeviceBody: "Si inicias sesión en otro lugar, aparecerá aquí y podrás cerrarla.",
+      revoking: "Cerrando...",
       back: "Volver a ajustes",
       activity: {
         heading: "Actividad de seguridad reciente",
@@ -3256,6 +3883,8 @@ const es: ShopTexts = {
         empty: "Todavía no hay actividad de seguridad.",
         loadError: "No se pudo cargar la actividad.",
         unknown: "Actividad en la cuenta",
+        today: "Hoy",
+        yesterday: "Ayer",
         events: {
           passwordChanged: "Contraseña cambiada",
           passwordReset: "Contraseña restablecida",

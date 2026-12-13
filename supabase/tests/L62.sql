@@ -95,7 +95,7 @@ begin
   values (link, 'PT', 'verified', 'l62 evidence', admin_id, now());
   foreach o_x in array array[oa, ob, oc, od, oe] loop
     insert into public.order_attachments (order_id, title, storage_key, checksum, mime, size_bytes)
-    values (o_x, 'Art', 'l62/a.png', 'l62a', 'image/png', 100) returning id into att;
+    values (o_x, 'Art', 'l62/att-' || gen_random_uuid()::text, 'l62a', 'image/png', 100) returning id into att;
     insert into public.print_files
       (link_id, variant_id, order_attachment_id, storage_key, source_checksum, spec, spec_hash, mime, size_bytes, width_px, height_px, status)
     values (link, var, att, 'l62/a.png', repeat('a', 64), '{}', repeat('b', 64), 'image/png', 100, 3000, 2000, 'ready');

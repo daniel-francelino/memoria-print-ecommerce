@@ -10,6 +10,8 @@ export const PodErrorCode = {
   Network: "network",
   UnexpectedResponse: "unexpected_response",
   MultipleOrders: "multiple_orders",
+  MultipleProducts: "multiple_products",
+  NotConfigured: "not_configured",
 } as const;
 
 export type PodErrorCode = ValueOf<typeof PodErrorCode>;

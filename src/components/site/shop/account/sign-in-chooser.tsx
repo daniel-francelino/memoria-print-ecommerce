@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Mail } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { GoogleButton } from "@/components/site/shop/account/google-button";
 import { NewsletterConsentField } from "@/components/site/shop/account/newsletter-consent-field";
@@ -7,7 +8,11 @@ import { requestCodeFor } from "@/components/site/shop/account/email-code-reques
 import { useAccountRun } from "@/components/site/shop/account/use-account-run";
 import { CheckoutField } from "@/components/site/shop/checkout-field";
 import { LegalLink } from "@/components/site/shop/legal-link";
-import { shopMutedLinkClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopMutedLinkClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { siteButtonClass } from "@/lib/site/button-class";
 import {
@@ -32,6 +37,7 @@ export function SignInChooser({
   googleAvailable: boolean;
   notice?: string | undefined;
 }) {
+  const lang = useShopLanguage();
   const texts = useShopTexts().account;
   const language = useShopLanguage();
   const navigate = useNavigate();
@@ -43,13 +49,19 @@ export function SignInChooser({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      const sent = await requestCodeFor(email, AccountCodeFlow.Login, language);
+      const purpose = isSignUp ? AccountCodeFlow.Reset : AccountCodeFlow.Login;
+      const sent = await requestCodeFor(email, purpose, language);
       if (!sent) return texts.state.body.generic;
       writeFlowEmail(email);
       writeNewsletterChoice(email, isSignUp && newsletter);
       await navigate({
-        to: "/account/sign-in/code",
-        search: { purpose: AccountCodeFlow.Login, ...searchWithReturnTo(returnTo) },
+        to: "/$lang/account/sign-in/code",
+        params: { lang },
+        search: {
+          purpose,
+          ...(isSignUp ? { signUp: true as const } : {}),
+          ...searchWithReturnTo(returnTo),
+        },
       });
       return null;
     });
@@ -74,25 +86,26 @@ export function SignInChooser({
           onChange={(event) => setEmail(event.target.value)}
           required
         />
-        <p className="text-sm text-tinta-suave">
-          {isSignUp ? (
-            <>
-              {texts.terms.lead}
-              <LegalLink page={LegalPage.Terms}>{texts.terms.terms}</LegalLink>
-              {texts.terms.join}
-              <LegalLink page={LegalPage.Privacy}>{texts.terms.privacy}</LegalLink>
-              {texts.terms.end}
-            </>
-          ) : (
-            texts.emailHint
-          )}
-        </p>
         {isSignUp ? (
           <NewsletterConsentField checked={newsletter} onCheckedChange={setNewsletter} />
         ) : null}
-        <button type="submit" disabled={busy} className={cn(siteButtonClass("md"), "w-full")}>
+        <button
+          type="submit"
+          disabled={busy}
+          className={cn(siteButtonClass("md", shopButtonContentClass), "w-full")}
+        >
+          <Mail className={shopButtonIconClass} aria-hidden />
           {busy ? texts.busy : texts.method.code}
         </button>
+        {isSignUp ? (
+          <p className="text-sm text-tinta-suave">
+            {texts.terms.lead}
+            <LegalLink page={LegalPage.Terms}>{texts.terms.terms}</LegalLink>
+            {texts.terms.join}
+            <LegalLink page={LegalPage.Privacy}>{texts.terms.privacy}</LegalLink>
+            {texts.terms.end}
+          </p>
+        ) : null}
         {error ? <AccountMessage message={error} kind={AccountMessageKind.Error} /> : null}
       </form>
       {googleAvailable ? (
@@ -102,18 +115,24 @@ export function SignInChooser({
             <span>{texts.method.or}</span>
             <span className="h-px flex-1 bg-borda" aria-hidden />
           </div>
-          <GoogleButton />
+          <GoogleButton returnTo={returnTo} />
         </div>
       ) : null}
       <nav className="flex flex-col items-start">
         {isSignUp ? (
-          <Link to="/account/sign-in" search={search} className={shopMutedLinkClass}>
+          <Link
+            to="/$lang/account/sign-in"
+            params={{ lang }}
+            search={search}
+            className={shopMutedLinkClass}
+          >
             {texts.link.hasAccount}
           </Link>
         ) : (
           <>
             <Link
-              to="/account/sign-in/password"
+              to="/$lang/account/sign-in/password"
+              params={{ lang }}
               search={search}
               onClick={rememberEmail}
               className={shopMutedLinkClass}
@@ -121,14 +140,20 @@ export function SignInChooser({
               {texts.link.usePassword}
             </Link>
             <Link
-              to="/account/forgot-password"
+              to="/$lang/account/forgot-password"
+              params={{ lang }}
               search={search}
               onClick={rememberEmail}
               className={shopMutedLinkClass}
             >
               {texts.link.forgot}
             </Link>
-            <Link to="/account/sign-up" search={search} className={shopMutedLinkClass}>
+            <Link
+              to="/$lang/account/sign-up"
+              params={{ lang }}
+              search={search}
+              className={shopMutedLinkClass}
+            >
               {texts.link.signUp}
             </Link>
           </>

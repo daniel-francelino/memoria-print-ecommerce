@@ -9,11 +9,17 @@ export function RenderProvider({
   site,
   language,
   onLanguageChange,
+  preferences,
+  footerLegal,
+  year,
   children,
 }: {
   site: RenderSite;
   language: Language;
   onLanguageChange: (language: Language) => void;
+  preferences?: ReactNode;
+  footerLegal?: ReactNode;
+  year?: number;
   children: ReactNode;
 }) {
   const value = useMemo<Render>(
@@ -21,10 +27,13 @@ export function RenderProvider({
       site,
       language,
       setLanguage: onLanguageChange,
+      preferences,
+      footerLegal,
+      year: year ?? new Date().getUTCFullYear(),
       resolve: (link) => resolveLink(link, site.links, language),
       pictureOf: (image) => (image ? (site.pictures[image.versionId] ?? null) : null),
     }),
-    [site, language, onLanguageChange],
+    [site, language, onLanguageChange, preferences, footerLegal, year],
   );
   return <RenderContext.Provider value={value}>{children}</RenderContext.Provider>;
 }

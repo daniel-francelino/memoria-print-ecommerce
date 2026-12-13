@@ -1,8 +1,13 @@
-import { X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { useId, useRef } from "react";
+import { cn } from "@/lib/shared/utils";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
-import { shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import {
   SUPPORT_ATTACHMENT_MAX_COUNT,
   SUPPORT_ATTACHMENT_MIMES,
@@ -53,8 +58,9 @@ export function SupportImagePicker({
           disabled={disabled || full}
           aria-describedby={error ? `${hintId} ${errorId}` : hintId}
           onClick={() => inputRef.current?.click()}
-          className={shopSecondaryButtonClass}
+          className={cn(shopSecondaryButtonClass, shopButtonContentClass)}
         >
+          <ImagePlus className={shopButtonIconClass} aria-hidden />
           {texts.addImages}
         </button>
         <span className="text-sm text-tinta-suave" aria-live="polite">

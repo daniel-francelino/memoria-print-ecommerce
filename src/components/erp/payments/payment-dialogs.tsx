@@ -37,6 +37,7 @@ export function RegisterPaymentDialog({
   onOpenChange,
   receivableId,
   toCollectCents,
+  currency,
   title,
   onDone,
 }: {
@@ -44,6 +45,7 @@ export function RegisterPaymentDialog({
   onOpenChange: (open: boolean) => void;
   receivableId: string;
   toCollectCents: number;
+  currency: string;
   title: string;
   onDone: () => void | Promise<void>;
 }) {
@@ -78,7 +80,9 @@ export function RegisterPaymentDialog({
       return;
     }
     if (total > toCollectCents) {
-      setError(`O valor ultrapassa o que falta receber (${formatMoney(toCollectCents)}).`);
+      setError(
+        `O valor ultrapassa o que falta receber (${formatMoney(toCollectCents, currency)}).`,
+      );
       return;
     }
 
@@ -104,7 +108,7 @@ export function RegisterPaymentDialog({
       title="Registrar pagamento"
       description={
         <>
-          {title} · falta receber {formatMoney(toCollectCents)}.
+          {title} · falta receber {formatMoney(toCollectCents, currency)}.
         </>
       }
       size="max-h-[90vh] overflow-y-auto"
@@ -124,8 +128,8 @@ export function RegisterPaymentDialog({
         />
 
         <p className="text-sm text-foreground" aria-live="polite">
-          Total a registrar: <strong>{formatMoney(total)}</strong> · ficará por receber{" "}
-          <strong>{formatMoney(Math.max(toCollectCents - total, 0))}</strong>
+          Total a registrar: <strong>{formatMoney(total, currency)}</strong> · ficará por receber{" "}
+          <strong>{formatMoney(Math.max(toCollectCents - total, 0), currency)}</strong>
         </p>
         <FormError message={error} />
       </div>
@@ -138,12 +142,14 @@ export function RefundDialog({
   onOpenChange,
   receivableId,
   toRefundCents,
+  currency,
   onDone,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   receivableId: string;
   toRefundCents: number;
+  currency: string;
   onDone: () => void | Promise<void>;
 }) {
   const [amount, setAmount] = useState("");
@@ -198,8 +204,8 @@ export function RefundDialog({
       title="Registrar reembolso"
       description={
         <>
-          Por devolver ao cliente: {formatMoney(toRefundCents)}. Registre só o dinheiro que foi
-          mesmo devolvido.
+          Por devolver ao cliente: {formatMoney(toRefundCents, currency)}. Registre só o dinheiro
+          que foi mesmo devolvido.
         </>
       }
       busy={busy}

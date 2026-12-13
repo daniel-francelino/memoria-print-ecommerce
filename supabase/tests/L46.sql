@@ -2,6 +2,7 @@
 -- Needs the migrations up to 20270116000100, the seeded PT market, the seeded provider 'gelato', one product variant, one
 -- legal_document_versions row and an approved system admin profile. NOT executed yet.
 begin;
+alter table public.shop_checkouts disable trigger shop_checkouts_a_account_trg;
 
 create function pg_temp.paid_site_order(p_variant uuid, p_paid boolean, p_paid_ago interval) returns uuid
 language plpgsql as $$

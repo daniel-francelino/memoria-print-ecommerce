@@ -1,20 +1,25 @@
+import { serializeDescription } from "@/lib/shared/content/product-description";
+import { descriptionOf, descriptionPlainText } from "@/lib/site/shop/product-description";
 import type { PublishedSite } from "@/lib/shared/content/types";
 import type { Cart } from "@/lib/site/shop/cart-types";
+import { CatalogStatus } from "@/lib/site/shop/catalog-types";
 import type {
   CatalogItem,
   CatalogPage,
   ListingRequest,
+  ProductShowcase,
   ShopImage,
   ShopListing,
   ShopProduct,
 } from "@/lib/site/shop/catalog-types";
 
+export type ShowcaseSite = Pick<PublishedSite, "media" | "showcase">;
 type PublishedProduct = PublishedSite["showcase"]["products"][number];
 
-const publishedProductsById = (site: PublishedSite): Map<string, PublishedProduct> =>
+const publishedProductsById = (site: ShowcaseSite): Map<string, PublishedProduct> =>
   new Map(site.showcase.products.map((product) => [product.id, product]));
 
-export const imageOf = (site: PublishedSite, product: PublishedProduct): ShopImage | null => {
+export const imageOf = (site: ShowcaseSite, product: PublishedProduct): ShopImage | null => {
   if (!product.image) return null;
   const media = site.media[product.image.versionId];
   if (!media) return null;
@@ -27,7 +32,7 @@ export const imageOf = (site: PublishedSite, product: PublishedProduct): ShopIma
   };
 };
 
-export const withCatalogImages = (page: CatalogPage, site: PublishedSite | null): CatalogPage => {
+export const withCatalogImages = (page: CatalogPage, site: ShowcaseSite | null): CatalogPage => {
   if (!site) return page;
   const products = publishedProductsById(site);
   const items: CatalogItem[] = page.items.map((item) => {
@@ -37,18 +42,51 @@ export const withCatalogImages = (page: CatalogPage, site: PublishedSite | null)
   return { ...page, items };
 };
 
-export const withProductImages = (detail: ShopProduct, site: PublishedSite | null): ShopProduct => {
-  if (!site || !detail.product) return detail;
+const showcaseOf = (
+  site: ShowcaseSite,
+  status: CatalogStatus,
+  productId: string,
+): ProductShowcase | null => {
+  if (status !== CatalogStatus.ItemUnavailable) return null;
+  const product = publishedProductsById(site).get(productId);
+  if (!product) return null;
+  const collection = site.showcase.collections.find((item) => item.id === product.collectionId);
+  return {
+    id: product.id,
+    title: product.title,
+    text: product.text,
+    description: serializeDescription(descriptionOf(product.description)),
+    image: imageOf(site, product),
+    collection: collection ? { slug: collection.slug, name: collection.name } : null,
+  };
+};
+
+export const withProductImages = (
+  detail: ShopProduct,
+  site: ShowcaseSite | null,
+  productId: string,
+): ShopProduct => {
+  if (!site) return detail;
+  if (!detail.product) return { ...detail, showcase: showcaseOf(site, detail.status, productId) };
   const published = publishedProductsById(site).get(detail.product.id);
   const image = published ? imageOf(site, published) : null;
-  return { ...detail, product: { ...detail.product, images: image ? [image] : [] } };
+  const richDescription = descriptionOf(published?.description);
+  return {
+    ...detail,
+    product: {
+      ...detail.product,
+      description: descriptionPlainText(richDescription),
+      richDescription: serializeDescription(richDescription),
+      images: image ? [image] : [],
+    },
+  };
 };
 
 const byEditorialOrder = (left: PublishedProduct, right: PublishedProduct) =>
   left.sortOrder - right.sortOrder || left.artCode.localeCompare(right.artCode);
 
 export const buildListing = (
-  site: PublishedSite,
+  site: ShowcaseSite,
   request: ListingRequest,
   catalog: { currency: string; items: CatalogItem[] } | null,
 ): ShopListing => {
@@ -74,7 +112,11 @@ export const buildListing = (
         showcasePriceCents: product.price?.fromCents ?? null,
         image: imageOf(site, product),
         buyable: offer
-          ? { fromPriceCents: offer.fromPriceCents, variantCount: offer.variantCount }
+          ? {
+              fromPriceCents: offer.fromPriceCents,
+              previousPriceCents: offer.previousPriceCents,
+              variantCount: offer.variantCount,
+            }
           : null,
       };
     });
@@ -95,7 +137,7 @@ export const buildListing = (
   return { currency: catalog?.currency ?? null, collections, items };
 };
 
-export const withCartImages = (cart: Cart, site: PublishedSite | null): Cart => {
+export const withCartImages = (cart: Cart, site: ShowcaseSite | null): Cart => {
   if (!site) return cart;
   const products = publishedProductsById(site);
   return {

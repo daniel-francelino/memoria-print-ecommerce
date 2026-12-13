@@ -18,7 +18,8 @@ import {
 import { Delta, Kpi, Notice } from "@/components/erp/reports/widgets";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { todayLisbon } from "@/lib/erp/reports/dates";
-import { getOverview } from "@/lib/erp/reports/reports.functions";
+import { getOverview, getReportOptions } from "@/lib/erp/reports/reports.functions";
+import { otherCurrenciesNotice } from "@/lib/erp/reports/currency-notice";
 import { previousRange, CostState } from "@/lib/erp/reports/types";
 import { percent } from "@/lib/erp/reports/format";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -44,6 +45,16 @@ export function MoneySummary() {
     queryFn: () => getOverview({ data: before }),
     ...LIVE,
   });
+
+  const options = useQuery({
+    queryKey: [QueryKey.ReportOptions],
+    queryFn: () => getReportOptions(),
+    staleTime: 300_000,
+  });
+  const otherCurrencies =
+    options.data?.ok && options.data.options.currencies.length > 1
+      ? otherCurrenciesNotice(options.data.options.baseCurrency)
+      : null;
 
   const title = "Dinheiro e resultado do mês";
   const reportLink = (
@@ -76,6 +87,7 @@ export function MoneySummary() {
   }
 
   const o = current.data.overview;
+  const money = (cents: number) => formatMoney(cents, o.currency);
   const prev = previous.data?.ok ? previous.data.overview : null;
   const profit = o.profit;
   const q = o.quality;
@@ -85,6 +97,7 @@ export function MoneySummary() {
       <p className="text-xs text-muted-foreground">
         De {formatDate(from)} a {formatDate(to)} (até hoje). Mesmas configurações dos relatórios.
       </p>
+      {otherCurrencies ? <Notice>{otherCurrencies}</Notice> : null}
       {profit && profit.costState !== CostState.Definitive ? (
         <Notice>
           {profit.costState === CostState.Pending
@@ -96,7 +109,7 @@ export function MoneySummary() {
         <Kpi
           label="Vendas líquidas"
           icon={TrendingUp}
-          value={formatMoney(o.sales.netCents)}
+          value={money(o.sales.netCents)}
           definition="Vendas confirmadas, após descontos e devoluções. Não é dinheiro recebido."
           delta={prev ? <Delta current={o.sales.netCents} previous={prev.sales.netCents} /> : null}
         />
@@ -110,14 +123,14 @@ export function MoneySummary() {
         <Kpi
           label="Valor médio por venda"
           icon={ShoppingBag}
-          value={o.sales.averageCents === null ? "—" : formatMoney(o.sales.averageCents)}
+          value={o.sales.averageCents === null ? "—" : money(o.sales.averageCents)}
           definition="Vendas líquidas ÷ número de vendas."
         />
         {o.cash ? (
           <Kpi
             label="Recebido líquido"
             icon={Wallet}
-            value={formatMoney(o.cash.netCents)}
+            value={money(o.cash.netCents)}
             definition="Dinheiro recebido menos reembolsos, pela data do movimento."
           />
         ) : null}
@@ -125,10 +138,10 @@ export function MoneySummary() {
           <Kpi
             label="A receber"
             icon={HandCoins}
-            value={formatMoney(o.balances.toCollectCents)}
+            value={money(o.balances.toCollectCents)}
             note={
               o.balances.overdueAccounts > 0
-                ? `${o.balances.overdueAccounts} conta(s) em atraso (${formatMoney(o.balances.overdueCents)})`
+                ? `${o.balances.overdueAccounts} conta(s) em atraso (${money(o.balances.overdueCents)})`
                 : undefined
             }
             definition="Saldo atual das contas a receber, qualquer que seja o mês."
@@ -138,7 +151,7 @@ export function MoneySummary() {
           <Kpi
             label={resultLabel[profit.costState]}
             icon={Calculator}
-            value={profit.resultCents === null ? "A apurar" : formatMoney(profit.resultCents)}
+            value={profit.resultCents === null ? "A apurar" : money(profit.resultCents)}
             note={profit.resultCents === null ? undefined : percent(profit.resultPercent)}
             definition="Vendas líquidas − custo vendido − despesas operacionais. Valor de gestão, não fiscal."
           />

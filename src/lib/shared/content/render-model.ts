@@ -1,4 +1,4 @@
-import type { LinkContext, Link } from "./link";
+import type { LinkContext, Link, ProductSlugs } from "./link";
 import type {
   Accent,
   JsonValue,
@@ -133,6 +133,7 @@ export function buildLinkContext(input: {
     anchors: Record<string, string>;
   }[];
   collections: Record<string, { slug: string }>;
+  productSlugs?: Record<string, ProductSlugs>;
   contacts: SiteSettingsMap["contacts"];
   languages: SiteSettingsMap["languages"];
 }): LinkContext {
@@ -141,6 +142,7 @@ export function buildLinkContext(input: {
       input.pages.map((page) => [page.id, { paths: page.paths, anchors: page.anchors }]),
     ),
     collections: input.collections,
+    productSlugs: input.productSlugs ?? {},
     catalogPageId: input.pages.find((page) => page.systemKey === "catalog")?.id ?? null,
     homePageId: input.pages.find((page) => page.systemKey === "home")?.id ?? null,
     whatsapp: input.contacts.whatsapp,

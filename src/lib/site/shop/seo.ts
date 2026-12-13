@@ -1,16 +1,34 @@
+import { EMAIL_ADDRESS } from "@/lib/shared/contact";
 import { escapeXml } from "@/lib/shared/content/sitemap";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
-import type { PublicMarket } from "@/lib/site/shop/catalog-types";
+import type {
+  PtProductSlugs,
+  PublicMarket,
+  SitemapProductSlugs,
+} from "@/lib/site/shop/catalog-types";
 
 const SEO_LANGUAGE = "pt";
 export const X_DEFAULT = "x-default";
 export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";
 export const ROBOTS_NOINDEX_FOLLOW = "noindex,follow";
-const LANGUAGE_PATTERN = /^[A-Za-z]{2,3}/;
+export const TRANSLATED_PRODUCT_CONTENT_READY = false;
+const SEARCH_TERM_PLACEHOLDER = "search_term_string";
 const SCHEMA_CONTEXT = "https://schema.org";
 const DEFAULT_FRACTION_DIGITS = 2;
+const OG_TYPE_WEBSITE = "website";
+const OG_TYPE_PRODUCT = "product";
+const TWITTER_CARD_LARGE = "summary_large_image";
+const TWITTER_CARD_SMALL = "summary";
+const OG_LOCALE: Record<Language, string> = { pt: "pt_PT", en: "en_US", es: "es_ES" };
+const SCHEMA_IN_STOCK = "https://schema.org/InStock";
+const SCHEMA_NEW_CONDITION = "https://schema.org/NewCondition";
+export const LOGO_PATH = "/favicon.png";
+const AREA_SERVED = "PT";
+const CONTACT_TYPE_SUPPORT = "customer support";
+export const OgType = { Website: OG_TYPE_WEBSITE, Product: OG_TYPE_PRODUCT } as const;
+export type OgType = (typeof OgType)[keyof typeof OgType];
 
 export type HreflangLink = { hreflang: string; href: string };
 export type ShopSeo = {
@@ -20,6 +38,9 @@ export type ShopSeo = {
   description: string | null;
   jsonLd: string | null;
   noindex: boolean;
+  image: string | null;
+  ogType: OgType | null;
+  language: Language | null;
 };
 export type ShopHead = {
   meta: Record<string, string>[];
@@ -29,8 +50,9 @@ export type ShopHead = {
 export type ShopSeoInput = {
   base: string;
   markets: PublicMarket[];
-  productIdsByMarket: Record<string, string[]>;
+  productsByMarket: Record<string, SitemapProductSlugs[]>;
   collectionSlugs: string[];
+  translated?: boolean | undefined;
 };
 export type BreadcrumbLabels = { home: string; collections: string };
 export type JsonLdBreadcrumb = {
@@ -41,12 +63,15 @@ export type JsonLdBreadcrumb = {
 };
 export type JsonLdProduct = {
   base: string;
+  language: Language;
   currency: string;
+  translated?: boolean | undefined;
   product: {
-    id: string;
     name: string;
+    slugs: PtProductSlugs;
     description: string | null;
     variants: { priceCents: number; sku: string }[];
+    images?: { url: string }[] | undefined;
   };
 };
 
@@ -71,7 +96,7 @@ export const resolveBaseUrl = (
 export const shopUrl = (
   base: string,
   options: {
-    productId?: string | undefined;
+    productSlug?: string | undefined;
     country?: string | null | undefined;
     page?: number | undefined;
     language?: Language | undefined;
@@ -79,8 +104,8 @@ export const shopUrl = (
   },
 ): string => {
   const language = options.language ?? SEO_LANGUAGE;
-  const path = options.productId
-    ? productPath(language, options.productId)
+  const path = options.productSlug
+    ? productPath(language, encodeURIComponent(options.productSlug))
     : options.collectionSlug
       ? collectionPath(language, encodeURIComponent(options.collectionSlug))
       : collectionIndexPath(language);
@@ -102,33 +127,83 @@ export const buildCatalogAlternates = (
   { hreflang: X_DEFAULT, href: shopUrl(base, { collectionSlug }) },
 ];
 
-export const marketHreflangs = (market: PublicMarket): string[] => {
-  const locales = market.locales.length > 0 ? market.locales : [market.defaultLocale];
-  const languages = locales.flatMap((locale) => {
-    const language = locale ? LANGUAGE_PATTERN.exec(locale)?.[0] : undefined;
-    return language ? [language.toLowerCase()] : [];
-  });
-  return [...new Set(languages)].map((language) => `${language}-${market.countryCode}`);
+export const productSlugOf = (slugs: PtProductSlugs, language: Language): string =>
+  slugs[language] ?? slugs.pt;
+
+export const productUrl = (base: string, slugs: PtProductSlugs, language: Language): string =>
+  shopUrl(base, { language, productSlug: productSlugOf(slugs, language) });
+
+export const productSeoLanguage = (language: Language, translated: boolean): Language =>
+  translated ? language : SEO_LANGUAGE;
+
+export const productIndexableLanguages = (slugs: PtProductSlugs, translated: boolean): Language[] =>
+  SUPPORTED_LANGUAGES.filter(
+    (language) => language === SEO_LANGUAGE || (translated && Boolean(slugs[language])),
+  );
+
+export const isProductNoindex = (
+  language: Language,
+  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+): boolean => !translated && language !== SEO_LANGUAGE;
+
+export const buildProductAlternates = (
+  base: string,
+  slugs: PtProductSlugs,
+  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+): HreflangLink[] => [
+  ...productIndexableLanguages(slugs, translated).map((language) => ({
+    hreflang: language,
+    href: productUrl(base, slugs, language),
+  })),
+  { hreflang: X_DEFAULT, href: productUrl(base, slugs, SEO_LANGUAGE) },
+];
+
+export const minimalProductSeo = (
+  base: string,
+  language: Language,
+  slug: string,
+  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+): ShopSeo => ({
+  canonical: shopUrl(base, { language, productSlug: slug }),
+  alternates: [],
+  title: null,
+  description: null,
+  jsonLd: null,
+  noindex: isProductNoindex(language, translated),
+  image: null,
+  ogType: OgType.Product,
+  language,
+});
+
+export const absoluteUrl = (base: string, url: string): string => {
+  try {
+    return new URL(url, `${base.replace(/\/+$/, "")}/`).toString();
+  } catch {
+    return url;
+  }
 };
 
-export const buildHreflangLinks = (
-  base: string,
-  markets: PublicMarket[],
-  productId?: string,
-): HreflangLink[] => {
-  const seen = new Set<string>();
-  const links: HreflangLink[] = [];
-  for (const market of markets) {
-    const href = shopUrl(base, { productId, country: market.countryCode });
-    for (const hreflang of marketHreflangs(market)) {
-      if (seen.has(hreflang)) continue;
-      seen.add(hreflang);
-      links.push({ hreflang, href });
-    }
-  }
-  if (links.length > 0) links.push({ hreflang: X_DEFAULT, href: shopUrl(base, {}) });
-  return links;
+export const firstImageUrl = (base: string, images: { url: string }[]): string | null => {
+  const first = images[0];
+  return first ? absoluteUrl(base, first.url) : null;
 };
+
+export const collectionCoverUrl = (
+  base: string,
+  items: { collectionId: string | null; image: { url: string } | null }[],
+  collectionId: string | undefined,
+): string | null => {
+  const cover = items.find(
+    (item) => (!collectionId || item.collectionId === collectionId) && item.image,
+  )?.image;
+  return cover ? absoluteUrl(base, cover.url) : null;
+};
+
+export const catalogJsonLdDocuments = (
+  refined: boolean,
+  breadcrumb: Record<string, unknown>,
+  collectionPage: Record<string, unknown>,
+): Record<string, unknown>[] => (refined ? [] : [breadcrumb, collectionPage]);
 
 const fractionDigits = (currency: string): number => {
   try {
@@ -146,12 +221,18 @@ export const formatPrice = (cents: number, currency: string): string => {
   return (cents / 10 ** digits).toFixed(digits);
 };
 
+const OFFER_TERMS = { availability: SCHEMA_IN_STOCK, itemCondition: SCHEMA_NEW_CONDITION };
+
 export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown> | null => {
   const prices = input.product.variants.map((variant) => variant.priceCents);
   if (prices.length === 0) return null;
   const low = Math.min(...prices);
   const high = Math.max(...prices);
-  const url = shopUrl(input.base, { productId: input.product.id });
+  const url = productUrl(
+    input.base,
+    input.product.slugs,
+    productSeoLanguage(input.language, input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY),
+  );
   const offers =
     low === high
       ? {
@@ -159,6 +240,7 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
           url,
           price: formatPrice(low, input.currency),
           priceCurrency: input.currency,
+          ...OFFER_TERMS,
         }
       : {
           "@type": "AggregateOffer",
@@ -167,13 +249,19 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
           highPrice: formatPrice(high, input.currency),
           offerCount: prices.length,
           priceCurrency: input.currency,
+          ...OFFER_TERMS,
         };
+  const images = (input.product.images ?? []).map((image) => absoluteUrl(input.base, image.url));
+  const [onlyVariant] = input.product.variants;
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Product",
     name: input.product.name,
     ...(input.product.description ? { description: input.product.description } : {}),
     url,
+    ...(images.length > 0 ? { image: images } : {}),
+    ...(input.product.variants.length === 1 && onlyVariant?.sku ? { sku: onlyVariant.sku } : {}),
+    brand: { "@type": "Brand", name: BRAND_NAME },
     offers,
   };
 };
@@ -182,7 +270,8 @@ export type JsonLdOrganization = { name: string; url: string; sameAs: string[] }
 export type JsonLdItemList = {
   base: string;
   language?: Language | undefined;
-  items: { id: string; name: string }[];
+  translated?: boolean | undefined;
+  items: { slugs: PtProductSlugs; name: string }[];
 };
 
 export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<string, unknown> => ({
@@ -190,8 +279,34 @@ export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<strin
   "@type": "Organization",
   name: input.name,
   url: input.url,
+  logo: `${input.url.replace(/\/+$/, "")}${LOGO_PATH}`,
+  areaServed: AREA_SERVED,
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: CONTACT_TYPE_SUPPORT,
+    email: EMAIL_ADDRESS,
+  },
   ...(input.sameAs.length > 0 ? { sameAs: input.sameAs } : {}),
 });
+
+export type JsonLdCollectionPage = JsonLdItemList & {
+  name: string;
+  language: Language;
+  collectionSlug?: string | undefined;
+};
+
+export const buildCollectionPageJsonLd = (input: JsonLdCollectionPage): Record<string, unknown> => {
+  const list = buildItemListJsonLd(input);
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "CollectionPage",
+    name: input.name,
+    url: shopUrl(input.base, { language: input.language, collectionSlug: input.collectionSlug }),
+    ...(list
+      ? { mainEntity: { "@type": "ItemList", itemListElement: list["itemListElement"] } }
+      : {}),
+  };
+};
 
 export const buildWebSiteJsonLd = (input: {
   name: string;
@@ -201,7 +316,24 @@ export const buildWebSiteJsonLd = (input: {
   "@type": "WebSite",
   name: input.name,
   url: input.url,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${shopUrl(input.url, {})}?q={${SEARCH_TERM_PLACEHOLDER}}`,
+    },
+    "query-input": `required name=${SEARCH_TERM_PLACEHOLDER}`,
+  },
 });
+
+export const pickProductOwner = <T extends { market: { id: string; countryCode: string } }>(
+  owners: T[],
+  defaultMarketId: string | null,
+  country: string | undefined,
+): T | undefined =>
+  country
+    ? owners.find((owner) => owner.market.countryCode === country)
+    : owners.find((owner) => owner.market.id === defaultMarketId);
 
 export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unknown> | null => {
   if (input.items.length === 0) return null;
@@ -212,7 +344,14 @@ export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unkno
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      url: shopUrl(input.base, { productId: item.id, language: input.language }),
+      url: productUrl(
+        input.base,
+        item.slugs,
+        productSeoLanguage(
+          input.language ?? SEO_LANGUAGE,
+          input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY,
+        ),
+      ),
     })),
   };
 };
@@ -278,21 +417,40 @@ export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
       entries.push(sitemapEntry(shopUrl(input.base, { language, collectionSlug }), links));
     }
   }
-  const owners = new Map<string, PublicMarket[]>();
+  const translated = input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY;
+  const products = new Map<string, PtProductSlugs>();
   for (const market of input.markets) {
-    for (const productId of input.productIdsByMarket[market.id] ?? []) {
-      owners.set(productId, [...(owners.get(productId) ?? []), market]);
+    for (const slugs of input.productsByMarket[market.id] ?? []) {
+      if (slugs.sellable === false) continue;
+      if (!products.has(slugs.pt)) products.set(slugs.pt, slugs);
     }
   }
-  for (const [productId, markets] of owners) {
-    entries.push(
-      sitemapEntry(
-        shopUrl(input.base, { productId }),
-        buildHreflangLinks(input.base, markets, productId),
-      ),
-    );
+  for (const slugs of products.values()) {
+    const links = buildProductAlternates(input.base, slugs, translated);
+    for (const language of productIndexableLanguages(slugs, translated)) {
+      entries.push(sitemapEntry(productUrl(input.base, slugs, language), links));
+    }
   }
   return entries;
+};
+
+const openGraphMeta = (seo: ShopSeo, title: string, description: string): ShopHead["meta"] => {
+  const language = seo.language ?? SEO_LANGUAGE;
+  return [
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: seo.ogType ?? OgType.Website },
+    { property: "og:url", content: seo.canonical },
+    { property: "og:site_name", content: BRAND_NAME },
+    { property: "og:locale", content: OG_LOCALE[language] },
+    { name: "twitter:card", content: seo.image ? TWITTER_CARD_LARGE : TWITTER_CARD_SMALL },
+    ...(seo.image
+      ? [
+          { property: "og:image", content: seo.image },
+          { name: "twitter:image", content: seo.image },
+        ]
+      : []),
+  ];
 };
 
 export const buildShopHead = (
@@ -307,6 +465,7 @@ export const buildShopHead = (
       { title },
       { name: "description", content: description },
       ...(noindex ? [{ name: "robots", content: ROBOTS_NOINDEX_FOLLOW }] : []),
+      ...(seo ? openGraphMeta(seo, title, description) : []),
     ],
     links: seo
       ? [

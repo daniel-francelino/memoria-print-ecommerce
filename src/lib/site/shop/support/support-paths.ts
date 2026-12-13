@@ -1,4 +1,5 @@
-import { ACCOUNT_PATH } from "@/lib/site/shop/account/account-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import type { Language } from "@/lib/shared/content/types";
 import {
   SUPPORT_ORDER_NUMBER_MAX,
   SupportCategory,
@@ -6,9 +7,8 @@ import {
   supportOrderNumberField,
 } from "@/lib/site/support/support-types";
 
-export const ACCOUNT_SUPPORT_PATH = `${ACCOUNT_PATH}/support`;
-export const ACCOUNT_SUPPORT_NEW_PATH = `${ACCOUNT_SUPPORT_PATH}/new`;
-export const supportThreadPath = (number: number): string => `${ACCOUNT_SUPPORT_PATH}/${number}`;
+export const supportThreadPath = (language: Language, number: number): string =>
+  `${accountPath(language, AccountRoute.Support)}/${number}`;
 
 export type SupportNewSearch = {
   order?: string;

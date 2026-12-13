@@ -5,6 +5,7 @@ import {
   runCreateAccountAddress,
   runDeleteAccountAddress,
   runListAccountAddresses,
+  runSetDefaultAccountAddress,
   runUpdateAccountAddress,
   type AccountAddressesDeps,
 } from "@/lib/site/shop/account/account-addresses";
@@ -16,6 +17,7 @@ import {
   AccountAddressesFailure,
   accountAddressInputSchema,
   deleteAccountAddressSchema,
+  setDefaultAccountAddressSchema,
   updateAccountAddressSchema,
   type AccountAddress,
 } from "@/lib/site/shop/account/account-addresses-types";
@@ -25,7 +27,6 @@ const ID = "11111111-1111-4111-8111-111111111111";
 
 const input = {
   label: "Casa",
-  name: "Ana Silva",
   line1: "Rua das Flores 10",
   line2: "3.º Esq",
   city: "Porto",
@@ -37,7 +38,6 @@ const input = {
 const stored: AccountAddress = {
   id: ID,
   label: "Casa",
-  name: "Ana Silva",
   line1: "Rua das Flores 10",
   line2: "3.º Esq",
   city: "Porto",
@@ -45,6 +45,7 @@ const stored: AccountAddress = {
   postalCode: "4000-001",
   country: "PT",
   version: 1,
+  isDefault: true,
 };
 
 const makeDeps = (answer: unknown, overrides: Partial<AccountAddressesDeps> = {}) => {
@@ -69,16 +70,29 @@ describe("address input schema", () => {
   it("applies the checkout bounds and refuses control characters", () => {
     const bad = (patch: Record<string, string>) =>
       accountAddressInputSchema.safeParse({ ...input, ...patch }).success;
-    expect(bad({ name: " " })).toBe(false);
-    expect(bad({ name: "a".repeat(121) })).toBe(false);
-    expect(bad({ line1: "a".repeat(121) })).toBe(false);
-    expect(bad({ city: "a".repeat(81) })).toBe(false);
-    expect(bad({ postalCode: "a".repeat(21) })).toBe(false);
+    expect(bad({ line1: " " })).toBe(false);
+    expect(bad({ line1: "a".repeat(36) })).toBe(false);
+    expect(bad({ line2: "a".repeat(36) })).toBe(false);
+    expect(bad({ city: "a".repeat(31) })).toBe(false);
+    expect(bad({ postalCode: "4000-0011111111" })).toBe(false);
+    expect(bad({ region: "a".repeat(36) })).toBe(false);
     expect(bad({ label: "a".repeat(41) })).toBe(false);
     expect(bad({ line1: "Rua\n10" })).toBe(false);
     expect(bad({ label: "Ca\u0000sa" })).toBe(false);
     expect(bad({ country: "PRT" })).toBe(false);
     expect(bad({ country: "P1" })).toBe(false);
+  });
+
+  it("requires a state for AU, CA and US only", () => {
+    const { region: _region, ...noRegion } = input;
+    const parse = (country: string, extra: Record<string, string> = {}) =>
+      accountAddressInputSchema.safeParse({ ...noRegion, postalCode: "90210", country, ...extra })
+        .success;
+    expect(parse("US")).toBe(false);
+    expect(parse("CA")).toBe(false);
+    expect(parse("AU")).toBe(false);
+    expect(parse("US", { region: "CA" })).toBe(true);
+    expect(parse("ES")).toBe(true);
   });
 
   it("validates update and delete payloads", () => {
@@ -99,6 +113,8 @@ describe("address input schema", () => {
 describe("addressPayload", () => {
   it("sends only the address fields", () => {
     const payload = addressPayload({ ...input, accountId: "leak" } as typeof input);
+    expect(payload).not.toHaveProperty("firstName");
+    expect(payload).not.toHaveProperty("name");
     expect(Object.keys(payload).sort()).toEqual(Object.keys(input).sort());
   });
 });
@@ -266,5 +282,54 @@ describe("runDeleteAccountAddress", () => {
     });
     expect((await runDeleteAccountAddress(broken.deps, IP, "tok", { id: ID })).ok).toBe(false);
     expect(broken.deps.fail).toHaveBeenCalledWith(AccountAddressesFailure.DeleteFailed);
+  });
+});
+
+describe("runSetDefaultAccountAddress", () => {
+  it("validates the payload", () => {
+    expect(setDefaultAccountAddressSchema.safeParse({ id: ID }).success).toBe(true);
+    expect(setDefaultAccountAddressSchema.safeParse({ id: "x" }).success).toBe(false);
+    expect(setDefaultAccountAddressSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("sends the token hash and the id and succeeds on ok", async () => {
+    const { deps, rpc } = makeDeps({ status: "ok" });
+    expect(await runSetDefaultAccountAddress(deps, IP, "tok", { id: ID })).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.CustomerAddressSetDefault, {
+      p_token_hash: "\\xhash-tok",
+      p_id: ID,
+    });
+  });
+
+  it("fails on none, not_found, a bad answer, no token, rate limit and a thrown error", async () => {
+    for (const answer of [{ status: "none" }, { status: "not_found" }, { nope: 1 }, null]) {
+      expect(
+        (await runSetDefaultAccountAddress(makeDeps(answer).deps, IP, "tok", { id: ID })).ok,
+      ).toBe(false);
+    }
+    const noToken = makeDeps({ status: "ok" });
+    expect((await runSetDefaultAccountAddress(noToken.deps, IP, null, { id: ID })).ok).toBe(false);
+    expect(noToken.rpc).not.toHaveBeenCalled();
+    const limited = makeDeps({ status: "ok" }, { allowed: vi.fn(async () => false) });
+    expect((await runSetDefaultAccountAddress(limited.deps, IP, "tok", { id: ID })).ok).toBe(false);
+    expect(limited.rpc).not.toHaveBeenCalled();
+    expect(limited.deps.fail).toHaveBeenCalledWith(AccountAddressesFailure.RateLimited);
+    const broken = makeDeps(null, {
+      rpc: vi.fn(async () => {
+        throw new Error("db");
+      }),
+    });
+    expect((await runSetDefaultAccountAddress(broken.deps, IP, "tok", { id: ID })).ok).toBe(false);
+    expect(broken.deps.fail).toHaveBeenCalledWith(AccountAddressesFailure.SetDefaultFailed);
+  });
+
+  it("requires isDefault in the stored address answers", async () => {
+    const { isDefault: _isDefault, ...legacy } = stored;
+    const out = await runListAccountAddresses(
+      makeDeps({ status: "ok", items: [legacy] }).deps,
+      IP,
+      "tok",
+    );
+    expect(out.ok).toBe(false);
   });
 });

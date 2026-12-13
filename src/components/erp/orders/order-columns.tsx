@@ -54,5 +54,5 @@ export const orderColumns: DataTableColumn<OrderListItem>[] = [
       </div>
     ),
   },
-  { id: "total", label: "Total", cell: (order) => formatMoney(order.totalCents) },
+  { id: "total", label: "Total", cell: (order) => formatMoney(order.totalCents, order.currency) },
 ];

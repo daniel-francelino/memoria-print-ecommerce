@@ -1,10 +1,10 @@
 import { toPublicPath } from "@/lib/shared/content/store-paths";
 
 export {
-  BAG_PATH,
-  CHECKOUT_PATH,
-  THANKS_PATH,
-  TRACK_PATH,
+  bagPath,
+  checkoutPath,
+  thanksPath,
+  trackPath,
   collectionIndexPath,
   collectionPath,
   productPath,

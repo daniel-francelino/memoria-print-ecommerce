@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { trackingOrderSchema, type TrackingOrder } from "@/lib/site/shop/tracking-types";
+import { shopImageSchema } from "@/lib/site/shop/catalog-types";
+import { trackingLineSchema, trackingOrderObjectSchema } from "@/lib/site/shop/tracking-types";
 
 export const ACCOUNT_ORDERS_PAGE_MAX = 20;
 export const ACCOUNT_ORDER_NUMBER_MAX = 40;
@@ -47,16 +48,65 @@ export const updateAccountPreferencesSchema = z.object({
 });
 export type UpdateAccountPreferences = z.infer<typeof updateAccountPreferencesSchema>;
 
+export const ACCOUNT_CURRENCY_PATTERN = /^[A-Z]{3}$/;
+
+export const updateAccountCurrencySchema = z.object({
+  currency: z.string().regex(ACCOUNT_CURRENCY_PATTERN),
+});
+export type UpdateAccountCurrency = z.infer<typeof updateAccountCurrencySchema>;
+
+export const ACCOUNT_ORDER_LIST_ITEMS_MAX = 6;
+
+const orderLineBase = {
+  productId: z.string().uuid(),
+  variantId: z.string().uuid(),
+  name: z.string(),
+  sizeLabel: z.string().nullable().default(null),
+  quantity: z.number().int(),
+  image: shopImageSchema.nullable().default(null),
+};
+
+export const orderSummaryItemSchema = z.object(orderLineBase);
+export type OrderSummaryItem = z.infer<typeof orderSummaryItemSchema>;
+
+export const orderLineSchema = trackingLineSchema.extend({
+  ...orderLineBase,
+  unitCents: z.number().int(),
+});
+export type OrderLine = z.infer<typeof orderLineSchema>;
+
+export const orderDeliveryAddressSchema = z.object({
+  name: z.string().nullable(),
+  line1: z.string(),
+  line2: z.string().nullable(),
+  city: z.string(),
+  region: z.string().nullable(),
+  postalCode: z.string(),
+  country: z.string(),
+});
+export type OrderDeliveryAddress = z.infer<typeof orderDeliveryAddressSchema>;
+
+export const orderPaymentSchema = z.object({
+  method: z.string().nullable(),
+  brand: z.string().nullable(),
+  last4: z.string().nullable(),
+});
+export type OrderPayment = z.infer<typeof orderPaymentSchema>;
+
 export const orderSummarySchema = z
   .object({
-    number: z.string(),
+    code: z.string(),
     status: z.string(),
+    stage: z.string().optional(),
     createdAt: z.string(),
     currency: z.string(),
     totalCents: z.number().int(),
     itemCount: z.number().int(),
+    shipToName: z.string().nullable().default(null),
+    items: z.array(orderSummaryItemSchema).default([]),
   })
-  .strict();
+  .strict()
+  .transform((order) => ({ ...order, number: order.code }));
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 
 export const accountOrdersAnswerSchema = z.union([
@@ -69,8 +119,20 @@ export const accountOrdersAnswerSchema = z.union([
   z.object({ status: z.literal(AccountOrdersStatus.Invalid) }),
 ]);
 
+export const accountOrderSchema = trackingOrderObjectSchema
+  .extend({
+    deliveryAddress: orderDeliveryAddressSchema.nullable().default(null),
+    subtotalCents: z.number().int(),
+    shippingCents: z.number().int(),
+    taxCents: z.number().int(),
+    payment: orderPaymentSchema.nullable().default(null),
+    lines: z.array(orderLineSchema),
+  })
+  .transform((order) => ({ ...order, number: order.code }));
+export type AccountOrder = z.infer<typeof accountOrderSchema>;
+
 export const accountOrderAnswerSchema = z.union([
-  z.object({ status: z.literal(AccountOrderStatus.Ok), order: trackingOrderSchema }),
+  z.object({ status: z.literal(AccountOrderStatus.Ok), order: accountOrderSchema }),
   z.object({ status: z.literal(AccountOrderStatus.None) }),
   z.object({ status: z.literal(AccountOrderStatus.NotFound) }),
 ]);
@@ -82,11 +144,21 @@ export const accountPreferencesAnswerSchema = z.union([
   z.object({ status: z.literal(AccountPreferencesStatus.Invalid) }),
 ]);
 
+export const accountCurrencyAnswerSchema = z.object({
+  status: z.enum([
+    AccountPreferencesStatus.Ok,
+    AccountPreferencesStatus.None,
+    AccountPreferencesStatus.Invalid,
+  ]),
+});
+
 export type AccountOrdersOutcome =
   { ok: true; items: OrderSummary[]; next: string | null } | { ok: false; message: string };
 
 export type AccountOrderOutcome =
-  { ok: true; order: TrackingOrder } | { ok: false; notFound: boolean; message: string };
+  { ok: true; order: AccountOrder } | { ok: false; notFound: boolean; message: string };
 
 export type AccountPreferencesOutcome =
   { ok: true; version: number } | { ok: false; conflict: boolean; message: string };
+
+export type AccountCurrencyOutcome = { ok: boolean };

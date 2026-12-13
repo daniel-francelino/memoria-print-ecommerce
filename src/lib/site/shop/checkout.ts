@@ -1,3 +1,4 @@
+import { composeRecipientName } from "@/lib/shared/address/recipient-rules";
 import { logError } from "@/lib/shared/logger";
 import { SHOP_CAP_REACHED_MESSAGE } from "@/lib/shared/markets/quote-types";
 import { PaymentErrorCode, isPaymentError } from "@/lib/shared/payments/errors";
@@ -5,7 +6,7 @@ import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import { PaymentSessionState } from "@/lib/shared/payments/records";
 import { STRIPE_MIN_SESSION_LIFETIME_MS } from "@/lib/shared/payments/stripe/endpoints";
 import { GatewayReferenceKind, SessionStatus } from "@/lib/shared/payments/types";
-import { fail, parseOutput, type Result } from "@/lib/shared/server-utils";
+import { fail, parseOutput, type Failure, type Result } from "@/lib/shared/server-utils";
 import { CheckoutState } from "@/lib/shared/shop/types";
 import {
   ServiceRpc,
@@ -13,6 +14,7 @@ import {
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
 import {
+  ATTEMPT_EXPIRED_DIAGNOSTIC,
   CheckoutBeginStatus,
   checkoutBeginSchema,
   type CheckoutSnapshot,
@@ -28,6 +30,7 @@ export const CHECKOUT_LATE_MESSAGE =
 export const CHECKOUT_SHIPPING_LABEL = "Frete";
 
 const LOG_TAG = "shop_checkout";
+const EXPIRED_KEY = "checkout_expired";
 const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
 
 const USABLE_STATES: readonly CheckoutState[] = [
@@ -56,6 +59,7 @@ export type CheckoutDeps = {
 };
 
 export type CheckoutRequest = {
+  sessionHash: string;
   tokenHash: string;
   revision: number;
   idem: string;
@@ -63,16 +67,25 @@ export type CheckoutRequest = {
   input: CheckoutStart;
 };
 
-export type CheckoutOutcome = Result<{ checkoutId: string; url: string | null }>;
+export type CheckoutOutcome =
+  Result<{ checkoutId: string; url: string | null }> | (Failure & { diagnostic: string });
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : CHECKOUT_UNAVAILABLE_MESSAGE;
 
-const unavailable = (message: string): CheckoutOutcome => ({
-  ok: false,
-  code: "unavailable",
-  message,
-});
+export const CheckoutDiagnostic = {
+  GatewayConfig: "gateway_config",
+  SiteUrl: "site_url_invalid",
+  GatewayFailed: "gateway_failed",
+  NotRedirectable: "session_not_redirectable",
+  AttachFailed: "attach_failed",
+  SnapshotUnusable: "snapshot_unusable",
+} as const;
+
+const unavailable = (message: string, diagnostic?: string): CheckoutOutcome =>
+  diagnostic === undefined
+    ? { ok: false, code: "unavailable", message }
+    : { ok: false, code: "unavailable", message, diagnostic };
 
 const linesCents = (snapshot: CheckoutSnapshot) =>
   snapshot.lines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
@@ -101,19 +114,33 @@ const isUsable = (snapshot: CheckoutSnapshot) =>
 const begin = async (deps: CheckoutDeps, request: CheckoutRequest) => {
   const { input } = request;
   try {
-    const raw = await deps.rpc(ServiceRpc.ShopCheckoutBegin, {
+    const raw = await deps.rpc(ServiceRpc.ShopCheckoutBeginAccount, {
+      p_session_hash: request.sessionHash,
       p_token_hash: request.tokenHash,
       p_revision: request.revision,
       p_idem: request.idem,
-      p_ship_to: input.shipTo,
-      p_customer: input.customer,
+      p_ship_to: { ...input.shipTo, name: composeRecipientName(input.shipTo) },
+      p_customer: {
+        name: composeRecipientName(input.shipTo),
+        ...(input.customer.phone ? { phone: input.customer.phone } : {}),
+      },
       p_terms_version: input.termsVersionId,
       p_terms_accepted: input.termsAccepted,
       p_ip_hash: request.ipHash,
+      ...(input.shipment
+        ? {
+            p_shipment_method: input.shipment.method,
+            p_expected_shipping_cents: input.shipment.expectedShippingCents,
+          }
+        : {}),
     });
     return parseOutput(checkoutBeginSchema, raw, CHECKOUT_UNAVAILABLE_MESSAGE);
   } catch (error) {
-    return fail({ message: errorMessage(error) }, CHECKOUT_UNAVAILABLE_MESSAGE);
+    const message = errorMessage(error);
+    const failure = fail({ message }, CHECKOUT_UNAVAILABLE_MESSAGE);
+    return message.includes(EXPIRED_KEY)
+      ? { ...failure, diagnostic: ATTEMPT_EXPIRED_DIAGNOSTIC }
+      : failure;
   }
 };
 
@@ -181,30 +208,38 @@ export const runCheckout = async (
   }
   if (!isUsable(snapshot) || !snapshotIsConsistent(snapshot)) {
     logError(LOG_TAG, "snapshot_unusable");
-    return unavailable(CHECKOUT_UNAVAILABLE_MESSAGE);
+    return unavailable(CHECKOUT_UNAVAILABLE_MESSAGE, CheckoutDiagnostic.SnapshotUnusable);
   }
 
   const remaining = new Date(snapshot.expiresAt).getTime() - deps.now().getTime();
-  if (remaining < STRIPE_MIN_SESSION_LIFETIME_MS) return unavailable(CHECKOUT_LATE_MESSAGE);
+  if (remaining < STRIPE_MIN_SESSION_LIFETIME_MS) {
+    return unavailable(CHECKOUT_LATE_MESSAGE, ATTEMPT_EXPIRED_DIAGNOSTIC);
+  }
 
   let session: Awaited<ReturnType<typeof openSession>>;
   try {
     session = await openSession(deps, snapshot);
   } catch (error) {
-    logError(LOG_TAG, isPaymentError(error) ? error.code : "gateway_failed");
+    const code = isPaymentError(error) ? error.code : CheckoutDiagnostic.GatewayFailed;
+    logError(LOG_TAG, code);
     if (isDefinitiveRejection(error)) await markRejected(deps, snapshot.checkoutId);
-    return unavailable(CHECKOUT_GATEWAY_MESSAGE);
+    return unavailable(CHECKOUT_GATEWAY_MESSAGE, `${CheckoutDiagnostic.GatewayFailed}:${code}`);
   }
   const redirectable =
     session.status === SessionStatus.Open &&
     isCheckoutUrl(session.url, deps.redirectHost ?? STRIPE_CHECKOUT_HOST);
-  if (!redirectable) return unavailable(CHECKOUT_GATEWAY_MESSAGE);
+  if (!redirectable) {
+    return unavailable(CHECKOUT_GATEWAY_MESSAGE, CheckoutDiagnostic.NotRedirectable);
+  }
 
   try {
     await attach(deps, snapshot.checkoutId, { p_external_id: session.externalId });
   } catch (error) {
     logError(LOG_TAG, "attach_failed");
-    return fail({ message: errorMessage(error) }, CHECKOUT_GATEWAY_MESSAGE);
+    return {
+      ...fail({ message: errorMessage(error) }, CHECKOUT_GATEWAY_MESSAGE),
+      diagnostic: CheckoutDiagnostic.AttachFailed,
+    };
   }
   return { ok: true, checkoutId: snapshot.checkoutId, url: session.url };
 };

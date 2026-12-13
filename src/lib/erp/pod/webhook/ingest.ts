@@ -45,6 +45,8 @@ export function toInboxPayload(event: NormalizedPodEvent): Record<string, unknow
   return {
     ...(event.externalId ? { externalId: event.externalId } : {}),
     ...(event.orderReference ? { orderReference: event.orderReference } : {}),
+    ...(event.storeProductId ? { storeProductId: event.storeProductId } : {}),
+    ...(event.storeId ? { storeId: event.storeId } : {}),
     ...(event.status ? { status: event.status } : {}),
     ...(event.occurredAt ? { occurredAt: event.occurredAt } : {}),
     ...(event.tracking ? { tracking: event.tracking } : {}),

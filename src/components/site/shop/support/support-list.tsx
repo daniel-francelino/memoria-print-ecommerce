@@ -1,13 +1,21 @@
 import { Link } from "@tanstack/react-router";
+import { ChevronDown, LifeBuoy, Plus } from "lucide-react";
+import { AccountEmptyState } from "@/components/site/shop/account/account-empty-state";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopLinkClass, shopSecondaryButtonClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopLinkClass,
+  shopSecondaryButtonClass,
+} from "@/components/site/shop/shop-styles";
 import { SupportRow } from "@/components/site/shop/support/support-row";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { cn } from "@/lib/shared/utils";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { listSupportTickets } from "@/lib/site/shop/support/support.functions";
@@ -17,6 +25,7 @@ const LOAD_FAILED = "account_support_list_load_failed";
 const ROW_ATTRIBUTE = "data-support-row";
 
 export function SupportList() {
+  const lang = useShopLanguage();
   const shopTexts = useShopTexts();
   const texts = shopTexts.support;
   const listRef = useRef<HTMLUListElement>(null);
@@ -52,7 +61,12 @@ export function SupportList() {
   };
 
   const action = (
-    <Link to="/account/support/new" className={siteButtonClass("md")}>
+    <Link
+      to="/$lang/account/support/new"
+      params={{ lang }}
+      className={siteButtonClass("md", shopButtonContentClass)}
+    >
+      <Plus className={shopButtonIconClass} aria-hidden />
       {texts.newRequest}
     </Link>
   );
@@ -64,19 +78,26 @@ export function SupportList() {
     content = <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
   } else if (items.length === 0) {
     content = (
-      <div className="flex flex-col items-start gap-3">
-        <h2 className="font-display text-xl text-tinta">{texts.emptyTitle}</h2>
-        <p className="text-sm text-tinta-suave">{texts.emptyBody}</p>
-        <Link to="/account/support/new" className={siteButtonClass("md")}>
-          {texts.emptyCta}
-        </Link>
-      </div>
+      <AccountEmptyState
+        icon={LifeBuoy}
+        title={texts.emptyTitle}
+        body={texts.emptyBody}
+        action={
+          <Link
+            to="/$lang/account/support/new"
+            params={{ lang }}
+            className={siteButtonClass("md", shopButtonContentClass)}
+          >
+            <Plus className={shopButtonIconClass} aria-hidden />
+            {texts.emptyCta}
+          </Link>
+        }
+      />
     );
   } else {
     content = (
       <div className="flex flex-col gap-4">
-        <div>{action}</div>
-        <ul ref={listRef} aria-label={texts.listLabel} className="flex flex-col">
+        <ul ref={listRef} aria-label={texts.listLabel} className="flex flex-col gap-3">
           {items.map((ticket, index) => (
             <SupportRow key={ticket.number} ticket={ticket} index={index} />
           ))}
@@ -94,8 +115,9 @@ export function SupportList() {
             type="button"
             disabled={query.isFetchingNextPage}
             onClick={loadMore}
-            className={shopSecondaryButtonClass}
+            className={cn(shopSecondaryButtonClass, shopButtonContentClass)}
           >
+            <ChevronDown className={shopButtonIconClass} aria-hidden />
             {texts.loadMore}
           </button>
         ) : null}
@@ -104,7 +126,12 @@ export function SupportList() {
   }
 
   return (
-    <AccountShell heading={texts.listHeading} lead={texts.listLead} width={AccountShellWidth.App}>
+    <AccountShell
+      heading={texts.listHeading}
+      lead={texts.listLead}
+      headerAction={items.length > 0 ? action : undefined}
+      width={AccountShellWidth.App}
+    >
       {content}
     </AccountShell>
   );

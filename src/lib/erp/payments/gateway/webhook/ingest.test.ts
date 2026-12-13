@@ -447,7 +447,7 @@ describe("resolveWebhookConfig", () => {
   it("fails closed on a missing secret, an unknown key, or an APP_ENV that disagrees", () => {
     expect(() => resolveWebhookConfig(env({ ...base, [WebhookEnv.Secrets]: "" }))).toThrow();
     expect(() =>
-      resolveWebhookConfig(env({ ...base, [WebhookEnv.SecretKey]: "sk_test_x" })),
+      resolveWebhookConfig(env({ ...base, [WebhookEnv.SecretKey]: "sk_live_x" })),
     ).toThrow();
     expect(() =>
       resolveWebhookConfig(env({ ...base, [WebhookEnv.AppEnv]: AppEnv.Live })),
