@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Funnel } from "lucide-react";
-import { cellOf } from "@/components/erp/analytics/format";
+import { cellOf } from "@/components/analytics/overview/format";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import {
   Table,
@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/shared/ui/table";
-import { getShopFunnel } from "@/lib/erp/analytics/funnel.functions";
+import { getShopFunnel } from "@/lib/analytics/overview/funnel.functions";
 import {
   FUNNEL_BASIS_POINTS,
   FUNNEL_DAYS,
@@ -21,8 +21,8 @@ import {
   paidExceedsStartedOf,
   ratioBps,
   type FunnelRow,
-} from "@/lib/erp/analytics/funnel-types";
-import { isSmallCell } from "@/lib/erp/analytics/derive";
+} from "@/lib/analytics/overview/funnel-types";
+import { isSmallCell } from "@/lib/analytics/overview/cells";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";

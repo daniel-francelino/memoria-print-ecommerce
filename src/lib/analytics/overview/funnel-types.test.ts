@@ -8,7 +8,7 @@ import {
   gateDropOf,
   paidExceedsStartedOf,
   ratioBps,
-} from "@/lib/erp/analytics/funnel-types";
+} from "@/lib/analytics/overview/funnel-types";
 
 describe("funnel", () => {
   it("never divides by zero and does not hide a rate above 100%", () => {

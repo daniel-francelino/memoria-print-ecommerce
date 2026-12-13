@@ -1,3 +1,4 @@
+import { BASIS_POINTS } from "@/lib/analytics/overview/cells";
 import {
   RenderActor,
   RenderSource,
@@ -6,9 +7,7 @@ import {
 import type { ItemsReport, SourcesRow, TrafficRow } from "./traffic-types";
 
 export const MIN_HUMAN_RENDERS = 20;
-export const SMALL_CELL_LIMIT = 5;
 export const RANKING_LIMIT = 5;
-export const BASIS_POINTS = 10_000;
 
 export const BOT_ACTORS: readonly RenderActor[] = [
   RenderActor.SearchBot,
@@ -21,8 +20,6 @@ const isHuman = (actor: RenderActor) => actor === RenderActor.LikelyHuman;
 
 export const ratioBps = (numerator: number, denominator: number): number | null =>
   denominator > 0 ? Math.round((numerator * BASIS_POINTS) / denominator) : null;
-
-export const isSmallCell = (value: number) => value > 0 && value < SMALL_CELL_LIMIT;
 
 export const sumOf = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0);
 

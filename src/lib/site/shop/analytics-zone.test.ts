@@ -26,7 +26,7 @@ const sources = (dir: string) =>
 const slash = (path: string) => path.replace(/\\/g, "/");
 
 const ANALYTICS_REF =
-  /render-count|render-classify|render-rules|render-constants|background\.server|analytics\.server|analytics-count|shared\/analytics|erp\/analytics/;
+  /render-count|render-classify|render-rules|render-constants|background\.server|analytics\.server|analytics-count|shared\/analytics|lib\/analytics\/|components\/analytics\//;
 
 afterEach(() => {
   logged.calls.length = 0;
@@ -95,8 +95,8 @@ describe("PR-09 no ip, visitor or cookie APIs in analytics files", () => {
     "src/lib/shared/jobs/background.server.ts",
     "src/lib/site/shop/analytics.server.ts",
     "src/lib/site/shop/render-count.server.ts",
-    "src/lib/erp/analytics/traffic.functions.ts",
-    "src/lib/erp/analytics/funnel.functions.ts",
+    "src/lib/analytics/overview/traffic.functions.ts",
+    "src/lib/analytics/overview/funnel.functions.ts",
   ];
   it("has no match", () => {
     for (const file of files)
@@ -184,7 +184,7 @@ describe("C8 only render-city.ts names the cf object and the city header", () =>
   const analyticsDirs = [
     "src/lib/shared/analytics",
     "src/lib/shared/jobs",
-    "src/lib/erp/analytics",
+    "src/lib/analytics/overview",
   ];
   const shopFiles = [
     "src/lib/site/shop/analytics.server.ts",

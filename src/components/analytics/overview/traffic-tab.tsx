@@ -27,13 +27,18 @@ import {
   TRAFFIC_SPLIT_TITLE,
   TRAFFIC_TITLE,
   rulesLabelOf,
-} from "@/lib/erp/analytics/analytics-texts";
-import { dayRowsOf, landingRowsOf, ratioBps, trafficSummaryOf } from "@/lib/erp/analytics/derive";
-import { getTrafficReport } from "@/lib/erp/analytics/traffic.functions";
-import type { TrafficReport } from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/analytics-texts";
+import {
+  dayRowsOf,
+  landingRowsOf,
+  ratioBps,
+  trafficSummaryOf,
+} from "@/lib/analytics/overview/derive";
+import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
+import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "./format";
+import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
 
 const isKind = (value: string): value is RenderKind =>

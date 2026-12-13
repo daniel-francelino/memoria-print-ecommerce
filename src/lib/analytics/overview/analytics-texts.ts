@@ -5,12 +5,13 @@ import {
   RenderSource,
 } from "@/lib/shared/analytics/render-constants";
 import { CountryBucket, TOP_COUNTRIES_LIMIT, VisitorGroup } from "./country-constants";
-import { ItemFlag, ItemStep, MIN_HUMAN_RENDERS, SMALL_CELL_LIMIT } from "./derive";
+import { SMALL_CELL_LIMIT, SMALL_CELL_TEXT, NO_VALUE } from "@/lib/analytics/overview/cells";
+import { ItemFlag, ItemStep, MIN_HUMAN_RENDERS } from "./derive";
 
 export const PAGE_TITLE = "Análise da loja";
 export const PAGE_DESCRIPTION =
   "Navegação na loja pública, origem das visitas, funil e produtos que funcionam. Só contagens agregadas feitas pelo servidor: sem cookies, sem IP e sem identificar visitantes.";
-export const BREADCRUMB_GROUP = "Operação";
+export const BREADCRUMB_GROUP = "Analytics";
 
 export const PERIOD_LABEL = "Período";
 export const PERIOD_NOTE = "Dias UTC inteiros, hoje incluído. O máximo é 13 meses.";
@@ -29,12 +30,10 @@ export const LOADING = "Carregando…";
 export const EMPTY = "Sem dados no período.";
 export const RETRY = "Tentar de novo";
 export const LOAD_ERROR_FALLBACK = "Não foi possível carregar os dados.";
-export const NO_VALUE = "—";
 export const TOTAL_LABEL = "Total";
 export const REMOVED_ITEM = "Item removido";
 export const UTM_JOINER = " / ";
 export const UTM_NONE = "sem valor";
-export const SMALL_CELL_TEXT = `< ${SMALL_CELL_LIMIT}`;
 
 export const NOTICE_OFF_TITLE = "Contagem de renderizações desligada";
 export const NOTICE_OFF_TEXT =

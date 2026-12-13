@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
 import {
   Table,
   TableBody,
@@ -29,18 +30,17 @@ import {
   COL_ITEM,
   EMPTY,
   REMOVED_ITEM,
-  SMALL_CELL_TEXT,
   clientSinceOf,
-} from "@/lib/erp/analytics/analytics-texts";
+} from "@/lib/analytics/overview/analytics-texts";
 import {
   ClientCellKind,
   clientEventsViewOf,
   type ClientCell,
   type ClientEventsView,
-} from "@/lib/erp/analytics/client-derive";
-import { getClientEventsReport } from "@/lib/erp/analytics/client-events.functions";
-import type { ClientEventsReport } from "@/lib/erp/analytics/client-types";
-import { getItemsReport } from "@/lib/erp/analytics/traffic.functions";
+} from "@/lib/analytics/overview/client-derive";
+import { getClientEventsReport } from "@/lib/analytics/overview/client-events.functions";
+import type { ClientEventsReport } from "@/lib/analytics/overview/client-types";
+import { getItemsReport } from "@/lib/analytics/overview/traffic.functions";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { ReportBody } from "./report-body";
 

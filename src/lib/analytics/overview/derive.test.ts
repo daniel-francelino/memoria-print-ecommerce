@@ -9,7 +9,6 @@ import {
   exitStepOf,
   flagsOf,
   hasDataQualityFlag,
-  isSmallCell,
   itemsViewOf,
   landingRowsOf,
   rankingsOf,
@@ -18,8 +17,8 @@ import {
   sourceHostRowsOf,
   sourceUtmRowsOf,
   trafficSummaryOf,
-} from "@/lib/erp/analytics/derive";
-import { SMALL_CELL_TEXT } from "@/lib/erp/analytics/analytics-texts";
+} from "@/lib/analytics/overview/derive";
+import { SMALL_CELL_TEXT, isSmallCell } from "@/lib/analytics/overview/cells";
 import {
   analyticsPeriodInput,
   analyticsRangeOf,
@@ -28,7 +27,7 @@ import {
   type ItemsReport,
   type SourcesRow,
   type TrafficRow,
-} from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/traffic-types";
 
 const row = (
   actor: TrafficRow["actor"],

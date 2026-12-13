@@ -36,6 +36,7 @@ import {
 import type { AuthState } from "@/lib/shared/auth/types";
 import { useSignOut } from "@/lib/shared/auth/use-sign-out";
 import {
+  inAnalyticsSpace,
   inSiteSpace,
   isActive,
   visibleNavigation,
@@ -228,21 +229,29 @@ function UserMenu({ auth }: { auth: AuthState }) {
   );
 }
 
+const homeOf = (pathname: string) => {
+  if (inSiteSpace(pathname)) return "/admin/site";
+  if (inAnalyticsSpace(pathname)) return "/admin/analytics";
+  return "/admin";
+};
+
+const HOME_LABEL = {
+  "/admin": "Memoria Print — início do backoffice",
+  "/admin/site": "Memoria Print — início do site",
+  "/admin/analytics": "Memoria Print — início do analytics",
+} as const;
+
 export function AppSidebar({ auth, counters }: { auth: AuthState; counters: Counters }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const sections = visibleNavigation(auth, pathname);
-  const home = inSiteSpace(pathname) ? "/admin/site" : "/admin";
+  const home = homeOf(pathname);
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <Link
           to={home}
-          aria-label={
-            home === "/admin"
-              ? "Memoria Print — início do backoffice"
-              : "Memoria Print — início do site"
-          }
+          aria-label={HOME_LABEL[home]}
           className="flex items-center justify-center rounded-md p-1 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <img

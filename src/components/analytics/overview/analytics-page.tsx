@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/shared/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shared/ui/tabs";
-import { ShopFunnelPanel } from "@/components/erp/orders/shop-funnel-panel";
+import { ShopFunnelPanel } from "@/components/analytics/overview/shop-funnel-panel";
 import {
   BREADCRUMB_GROUP,
   FUNNEL_NOTE,
@@ -34,9 +34,12 @@ import {
   UNKNOWN_ITEMS,
   UNKNOWN_TITLE,
   periodOptionLabelOf,
-} from "@/lib/erp/analytics/analytics-texts";
-import { getRenderStatus } from "@/lib/erp/analytics/traffic.functions";
-import { ANALYTICS_PERIOD_DAYS, DEFAULT_ANALYTICS_DAYS } from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/analytics-texts";
+import { getRenderStatus } from "@/lib/analytics/overview/traffic.functions";
+import {
+  ANALYTICS_PERIOD_DAYS,
+  DEFAULT_ANALYTICS_DAYS,
+} from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { ClientEventsTab } from "./client-events-tab";
 import { CountriesTab } from "./countries-tab";

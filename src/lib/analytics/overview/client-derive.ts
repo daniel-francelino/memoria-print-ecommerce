@@ -1,6 +1,6 @@
 import { ClientEvent, ClientEventOrigin } from "@/lib/shared/consent/consent-constants";
 import type { ClientEventsReport } from "./client-types";
-import { isSmallCell } from "./derive";
+import { isSmallCell } from "@/lib/analytics/overview/cells";
 
 export const ClientCellKind = {
   Value: "value",

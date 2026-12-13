@@ -27,12 +27,17 @@ import {
   KIND_LABEL,
   PRODUCTS_TITLE,
   REMOVED_ITEM,
-} from "@/lib/erp/analytics/analytics-texts";
-import { BOT_ACTORS, botHitsOf, botItemRowsOf, crawlerRowsOf } from "@/lib/erp/analytics/derive";
-import { getItemsReport, getTrafficReport } from "@/lib/erp/analytics/traffic.functions";
+} from "@/lib/analytics/overview/analytics-texts";
+import {
+  BOT_ACTORS,
+  botHitsOf,
+  botItemRowsOf,
+  crawlerRowsOf,
+} from "@/lib/analytics/overview/derive";
+import { getItemsReport, getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf } from "./format";
+import { cellOf } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
 
 function ByKind({ rows }: { rows: ReturnType<typeof crawlerRowsOf> }) {

@@ -56,6 +56,7 @@ import { Route as siteStoreLangCollectionSlugRouteImport } from './routes/(site)
 import { Route as siteStoreLangProductProductIdRouteImport } from './routes/(site)/_store/$lang/product.$productId'
 import { Route as siteStoreShopWaitlistConfirmRouteImport } from './routes/(site)/_store/shop.waitlist.confirm'
 import { Route as siteStoreShopWaitlistForgetRouteImport } from './routes/(site)/_store/shop.waitlist.forget'
+import { Route as AdminAppanalyticsAnalyticsIndexRouteImport } from './routes/admin/_app/(analytics)/analytics/index'
 import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
@@ -67,7 +68,6 @@ import { Route as AdminAppcmsSiteRequestsRouteImport } from './routes/admin/_app
 import { Route as AdminAppcmsSiteSeoRouteImport } from './routes/admin/_app/(cms)/site/seo'
 import { Route as AdminAppcmsSiteSettingsRouteImport } from './routes/admin/_app/(cms)/site/settings'
 import { Route as AdminAppcmsSiteSitemapRouteImport } from './routes/admin/_app/(cms)/site/sitemap'
-import { Route as AdminApperpAnalyticsIndexRouteImport } from './routes/admin/_app/(erp)/analytics/index'
 import { Route as AdminApperpCategoriesIndexRouteImport } from './routes/admin/_app/(erp)/categories/index'
 import { Route as AdminApperpCategoriesCategoryIdRouteImport } from './routes/admin/_app/(erp)/categories/$categoryId'
 import { Route as AdminApperpCategoriesNewRouteImport } from './routes/admin/_app/(erp)/categories/new'
@@ -400,6 +400,12 @@ const siteStoreShopWaitlistForgetRoute =
     path: '/shop/waitlist/forget',
     getParentRoute: () => siteStoreRouteRoute,
   } as any)
+const AdminAppanalyticsAnalyticsIndexRoute =
+  AdminAppanalyticsAnalyticsIndexRouteImport.update({
+    id: '/(analytics)/analytics/',
+    path: '/analytics/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
   id: '/(cms)/site/',
   path: '/site/',
@@ -458,12 +464,6 @@ const AdminAppcmsSiteSitemapRoute = AdminAppcmsSiteSitemapRouteImport.update({
   path: '/site/sitemap',
   getParentRoute: () => AdminAppRoute,
 } as any)
-const AdminApperpAnalyticsIndexRoute =
-  AdminApperpAnalyticsIndexRouteImport.update({
-    id: '/(erp)/analytics/',
-    path: '/analytics/',
-    getParentRoute: () => AdminAppRoute,
-  } as any)
 const AdminApperpCategoriesIndexRoute =
   AdminApperpCategoriesIndexRouteImport.update({
     id: '/(erp)/categories/',
@@ -1025,8 +1025,8 @@ export interface FileRoutesByFullPath {
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
   '/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
+  '/admin/analytics/': typeof AdminAppanalyticsAnalyticsIndexRoute
   '/admin/site/': typeof AdminAppcmsSiteIndexRoute
-  '/admin/analytics/': typeof AdminApperpAnalyticsIndexRoute
   '/admin/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections/': typeof AdminApperpCollectionsIndexRoute
   '/admin/costs/': typeof AdminApperpCostsIndexRoute
@@ -1164,8 +1164,8 @@ export interface FileRoutesByTo {
   '/admin/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/media/shares': typeof AdminAppsharedMediaSharesRoute
   '/$lang/collection': typeof siteStoreLangCollectionIndexRoute
+  '/admin/analytics': typeof AdminAppanalyticsAnalyticsIndexRoute
   '/admin/site': typeof AdminAppcmsSiteIndexRoute
-  '/admin/analytics': typeof AdminApperpAnalyticsIndexRoute
   '/admin/categories': typeof AdminApperpCategoriesIndexRoute
   '/admin/collections': typeof AdminApperpCollectionsIndexRoute
   '/admin/costs': typeof AdminApperpCostsIndexRoute
@@ -1308,8 +1308,8 @@ export interface FileRoutesById {
   '/admin/_app/(shared)/media/orders': typeof AdminAppsharedMediaOrdersRoute
   '/admin/_app/(shared)/media/shares': typeof AdminAppsharedMediaSharesRoute
   '/(site)/_store/$lang/collection/': typeof siteStoreLangCollectionIndexRoute
+  '/admin/_app/(analytics)/analytics/': typeof AdminAppanalyticsAnalyticsIndexRoute
   '/admin/_app/(cms)/site/': typeof AdminAppcmsSiteIndexRoute
-  '/admin/_app/(erp)/analytics/': typeof AdminApperpAnalyticsIndexRoute
   '/admin/_app/(erp)/categories/': typeof AdminApperpCategoriesIndexRoute
   '/admin/_app/(erp)/collections/': typeof AdminApperpCollectionsIndexRoute
   '/admin/_app/(erp)/costs/': typeof AdminApperpCostsIndexRoute
@@ -1452,8 +1452,8 @@ export interface FileRouteTypes {
     | '/admin/media/orders'
     | '/admin/media/shares'
     | '/$lang/collection/'
-    | '/admin/site/'
     | '/admin/analytics/'
+    | '/admin/site/'
     | '/admin/categories/'
     | '/admin/collections/'
     | '/admin/costs/'
@@ -1591,8 +1591,8 @@ export interface FileRouteTypes {
     | '/admin/media/orders'
     | '/admin/media/shares'
     | '/$lang/collection'
-    | '/admin/site'
     | '/admin/analytics'
+    | '/admin/site'
     | '/admin/categories'
     | '/admin/collections'
     | '/admin/costs'
@@ -1734,8 +1734,8 @@ export interface FileRouteTypes {
     | '/admin/_app/(shared)/media/orders'
     | '/admin/_app/(shared)/media/shares'
     | '/(site)/_store/$lang/collection/'
+    | '/admin/_app/(analytics)/analytics/'
     | '/admin/_app/(cms)/site/'
-    | '/admin/_app/(erp)/analytics/'
     | '/admin/_app/(erp)/categories/'
     | '/admin/_app/(erp)/collections/'
     | '/admin/_app/(erp)/costs/'
@@ -2142,6 +2142,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteStoreShopWaitlistForgetRouteImport
       parentRoute: typeof siteStoreRouteRoute
     }
+    '/admin/_app/(analytics)/analytics/': {
+      id: '/admin/_app/(analytics)/analytics/'
+      path: '/analytics'
+      fullPath: '/admin/analytics/'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(cms)/site/': {
       id: '/admin/_app/(cms)/site/'
       path: '/site'
@@ -2217,13 +2224,6 @@ declare module '@tanstack/react-router' {
       path: '/site/sitemap'
       fullPath: '/admin/site/sitemap'
       preLoaderRoute: typeof AdminAppcmsSiteSitemapRouteImport
-      parentRoute: typeof AdminAppRoute
-    }
-    '/admin/_app/(erp)/analytics/': {
-      id: '/admin/_app/(erp)/analytics/'
-      path: '/analytics'
-      fullPath: '/admin/analytics/'
-      preLoaderRoute: typeof AdminApperpAnalyticsIndexRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(erp)/categories/': {
@@ -2964,8 +2964,8 @@ interface AdminAppRouteChildren {
   AdminAppsharedMediaAssetIdRoute: typeof AdminAppsharedMediaAssetIdRoute
   AdminAppsharedMediaOrdersRoute: typeof AdminAppsharedMediaOrdersRoute
   AdminAppsharedMediaSharesRoute: typeof AdminAppsharedMediaSharesRoute
+  AdminAppanalyticsAnalyticsIndexRoute: typeof AdminAppanalyticsAnalyticsIndexRoute
   AdminAppcmsSiteIndexRoute: typeof AdminAppcmsSiteIndexRoute
-  AdminApperpAnalyticsIndexRoute: typeof AdminApperpAnalyticsIndexRoute
   AdminApperpCategoriesIndexRoute: typeof AdminApperpCategoriesIndexRoute
   AdminApperpCollectionsIndexRoute: typeof AdminApperpCollectionsIndexRoute
   AdminApperpCostsIndexRoute: typeof AdminApperpCostsIndexRoute
@@ -3055,8 +3055,8 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppsharedMediaAssetIdRoute: AdminAppsharedMediaAssetIdRoute,
   AdminAppsharedMediaOrdersRoute: AdminAppsharedMediaOrdersRoute,
   AdminAppsharedMediaSharesRoute: AdminAppsharedMediaSharesRoute,
+  AdminAppanalyticsAnalyticsIndexRoute: AdminAppanalyticsAnalyticsIndexRoute,
   AdminAppcmsSiteIndexRoute: AdminAppcmsSiteIndexRoute,
-  AdminApperpAnalyticsIndexRoute: AdminApperpAnalyticsIndexRoute,
   AdminApperpCategoriesIndexRoute: AdminApperpCategoriesIndexRoute,
   AdminApperpCollectionsIndexRoute: AdminApperpCollectionsIndexRoute,
   AdminApperpCostsIndexRoute: AdminApperpCostsIndexRoute,

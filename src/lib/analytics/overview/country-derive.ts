@@ -9,7 +9,8 @@ import {
   TOP_COUNTRIES_LIMIT,
   VisitorGroup,
 } from "./country-constants";
-import { MIN_HUMAN_RENDERS, isSmallCell, ratioBps, sumOf } from "./derive";
+import { isSmallCell } from "@/lib/analytics/overview/cells";
+import { MIN_HUMAN_RENDERS, ratioBps, sumOf } from "./derive";
 import type { BagCountryRow, TrafficRow } from "./traffic-types";
 
 export const groupOfActor = (actor: RenderActor): VisitorGroup => {

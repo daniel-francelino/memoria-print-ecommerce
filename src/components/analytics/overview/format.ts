@@ -1,5 +1,9 @@
-import { BASIS_POINTS, isSmallCell } from "@/lib/erp/analytics/derive";
-import { NO_VALUE, SMALL_CELL_TEXT } from "@/lib/erp/analytics/analytics-texts";
+import {
+  BASIS_POINTS,
+  NO_VALUE,
+  SMALL_CELL_TEXT,
+  isSmallCell,
+} from "@/lib/analytics/overview/cells";
 
 const PERCENT_DIGITS = 1;
 const PERCENT_FACTOR = BASIS_POINTS / 100;

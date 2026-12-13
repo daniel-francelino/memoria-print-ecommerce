@@ -26,17 +26,17 @@ import {
   SOURCE_LABEL,
   UTM_JOINER,
   UTM_NONE,
-} from "@/lib/erp/analytics/analytics-texts";
+} from "@/lib/analytics/overview/analytics-texts";
 import {
   sourceClassRowsOf,
   sourceHostRowsOf,
   sourceUtmRowsOf,
   type SourceDetailRow,
-} from "@/lib/erp/analytics/derive";
-import { getSourcesReport } from "@/lib/erp/analytics/traffic.functions";
-import type { SourcesReport } from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/derive";
+import { getSourcesReport } from "@/lib/analytics/overview/traffic.functions";
+import type { SourcesReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "./format";
+import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
 
 function DetailTable({

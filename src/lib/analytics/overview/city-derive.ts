@@ -1,6 +1,6 @@
 import { CityColumn, RenderCityBucket } from "@/lib/shared/analytics/render-constants";
 import { CITY_OTHER_LABEL, CITY_UNKNOWN_LABEL } from "./analytics-texts";
-import { SMALL_CELL_LIMIT } from "./derive";
+import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
 import type { CityRow } from "./traffic-types";
 
 export const CityCellKind = {

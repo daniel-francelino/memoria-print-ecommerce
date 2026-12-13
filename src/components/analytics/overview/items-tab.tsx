@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { NO_VALUE } from "@/lib/analytics/overview/cells";
 import {
   Table,
   TableBody,
@@ -26,7 +27,6 @@ import {
   FLAG_LABEL,
   ITEMS_NOTE,
   ITEMS_TITLE,
-  NO_VALUE,
   PRODUCTS_TITLE,
   QUALITY_FLAG,
   RANKING_EMPTY,
@@ -37,17 +37,17 @@ import {
   WORKS_NOTE,
   WORKS_TITLE,
   countersSinceOf,
-} from "@/lib/erp/analytics/analytics-texts";
+} from "@/lib/analytics/overview/analytics-texts";
 import {
   hasDataQualityFlag,
   itemsViewOf,
   rankingsOf,
   type ItemRow,
-} from "@/lib/erp/analytics/derive";
-import { getItemsReport } from "@/lib/erp/analytics/traffic.functions";
-import type { ItemsReport } from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/derive";
+import { getItemsReport } from "@/lib/analytics/overview/traffic.functions";
+import type { ItemsReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "./format";
+import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
 import { ReportBody } from "./report-body";
 
 function Flags({ item }: { item: ItemRow }) {

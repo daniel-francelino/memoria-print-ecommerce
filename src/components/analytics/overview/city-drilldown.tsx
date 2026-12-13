@@ -19,21 +19,20 @@ import {
   COL_PERSON_GROUP,
   COL_ROBOT_AI_GROUP,
   COL_TOTAL,
-  NO_VALUE,
-  SMALL_CELL_TEXT,
   citySinceOf,
   cityTitleOf,
   rulesLabelOf,
-} from "@/lib/erp/analytics/analytics-texts";
-import { getCityReport } from "@/lib/erp/analytics/city.functions";
+} from "@/lib/analytics/overview/analytics-texts";
+import { NO_VALUE, SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
+import { getCityReport } from "@/lib/analytics/overview/city.functions";
 import {
   CityCellKind,
   cityViewOf,
   type CityCell,
   type CityDisplayRow,
-} from "@/lib/erp/analytics/city-derive";
-import { countryLabelOf } from "@/lib/erp/analytics/country-derive";
-import type { CityReport } from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/city-derive";
+import { countryLabelOf } from "@/lib/analytics/overview/country-derive";
+import type { CityReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { ReportBody } from "./report-body";
 

@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  Funnel,
   Globe,
   Handshake,
   LayoutDashboard,
@@ -14,12 +15,13 @@ import { Action, can, type ActionKey } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import type { FileRoutesByTo } from "@/routeTree.gen";
 import { cn } from "@/lib/shared/utils";
-import { inSiteSpace } from "./nav-config";
+import { inAnalyticsSpace, inSiteSpace } from "./nav-config";
 
 type SpaceTone =
   | "bg-terracota text-primary-foreground"
   | "bg-azul text-primary-foreground"
   | "bg-cacto text-primary-foreground"
+  | "bg-amarelo text-tinta"
   | "bg-argila text-primary-foreground";
 
 type Space = {
@@ -43,7 +45,10 @@ const spaces: Space[] = [
     tone: "bg-terracota text-primary-foreground",
     to: "/admin",
     match: (pathname) =>
-      pathname.startsWith("/admin") && !inPos(pathname) && !inSiteSpace(pathname),
+      pathname.startsWith("/admin") &&
+      !inPos(pathname) &&
+      !inSiteSpace(pathname) &&
+      !inAnalyticsSpace(pathname),
   },
   {
     key: "pos",
@@ -62,6 +67,15 @@ const spaces: Space[] = [
     to: "/admin/site",
     action: Action.Site.View,
     match: inSiteSpace,
+  },
+  {
+    key: "analytics",
+    title: "Analytics",
+    icon: Funnel,
+    tone: "bg-amarelo text-tinta",
+    to: "/admin/analytics",
+    action: Action.Shop.View,
+    match: inAnalyticsSpace,
   },
   {
     key: "crm",

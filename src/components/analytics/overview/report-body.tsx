@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/shared/ui/button";
-import { LOADING, LOAD_ERROR_FALLBACK, RETRY } from "@/lib/erp/analytics/analytics-texts";
+import { LOADING, LOAD_ERROR_FALLBACK, RETRY } from "@/lib/analytics/overview/analytics-texts";
 import type { Failure } from "@/lib/shared/server-utils";
 
 type Loaded<T> = { ok: true; report: T };

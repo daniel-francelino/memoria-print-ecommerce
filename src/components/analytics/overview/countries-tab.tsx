@@ -52,9 +52,9 @@ import {
   RULES_MIXED,
   cityViewLabelOf,
   rulesLabelOf,
-} from "@/lib/erp/analytics/analytics-texts";
-import { getBagCountryReport } from "@/lib/erp/analytics/bag-country.functions";
-import { ALL_COUNTRIES_VALUE, VisitorGroup } from "@/lib/erp/analytics/country-constants";
+} from "@/lib/analytics/overview/analytics-texts";
+import { getBagCountryReport } from "@/lib/analytics/overview/bag-country.functions";
+import { ALL_COUNTRIES_VALUE, VisitorGroup } from "@/lib/analytics/overview/country-constants";
 import {
   countryCodesOf,
   countryDaySeriesOf,
@@ -66,12 +66,12 @@ import {
   topPeopleCountriesOf,
   type GroupCounts,
   type RankedCountry,
-} from "@/lib/erp/analytics/country-derive";
-import { SMALL_CELL_LIMIT } from "@/lib/erp/analytics/derive";
-import { getTrafficReport } from "@/lib/erp/analytics/traffic.functions";
-import type { TrafficReport } from "@/lib/erp/analytics/traffic-types";
+} from "@/lib/analytics/overview/country-derive";
+import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
+import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
+import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "./format";
+import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
 import { CityDrilldown } from "./city-drilldown";
 import { ReportBody } from "./report-body";
 

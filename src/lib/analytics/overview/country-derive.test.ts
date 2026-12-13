@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { COUNTRY_BUCKET_LABEL, SMALL_CELL_TEXT } from "@/lib/erp/analytics/analytics-texts";
-import { VisitorGroup } from "@/lib/erp/analytics/country-constants";
+import { COUNTRY_BUCKET_LABEL } from "@/lib/analytics/overview/analytics-texts";
+import { SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
+import { VisitorGroup } from "@/lib/analytics/overview/country-constants";
 import {
   countryCodesOf,
   countryDaySeriesOf,
@@ -10,13 +11,13 @@ import {
   interestRowsOf,
   robotCountriesOf,
   topPeopleCountriesOf,
-} from "@/lib/erp/analytics/country-derive";
+} from "@/lib/analytics/overview/country-derive";
 import {
   bagCountryReportSchema,
   trafficReportSchema,
   type TrafficRow,
-} from "@/lib/erp/analytics/traffic-types";
-import { cellOf } from "@/components/erp/analytics/format";
+} from "@/lib/analytics/overview/traffic-types";
+import { cellOf } from "@/components/analytics/overview/format";
 
 const row = (
   country_code: string,
