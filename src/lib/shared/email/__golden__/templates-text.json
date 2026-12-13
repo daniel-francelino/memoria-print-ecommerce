@@ -286,5 +286,17 @@
   "en#23": {
     "subject": "Order MP-2026-0042 was cancelled",
     "text": "Order MP-2026-0042 was cancelled. The amount paid will be returned to the original payment method.\n\nSee the order in your account: https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042"
+  },
+  "pt-PT#24": {
+    "subject": "O seu pedido MP-2026-0042 entrou em produção",
+    "text": "O pedido MP-2026-0042 entrou em produção.\n\nAvisamos de novo quando seguir para entrega."
+  },
+  "pt-BR#24": {
+    "subject": "Seu pedido MP-2026-0042 entrou em produção",
+    "text": "O pedido MP-2026-0042 entrou em produção.\n\nAvisamos de novo quando ele sair para entrega."
+  },
+  "en#24": {
+    "subject": "Your order MP-2026-0042 is in production",
+    "text": "Order MP-2026-0042 is now in production.\n\nWe will email you again when it ships."
   }
 }

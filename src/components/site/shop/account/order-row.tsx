@@ -6,7 +6,7 @@ import { shopCompactButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDayIn, formatMoney } from "@/lib/shared/format";
 import type { OrderSummary } from "@/lib/site/shop/account/account-orders-types";
-import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
+import { orderStageLabel } from "@/lib/site/shop/tracking-status";
 
 const labelClass = "text-xs font-semibold uppercase tracking-wide text-tinta-suave";
 
@@ -49,9 +49,7 @@ export function OrderRow({ order }: { order: OrderSummary }) {
       </div>
       <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
-          <h3 className="font-display text-xl text-tinta">
-            {trackingStatusLabel(order.status, texts.track)}
-          </h3>
+          <h3 className="font-display text-xl text-tinta">{orderStageLabel(order, texts.track)}</h3>
           <ul className="flex gap-4 overflow-x-auto pb-2">
             {order.items.map((item) => (
               <li

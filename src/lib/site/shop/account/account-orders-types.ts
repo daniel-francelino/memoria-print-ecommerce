@@ -97,6 +97,7 @@ export const orderSummarySchema = z
   .object({
     code: z.string(),
     status: z.string(),
+    stage: z.string().optional(),
     createdAt: z.string(),
     currency: z.string(),
     totalCents: z.number().int(),

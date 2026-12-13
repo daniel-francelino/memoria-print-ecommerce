@@ -10,6 +10,7 @@ export const EmailTemplate = {
   SupportReceived: "support_received",
   SupportReply: "support_reply",
   ShippingNotice: "shipping_notice",
+  ProductionNotice: "production_notice",
   DeliveryNotice: "delivery_notice",
   OrderCancelled: "order_cancelled",
 } as const;

@@ -20,7 +20,7 @@ export function TrackingOrderView({
           {texts.status}: {trackingStatusLabel(order.status, texts)}
         </p>
       )}
-      <OrderTimeline status={order.status} />
+      <OrderTimeline status={order.status} stage={order.stage} />
       <ul className="text-sm text-tinta-suave">
         {order.lines.map((line) => (
           <li key={`${line.name}-${line.quantity}-${line.lineCents}`}>

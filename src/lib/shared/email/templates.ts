@@ -25,6 +25,7 @@ type Copy = {
     trackingUrl: string | null,
     trackingCode: string | null,
   ) => Content;
+  productionNotice: (orderCode: string) => Content;
   deliveryNotice: (orderCode: string) => Content;
   orderCancelled: (orderCode: string, orderUrl: string) => Content;
 };
@@ -163,6 +164,14 @@ const COPY: Record<EmailLocale, Copy> = {
         trackingUrl ? action("Acompanhar envio", "Acompanhe aqui", trackingUrl) : null,
       ),
     }),
+    productionNotice: (orderCode) => ({
+      subject: `O seu pedido ${orderCode} entrou em produção`,
+      preheader: "Estamos a imprimir a sua memória.",
+      blocks: blocks(
+        text(`O pedido ${orderCode} entrou em produção.`),
+        text("Avisamos de novo quando seguir para entrega."),
+      ),
+    }),
     deliveryNotice: (orderCode) => ({
       subject: `O seu pedido ${orderCode} chegou`,
       preheader: "Esperamos que esta memória encontre o seu lugar.",
@@ -299,6 +308,14 @@ const COPY: Record<EmailLocale, Copy> = {
         trackingUrl ? action("Acompanhar envio", "Acompanhe aqui", trackingUrl) : null,
       ),
     }),
+    productionNotice: (orderCode) => ({
+      subject: `Seu pedido ${orderCode} entrou em produção`,
+      preheader: "Estamos imprimindo a sua memória.",
+      blocks: blocks(
+        text(`O pedido ${orderCode} entrou em produção.`),
+        text("Avisamos de novo quando ele sair para entrega."),
+      ),
+    }),
     deliveryNotice: (orderCode) => ({
       subject: `Seu pedido ${orderCode} chegou`,
       preheader: "Esperamos que essa memória encontre o lugar dela.",
@@ -429,6 +446,14 @@ const COPY: Record<EmailLocale, Copy> = {
         trackingUrl ? action("Track shipment", "Follow it here", trackingUrl) : null,
       ),
     }),
+    productionNotice: (orderCode) => ({
+      subject: `Your order ${orderCode} is in production`,
+      preheader: "We are printing your memory.",
+      blocks: blocks(
+        text(`Order ${orderCode} is now in production.`),
+        text("We will email you again when it ships."),
+      ),
+    }),
     deliveryNotice: (orderCode) => ({
       subject: `Your order ${orderCode} has arrived`,
       preheader: "We hope this memory finds its place.",
@@ -460,6 +485,7 @@ const FOOTER_KINDS: Record<EmailTemplate, EmailFooterKind> = {
   [EmailTemplate.SupportReceived]: EmailFooterKind.Request,
   [EmailTemplate.SupportReply]: EmailFooterKind.Request,
   [EmailTemplate.ShippingNotice]: EmailFooterKind.Order,
+  [EmailTemplate.ProductionNotice]: EmailFooterKind.Order,
   [EmailTemplate.DeliveryNotice]: EmailFooterKind.Order,
   [EmailTemplate.OrderCancelled]: EmailFooterKind.Order,
 };
@@ -524,6 +550,10 @@ export type TemplateInput =
       trackingCode?: string | null;
     }
   | {
+      template: typeof EmailTemplate.ProductionNotice;
+      orderCode: string;
+    }
+  | {
       template: typeof EmailTemplate.DeliveryNotice;
       orderCode: string;
     }
@@ -557,6 +587,8 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
       return copy.supportReply(input.ticketNumber, input.ticketUrl);
     case EmailTemplate.ShippingNotice:
       return copy.shippingNotice(input.orderCode, input.trackingUrl, input.trackingCode ?? null);
+    case EmailTemplate.ProductionNotice:
+      return copy.productionNotice(input.orderCode);
     case EmailTemplate.DeliveryNotice:
       return copy.deliveryNotice(input.orderCode);
     case EmailTemplate.OrderCancelled:

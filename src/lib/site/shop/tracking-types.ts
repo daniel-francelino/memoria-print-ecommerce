@@ -34,6 +34,7 @@ export const trackingLineSchema = z.object({
 export const trackingOrderObjectSchema = z.object({
   code: z.string(),
   status: z.string(),
+  stage: z.string().optional(),
   createdAt: z.string(),
   confirmedAt: z.string().nullable(),
   completedAt: z.string().nullable(),

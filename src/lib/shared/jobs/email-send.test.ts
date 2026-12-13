@@ -707,6 +707,7 @@ describe("email.send handler, html allowlist", () => {
       payload: { orderCode: "OS-1", trackingUrl: "https://t.example/1" },
       html: false,
     },
+    { template: EmailTemplate.ProductionNotice, payload: { orderCode: "OS-1" }, html: false },
     { template: EmailTemplate.DeliveryNotice, payload: { orderCode: "OS-1" }, html: false },
     { template: EmailTemplate.OrderCancelled, payload: { orderCode: "OS-1" }, html: false },
   ];

@@ -81,4 +81,5 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
   },
   { template: EmailTemplate.DeliveryNotice, orderCode: PUBLIC_ORDER_CODE },
   { template: EmailTemplate.OrderCancelled, orderCode: PUBLIC_ORDER_CODE, orderUrl: ORDER_URL },
+  { template: EmailTemplate.ProductionNotice, orderCode: PUBLIC_ORDER_CODE },
 ];

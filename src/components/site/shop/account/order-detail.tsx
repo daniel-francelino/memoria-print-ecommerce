@@ -39,7 +39,7 @@ import {
   showTax,
 } from "@/lib/site/shop/account/order-detail-view";
 import { isOrderCode } from "@/lib/site/shop/order-code";
-import { trackingStatusLabel } from "@/lib/site/shop/tracking-status";
+import { orderStageLabel } from "@/lib/site/shop/tracking-status";
 import { productPath } from "@/lib/shared/content/store-paths";
 
 const LOAD_FAILED = "account_order_load_failed";
@@ -261,9 +261,9 @@ export function OrderDetail({ number }: { number: string }) {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <section className={cn(shopAccountCardClass, "flex min-w-0 flex-col gap-4")}>
             <h2 className={BLOCK_TITLE_CLASS} aria-live="polite">
-              {trackingStatusLabel(order.status, shopTexts.track)}
+              {orderStageLabel(order, shopTexts.track)}
             </h2>
-            <OrderTimeline status={order.status} />
+            <OrderTimeline status={order.status} stage={order.stage} />
             <OrderLines order={order} />
           </section>
           <OrderActions order={order} />

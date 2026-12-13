@@ -122,6 +122,11 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     trackingCode: z.string().min(1).max(120).nullable().default(null),
   }),
   z.object({
+    template: z.literal(EmailTemplate.ProductionNotice),
+    ...recipient,
+    orderCode,
+  }),
+  z.object({
     template: z.literal(EmailTemplate.DeliveryNotice),
     ...recipient,
     orderCode,
@@ -213,6 +218,7 @@ const inputOf = async (
       };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
+    case EmailTemplate.ProductionNotice:
     case EmailTemplate.DeliveryNotice:
       return payload;
   }

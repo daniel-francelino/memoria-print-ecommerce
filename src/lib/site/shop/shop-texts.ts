@@ -12,6 +12,16 @@ export const TRACKING_STATUS_KEYS = [
   "cancelled",
 ] as const;
 
+export const ORDER_STAGE_KEYS = [
+  "awaiting_production",
+  "in_production",
+  "printed",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "issue",
+] as const;
+
 export const CHECKOUT_FIELD_KEYS = [
   "firstName",
   "lastName",
@@ -606,6 +616,8 @@ export interface ShopTexts {
     status: string;
     total: string;
     statuses: Record<(typeof TRACKING_STATUS_KEYS)[number], string>;
+    stages: Record<(typeof ORDER_STAGE_KEYS)[number], string>;
+    paymentConfirmed: string;
     statusFallback: string;
     invalid: string;
   };
@@ -1516,6 +1528,16 @@ const pt: ShopTexts = {
       completed: "Entregue",
       cancelled: "Cancelado",
     },
+    stages: {
+      awaiting_production: "A aguardar produção",
+      in_production: "Em produção",
+      printed: "Impresso, a preparar o envio",
+      shipped: "Enviado",
+      delivered: "Entregue",
+      cancelled: "Cancelado",
+      issue: "Estamos a tratar de um problema",
+    },
+    paymentConfirmed: "Pagamento confirmado",
     statusFallback: "Em curso",
     invalid:
       "Não foi possível confirmar. Confirme a encomenda, o e-mail e o código e tente novamente.",
@@ -2518,6 +2540,16 @@ const en: ShopTexts = {
       completed: "Delivered",
       cancelled: "Cancelled",
     },
+    stages: {
+      awaiting_production: "Awaiting production",
+      in_production: "In production",
+      printed: "Printed, preparing shipment",
+      shipped: "Shipped",
+      delivered: "Delivered",
+      cancelled: "Cancelled",
+      issue: "We are looking into a problem",
+    },
+    paymentConfirmed: "Payment confirmed",
     statusFallback: "In progress",
     invalid:
       "We could not confirm it. Please check the order, the email and the code and try again.",
@@ -3516,6 +3548,16 @@ const es: ShopTexts = {
       completed: "Entregado",
       cancelled: "Cancelado",
     },
+    stages: {
+      awaiting_production: "A la espera de producción",
+      in_production: "En producción",
+      printed: "Impreso, preparando el envío",
+      shipped: "Enviado",
+      delivered: "Entregado",
+      cancelled: "Cancelado",
+      issue: "Estamos revisando un problema",
+    },
+    paymentConfirmed: "Pago confirmado",
     statusFallback: "En curso",
     invalid: "No se pudo confirmar. Revisa el pedido, el email y el código e inténtalo de nuevo.",
   },
