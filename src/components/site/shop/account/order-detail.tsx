@@ -15,6 +15,7 @@ import { useSessionExpiry } from "@/components/site/shop/account/use-session-exp
 import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import { OrderCancel } from "@/components/site/shop/account/order-cancel";
 import { OrderInvoices } from "@/components/site/shop/account/order-invoices";
+import { OrderReceipt } from "@/components/site/shop/account/order-receipt";
 import { ReorderButton } from "@/components/site/shop/account/reorder-button";
 import { OrderTimeline } from "@/components/site/shop/order-timeline";
 import { ProductImage } from "@/components/site/shop/product-image";
@@ -210,6 +211,7 @@ function OrderActions({ order }: { order: AccountOrder }) {
     <aside aria-label={texts.actions} className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-start gap-2 lg:flex-col">
         <ReorderButton number={order.code} />
+        <OrderReceipt number={order.code} />
         <Link
           to="/$lang/account/support/new"
           params={{ lang }}

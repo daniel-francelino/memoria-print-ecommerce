@@ -278,6 +278,13 @@ export interface ShopTexts {
     retry: string;
     failed: string;
   };
+  receipt: {
+    button: string;
+    buttonFor: (number: string) => string;
+    opening: string;
+    retry: string;
+    failed: string;
+  };
   reorder: {
     button: string;
     buttonFor: (number: string) => string;
@@ -1123,6 +1130,13 @@ const pt: ShopTexts = {
     loading: "A carregar documentos…",
     retry: "Tentar novamente",
     failed: "Não foi possível abrir o documento. Tente novamente.",
+  },
+  receipt: {
+    button: "Ver recibo de pagamento",
+    buttonFor: (number) => `Ver recibo de pagamento da encomenda ${number}`,
+    opening: "A abrir…",
+    retry: "Tentar novamente",
+    failed: "O recibo ainda não está disponível. Tente mais tarde.",
   },
   reorder: {
     button: "Pedir de novo",
@@ -2123,6 +2137,13 @@ const en: ShopTexts = {
     retry: "Try again",
     failed: "We could not open the document. Please try again.",
   },
+  receipt: {
+    button: "View payment receipt",
+    buttonFor: (number) => `View payment receipt for order ${number}`,
+    opening: "Opening…",
+    retry: "Try again",
+    failed: "The receipt is not available yet. Please try again later.",
+  },
   reorder: {
     button: "Order again",
     buttonFor: (number) => `Order again from order ${number}`,
@@ -3111,6 +3132,13 @@ const es: ShopTexts = {
     loading: "Cargando documentos…",
     retry: "Intentar de nuevo",
     failed: "No se pudo abrir el documento. Inténtalo de nuevo.",
+  },
+  receipt: {
+    button: "Ver recibo de pago",
+    buttonFor: (number) => `Ver recibo de pago del pedido ${number}`,
+    opening: "Abriendo…",
+    retry: "Intentar de nuevo",
+    failed: "El recibo aún no está disponible. Inténtalo más tarde.",
   },
   reorder: {
     button: "Pedir de nuevo",

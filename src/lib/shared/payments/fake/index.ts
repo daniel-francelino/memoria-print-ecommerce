@@ -223,6 +223,10 @@ export function createFakePaymentGateway(options: FakePaymentOptions = {}): Fake
       );
       return found ? found.refund : null;
     },
+    async retrieveReceiptUrl(paymentId: string): Promise<string | null> {
+      failIfConfigured(false);
+      return `https://pay.stripe.com/receipts/fake/${paymentId}`;
+    },
     async verifyWebhook(
       rawBody: string,
       signatureHeader: string | null | undefined,

@@ -544,6 +544,31 @@ describe("stripe gateway: retrieve, expire, refund", () => {
     expect(error).toMatchObject({ code: "unexpected_response", outcomeUnknown: true });
   });
 
+  describe("retrieveReceiptUrl", () => {
+    const charge = (receipt_url: string | null) => ({ id: "pi_1", latest_charge: { receipt_url } });
+
+    it("expands the latest charge and returns its hosted receipt", async () => {
+      const url = "https://pay.stripe.com/receipts/payment/abc";
+      const { calls, fetchFn } = recorder(() => json(200, charge(url)));
+      expect(await gatewayWith(fetchFn).retrieveReceiptUrl("pi_1")).toBe(url);
+      expect(calls[0]?.url).toContain("/v1/payment_intents/pi_1?expand%5B%5D=latest_charge");
+      expect(calls[0]?.init.method).toBe("GET");
+    });
+
+    it("returns null when there is no receipt or the host is not Stripe", async () => {
+      for (const value of [null, "https://evil.example.com/r", "http://pay.stripe.com/r"]) {
+        const { fetchFn } = recorder(() => json(200, charge(value)));
+        expect(await gatewayWith(fetchFn).retrieveReceiptUrl("pi_1")).toBeNull();
+      }
+    });
+
+    it("rejects a malformed payment id before any request", async () => {
+      const { calls, fetchFn } = recorder(() => json(200, charge(null)));
+      await expect(gatewayWith(fetchFn).retrieveReceiptUrl("../x")).rejects.toThrow();
+      expect(calls).toHaveLength(0);
+    });
+  });
+
   describe("findRefund", () => {
     const lookup = { paymentId: "pi_1", refundRowId: refundInput.refundRowId };
     const row = (id: string, rowId: string) => ({

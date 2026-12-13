@@ -122,6 +122,7 @@ export const ServiceRpc = {
   CustomerInvoiceDocument: "customer_invoice_document",
   CustomerInvoicesList: "customer_invoices_list",
   CustomerOrderGet: "customer_order_get",
+  CustomerOrderReceiptRef: "customer_order_receipt_ref",
   CustomerOrderCancelState: "customer_order_cancel_state",
   CustomerOrdersList: "customer_orders_list",
   CustomerOrderReorderLines: "customer_order_reorder_lines",

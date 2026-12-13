@@ -76,6 +76,7 @@ describe("service rpc allowlist", () => {
       "customer_oauth_start",
       "customer_order_cancel_state",
       "customer_order_get",
+      "customer_order_receipt_ref",
       "customer_order_reorder_lines",
       "customer_orders_list",
       "customer_password_set",

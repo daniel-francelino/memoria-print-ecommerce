@@ -7,6 +7,7 @@ import {
   STRIPE_KEY_LIVE_PREFIX,
   STRIPE_KEY_TEST_PREFIXES,
   STRIPE_MIN_KEY_LENGTH,
+  STRIPE_PAYMENT_INTENTS_PATH,
   STRIPE_REFUNDS_PATH,
   STRIPE_REFUND_LIST_LIMIT,
 } from "@/lib/shared/payments/stripe/endpoints";
@@ -88,6 +89,23 @@ const refundListSchema = z.object({
   data: z.array(refundSchema),
   has_more: z.boolean(),
 });
+
+const receiptSchema = z.object({
+  latest_charge: z.object({ receipt_url: z.string().min(1).nullish() }).nullish(),
+});
+
+const RECEIPT_HOST_SUFFIX = ".stripe.com";
+
+function safeReceiptUrl(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const trusted = url.protocol === "https:" && url.hostname.endsWith(RECEIPT_HOST_SUFFIX);
+    return trusted ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 function livemodeOfKey(secretKey: string): boolean {
   const long = secretKey.length >= STRIPE_MIN_KEY_LENGTH;
@@ -219,6 +237,17 @@ export function createStripeGateway(config: StripeGatewayConfig): PaymentGateway
       const found = toFoundRefund(match);
       if (found === null) throw unexpected(false);
       return found;
+    },
+    async retrieveReceiptUrl(paymentId: string): Promise<string | null> {
+      assertExternalId(paymentId, PAYMENT_ID_PATTERN);
+      const query = new URLSearchParams({ "expand[]": "latest_charge" });
+      const body = await request(
+        "GET",
+        `${STRIPE_PAYMENT_INTENTS_PATH}/${paymentId}?${query.toString()}`,
+      );
+      const parsed = receiptSchema.safeParse(body);
+      if (!parsed.success) throw unexpected(false);
+      return safeReceiptUrl(parsed.data.latest_charge?.receipt_url);
     },
     async verifyWebhook(
       rawBody: string,
