@@ -69,6 +69,11 @@ describe("toStoreFilters against the real Gelato template attributes", () => {
     expect(paperMatchesTemplate(filtersOf("A5 (14,8x21cm)"), a5)).toBe(true);
   });
 
+  it("accepts Premium Matte 200g for the 15x20 template", () => {
+    expect(paperMatchesTemplate(filtersOf("15x20cm"), a5)).toBe(true);
+    expect(paperMatchesTemplate(filtersOf("15x20 cm"), a5)).toBe(true);
+  });
+
   it("rejects a size that does not match the template", () => {
     expect(paperMatchesTemplate(filtersOf("A5 (14,8x21cm)"), a4)).toBe(false);
   });

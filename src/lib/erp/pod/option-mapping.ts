@@ -13,6 +13,7 @@ export const POD_SUGGESTION_LIMIT = 20;
 export const POD_STORE_FORMAT_MAPPING: Readonly<Record<string, string>> = {
   A4: "A4-8x12-inch",
   A5: "150x200-mm-6x8-inch",
+  "15X20": "150x200-mm-6x8-inch",
 };
 
 type SizeMapping = { gelatoFormat: string; size: PrintSizeMm };
@@ -20,6 +21,7 @@ type SizeMapping = { gelatoFormat: string; size: PrintSizeMm };
 export const POD_SIZE_MAPPING: Readonly<Record<string, SizeMapping>> = {
   A4: { gelatoFormat: "A4", size: { widthMm: 210, heightMm: 297 } },
   A5: { gelatoFormat: "A5", size: { widthMm: 148, heightMm: 210 } },
+  "15X20": { gelatoFormat: "15x20", size: { widthMm: 150, heightMm: 200 } },
 };
 
 export const POD_PAPER_MAPPING: Readonly<Record<string, string | null>> = {
@@ -49,7 +51,8 @@ const normalize = (value: string): string =>
 const findOption = (options: readonly VariantOptionInput[], attribute: string) =>
   options.find((item) => normalize(item.attribute) === normalize(attribute))?.option ?? null;
 
-const sizeKey = (raw: string): string => raw.trim().split(/\s+/)[0]?.toUpperCase() ?? "";
+const sizeKey = (raw: string): string =>
+  (raw.trim().split(/\s+/)[0]?.toUpperCase() ?? "").replace(/CM$/, "");
 
 function paperTypeOf(paper: string | null, weight: string | null): string | null {
   if (paper === null || weight === null) return null;
