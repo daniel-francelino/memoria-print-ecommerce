@@ -9,7 +9,7 @@
 --     attempts or a resend). Trigger pod_orders_production_email_trg fires after state really changes to submitted or accepted.
 -- create or replace keeps the existing ACLs.
 
-create function public.order_customer_stage(p_order uuid) returns text
+create or replace function public.order_customer_stage(p_order uuid) returns text
 language sql stable security definer set search_path = public, pg_temp as $$
   with o as (select status from public.orders where id = p_order),
   live as (
@@ -135,10 +135,6 @@ language sql stable security definer set search_path = public, pg_temp as $$
   join public.order_totals t on t.order_id = o.id
   where o.id = p_order
 $$;
-
-create or replace function public.shop_tracking_request(p_order_ref text, p_email text) returns jsonb
-language plpgsql security definer set search_path = public, pg_temp as $$
-
 
 create or replace function public.pod_milestone_email(p_pod uuid, p_state text) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
