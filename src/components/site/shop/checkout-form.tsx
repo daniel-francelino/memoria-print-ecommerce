@@ -62,7 +62,11 @@ import {
   type CheckoutFieldKey,
   type ShopTexts,
 } from "@/lib/site/shop/shop-texts";
-import { checkoutStartSchema, type CheckoutStart } from "@/lib/site/shop/checkout-types";
+import {
+  ATTEMPT_EXPIRED_DIAGNOSTIC,
+  checkoutStartSchema,
+  type CheckoutStart,
+} from "@/lib/site/shop/checkout-types";
 import type { CartItem } from "@/lib/site/shop/cart-types";
 import type { CheckoutOutcome } from "@/lib/site/shop/checkout";
 import type { CurrentTerms } from "@/lib/site/shop/terms.functions";
@@ -396,7 +400,12 @@ export function CheckoutForm({
         await settleSaves();
         return window.location.assign(outcome.url);
       }
-      setMessage(outcome.ok ? texts.genericError : outcome.message);
+      const expired =
+        !outcome.ok && "diagnostic" in outcome && outcome.diagnostic === ATTEMPT_EXPIRED_DIAGNOSTIC;
+      if (expired) attempt.current = { key: "", id: "" };
+      setMessage(
+        outcome.ok ? texts.genericError : expired ? texts.attemptExpired : outcome.message,
+      );
       focusId("checkout-form-alert");
       void noteSave(save);
     } catch {

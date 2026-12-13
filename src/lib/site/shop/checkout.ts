@@ -14,6 +14,7 @@ import {
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
 import {
+  ATTEMPT_EXPIRED_DIAGNOSTIC,
   CheckoutBeginStatus,
   checkoutBeginSchema,
   type CheckoutSnapshot,
@@ -29,6 +30,7 @@ export const CHECKOUT_LATE_MESSAGE =
 export const CHECKOUT_SHIPPING_LABEL = "Frete";
 
 const LOG_TAG = "shop_checkout";
+const EXPIRED_KEY = "checkout_expired";
 const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
 
 const USABLE_STATES: readonly CheckoutState[] = [
@@ -78,7 +80,6 @@ export const CheckoutDiagnostic = {
   NotRedirectable: "session_not_redirectable",
   AttachFailed: "attach_failed",
   SnapshotUnusable: "snapshot_unusable",
-  TooLate: "session_too_late",
 } as const;
 
 const unavailable = (message: string, diagnostic?: string): CheckoutOutcome =>
@@ -135,7 +136,11 @@ const begin = async (deps: CheckoutDeps, request: CheckoutRequest) => {
     });
     return parseOutput(checkoutBeginSchema, raw, CHECKOUT_UNAVAILABLE_MESSAGE);
   } catch (error) {
-    return fail({ message: errorMessage(error) }, CHECKOUT_UNAVAILABLE_MESSAGE);
+    const message = errorMessage(error);
+    const failure = fail({ message }, CHECKOUT_UNAVAILABLE_MESSAGE);
+    return message.includes(EXPIRED_KEY)
+      ? { ...failure, diagnostic: ATTEMPT_EXPIRED_DIAGNOSTIC }
+      : failure;
   }
 };
 
@@ -208,7 +213,7 @@ export const runCheckout = async (
 
   const remaining = new Date(snapshot.expiresAt).getTime() - deps.now().getTime();
   if (remaining < STRIPE_MIN_SESSION_LIFETIME_MS) {
-    return unavailable(CHECKOUT_LATE_MESSAGE, CheckoutDiagnostic.TooLate);
+    return unavailable(CHECKOUT_LATE_MESSAGE, ATTEMPT_EXPIRED_DIAGNOSTIC);
   }
 
   let session: Awaited<ReturnType<typeof openSession>>;

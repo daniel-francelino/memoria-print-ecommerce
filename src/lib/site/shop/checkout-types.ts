@@ -10,6 +10,8 @@ import {
   REGION_REQUIRED_ISSUE,
 } from "@/lib/shared/address/recipient-rules";
 import { SUPPORTED_LANGUAGES } from "@/lib/shared/language";
+
+export const ATTEMPT_EXPIRED_DIAGNOSTIC = "attempt_expired";
 import { PaymentSessionState } from "@/lib/shared/payments/records";
 import { CheckoutState } from "@/lib/shared/shop/types";
 

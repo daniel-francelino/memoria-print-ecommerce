@@ -411,6 +411,7 @@ export interface ShopTexts {
     regionRequiredLabel: string;
     termsUnavailable: string;
     genericError: string;
+    attemptExpired: string;
     formInvalid: string;
     saveToAccount: string;
     saveToAccountHint: string;
@@ -1229,6 +1230,8 @@ const pt: ShopTexts = {
     regionRequiredLabel: "Estado, província ou território",
     termsUnavailable: "Os termos de compra não estão disponíveis de momento. Tente mais tarde.",
     genericError: "Não foi possível abrir o pagamento. Tente novamente; a sua sacola foi mantida.",
+    attemptExpired:
+      "A tentativa anterior de pagamento expirou. Clique em Comprar agora para tentar de novo.",
     formInvalid: "Reveja os campos assinalados antes de continuar.",
     saveToAccount: "Guardar o meu nome e telemóvel na minha conta para a próxima vez.",
     saveToAccountHint: "Pode alterar quando quiser em Definições.",
@@ -2200,6 +2203,7 @@ const en: ShopTexts = {
     regionRequiredLabel: "State, province or territory",
     termsUnavailable: "The terms of purchase are not available right now. Please try later.",
     genericError: "We could not open the payment. Please try again; your bag was kept.",
+    attemptExpired: "The previous payment attempt expired. Click Buy now to try again.",
     formInvalid: "Please review the highlighted fields before continuing.",
     saveToAccount: "Save my name and phone to my account for next time.",
     saveToAccountHint: "You can change this any time in Settings.",
@@ -3161,6 +3165,8 @@ const es: ShopTexts = {
     regionRequiredLabel: "Estado, provincia o territorio",
     termsUnavailable: "Los términos de compra no están disponibles por ahora. Inténtalo más tarde.",
     genericError: "No se pudo abrir el pago. Inténtalo de nuevo; tu cesta se ha conservado.",
+    attemptExpired:
+      "El intento de pago anterior ha caducado. Haz clic en Comprar ahora para intentarlo de nuevo.",
     formInvalid: "Revisa los campos marcados antes de continuar.",
     saveToAccount: "Guardar mi nombre y teléfono en mi cuenta para la próxima vez.",
     saveToAccountHint: "Puedes cambiarlo cuando quieras en Ajustes.",
