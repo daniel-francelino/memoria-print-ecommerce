@@ -10,9 +10,10 @@ O projeto tem quatro espaços e hoje as pastas misturam todos. Por exemplo, `src
 
 | Pasta | Espaço | Quem usa | URL |
 |---|---|---|---|
-| `erp` | Gestão (ERP): catálogo, encomendas, vendas, compras, stock, clientes, custos, relatórios… | Equipe, no backoffice | `/admin/...` (tudo o que não é PDV nem Site) |
+| `erp` | Gestão (ERP): catálogo, encomendas, vendas, compras, stock, clientes, custos, relatórios… | Equipe, no backoffice | `/admin/...` (tudo o que não é PDV, Site nem Analytics) |
 | `pdv` | Ponto de venda | Equipe, na banca ou na loja | `/admin/pos/...` |
 | `cms` | Espaço **Site** do backoffice: páginas, menus, cabeçalhos e rodapés, vitrine, pedidos de personalizado, publicação | Equipe | `/admin/site/...` |
+| `analytics` | Espaço **Analytics** do backoffice: análises da loja (tráfego, países, origens, funil, produtos, robôs, eventos do cliente) | Equipe | `/admin/analytics` |
 | `site` | **Site público**: o que o visitante vê, desenhado a partir da versão publicada | Visitantes | `/`, `/catalog`, `/<página>`, `/sitemap.xml`… |
 | `shared` | O que é usado por **mais de um** espaço | Todos | — |
 
@@ -87,6 +88,10 @@ Os arquivos de `components/cms` (hoje 23, soltos) e de `lib/site` (a parte do ed
 | `fairs`, `redirects` | feiras no site e redirecionamentos | `fairs.functions`, `redirects.functions` |
 | `common` | peças transversais ao espaço | `loader-error`, `locations`, `order`, `integration`, `common` |
 
+### 4.3.1 `analytics`
+
+Um módulo hoje, `overview` (as abas de análise da loja), em `components/analytics/overview` e `lib/analytics/overview`. Nada de análise fica no ERP: o painel do funil e os auxiliares de células/percentagens vivem dentro do próprio módulo.
+
 ### 4.4 `site` (público)
 
 | Módulo | O que reúne | Hoje |
@@ -127,11 +132,12 @@ O site não guarda conteúdo no código: textos, imagens e prints vêm do CMS (v
 
 | Espaço | Pode importar de | Nunca importa de |
 |---|---|---|
-| `shared` | ele próprio | `erp`, `pdv`, `cms`, `site` |
-| `erp` | `shared` | `pdv`, `cms`, `site` |
-| `pdv` | `shared` e **`erp`** (o PDV vende o catálogo, os clientes, os pagamentos e as encomendas do ERP) | `cms`, `site` |
-| `cms` | `shared` | `erp`, `pdv`, `site` |
-| `site` | `shared` | `erp`, `pdv`, `cms` |
+| `shared` | ele próprio | `erp`, `pdv`, `cms`, `site`, `analytics` |
+| `erp` | `shared` | `pdv`, `cms`, `site`, `analytics` |
+| `pdv` | `shared` e **`erp`** (o PDV vende o catálogo, os clientes, os pagamentos e as encomendas do ERP) | `cms`, `site`, `analytics` |
+| `cms` | `shared` | `erp`, `pdv`, `site`, `analytics` |
+| `analytics` | `shared` | `erp`, `pdv`, `cms`, `site` |
+| `site` | `shared` | `erp`, `pdv`, `cms`, `analytics` |
 | `routes` | todos (as rotas montam as telas) | — |
 
 Consequências:
@@ -171,6 +177,7 @@ src/routes/
                               customers · expenses · fairs · orders/ · payments · products/ ·
                               purchases · reports · sales/ · stock · suppliers · variants
       (pdv)/                  pos/   → /admin/pos/...
+      (analytics)/            analytics/ → /admin/analytics
       (cms)/                  site/  → /admin/site/...  (já organizado por tela:
                                        pages/, menus/, layouts/, catalog/, preview/, …)
 ```
