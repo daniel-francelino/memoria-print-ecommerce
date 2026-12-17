@@ -9,6 +9,7 @@ import {
   Heading3,
   Highlighter,
   ImagePlus,
+  PanelLeft,
   Italic,
   Link2,
   Link2Off,
@@ -129,11 +130,13 @@ export function Toolbar({
   disabled,
   onLink,
   onImage,
+  onImageText,
 }: {
   editor: Editor;
   disabled: boolean;
   onLink: () => void;
   onImage?: (() => void) | undefined;
+  onImageText?: (() => void) | undefined;
 }) {
   const state = useEditorState({
     editor,
@@ -335,6 +338,11 @@ export function Toolbar({
       {onImage ? (
         <Tool label="Imagem da biblioteca" disabled={disabled} onClick={onImage}>
           <ImagePlus aria-hidden />
+        </Tool>
+      ) : null}
+      {onImageText ? (
+        <Tool label="Imagem ao lado do texto" disabled={disabled} onClick={onImageText}>
+          <PanelLeft aria-hidden />
         </Tool>
       ) : null}
       <Tool

@@ -147,6 +147,7 @@ export const QueryKey = {
   CustomerSwitches: "customer-switches",
   SiteActiveLanguages: "site-active-languages",
   SiteFairs: "site-fairs",
+  SiteContentBlocks: "site-content-blocks",
   SiteImagePictures: "site-image-pictures",
   SiteLinkTargets: "site-link-targets",
   SiteLiveIds: "site-live-ids",

@@ -6,7 +6,7 @@
 
 Saber quanto está acordado, recebido, por receber ou por devolver. Registar sinais, pagamentos parciais, liquidações e reembolsos diretamente na OS ou venda, mantendo um histórico único.
 
-Este módulo regista movimentos de dinheiro de clientes confirmados pela equipa; não cobra cartões, não inicia transferências e não confirma automaticamente MB Way. Pagamentos a fornecedores pertencem ao registo de liquidação de despesas em [Custos](custos.md), sem entrar no total recebido de clientes.
+Este módulo regista movimentos de dinheiro de clientes; a equipa confirma os pagamentos manuais, e os pagamentos online da loja (cartão e carteiras, via Stripe) são confirmados apenas pelo webhook do Stripe. O módulo em si não cobra cartões, não inicia transferências e não confirma automaticamente MB Way. Pagamentos a fornecedores pertencem ao registo de liquidação de despesas em [Custos](custos.md), sem entrar no total recebido de clientes.
 
 ## Uma única conta a receber
 

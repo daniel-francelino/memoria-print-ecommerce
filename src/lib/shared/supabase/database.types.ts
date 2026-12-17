@@ -10961,6 +10961,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      site_category_content_blocks: {
+        Row: {
+          block_id: string;
+          category_id: string;
+          kind: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          block_id: string;
+          category_id: string;
+          kind: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          block_id?: string;
+          category_id?: string;
+          kind?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_category_content_blocks_block_id_kind_fkey";
+            columns: ["block_id", "kind"];
+            isOneToOne: false;
+            referencedRelation: "site_content_blocks";
+            referencedColumns: ["id", "kind"];
+          },
+          {
+            foreignKeyName: "site_category_content_blocks_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "product_categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       site_collection_listings: {
         Row: {
           accent: string | null;
@@ -11010,6 +11050,57 @@ export type Database = {
           {
             foreignKeyName: "site_collection_listings_cover_version_id_fkey";
             columns: ["cover_version_id"];
+            isOneToOne: false;
+            referencedRelation: "media_versions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      site_content_blocks: {
+        Row: {
+          body: NonNullable<Json>;
+          created_at: string;
+          id: string;
+          image_alt: NonNullable<Json>;
+          image_version_id: string | null;
+          kind: string;
+          name: string;
+          title: Json | null;
+          updated_at: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          image_alt?: NonNullable<Json>;
+          image_version_id?: string | null;
+          kind: string;
+          name: string;
+          title?: Json | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Update: {
+          body?: NonNullable<Json>;
+          created_at?: string;
+          id?: string;
+          image_alt?: NonNullable<Json>;
+          image_version_id?: string | null;
+          kind?: string;
+          name?: string;
+          title?: Json | null;
+          updated_at?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "site_content_blocks_image_version_id_fkey";
+            columns: ["image_version_id"];
             isOneToOne: false;
             referencedRelation: "media_versions";
             referencedColumns: ["id"];
@@ -17739,10 +17830,32 @@ export type Database = {
         };
         Returns: string;
       };
+      site_block_version_ids: {
+        Args: { p_body: Json | null; p_image: string | null };
+        Returns: string[];
+      };
       site_cancel_schedule: { Args: { p_release: string | null }; Returns: undefined };
       site_candidate_path: {
         Args: { p_lang: string | null; p_parent: string | null; p_slug: Json | null };
         Returns: string;
+      };
+      site_category_blocks_set: {
+        Args: {
+          p_category: string | null;
+          p_comparison: string | null;
+          p_details: string | null;
+          p_learn_more: string | null;
+          p_size_guide: string | null;
+        };
+        Returns: undefined;
+      };
+      site_category_content_blocks_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          block_id: string;
+          category_id: string;
+          kind: string;
+        }[];
       };
       site_check_page_place: {
         Args: {
@@ -17776,6 +17889,35 @@ export type Database = {
           slug: string;
           sort_order: number;
           status: string;
+          version: number;
+        }[];
+      };
+      site_content_block_delete: { Args: { p_id: string | null }; Returns: undefined };
+      site_content_block_save: {
+        Args: {
+          p_alt: Json | null;
+          p_body: Json | null;
+          p_id: string | null;
+          p_image: string | null;
+          p_kind: string | null;
+          p_name: string | null;
+          p_title: Json | null;
+          p_version: number | null;
+        };
+        Returns: Json;
+      };
+      site_content_blocks_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: Json;
+          category_count: number;
+          id: string;
+          image_alt: Json;
+          image_version_id: string;
+          kind: string;
+          name: string;
+          title: Json;
+          updated_at: string;
           version: number;
         }[];
       };
@@ -17899,6 +18041,9 @@ export type Database = {
           version: number;
         }[];
       };
+      site_is_comparison_body: { Args: { p: Json | null }; Returns: boolean };
+      site_is_comparison_lang: { Args: { p: Json | null }; Returns: boolean };
+      site_is_rich_doc: { Args: { p: Json | null }; Returns: boolean };
       site_is_rich_translatable: { Args: { p: Json | null }; Returns: boolean };
       site_is_slug_map: { Args: { p: Json | null }; Returns: boolean };
       site_is_translatable: { Args: { p: Json | null; p_max: number | null }; Returns: boolean };
@@ -18117,6 +18262,7 @@ export type Database = {
         Returns: number;
       };
       site_revoke_media: { Args: { p_version: string | null }; Returns: string[] };
+      site_rich_has_content: { Args: { p: Json | null }; Returns: boolean };
       site_save_block: {
         Args: {
           p_anchor: string | null;

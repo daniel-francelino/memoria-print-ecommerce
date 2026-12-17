@@ -149,6 +149,7 @@ import { Route as siteStoreLangAccountAuthSettingsSessionsRouteImport } from './
 import { Route as siteStoreLangAccountAuthSupportIndexRouteImport } from './routes/(site)/_store/$lang/account/_auth/support.index'
 import { Route as siteStoreLangAccountAuthSupportNumberRouteImport } from './routes/(site)/_store/$lang/account/_auth/support.$number'
 import { Route as siteStoreLangAccountAuthSupportNewRouteImport } from './routes/(site)/_store/$lang/account/_auth/support.new'
+import { Route as AdminAppcmsSiteCatalogBlocksIndexRouteImport } from './routes/admin/_app/(cms)/site/catalog/blocks/index'
 import { Route as AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/collections/$collectionId'
 import { Route as AdminAppcmsSiteCatalogProductsProductIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/products/$productId'
 
@@ -927,6 +928,12 @@ const siteStoreLangAccountAuthSupportNewRoute =
     path: '/support/new',
     getParentRoute: () => siteStoreLangAccountAuthRouteRoute,
   } as any)
+const AdminAppcmsSiteCatalogBlocksIndexRoute =
+  AdminAppcmsSiteCatalogBlocksIndexRouteImport.update({
+    id: '/(cms)/site/catalog/blocks/',
+    path: '/site/catalog/blocks/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminAppcmsSiteCatalogCollectionsCollectionIdRoute =
   AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport.update({
     id: '/(cms)/site/catalog/collections/$collectionId',
@@ -1082,6 +1089,7 @@ export interface FileRoutesByFullPath {
   '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
   '/$lang/account/settings/': typeof siteStoreLangAccountAuthSettingsIndexRoute
   '/$lang/account/support/': typeof siteStoreLangAccountAuthSupportIndexRoute
+  '/admin/site/catalog/blocks/': typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 export interface FileRoutesByTo {
   '/$': typeof siteSplatRoute
@@ -1222,6 +1230,7 @@ export interface FileRoutesByTo {
   '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
   '/$lang/account/settings': typeof siteStoreLangAccountAuthSettingsIndexRoute
   '/$lang/account/support': typeof siteStoreLangAccountAuthSupportIndexRoute
+  '/admin/site/catalog/blocks': typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1367,6 +1376,7 @@ export interface FileRoutesById {
   '/admin/_app/(cms)/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
   '/(site)/_store/$lang/account/_auth/settings/': typeof siteStoreLangAccountAuthSettingsIndexRoute
   '/(site)/_store/$lang/account/_auth/support/': typeof siteStoreLangAccountAuthSupportIndexRoute
+  '/admin/_app/(cms)/site/catalog/blocks/': typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1512,6 +1522,7 @@ export interface FileRouteTypes {
     | '/admin/site/catalog/products/$productId'
     | '/$lang/account/settings/'
     | '/$lang/account/support/'
+    | '/admin/site/catalog/blocks/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
@@ -1652,6 +1663,7 @@ export interface FileRouteTypes {
     | '/admin/site/catalog/products/$productId'
     | '/$lang/account/settings'
     | '/$lang/account/support'
+    | '/admin/site/catalog/blocks'
   id:
     | '__root__'
     | '/(site)/_store'
@@ -1796,6 +1808,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(cms)/site/catalog/products/$productId'
     | '/(site)/_store/$lang/account/_auth/settings/'
     | '/(site)/_store/$lang/account/_auth/support/'
+    | '/admin/_app/(cms)/site/catalog/blocks/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2806,6 +2819,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteStoreLangAccountAuthSupportNewRouteImport
       parentRoute: typeof siteStoreLangAccountAuthRouteRoute
     }
+    '/admin/_app/(cms)/site/catalog/blocks/': {
+      id: '/admin/_app/(cms)/site/catalog/blocks/'
+      path: '/site/catalog/blocks'
+      fullPath: '/admin/site/catalog/blocks/'
+      preLoaderRoute: typeof AdminAppcmsSiteCatalogBlocksIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(cms)/site/catalog/collections/$collectionId': {
       id: '/admin/_app/(cms)/site/catalog/collections/$collectionId'
       path: '/site/catalog/collections/$collectionId'
@@ -3019,6 +3039,7 @@ interface AdminAppRouteChildren {
   AdminAppsharedMediaVirtualIndexRoute: typeof AdminAppsharedMediaVirtualIndexRoute
   AdminAppcmsSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
   AdminAppcmsSiteCatalogProductsProductIdRoute: typeof AdminAppcmsSiteCatalogProductsProductIdRoute
+  AdminAppcmsSiteCatalogBlocksIndexRoute: typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
@@ -3114,6 +3135,8 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
     AdminAppcmsSiteCatalogCollectionsCollectionIdRoute,
   AdminAppcmsSiteCatalogProductsProductIdRoute:
     AdminAppcmsSiteCatalogProductsProductIdRoute,
+  AdminAppcmsSiteCatalogBlocksIndexRoute:
+    AdminAppcmsSiteCatalogBlocksIndexRoute,
 }
 
 const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
@@ -3148,13 +3171,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

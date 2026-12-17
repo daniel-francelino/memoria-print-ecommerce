@@ -274,6 +274,14 @@ const messages: Record<string, string> = {
   page_parent_invalid:
     "Esta página não pode ficar dentro da página escolhida (máximo de três níveis, e nunca dentro de si mesma).",
   block_in_use: "Este bloco partilhado ainda é usado por páginas. Retire-o delas primeiro.",
+  content_block_invalid: "O conteúdo do bloco não é válido para este tipo.",
+  content_block_not_found: "Bloco de conteúdo não encontrado.",
+  content_block_in_use:
+    "Este bloco de conteúdo ainda está associado a categorias. Retire-o delas primeiro.",
+  content_block_kind_mismatch: "O bloco não é do tipo esperado.",
+  content_block_image_invalid: "Uma das imagens do bloco não existe na biblioteca.",
+  category_not_found: "Categoria não encontrada.",
+  site_content_blocks_name_uniq: "Já existe um bloco deste tipo com este nome.",
   block_anchor_taken: "Já existe um bloco com esta âncora numa das páginas onde este bloco está.",
   menu_not_found: "Menu não encontrado.",
   menu_invalid: "O menu não é válido: confirme o nome e os links (no máximo dois níveis).",

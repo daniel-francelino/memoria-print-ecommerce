@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Blocks,
   CalendarDays,
   Boxes,
   Calculator,
@@ -267,6 +268,13 @@ export const siteNavigation: NavSection[] = [
         title: "Vitrine do catálogo",
         icon: LayoutGrid,
         to: "/admin/site/catalog",
+        exclude: ["/admin/site/catalog/blocks"],
+        action: Action.Site.Catalog,
+      },
+      {
+        title: "Blocos de conteúdo",
+        icon: Blocks,
+        to: "/admin/site/catalog/blocks",
         action: Action.Site.Catalog,
       },
       {

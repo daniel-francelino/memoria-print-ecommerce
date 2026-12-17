@@ -234,6 +234,25 @@ const publishedImage = z
 
 const anyTranslatable = z.object({ pt: z.string(), en: z.string(), es: z.string() });
 
+export const CONTENT_BLOCK_KINDS = ["details", "learn_more", "comparison", "size_guide"] as const;
+
+const publishedContentBlockSchema = z.object({
+  id,
+  kind: z.enum(CONTENT_BLOCK_KINDS),
+  title: anyTranslatable.nullable(),
+  body: z.record(z.string(), z.any()),
+  imageAlt: anyTranslatable,
+  image: publishedImage,
+  images: z.array(z.object({ versionId: id })),
+});
+
+const publishedCategoryBlocksSchema = z.object({
+  details: id.nullable(),
+  learnMore: id.nullable(),
+  comparison: id.nullable(),
+  sizeGuide: id.nullable(),
+});
+
 export const publishedShowcaseSchema = z.object({
   collections: z.array(
     z.object({
@@ -254,6 +273,7 @@ export const publishedShowcaseSchema = z.object({
       artCode: z.string(),
       offer: z.nativeEnum(Offer),
       collectionId: id.nullable(),
+      categoryId: id.nullable().optional(),
       featured: z.boolean(),
       sortOrder: z.number(),
       title: anyTranslatable,
@@ -264,6 +284,8 @@ export const publishedShowcaseSchema = z.object({
       price: z.object({ fromCents: z.number().int() }).nullable(),
     }),
   ),
+  blocks: z.array(publishedContentBlockSchema).optional(),
+  categoryBlocks: z.record(id, publishedCategoryBlocksSchema).optional(),
 });
 
 const RESERVED_SLUGS = ["admin", "s", "o", "api", "assets", "robots", "sitemap", "pt", "en", "es"];

@@ -6,7 +6,7 @@
 
 Registar o que foi vendido, em que canal, a quem quando identificado e por quanto. Facilitar vendas presenciais rápidas e receber automaticamente o resultado das [ordens de serviço](encomendas.md), sem voltar a descontar stock ou lançar pagamentos.
 
-Uma venda é um registo comercial interno. Não substitui documentação fiscal. Nesta fase, o site e as redes sociais são canais registados pela equipa; não há importação automática, carrinho ou processamento de pagamentos online.
+Uma venda é um registo comercial interno. Não substitui documentação fiscal. As vendas feitas à mão (feiras, redes sociais) são registadas pela equipa. As encomendas da loja online (carrinho e pagamento por Stripe) entram como encomendas da loja, ver [Pagamentos](pagamentos.md).
 
 Encomendas da loja que aguardam pagamento (`awaiting_payment`, `expired`, `failed`; fluxo desligado por omissão) não são vendas, não têm número nem conta a receber e ficam fora de receita, relatórios e análise; só o webhook de pagamento as promove. Ver [Pagamentos](pagamentos.md#encomendas-da-loja-ainda-não-pagas-fluxo-desligado-por-omissão).
 

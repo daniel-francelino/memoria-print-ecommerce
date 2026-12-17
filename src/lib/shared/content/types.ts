@@ -218,6 +218,23 @@ export type PublishedLayout = {
 
 export type PublishedMedia = { small: string; large: string; width: number; height: number };
 
+export type PublishedContentBlock = {
+  id: string;
+  kind: "details" | "learn_more" | "comparison" | "size_guide";
+  title: Translatable | null;
+  body: { [key: string]: JsonValue };
+  imageAlt: Translatable;
+  image: PublishedImage | null;
+  images: { versionId: string }[];
+};
+
+export type PublishedCategoryBlocks = {
+  details: string | null;
+  learnMore: string | null;
+  comparison: string | null;
+  sizeGuide: string | null;
+};
+
 export type PublishedSite = {
   number: number;
   publishedAt: string;
@@ -245,6 +262,7 @@ export type PublishedSite = {
       artCode: string;
       offer: Offer;
       collectionId: string | null;
+      categoryId?: string | null | undefined;
       featured: boolean;
       sortOrder: number;
       title: Translatable;
@@ -254,6 +272,8 @@ export type PublishedSite = {
       image: PublishedImage | null;
       price: { fromCents: number } | null;
     }[];
+    blocks?: PublishedContentBlock[] | undefined;
+    categoryBlocks?: Record<string, PublishedCategoryBlocks> | undefined;
   };
 };
 
