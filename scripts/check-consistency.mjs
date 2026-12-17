@@ -217,6 +217,38 @@ const CHECKED_COLUMNS = [
   ["pod_store_events", "outcome", "PodStoreOutcome"],
 ];
 
+const unpaidTs = new Set(
+  [
+    ...(sourceText.get(join("src/lib/erp/orders", "types.ts")) ?? "").matchAll(
+      /UNPAID_ORDER_STATUSES[^=]*=\s*\[([\s\S]*?)\]/g,
+    ),
+  ].flatMap((match) => [...match[1].matchAll(/OrderStatus\.(\w+)/g)].map((item) => item[1])),
+);
+const unpaidTsValues = new Set(
+  [...unpaidTs].map((key) => {
+    const text = sourceText.get(join("src/lib/erp/orders", "types.ts")) ?? "";
+    return text.match(new RegExp(`\\b${key}: "([^"]+)"`))?.[1] ?? key;
+  }),
+);
+const unpaidSql = new Set(
+  [
+    ...sql.matchAll(/function public\.order_status_unpaid[\s\S]*?select p_status in \(([^)]*)\)/g),
+  ].flatMap((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1])),
+);
+if (unpaidTsValues.size === 0 || unpaidSql.size === 0)
+  problems.push("order_status_unpaid / UNPAID_ORDER_STATUSES not found");
+else {
+  report(
+    "order_status_unpaid in the SQL but not in UNPAID_ORDER_STATUSES",
+    difference(unpaidSql, unpaidTsValues),
+  );
+  report("UNPAID_ORDER_STATUSES not in order_status_unpaid", difference(unpaidTsValues, unpaidSql));
+  report(
+    "UNPAID_ORDER_STATUSES not in OrderStatus",
+    difference(unpaidTsValues, new Set(constantValues("OrderStatus") ?? [])),
+  );
+}
+
 const countryBuckets = constantValues("RenderCountryBucket");
 if (!countryBuckets) problems.push("Constant RenderCountryBucket not found");
 else

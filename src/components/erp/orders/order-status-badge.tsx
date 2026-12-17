@@ -2,9 +2,12 @@ import {
   Ban,
   CheckCheck,
   CircleCheck,
+  Clock,
   Hammer,
   PackageCheck,
   PencilLine,
+  TimerOff,
+  TriangleAlert,
   Truck,
   type LucideIcon,
 } from "lucide-react";
@@ -31,6 +34,9 @@ const styles: Record<OrderStatus, { icon: LucideIcon; tone: StatusTone }> = {
     icon: Ban,
     tone: "negative",
   },
+  [OrderStatus.AwaitingPayment]: { icon: Clock, tone: "warning" },
+  [OrderStatus.Expired]: { icon: TimerOff, tone: "neutral" },
+  [OrderStatus.Failed]: { icon: TriangleAlert, tone: "negative" },
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {

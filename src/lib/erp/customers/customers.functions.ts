@@ -26,6 +26,7 @@ import type {
   CustomerOrderSummary,
   CustomerSource,
 } from "./types";
+import { unpaidOrderStatusesFilter } from "@/lib/erp/orders/types";
 import { ALL } from "@/lib/shared/enums";
 import { CustomerStatus } from "./types";
 import { Action } from "@/lib/shared/auth/actions";
@@ -347,6 +348,7 @@ export const getCustomerOrders = createServerFn({ method: "GET" })
       .from("orders")
       .select("id, number, status, due_date", { count: "exact" })
       .eq("customer_id", data.customerId)
+      .not("status", "in", unpaidOrderStatusesFilter())
       .order("created_at", { ascending: false })
       .range(from, to);
     if (error) return fail(error);
@@ -368,7 +370,7 @@ export const getCustomerOrders = createServerFn({ method: "GET" })
       total: count ?? 0,
       rows: rows.map((row) => ({
         id: row.id,
-        number: row.number,
+        number: row.number ?? "",
         status: row.status,
         dueDate: row.due_date,
         totalCents: totals.get(row.id) ?? 0,

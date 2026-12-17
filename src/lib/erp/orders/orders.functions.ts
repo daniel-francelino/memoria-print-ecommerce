@@ -50,6 +50,7 @@ import type {
   TaskStatus,
   VariantChoice,
 } from "./types";
+import { unpaidOrderStatusesFilter } from "./types";
 import { ALL } from "@/lib/shared/enums";
 import { SaleSort } from "@/lib/erp/sales/catalog";
 import { toSaleCatalogVariant } from "@/lib/erp/sales/mappers";
@@ -134,6 +135,8 @@ export const listOrders = createServerFn({ method: "GET" })
       query = query.in("status", ["confirmed", "in_progress", "ready", "delivering"]);
     } else if (data.status !== ALL) {
       query = query.eq("status", data.status);
+    } else {
+      query = query.not("status", "in", unpaidOrderStatusesFilter());
     }
     if (data.responsibleId) query = query.eq("responsible_id", data.responsibleId);
     if (data.channel) query = query.eq("channel", data.channel);
@@ -187,7 +190,7 @@ export const listOrders = createServerFn({ method: "GET" })
         } | null;
         return {
           id: row.id,
-          number: row.number,
+          number: row.number ?? "",
           status: row.status as OrderStatus,
           customerName: customer?.name ?? null,
           dueDate: row.due_date,
@@ -268,7 +271,7 @@ export const getOrder = createServerFn({ method: "GET" })
       ok: true,
       order: {
         id: row.id,
-        number: row.number,
+        number: row.number ?? "",
         status: row.status as OrderStatus,
         version: row.version,
         customer,

@@ -78,6 +78,9 @@ const messages: Record<string, string> = {
   order_public_code_unavailable:
     "Não foi possível gerar o código público da encomenda. Tente novamente.",
   order_closed: "Esta encomenda já está concluída ou cancelada.",
+  order_awaiting_payment: "Esta encomenda aguarda pagamento e não pode ser alterada.",
+  order_number_immutable: "O número da encomenda não pode ser alterado.",
+  order_checkout_immutable: "O pagamento vinculado à encomenda não pode ser alterado.",
   order_not_confirmed:
     "Enquanto a encomenda é um rascunho, as linhas se editam no próprio formulário.",
   supply_changed:

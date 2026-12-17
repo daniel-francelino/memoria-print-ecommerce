@@ -9,6 +9,9 @@ export const OrderStatus = {
   Delivering: "delivering",
   Completed: "completed",
   Cancelled: "cancelled",
+  AwaitingPayment: "awaiting_payment",
+  Expired: "expired",
+  Failed: "failed",
 } as const;
 export type OrderStatus = ValueOf<typeof OrderStatus>;
 
@@ -20,7 +23,22 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   [OrderStatus.Delivering]: "Em entrega",
   [OrderStatus.Completed]: "Concluída",
   [OrderStatus.Cancelled]: "Cancelada",
+  [OrderStatus.AwaitingPayment]: "Aguardando pagamento",
+  [OrderStatus.Expired]: "Expirada",
+  [OrderStatus.Failed]: "Falhou",
 };
+
+export const UNPAID_ORDER_STATUSES: readonly OrderStatus[] = [
+  OrderStatus.AwaitingPayment,
+  OrderStatus.Expired,
+  OrderStatus.Failed,
+];
+
+export const isUnpaidOrderStatus = (status: string): boolean =>
+  (UNPAID_ORDER_STATUSES as readonly string[]).includes(status);
+
+export const unpaidOrderStatusesFilter = (...extra: OrderStatus[]): string =>
+  `(${[...extra, ...UNPAID_ORDER_STATUSES].join(",")})`;
 
 export const Channel = {
   Direct: "direct",
