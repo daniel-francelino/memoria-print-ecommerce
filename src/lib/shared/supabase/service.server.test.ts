@@ -183,7 +183,6 @@ describe("service rpc allowlist", () => {
       "shop_checkout_attach",
       "shop_checkout_begin_account",
       "shop_checkout_expire_checked",
-      "shop_checkout_owned_get",
       "shop_checkout_resume_load",
       "shop_checkout_session_renew",
       "shop_checkout_settle",

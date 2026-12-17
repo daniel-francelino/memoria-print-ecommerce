@@ -6,6 +6,8 @@ import { AccountMessage, AccountMessageKind } from "@/components/site/shop/accou
 import { CustomOrdersSection } from "@/components/site/shop/account/custom-orders-section";
 import { useCustomOrders } from "@/components/site/shop/account/use-custom-orders";
 import { OrderRow } from "@/components/site/shop/account/order-row";
+import { UnpaidOrdersSection } from "@/components/site/shop/account/unpaid-orders-section";
+import { useUnpaidOrders } from "@/components/site/shop/account/use-unpaid-orders";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { ShopError, ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
 import {
@@ -22,11 +24,17 @@ import { siteButtonClass } from "@/lib/site/button-class";
 const PAGE_SIZE = 10;
 const LOAD_FAILED = "account_orders_load_failed";
 
-function OrdersEmpty({ custom }: { custom: ReturnType<typeof useCustomOrders> }) {
+function OrdersEmpty({
+  custom,
+  hasUnpaid,
+}: {
+  custom: ReturnType<typeof useCustomOrders>;
+  hasUnpaid: boolean;
+}) {
   const texts = useShopTexts().account.orders;
   const language = useShopLanguage();
   const customHasItems = custom.isSuccess && custom.data.length > 0;
-  if (custom.isPending || customHasItems) {
+  if (hasUnpaid || custom.isPending || customHasItems) {
     return <CustomOrdersSection query={custom} />;
   }
   return (
@@ -80,6 +88,7 @@ export function OrdersList() {
     refetchOnWindowFocus: false,
   });
   const custom = useCustomOrders();
+  const unpaid = useUnpaidOrders();
   useSessionExpiry(query.isError);
 
   if (query.isPending) return <ShopLoading variant={ShopLoadingVariant.Orders} />;
@@ -87,9 +96,18 @@ export function OrdersList() {
     return <ShopError message={texts.loadError} onRetry={() => void query.refetch()} />;
   }
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
-  if (items.length === 0) return <OrdersEmpty custom={custom} />;
+  const hasUnpaid = (unpaid.data ?? []).length > 0;
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col gap-4">
+        <UnpaidOrdersSection query={unpaid} />
+        <OrdersEmpty custom={custom} hasUnpaid={hasUnpaid || unpaid.isPending} />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
+      <UnpaidOrdersSection query={unpaid} />
       <CustomOrdersSection query={custom} />
       <ul aria-label={texts.listLabel} className="flex flex-col gap-4">
         {items.map((order) => (

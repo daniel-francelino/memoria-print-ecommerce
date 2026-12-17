@@ -1,14 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/shared/ui/breadcrumb";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
 import { AccountState, AccountStateKind } from "@/components/site/shop/account/account-state";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
@@ -17,9 +8,14 @@ import { OrderCancel } from "@/components/site/shop/account/order-cancel";
 import { OrderInvoices } from "@/components/site/shop/account/order-invoices";
 import { OrderReceipt } from "@/components/site/shop/account/order-receipt";
 import { ReorderButton } from "@/components/site/shop/account/reorder-button";
+import {
+  ORDER_BLOCK_TITLE_CLASS,
+  OrderCrumbs,
+  OrderLines,
+  SummaryRow,
+} from "@/components/site/shop/account/order-detail-parts";
+import { UnpaidOrderDetail } from "@/components/site/shop/account/unpaid-order-detail";
 import { OrderTimeline } from "@/components/site/shop/order-timeline";
-import { ProductImage } from "@/components/site/shop/product-image";
-import { ImageSource } from "@/components/site/shop/image-source";
 import {
   shopAccountCardClass,
   shopCompactButtonClass,
@@ -43,8 +39,7 @@ import { orderStageLabel } from "@/lib/site/shop/tracking-status";
 import { productPath } from "@/lib/shared/content/store-paths";
 
 const LOAD_FAILED = "account_order_load_failed";
-const BLOCK_TITLE_CLASS = "font-display text-lg text-tinta";
-const ROW_CLASS = "flex items-baseline justify-between gap-4";
+const BLOCK_TITLE_CLASS = ORDER_BLOCK_TITLE_CLASS;
 
 const lookup = async (number: string) => {
   const result = await getAccountOrder({ data: { number } });
@@ -52,59 +47,6 @@ const lookup = async (number: string) => {
   if (result.notFound) return null;
   throw new Error(LOAD_FAILED);
 };
-
-function OrderCrumbs() {
-  const lang = useShopLanguage();
-  const texts = useShopTexts().account.orderDetail;
-  const trail = [
-    { label: texts.breadcrumbAccount, link: true },
-    { label: texts.breadcrumbOrders, link: true },
-    { label: texts.title, link: false },
-  ];
-  return (
-    <Breadcrumb aria-label={texts.breadcrumbLabel}>
-      <BreadcrumbList className="text-tinta-suave">
-        {trail.map((crumb, index) => (
-          <Fragment key={crumb.label}>
-            {index > 0 ? <BreadcrumbSeparator /> : null}
-            <BreadcrumbItem>
-              {crumb.link ? (
-                <BreadcrumbLink asChild>
-                  <Link
-                    to="/$lang/account"
-                    params={{ lang }}
-                    className="inline-flex min-h-11 items-center hover:text-terracota"
-                  >
-                    {crumb.label}
-                  </Link>
-                </BreadcrumbLink>
-              ) : (
-                <BreadcrumbPage className="text-tinta">{crumb.label}</BreadcrumbPage>
-              )}
-            </BreadcrumbItem>
-          </Fragment>
-        ))}
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
-}
-
-function SummaryRow({
-  label,
-  value,
-  strong = false,
-}: {
-  label: string;
-  value: string;
-  strong?: boolean;
-}) {
-  return (
-    <div className={cn(ROW_CLASS, strong && "border-t border-borda pt-2 font-semibold")}>
-      <dt className="text-tinta-suave">{label}</dt>
-      <dd className="text-right tabular-nums text-tinta">{value}</dd>
-    </div>
-  );
-}
 
 function OrderInfoCard({ order }: { order: AccountOrder }) {
   const lang = useShopLanguage();
@@ -160,48 +102,6 @@ function OrderInfoCard({ order }: { order: AccountOrder }) {
   );
 }
 
-function OrderLines({ order }: { order: AccountOrder }) {
-  const lang = useShopLanguage();
-  const shopTexts = useShopTexts();
-  const texts = shopTexts.account.orderDetail;
-  return (
-    <ul aria-label={texts.itemsLabel} className="flex flex-col divide-y divide-borda">
-      {order.lines.map((line) => (
-        <li
-          key={`${line.variantId}-${line.lineCents}`}
-          className="flex gap-4 py-4 first:pt-0 last:pb-0"
-        >
-          <div className="w-20 shrink-0 sm:w-24">
-            <ProductImage image={line.image} name={line.name} source={ImageSource.Thumb} />
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <a
-              href={productPath(lang, line.productId)}
-              className={cn(shopLinkClass, "self-start font-semibold [overflow-wrap:anywhere]")}
-            >
-              {line.name}
-            </a>
-            {line.sizeLabel ? <p className="text-sm text-tinta-suave">{line.sizeLabel}</p> : null}
-            <p className="text-sm text-tinta-suave">
-              {texts.unitPrice(formatMoney(line.unitCents, order.currency))} ·{" "}
-              {texts.quantity(line.quantity)}
-            </p>
-            <p className="font-semibold tabular-nums text-tinta">
-              {formatMoney(line.lineCents, order.currency)}
-            </p>
-            <a
-              href={productPath(lang, line.productId)}
-              className={cn(shopCompactButtonClass, "mt-1 self-start")}
-            >
-              {texts.viewProduct}
-            </a>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function OrderActions({ order }: { order: AccountOrder }) {
   const lang = useShopLanguage();
   const shopTexts = useShopTexts();
@@ -241,7 +141,10 @@ export function OrderDetail({ number }: { number: string }) {
   });
   useSessionExpiry(query.isError);
 
-  if (!valid || (query.isSuccess && query.data === null)) {
+  if (valid && query.isSuccess && query.data === null) {
+    return <UnpaidOrderDetail number={number} />;
+  }
+  if (!valid) {
     return <AccountState kind={AccountStateKind.NotFound} />;
   }
   if (query.isError) {

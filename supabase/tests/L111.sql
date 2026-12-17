@@ -1,9 +1,8 @@
 -- Usage: docker exec -i supabase_db_memoria-print psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/L111.sql   (rolls back; ISOLATED/LOCAL DATABASE ONLY, superuser)
 -- Needs migrations up to 20270223000800, the seeded PT market, the gelato provider and 3 active authorial variants.
--- Covers: shop readers for unpaid orders keyed by checkout and account (owner sees own, others and missing sessions get not_found/none, no email path),
--- 30-day account window, minimal summary fields, status poll with a phase only, resume load, session renew rules (idempotent, same checkout, no edits, restart under 31 min,
--- refuses closed/processing), existing customer readers still hiding unpaid orders.
--- and shop_checkouts_guard keeping the PII columns frozen outside the controlled path.
+-- Covers: shop readers for unpaid orders keyed by checkout and account (not_found for other accounts, none without a session), 30-day window, minimal fields,
+-- status poll (phase only, checkout id required), resume load, session renew (expected-session guard, idempotent, same checkout, restart under 31 min,
+-- refuses closed/processing/review/paused store), existing customer readers still hiding unpaid orders.
 begin;
 
 create function pg_temp.ok(p_ok boolean, p_what text) returns void
@@ -57,7 +56,7 @@ language plpgsql as $$
 declare
   v uuid;
 begin
-  insert into public.customer_accounts (email_norm) values ('l110-' || p_n || '@example.com') returning id into v;
+  insert into public.customer_accounts (email_norm) values ('l111-' || p_n || '@example.com') returning id into v;
   insert into public.customer_sessions (account_id, token_hash, method, idle_expires_at, expires_at)
   values (v, pg_temp.h(200 + p_n), 'email_code', now() + interval '1 day', now() + interval '2 days');
   return v;
@@ -83,13 +82,13 @@ declare
 begin
   got := public.shop_checkout_begin_account(
     pg_temp.h(200 + p_n), pg_temp.h(p_n),
-    (select c.revision from public.shop_carts c where c.token_hash = pg_temp.h(p_n)), 'l110-' || p_n,
+    (select c.revision from public.shop_carts c where c.token_hash = pg_temp.h(p_n)), 'l111-' || p_n,
     jsonb_build_object('firstName', 'Ana', 'lastName', 'Silva', 'line1', 'Rua 1', 'city', 'Lisboa', 'postalCode', '1000-001', 'country', 'PT'),
-    jsonb_build_object('email', 'l110-' || p_n || '@example.com'), p_terms, true, null, 'std'::text, null::bigint);
+    jsonb_build_object('email', 'l111-' || p_n || '@example.com'), p_terms, true, null, 'std'::text, null::bigint);
   if got->>'status' <> 'ok' then
     raise exception 'begin failed: %', got;
   end if;
-  perform public.shop_checkout_attach((got->>'checkoutId')::uuid, 'cs_l110_' || p_n);
+  perform public.shop_checkout_attach((got->>'checkoutId')::uuid, 'cs_l111_' || p_n);
   return got;
 end $$;
 
@@ -98,47 +97,6 @@ language sql as $$
   select public.shop_checkout_settle((p_open->>'checkoutId')::uuid, (p_open->>'sessionId')::uuid,
     pg_temp.facts(p_ref, coalesce(p_amount, (p_open->>'totalCents')::bigint), p_currency))
 $$;
-
-create function pg_temp.close_unpaid(p_open jsonb, p_order_status text, p_checkout_state text) returns uuid
-language plpgsql as $$
-declare
-  v_order uuid;
-begin
-  perform set_config('session_replication_role', 'replica', true);
-  update public.orders set status = p_order_status, cancelled_at = now(), cancel_reason = 'payment_expired',
-         number = case when p_order_status = 'cancelled' then 'OS-2099-' || substr(id::text, 1, 4) else number end
-   where checkout_id = (p_open->>'checkoutId')::uuid returning id into v_order;
-  update public.shop_checkouts set state = p_checkout_state where id = (p_open->>'checkoutId')::uuid;
-  update public.payment_sessions set state = case when p_checkout_state = 'failed' then 'failed' else 'expired' end
-   where id = (p_open->>'sessionId')::uuid;
-  perform set_config('session_replication_role', 'origin', true);
-  return v_order;
-end $$;
-
-create function pg_temp.refund_all(p_order uuid, p_ref text, p_key text) returns void
-language plpgsql as $$
-declare
-  v_admin uuid := (select p.id from public.profiles p join public.roles r on r.id = p.role_id
-                    where r.key = 'admin' and r.is_system and p.status = 'approved' limit 1);
-  v_rid uuid := (select id from public.receivables where order_id = p_order);
-  v_pay uuid := (select id from public.payments where receivable_id = v_rid and external_ref = p_ref);
-  v_amount bigint := (select amount_cents from public.payments where id = v_pay);
-  r jsonb;
-begin
-  if v_admin is null then
-    raise exception 'needs an approved admin profile';
-  end if;
-  r := public.payment_refund_request(v_rid, v_pay, v_amount, 'late payment', p_key, v_admin);
-  perform pg_temp.ok((r->>'created')::boolean, 'refund requested on the late receivable');
-  r := public.payment_refund_confirm((r->>'refund_id')::uuid, 'succeeded', 're_' || p_key);
-  perform pg_temp.ok(r->>'state' = 'succeeded', 'refund confirmed');
-  perform pg_temp.ok(public.receivable_received(v_rid) = 0 and public.receivable_due(v_rid) = 0, 'after a full refund received = due = 0');
-  perform pg_temp.ok((select coalesce(sum(effect_cents), 0) from public.payments where receivable_id = v_rid) = 0
-                     and (select count(*) from public.payments where receivable_id = v_rid and kind = 'receipt') = 1
-                     and (select count(*) from public.payments where receivable_id = v_rid and kind = 'refund') = 1, 'one receipt and one refund, net zero');
-  r := public.payment_refund_confirm((r->>'refund_id')::uuid, 'succeeded', 're_' || p_key);
-  perform pg_temp.ok(r->>'result' = 'duplicate' and (select coalesce(sum(effect_cents), 0) from public.payments where receivable_id = v_rid) = 0, 'refund confirmation is idempotent');
-end $$;
 
 create function pg_temp.expect(p_sql text, p_error text) returns void
 language plpgsql as $$
@@ -154,9 +112,6 @@ begin
   raise exception 'expected error %, got none: %', p_error, p_sql;
 end $$;
 
-create function pg_temp.expire_ck(p_open jsonb) returns text
-language sql as $$ select public.shop_checkout_expire_one((p_open->>'checkoutId')::uuid) $$;
-
 create function pg_temp.pair(p_account uuid, p_terms uuid, p_variant uuid, p_tag text, p_status text) returns uuid
 language plpgsql as $$
 declare
@@ -171,7 +126,7 @@ begin
       account_id, shipment_method, shipping_options)
     values ((select id from public.markets where country_code = 'PT'), 'EUR', jsonb_build_array(v_line), 1500, 0, 0, true, 1500,
       '{"name":"Ana","line1":"Rua 1","city":"Lisboa","postalCode":"1000-001","country":"PT"}'::jsonb,
-      'l110-pair@example.pt', 'Ana', 'pt-PT', p_terms, now(), 'l110-pair-' || p_tag, now() + interval '2 hours', p_account,
+      'l111-pair@example.pt', 'Ana', 'pt-PT', p_terms, now(), 'l111-pair-' || p_tag, now() + interval '2 hours', p_account,
       'std', '[{"method":"std","shippingCents":0}]'::jsonb)
     returning id into v_id;
   alter table public.shop_checkouts enable trigger shop_checkouts_a_account_trg;
@@ -192,13 +147,13 @@ declare
 begin
   got := public.shop_checkout_begin_account(
     pg_temp.h(200 + p_acct), pg_temp.h(p_cart),
-    (select c.revision from public.shop_carts c where c.token_hash = pg_temp.h(p_cart)), 'l110-' || p_cart,
+    (select c.revision from public.shop_carts c where c.token_hash = pg_temp.h(p_cart)), 'l111-' || p_cart,
     jsonb_build_object('firstName', 'Ana', 'lastName', 'Silva', 'line1', 'Rua 1', 'city', 'Lisboa', 'postalCode', '1000-001', 'country', 'PT'),
-    jsonb_build_object('email', 'l110-' || p_acct || '@example.com'), p_terms, true, null, 'std'::text, null::bigint);
+    jsonb_build_object('email', 'l111-' || p_acct || '@example.com'), p_terms, true, null, 'std'::text, null::bigint);
   if got->>'status' <> 'ok' then
     raise exception 'begin failed: %', got;
   end if;
-  perform public.shop_checkout_attach((got->>'checkoutId')::uuid, 'cs_l110_' || p_cart);
+  perform public.shop_checkout_attach((got->>'checkoutId')::uuid, 'cs_l111_' || p_cart);
   return got;
 end $$;
 
@@ -209,9 +164,6 @@ begin
   update public.payment_sessions set created_at = created_at - interval '1 minute' where checkout_id = p_checkout;
   perform set_config('session_replication_role', 'origin', true);
 end $$;
-
-create function pg_temp.jobs_of(p_kind text) returns bigint
-language sql as $$ select count(*) from public.jobs where kind = p_kind $$;
 
 do $$
 declare
@@ -225,6 +177,7 @@ declare
   n int;
   ts timestamptz;
   i int;
+  s1 uuid; s2 uuid; s3 uuid;
 begin
   select array_agg(x.id order by x.id) into v from (
     select pv.id from public.product_variants pv join public.products pr on pr.id = pv.product_id
@@ -251,11 +204,11 @@ begin
      set max_quantity_per_item = 10, max_cart_lines = 20, checkout_ttl_minutes = 1440, store_paused = false,
          weekly_order_cap_active = false, order_before_payment_enabled = true;
   for i in 1 .. 2 loop
-    perform pg_temp.mk(v[i], 'uid-l110-' || i);
+    perform pg_temp.mk(v[i], 'uid-l111-' || i);
     perform pg_temp.price(pt, v[i], 2000 + i * 100);
   end loop;
   insert into public.legal_document_versions (kind, locale, version_label, content_hash)
-  values ('terms', 'pt-PT', 'l110-v1', repeat('a', 64)) returning id into terms;
+  values ('terms', 'pt-PT', 'l111-v1', repeat('a', 64)) returning id into terms;
   for i in 1 .. 4 loop
     acc := acc || pg_temp.account(i);
     perform pg_temp.cart(i, pt, acc[i], v[1 + i % 2], 1 + i % 2);
@@ -298,62 +251,79 @@ begin
   perform pg_temp.ok(public.shop_checkout_resume_load(pg_temp.h(202), (o1->>'checkoutId')::uuid)->>'status' = 'not_found', 'resume load refused for another account');
   perform pg_temp.ok(public.shop_checkout_resume_load(pg_temp.h(99), (o1->>'checkoutId')::uuid)->>'status' = 'none', 'resume load needs a session');
 
-  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(202), (o1->>'checkoutId')::uuid)->>'status' = 'not_found', 'renew refused for another account');
-  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(99), (o1->>'checkoutId')::uuid)->>'status' = 'none', 'renew needs a session');
+  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(202), (o1->>'checkoutId')::uuid, (o1->>'sessionId')::uuid)->>'status' = 'not_found', 'renew refused for another account');
+  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(99), (o1->>'checkoutId')::uuid, (o1->>'sessionId')::uuid)->>'status' = 'none', 'renew needs a session');
+  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, null)->>'status' = 'not_found', 'renew needs the expected session');
+  s1 := (o1->>'sessionId')::uuid;
   perform pg_temp.age_sessions((o1->>'checkoutId')::uuid);
-  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid);
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s1);
   perform pg_temp.ok(got->>'status' = 'ok' and got->>'sessionId' <> o1->>'sessionId' and got->>'sessionState' = 'created'
                      and got->>'sessionExternalId' is null and got->>'sessionIdempotencyKey' <> o1->>'sessionIdempotencyKey'
                      and got->>'checkoutId' = o1->>'checkoutId' and got->>'orderState' = 'awaiting_payment', 'renew creates a new session on the same checkout');
-  perform pg_temp.ok((select state from public.payment_sessions where id = (o1->>'sessionId')::uuid) = 'expired'
-                     and (select superseded_by from public.payment_sessions where id = (o1->>'sessionId')::uuid) = (got->>'sessionId')::uuid, 'old session expired and superseded');
+  perform pg_temp.ok((select state from public.payment_sessions where id = s1) = 'expired'
+                     and (select superseded_by from public.payment_sessions where id = s1) = (got->>'sessionId')::uuid, 'old session expired and superseded');
   perform pg_temp.ok((got->>'totalCents')::bigint = (o1->>'totalCents')::bigint and got->'lines' = o1->'lines'
                      and (select count(*) from public.orders where checkout_id = (o1->>'checkoutId')::uuid) = 1
                      and (select status from public.orders where checkout_id = (o1->>'checkoutId')::uuid) = 'awaiting_payment', 'same order, lines and totals untouched');
-  ck := (got->>'sessionId')::uuid;
+  s2 := (got->>'sessionId')::uuid;
   perform pg_temp.age_sessions((o1->>'checkoutId')::uuid);
-  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid);
-  perform pg_temp.ok((got->>'sessionId')::uuid = ck and (select count(*) from public.payment_sessions where checkout_id = (o1->>'checkoutId')::uuid) = 2, 'renew is idempotent while the new session is unattached');
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s1);
+  perform pg_temp.ok((got->>'sessionId')::uuid = s2 and (select count(*) from public.payment_sessions where checkout_id = (o1->>'checkoutId')::uuid) = 2,
+                     'a stale expected session creates nothing and returns the current session');
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s2);
+  perform pg_temp.ok((got->>'sessionId')::uuid = s2 and (select count(*) from public.payment_sessions where checkout_id = (o1->>'checkoutId')::uuid) = 2, 'renew is idempotent while the new session is unattached');
+
   perform public.shop_checkout_attach((o1->>'checkoutId')::uuid, 'cs_l111_1b');
   perform pg_temp.age_sessions((o1->>'checkoutId')::uuid);
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s2);
+  perform pg_temp.ok(got->>'status' = 'ok' and (got->>'sessionId')::uuid <> s2, 'request A renews the attached session');
+  s3 := (got->>'sessionId')::uuid;
   perform pg_temp.age_sessions((o1->>'checkoutId')::uuid);
-  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid);
-  perform pg_temp.ok(got->>'status' = 'ok' and (got->>'sessionId')::uuid <> ck and (select count(*) from public.payment_sessions where checkout_id = (o1->>'checkoutId')::uuid and state in ('created','open','processing')) = 1, 'a renewal after attach keeps one live session');
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s2);
+  perform pg_temp.ok((got->>'sessionId')::uuid = s3 and (select count(*) from public.payment_sessions where checkout_id = (o1->>'checkoutId')::uuid) = 3
+                     and (select count(*) from public.payment_sessions where checkout_id = (o1->>'checkoutId')::uuid and state in ('created','open','processing')) = 1,
+                     'request B with the stale expected session leaves exactly one live session');
+
+  begin
+    insert into public.payment_exceptions (kind, session_id, details) values ('settle_failed', s3, '{}'::jsonb);
+    got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s3);
+    raise exception 'undo';
+  exception when others then
+    if sqlerrm <> 'undo' then
+      raise;
+    end if;
+  end;
+  perform pg_temp.ok(got->>'status' = 'unavailable' and got->>'reason' = 'closed', 'renew refuses with an open review exception');
+  update public.shop_settings set store_paused = true;
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s3);
+  perform pg_temp.ok(got->>'status' = 'unavailable' and got->>'reason' = 'store_unavailable', 'renew refuses while the store is paused');
+  update public.shop_settings set store_paused = false;
 
   perform set_config('session_replication_role', 'replica', true);
   update public.shop_checkouts set expires_at = now() + interval '20 minutes' where id = (o2->>'checkoutId')::uuid;
   perform set_config('session_replication_role', 'origin', true);
-  got := public.shop_checkout_session_renew(pg_temp.h(202), (o2->>'checkoutId')::uuid);
+  got := public.shop_checkout_session_renew(pg_temp.h(202), (o2->>'checkoutId')::uuid, (o2->>'sessionId')::uuid);
   perform pg_temp.ok(got->>'status' = 'unavailable' and got->>'reason' = 'restart_required'
                      and (select count(*) from public.payment_sessions where checkout_id = (o2->>'checkoutId')::uuid) = 1, 'under 31 minutes left restarts and creates nothing');
   got := public.shop_checkout_owned_get(pg_temp.h(202), (o2->>'checkoutId')::uuid, null);
   perform pg_temp.ok((got->'checkout'->>'canPay')::boolean = false and (got->'checkout'->>'restartRequired')::boolean, 'summary flags restart');
-  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(203), (o3->>'checkoutId')::uuid)->>'reason' = 'closed', 'renew refuses a paid checkout');
-  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(204), (o4->>'checkoutId')::uuid)->>'reason' = 'closed', 'renew refuses an expired order with a late payment');
+  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(203), (o3->>'checkoutId')::uuid, (o3->>'sessionId')::uuid)->>'reason' = 'closed', 'renew refuses a paid checkout');
+  perform pg_temp.ok(public.shop_checkout_session_renew(pg_temp.h(204), (o4->>'checkoutId')::uuid, (o4->>'sessionId')::uuid)->>'reason' = 'closed', 'renew refuses an expired order with a late payment');
 
-  declare
-    e5 jsonb;
-    p1 uuid;
-  begin
-    perform pg_temp.age_sessions((o1->>'checkoutId')::uuid);
-    perform public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid);
-    perform public.shop_checkout_attach((o1->>'checkoutId')::uuid, 'cs_l111_1c');
-    update public.payment_sessions set state = 'processing'
-     where checkout_id = (o1->>'checkoutId')::uuid and state in ('created', 'open');
-    perform pg_temp.age_sessions((o1->>'checkoutId')::uuid);
-  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid);
-    perform pg_temp.ok(got->>'reason' = 'in_progress', 'renew refuses while a session is processing');
-    update public.payment_sessions set state = 'failed' where checkout_id = (o1->>'checkoutId')::uuid and state = 'processing';
-  end;
+  perform public.shop_checkout_attach((o1->>'checkoutId')::uuid, 'cs_l111_1c');
+  update public.payment_sessions set state = 'processing' where id = s3;
+  got := public.shop_checkout_session_renew(pg_temp.h(201), (o1->>'checkoutId')::uuid, s3);
+  perform pg_temp.ok(got->>'reason' = 'in_progress', 'renew refuses while a session is processing');
+  update public.payment_sessions set state = 'failed' where id = s3;
 
   perform pg_temp.pair(acc[1], terms, v[1], 'recent_exp', 'expired');
   perform pg_temp.pair(acc[1], terms, v[1], 'recent_fail', 'failed');
   perform pg_temp.pair(acc[1], terms, v[1], 'old_exp', 'expired');
   perform set_config('session_replication_role', 'replica', true);
   update public.orders set cancelled_at = now() - interval '40 days'
-   where checkout_id = (select id from public.shop_checkouts where idempotency_key = 'l110-pair-old_exp');
+   where checkout_id = (select id from public.shop_checkouts where idempotency_key = 'l111-pair-old_exp');
   update public.orders set cancelled_at = now() - interval '29 days'
-   where checkout_id = (select id from public.shop_checkouts where idempotency_key = 'l110-pair-recent_fail');
+   where checkout_id = (select id from public.shop_checkouts where idempotency_key = 'l111-pair-recent_fail');
   perform set_config('session_replication_role', 'origin', true);
   perform pg_temp.pair(acc[2], terms, v[1], 'other_acct', 'expired');
 
@@ -376,17 +346,18 @@ begin
   perform pg_temp.ok(got::text not like '%l111-%' and got::text not like '%Rua%' and got::text not like '%postalCode%', 'detail holds no address or email');
   perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(202), (select public_code from public.orders where checkout_id = (o1->>'checkoutId')::uuid))->>'status' = 'not_found', 'detail not_found for another account');
   perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(201), 'not a code')->>'status' = 'not_found', 'detail not_found for a malformed code');
-  perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(201), (select o.public_code from public.orders o join public.shop_checkouts k on k.id = o.checkout_id where k.idempotency_key = 'l110-pair-old_exp'))->>'status' = 'not_found', 'detail not_found past the 30 day window');
-  perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(201), (select o.public_code from public.orders o join public.shop_checkouts k on k.id = o.checkout_id where k.idempotency_key = 'l110-pair-recent_fail'))->>'status' = 'ok', 'detail inside the window');
+  perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(201), (select o.public_code from public.orders o join public.shop_checkouts k on k.id = o.checkout_id where k.idempotency_key = 'l111-pair-old_exp'))->>'status' = 'not_found', 'detail not_found past the 30 day window');
+  perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(201), (select o.public_code from public.orders o join public.shop_checkouts k on k.id = o.checkout_id where k.idempotency_key = 'l111-pair-recent_fail'))->>'status' = 'ok', 'detail inside the window');
   got := public.customer_unpaid_order_get(pg_temp.h(203), (select public_code from public.orders where checkout_id = (o3->>'checkoutId')::uuid));
   perform pg_temp.ok(got->>'status' = 'paid' and got ? 'publicCode' and not got ? 'order', 'paid order answers paid with the code only');
   perform pg_temp.ok(public.customer_unpaid_order_get(pg_temp.h(99), 'MP-AAAA-AAAA')->>'status' = 'none', 'detail needs a session');
 
   got := public.shop_checkout_status(pg_temp.h(202), (o2->>'checkoutId')::uuid);
   perform pg_temp.ok((select array_agg(k order by k) from jsonb_object_keys(got) k) = array['checkoutId','phase','status'] and got->>'phase' = 'awaiting', 'poll returns the status only');
-  perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(203))->>'phase' = 'paid' and public.shop_checkout_status(pg_temp.h(204))->>'phase' = 'review', 'poll without id reads the latest checkout of the account');
+  perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(203), (o3->>'checkoutId')::uuid)->>'phase' = 'paid' and public.shop_checkout_status(pg_temp.h(204), (o4->>'checkoutId')::uuid)->>'phase' = 'review', 'poll reads the phase of the checkout asked for');
+  perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(201), null)->>'status' = 'not_found', 'poll without a checkout id is refused');
   perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(202), (o1->>'checkoutId')::uuid)->>'status' = 'not_found', 'poll refuses a checkout of another account');
-  perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(99))->>'status' = 'none', 'poll needs a session');
+  perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(99), (o1->>'checkoutId')::uuid)->>'status' = 'none', 'poll needs a session');
   perform public.shop_checkout_expire_one((o2->>'checkoutId')::uuid);
   perform pg_temp.ok(public.shop_checkout_status(pg_temp.h(202), (o2->>'checkoutId')::uuid)->>'phase' = 'expired', 'poll shows expired');
   perform set_config('session_replication_role', 'replica', true);

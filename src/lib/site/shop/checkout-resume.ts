@@ -29,7 +29,11 @@ const DEAD_SESSIONS: readonly PaymentSessionState[] = [
 
 export type ResumeDeps = CheckoutDeps & {
   loadOwned: (tokenHash: string, checkoutId: string) => Promise<unknown>;
-  renewSession: (tokenHash: string, checkoutId: string) => Promise<unknown>;
+  renewSession: (
+    tokenHash: string,
+    checkoutId: string,
+    expectedSessionId: string,
+  ) => Promise<unknown>;
 };
 
 export type ResumeRequest = { tokenHash: string; checkoutId: string };
@@ -71,7 +75,7 @@ export const resumeCheckout = async (
   if (live) return openCheckoutSession(deps, snapshot);
 
   const renewed = checkoutSnapshotSchema.safeParse(
-    await deps.renewSession(request.tokenHash, request.checkoutId),
+    await deps.renewSession(request.tokenHash, request.checkoutId, snapshot.sessionId),
   );
   if (!renewed.success || !sameCheckout(snapshot, renewed.data)) {
     return unavailable(CHECKOUT_UNAVAILABLE_MESSAGE);
@@ -81,6 +85,8 @@ export const resumeCheckout = async (
 
 const sameCheckout = (original: CheckoutSnapshot, renewed: CheckoutSnapshot) =>
   renewed.checkoutId === original.checkoutId &&
+  renewed.sessionId !== original.sessionId &&
+  renewed.sessionExternalId === null &&
   renewed.currency === original.currency &&
   renewed.subtotalCents === original.subtotalCents &&
   renewed.shippingCents === original.shippingCents &&
@@ -113,7 +119,6 @@ const previousSessionLive = async (
   const recordedLive = !DEAD_SESSIONS.includes(snapshot.sessionState);
   const status = recordedLive ? await providerStatus(deps, externalId) : null;
   if (status === SessionStatus.Complete) return null;
-  if (status === SessionStatus.Open) return true;
   return expireOutcome(deps, externalId);
 };
 

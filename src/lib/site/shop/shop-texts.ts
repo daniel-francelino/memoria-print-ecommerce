@@ -12,6 +12,13 @@ export const TRACKING_STATUS_KEYS = [
   "cancelled",
 ] as const;
 
+export const UNPAID_PHASE_KEYS = ["awaiting", "processing", "review", "expired", "failed"] as const;
+export type UnpaidPhaseKey = (typeof UNPAID_PHASE_KEYS)[number];
+
+export const THANKS_STATE_KEYS = ["paid", "slow", "review", "failed", "expired"] as const;
+export type ThanksStateKey = (typeof THANKS_STATE_KEYS)[number];
+export type ThanksNotice = { heading: string; lead: string; note: string };
+
 export const ORDER_STAGE_KEYS = [
   "awaiting_production",
   "in_production",
@@ -480,6 +487,31 @@ export interface ShopTexts {
     lead: string;
     note: string;
     accountOrders: string;
+    codeLabel: string;
+    viewOrder: string;
+    payAgain: string;
+    backToBag: string;
+    states: Record<ThanksStateKey, ThanksNotice>;
+  };
+  unpaid: {
+    sectionHeading: string;
+    listLabel: string;
+    badges: Record<UnpaidPhaseKey, string>;
+    hints: Record<UnpaidPhaseKey, string>;
+    codeLabel: string;
+    noNumberNote: string;
+    payNow: string;
+    payNowFor: (code: string) => string;
+    restart: string;
+    paying: string;
+    payUntil: (time: string) => string;
+    restartHint: string;
+    payError: string;
+    restartNeeded: string;
+    backToBag: string;
+    viewPrints: string;
+    closedOn: (date: string) => string;
+    paidRedirect: string;
   };
   support: {
     link: string;
@@ -1361,6 +1393,70 @@ const pt: ShopTexts = {
     lead: "Assim que o pagamento for confirmado, receberá uma mensagem por e-mail. Pode demorar alguns minutos.",
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
     accountOrders: "Ver as minhas encomendas",
+    codeLabel: "Código da encomenda",
+    viewOrder: "Ver a encomenda",
+    payAgain: "Tentar pagar de novo",
+    backToBag: "Voltar à sacola",
+    states: {
+      paid: {
+        heading: "Pagamento confirmado",
+        lead: "Obrigado! Recebemos o seu pagamento e vamos preparar a sua encomenda.",
+        note: "Pode acompanhar a encomenda na sua conta.",
+      },
+      slow: {
+        heading: "Ainda a confirmar o pagamento",
+        lead: "O pagamento ainda não foi confirmado. Pode demorar alguns minutos; enviaremos um e-mail quando estiver confirmado.",
+        note: "Não é preciso pagar de novo. Pode ver o estado na sua conta.",
+      },
+      review: {
+        heading: "Estamos a confirmar a sua encomenda",
+        lead: "Recebemos o pagamento e estamos a confirmar a encomenda. Contactaremos se for preciso.",
+        note: "Não é preciso pagar de novo.",
+      },
+      failed: {
+        heading: "O pagamento não foi concluído",
+        lead: "O pagamento não foi concluído. Pode tentar de novo a partir da sua conta.",
+        note: "Se precisar de ajuda, fale connosco.",
+      },
+      expired: {
+        heading: "O prazo de pagamento terminou",
+        lead: "Esta encomenda expirou sem pagamento. Pode voltar à sacola e recomeçar.",
+        note: "Se o pagamento tiver sido feito entretanto, receberá um e-mail.",
+      },
+    },
+  },
+  unpaid: {
+    sectionHeading: "Pagamento por concluir",
+    listLabel: "Encomendas por pagar",
+    badges: {
+      awaiting: "A aguardar pagamento",
+      processing: "A confirmar pagamento",
+      review: "Pagamento em revisão",
+      expired: "Expirada",
+      failed: "Pagamento não concluído",
+    },
+    hints: {
+      awaiting: "Ainda não recebemos o pagamento. A encomenda só avança depois de paga.",
+      processing: "Estamos a confirmar o pagamento. Não é preciso pagar de novo.",
+      review:
+        "Recebemos o pagamento e estamos a confirmar a encomenda. Contactaremos se for preciso.",
+      expired: "O prazo de pagamento terminou. Pode voltar a montar a sacola.",
+      failed: "O pagamento não foi concluído. Pode tentar de novo.",
+    },
+    codeLabel: "Código da encomenda",
+    noNumberNote: "O número da encomenda é atribuído quando o pagamento é confirmado.",
+    payNow: "Pagar agora",
+    payNowFor: (code) => `Pagar agora a encomenda ${code}`,
+    restart: "Recomeçar pagamento",
+    paying: "A preparar o pagamento…",
+    payUntil: (time) => `Pode pagar até ${time}`,
+    restartHint: "Falta pouco tempo para este pagamento. Recomece para continuar.",
+    payError: "Não foi possível abrir o pagamento. Tente novamente em instantes.",
+    restartNeeded: "O prazo desta tentativa terminou. Volte à sacola para recomeçar.",
+    backToBag: "Voltar à sacola",
+    viewPrints: "Ver os prints",
+    closedOn: (date) => `Encerrada em ${date}`,
+    paidRedirect: "Esta encomenda já foi paga.",
   },
   support: {
     link: "Fale connosco",
@@ -2380,6 +2476,70 @@ const en: ShopTexts = {
     lead: "Once the payment is confirmed, you will receive an email. It may take a few minutes.",
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
     accountOrders: "View my orders",
+    codeLabel: "Order code",
+    viewOrder: "View the order",
+    payAgain: "Try paying again",
+    backToBag: "Back to the bag",
+    states: {
+      paid: {
+        heading: "Payment confirmed",
+        lead: "Thank you! We received your payment and will prepare your order.",
+        note: "You can follow the order in your account.",
+      },
+      slow: {
+        heading: "Still confirming your payment",
+        lead: "The payment has not been confirmed yet. It may take a few minutes; we will email you once it is confirmed.",
+        note: "There is no need to pay again. You can check the status in your account.",
+      },
+      review: {
+        heading: "We are confirming your order",
+        lead: "We received the payment and are confirming the order. We will contact you if needed.",
+        note: "There is no need to pay again.",
+      },
+      failed: {
+        heading: "The payment was not completed",
+        lead: "The payment was not completed. You can try again from your account.",
+        note: "If you need help, talk to us.",
+      },
+      expired: {
+        heading: "The payment window has ended",
+        lead: "This order expired without payment. You can go back to the bag and start again.",
+        note: "If the payment was made in the meantime, you will receive an email.",
+      },
+    },
+  },
+  unpaid: {
+    sectionHeading: "Payment to complete",
+    listLabel: "Unpaid orders",
+    badges: {
+      awaiting: "Awaiting payment",
+      processing: "Confirming payment",
+      review: "Payment under review",
+      expired: "Expired",
+      failed: "Payment not completed",
+    },
+    hints: {
+      awaiting: "We have not received the payment yet. The order only moves forward once paid.",
+      processing: "We are confirming the payment. There is no need to pay again.",
+      review:
+        "We received the payment and are confirming the order. We will contact you if needed.",
+      expired: "The payment window has ended. You can build the bag again.",
+      failed: "The payment was not completed. You can try again.",
+    },
+    codeLabel: "Order code",
+    noNumberNote: "The order number is assigned once the payment is confirmed.",
+    payNow: "Pay now",
+    payNowFor: (code) => `Pay now: order ${code}`,
+    restart: "Restart payment",
+    paying: "Preparing the payment…",
+    payUntil: (time) => `You can pay until ${time}`,
+    restartHint: "There is little time left for this payment. Restart to continue.",
+    payError: "We could not open the payment. Please try again in a moment.",
+    restartNeeded: "This attempt has ended. Go back to the bag to start again.",
+    backToBag: "Back to the bag",
+    viewPrints: "See the prints",
+    closedOn: (date) => `Closed on ${date}`,
+    paidRedirect: "This order has already been paid.",
   },
   support: {
     link: "Contact us",
@@ -3389,6 +3549,70 @@ const es: ShopTexts = {
     lead: "En cuanto se confirme el pago, recibirás un email. Puede tardar unos minutos.",
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
     accountOrders: "Ver mis pedidos",
+    codeLabel: "Código del pedido",
+    viewOrder: "Ver el pedido",
+    payAgain: "Intentar pagar de nuevo",
+    backToBag: "Volver a la bolsa",
+    states: {
+      paid: {
+        heading: "Pago confirmado",
+        lead: "¡Gracias! Hemos recibido tu pago y vamos a preparar tu pedido.",
+        note: "Puedes seguir el pedido en tu cuenta.",
+      },
+      slow: {
+        heading: "Aún confirmando el pago",
+        lead: "El pago todavía no está confirmado. Puede tardar unos minutos; te enviaremos un email cuando se confirme.",
+        note: "No hace falta pagar de nuevo. Puedes ver el estado en tu cuenta.",
+      },
+      review: {
+        heading: "Estamos confirmando tu pedido",
+        lead: "Hemos recibido el pago y estamos confirmando el pedido. Te contactaremos si hace falta.",
+        note: "No hace falta pagar de nuevo.",
+      },
+      failed: {
+        heading: "El pago no se completó",
+        lead: "El pago no se completó. Puedes intentarlo de nuevo desde tu cuenta.",
+        note: "Si necesitas ayuda, habla con nosotros.",
+      },
+      expired: {
+        heading: "El plazo de pago ha terminado",
+        lead: "Este pedido caducó sin pago. Puedes volver a la bolsa y empezar de nuevo.",
+        note: "Si el pago se hizo entretanto, recibirás un email.",
+      },
+    },
+  },
+  unpaid: {
+    sectionHeading: "Pago pendiente",
+    listLabel: "Pedidos sin pagar",
+    badges: {
+      awaiting: "Esperando el pago",
+      processing: "Confirmando el pago",
+      review: "Pago en revisión",
+      expired: "Caducado",
+      failed: "Pago no completado",
+    },
+    hints: {
+      awaiting: "Todavía no hemos recibido el pago. El pedido solo avanza una vez pagado.",
+      processing: "Estamos confirmando el pago. No hace falta pagar de nuevo.",
+      review:
+        "Hemos recibido el pago y estamos confirmando el pedido. Te contactaremos si hace falta.",
+      expired: "El plazo de pago ha terminado. Puedes volver a preparar la bolsa.",
+      failed: "El pago no se completó. Puedes intentarlo de nuevo.",
+    },
+    codeLabel: "Código del pedido",
+    noNumberNote: "El número de pedido se asigna cuando se confirma el pago.",
+    payNow: "Pagar ahora",
+    payNowFor: (code) => `Pagar ahora el pedido ${code}`,
+    restart: "Reiniciar el pago",
+    paying: "Preparando el pago…",
+    payUntil: (time) => `Puedes pagar hasta ${time}`,
+    restartHint: "Queda poco tiempo para este pago. Reinícialo para continuar.",
+    payError: "No se pudo abrir el pago. Inténtalo de nuevo en un momento.",
+    restartNeeded: "Este intento ha terminado. Vuelve a la bolsa para empezar de nuevo.",
+    backToBag: "Volver a la bolsa",
+    viewPrints: "Ver los prints",
+    closedOn: (date) => `Cerrado el ${date}`,
+    paidRedirect: "Este pedido ya está pagado.",
   },
   support: {
     link: "Habla con nosotros",

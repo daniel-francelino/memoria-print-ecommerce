@@ -63,10 +63,11 @@ export const resumeCheckoutPayment = createServerFn({ method: "POST" })
             p_session_hash: hash,
             p_checkout: checkoutId,
           }),
-        renewSession: (hash, checkoutId) =>
+        renewSession: (hash, checkoutId, expectedSessionId) =>
           serviceRpc(ServiceRpc.ShopCheckoutSessionRenew, {
             p_session_hash: hash,
             p_checkout: checkoutId,
+            p_expected_session: expectedSessionId,
           }),
       },
       { tokenHash, checkoutId: data.checkoutId },

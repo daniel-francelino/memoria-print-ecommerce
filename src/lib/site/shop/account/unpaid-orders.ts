@@ -119,7 +119,7 @@ export const runCheckoutStatus = async (
   try {
     const raw = await deps.rpc(ServiceRpc.ShopCheckoutStatus, {
       p_session_hash: await deps.tokenHash(token),
-      ...(input.checkoutId ? { p_checkout: input.checkoutId } : {}),
+      p_checkout: input.checkoutId,
     });
     const parsed = checkoutStatusAnswerSchema.safeParse(raw);
     if (!parsed.success || parsed.data.status !== UnpaidAnswerStatus.Ok) return { ok: false };

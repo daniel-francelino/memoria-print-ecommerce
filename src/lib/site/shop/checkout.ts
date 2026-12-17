@@ -19,6 +19,7 @@ import {
   type ServiceRpcArgs,
   type ServiceRpcName,
 } from "@/lib/shared/supabase/service.server";
+import { CHECKOUT_PARAM } from "@/lib/site/shop/shop-paths";
 import {
   ATTEMPT_EXPIRED_DIAGNOSTIC,
   CheckoutBeginStatus,
@@ -206,6 +207,13 @@ const methodsFor = (snapshot: CheckoutSnapshot) =>
     ? snapshot.allowedMethods.filter((method) => AWAITING_METHODS.includes(method))
     : snapshot.allowedMethods;
 
+const awaitingSuccessUrl = (deps: CheckoutDeps, snapshot: CheckoutSnapshot) => {
+  if (snapshot.orderState !== AWAITING_ORDER_STATE) return deps.successUrl;
+  const url = new URL(deps.successUrl);
+  url.searchParams.set(CHECKOUT_PARAM, snapshot.checkoutId);
+  return url.toString();
+};
+
 const openSession = (
   deps: CheckoutDeps,
   snapshot: CheckoutSnapshot,
@@ -227,7 +235,7 @@ const openSession = (
     locale: snapshot.locale,
     expiresAt: sessionExpiry(deps, snapshot),
     ...(snapshot.orderState === AWAITING_ORDER_STATE ? { checkoutId: snapshot.checkoutId } : {}),
-    successUrl: deps.successUrl,
+    successUrl: awaitingSuccessUrl(deps, snapshot),
     cancelUrl: deps.cancelUrl,
   });
 };

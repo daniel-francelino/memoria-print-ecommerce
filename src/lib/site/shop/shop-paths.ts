@@ -18,6 +18,7 @@ export const isPath = (pathname: string, path: string) => {
 };
 
 export const PAYMENT_PARAM = "payment";
+export const CHECKOUT_PARAM = "checkout";
 export const PAYMENT_NOT_COMPLETED = "not_completed";
 
 export const TOKEN_PAGE_PATHS: readonly string[] = [

@@ -76,7 +76,6 @@ export const ServiceRpc = {
   ShopCheckoutsExpireCandidates: "shop_checkouts_expire_candidates",
   ShopCheckoutExpireChecked: "shop_checkout_expire_checked",
   ShopOrdersUnpaidScrub: "shop_orders_unpaid_scrub",
-  ShopCheckoutOwnedGet: "shop_checkout_owned_get",
   ShopCheckoutResumeLoad: "shop_checkout_resume_load",
   ShopCheckoutSessionRenew: "shop_checkout_session_renew",
   ShopCheckoutStatus: "shop_checkout_status",

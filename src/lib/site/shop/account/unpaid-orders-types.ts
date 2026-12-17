@@ -42,7 +42,7 @@ export const getUnpaidOrderSchema = z.object({
 });
 export type GetUnpaidOrder = z.infer<typeof getUnpaidOrderSchema>;
 
-export const checkoutStatusInputSchema = z.object({ checkoutId: z.string().uuid().optional() });
+export const checkoutStatusInputSchema = z.object({ checkoutId: z.string().uuid() });
 export type CheckoutStatusInput = z.infer<typeof checkoutStatusInputSchema>;
 
 const phaseSchema = z.nativeEnum(UnpaidPhase);

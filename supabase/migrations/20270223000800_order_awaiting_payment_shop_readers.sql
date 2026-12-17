@@ -90,7 +90,7 @@ begin
   return public.shop_checkout_view(p_checkout);
 end $$;
 
-create function public.shop_checkout_session_renew(p_session_hash bytea, p_checkout uuid) returns jsonb
+create function public.shop_checkout_session_renew(p_session_hash bytea, p_checkout uuid, p_expected_session uuid) returns jsonb
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   c_restart_minutes constant int := 31;
@@ -99,13 +99,14 @@ declare
   o public.orders;
   s public.payment_sessions;
   v_new uuid;
+  v_latest uuid;
   v_count int;
   v_methods text[];
 begin
   if v_account is null then
     return jsonb_build_object('status', 'none');
   end if;
-  if p_checkout is null then
+  if p_checkout is null or p_expected_session is null then
     return jsonb_build_object('status', 'not_found');
   end if;
   select * into c from public.shop_checkouts where id = p_checkout and account_id = v_account for update;
@@ -125,8 +126,19 @@ begin
   if c.expires_at <= now() then
     return jsonb_build_object('status', 'unavailable', 'reason', 'expired');
   end if;
+  if public.shop_checkout_review_open(c.id) then
+    return jsonb_build_object('status', 'unavailable', 'reason', 'closed');
+  end if;
+  if public.shop_catalog_gate(c.market_id) is not null then
+    return jsonb_build_object('status', 'unavailable', 'reason', 'store_unavailable');
+  end if;
   if c.expires_at < now() + make_interval(mins => c_restart_minutes) then
     return jsonb_build_object('status', 'unavailable', 'reason', 'restart_required');
+  end if;
+  select p.id into v_latest from public.payment_sessions p
+   where p.checkout_id = c.id and p.kind = 'checkout' order by p.created_at desc, p.id desc limit 1;
+  if v_latest is distinct from p_expected_session then
+    return public.shop_checkout_view(c.id);
   end if;
   if s.id is not null and s.state = 'processing' then
     return jsonb_build_object('status', 'unavailable', 'reason', 'in_progress');
@@ -223,7 +235,7 @@ begin
     'lines', public.customer_order_lines(o.id, 100, true)));
 end $$;
 
-create function public.shop_checkout_status(p_session_hash bytea, p_checkout uuid default null) returns jsonb
+create function public.shop_checkout_status(p_session_hash bytea, p_checkout uuid) returns jsonb
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare
   c_window constant interval := interval '30 days';
@@ -234,10 +246,12 @@ begin
   if v_account is null then
     return jsonb_build_object('status', 'none');
   end if;
+  if p_checkout is null then
+    return jsonb_build_object('status', 'not_found');
+  end if;
   select * into c from public.shop_checkouts k
    where k.account_id = v_account and k.created_at > now() - c_window
-     and (p_checkout is null or k.id = p_checkout)
-   order by k.created_at desc, k.id desc limit 1;
+     and k.id = p_checkout;
   if not found then
     return jsonb_build_object('status', 'not_found');
   end if;
@@ -253,13 +267,12 @@ revoke all on function public.shop_checkout_review_open(uuid) from public, anon,
 revoke all on function public.shop_owned_summary(public.shop_checkouts, public.orders) from public, anon, authenticated, service_role;
 revoke all on function public.shop_checkout_owned_get(bytea, uuid, text) from public, anon, authenticated;
 revoke all on function public.shop_checkout_resume_load(bytea, uuid) from public, anon, authenticated;
-revoke all on function public.shop_checkout_session_renew(bytea, uuid) from public, anon, authenticated;
+revoke all on function public.shop_checkout_session_renew(bytea, uuid, uuid) from public, anon, authenticated;
 revoke all on function public.customer_unpaid_orders_list(bytea, int) from public, anon, authenticated;
 revoke all on function public.customer_unpaid_order_get(bytea, text) from public, anon, authenticated;
 revoke all on function public.shop_checkout_status(bytea, uuid) from public, anon, authenticated;
-grant execute on function public.shop_checkout_owned_get(bytea, uuid, text) to service_role;
 grant execute on function public.shop_checkout_resume_load(bytea, uuid) to service_role;
-grant execute on function public.shop_checkout_session_renew(bytea, uuid) to service_role;
+grant execute on function public.shop_checkout_session_renew(bytea, uuid, uuid) to service_role;
 grant execute on function public.customer_unpaid_orders_list(bytea, int) to service_role;
 grant execute on function public.customer_unpaid_order_get(bytea, text) to service_role;
 grant execute on function public.shop_checkout_status(bytea, uuid) to service_role;
