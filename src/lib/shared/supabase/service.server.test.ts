@@ -195,6 +195,7 @@ describe("service rpc allowlist", () => {
       "shop_live_quote_context",
       "shop_live_quote_record",
       "shop_orders_unpaid_scrub",
+      "shop_payment_reminder_live",
       "shop_render_count",
       "shop_shipping_quotes_purge",
       "shop_tracking_code_live",

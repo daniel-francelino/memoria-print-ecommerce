@@ -298,7 +298,7 @@ describe("payment reminder template", () => {
 
   it("keeps the delay and the SQL constant in agreement", () => {
     const sql = readFileSync(
-      "supabase/migrations/20270223001500_payment_reminder_email.sql",
+      "supabase/migrations/20270223001600_payment_reminder_email.sql",
       "utf8",
     );
     expect(sql).toContain(`make_interval(mins => ${PAYMENT_REMINDER_DELAY_MINUTES})`);

@@ -322,5 +322,17 @@
   "en#26": {
     "subject": "Your order MP-2026-0042 is confirmed",
     "text": "The payment for order MP-2026-0042 arrived after the deadline, but we accepted the order. Total: €49.90.\n\nWe will let you know when it ships."
+  },
+  "pt-PT#27": {
+    "subject": "O seu pedido MP-2026-0042 est� � espera de pagamento",
+    "text": "O pedido MP-2026-0042 ficou guardado, � espera de pagamento. Total: 49,90 €.\n\nEntre na sua conta para pagar: https://memoriaprint.pt/pt/conta/pedidos?checkout=00000000-0000-4000-8000-000000000042\n\nSe j� pagou ou j� n�o quer o pedido, ignore esta mensagem."
+  },
+  "pt-BR#27": {
+    "subject": "Seu pedido MP-2026-0042 est� esperando o pagamento",
+    "text": "O pedido MP-2026-0042 ficou guardado, esperando o pagamento. Total: € 49,90.\n\nEntre na sua conta para pagar: https://memoriaprint.pt/pt/conta/pedidos?checkout=00000000-0000-4000-8000-000000000042\n\nSe voc� j� pagou ou n�o quer mais o pedido, ignore esta mensagem."
+  },
+  "en#27": {
+    "subject": "Your order MP-2026-0042 is waiting for payment",
+    "text": "Order MP-2026-0042 is saved and waiting for payment. Total: €49.90.\n\nSign in to your account to pay: https://memoriaprint.pt/pt/conta/pedidos?checkout=00000000-0000-4000-8000-000000000042\n\nIf you already paid or no longer want the order, ignore this message."
   }
 }

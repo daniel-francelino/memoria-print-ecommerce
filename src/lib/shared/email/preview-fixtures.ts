@@ -84,13 +84,6 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
   },
   { template: EmailTemplate.DeliveryNotice, orderCode: PUBLIC_ORDER_CODE },
   { template: EmailTemplate.OrderCancelled, orderCode: PUBLIC_ORDER_CODE, orderUrl: ORDER_URL },
-  {
-    template: EmailTemplate.PaymentReminder,
-    orderCode: PUBLIC_ORDER_CODE,
-    totalCents: 4990,
-    currency: "EUR",
-    payUrl: PAY_URL,
-  },
   { template: EmailTemplate.ProductionNotice, orderCode: PUBLIC_ORDER_CODE },
   {
     template: EmailTemplate.LatePaymentDecision,
@@ -105,5 +98,12 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
     amountCents: 4990,
     currency: "EUR",
     decision: LatePaymentDecision.OrderAccepted,
+  },
+  {
+    template: EmailTemplate.PaymentReminder,
+    orderCode: PUBLIC_ORDER_CODE,
+    totalCents: 4990,
+    currency: "EUR",
+    payUrl: PAY_URL,
   },
 ];

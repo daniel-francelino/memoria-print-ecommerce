@@ -2,6 +2,8 @@
 -- Needs migrations up to 20270223001500, the seeded PT market, the gelato provider and 3 active authorial variants.
 -- Covers: late payment decision email: none at late settle or review resolve of a closed order, one refund_requested email per order after the refund request,
 -- none when the refund is blocked by duplicate_charge or the recipient is invalid, one order_accepted email per order when a live order is resolved, payload without PII beyond the recipient.
+begin;
+
 create function pg_temp.ok(p_ok boolean, p_what text) returns void
 language plpgsql as $$
 begin
@@ -151,6 +153,7 @@ begin
 end $$;
 
 create function pg_temp.jobs_of(p_kind text) returns bigint
+language sql as $$ select count(*) from public.jobs where kind = p_kind $$;
 
 create function pg_temp.late_mails(p_order uuid, p_decision text) returns bigint
 language sql as $$ select count(*) from public.jobs where dedupe_key = 'email.send:late_payment:' || p_order::text || ':' || p_decision $$;
@@ -167,6 +170,7 @@ declare
   pl jsonb;
   i int;
 begin
+  select array_agg(x.id order by x.id) into v from (
     select pv.id from public.product_variants pv join public.products pr on pr.id = pv.product_id
      where pv.status = 'active' and pr.status = 'active' and pr.offer = 'authorial'
        and not exists (select 1 from public.stock_items si join public.stock_balances sb on sb.item_id = si.id
@@ -227,7 +231,7 @@ begin
   od3 := pg_temp.close_unpaid(o3, 'expired', 'expired');
   perform pg_temp.settle(o3, 'pi_l115_3');
   perform set_config('session_replication_role', 'replica', true);
-  update public.shop_checkouts set customer_email = 'not-an-email' where id = (o3 ->> 'checkoutId')::uuid;
+  update public.shop_checkouts set customer_email = 'ana@localhost' where id = (o3 ->> 'checkoutId')::uuid;
   perform set_config('session_replication_role', 'origin', true);
   perform pg_temp.refund_all(od3, 'pi_l115_3', 'l115-r3');
   perform pg_temp.ok(pg_temp.late_mails(od3, 'refund_requested') = 0, 'invalid recipient sends nothing');
@@ -236,7 +240,7 @@ begin
   od4 := pg_temp.close_unpaid(o4, 'expired', 'expired');
   perform pg_temp.settle(o4, 'pi_l115_4');
   perform set_config('session_replication_role', 'replica', true);
-  update public.orders set status = 'confirmed' where id = od4;
+  update public.orders set status = 'confirmed', number = 'OS-2099-L115', cancelled_at = null, cancel_reason = null where id = od4;
   perform set_config('session_replication_role', 'origin', true);
   perform pg_temp.ok(pg_temp.late_mails(od4, 'order_accepted') = 0, 'no accepted email before the decision');
   perform public.order_log(od4, 'review_resolved', 'confirmed', 'confirmed', 'reviewed');
