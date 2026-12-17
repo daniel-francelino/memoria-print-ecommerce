@@ -19,13 +19,16 @@ export const blockDoc = (
   return parsed.success ? parsed.data : null;
 };
 
+const rememberPicture = (node: RichNode, into: Map<string, string>): void => {
+  if (node.type !== "image" && node.type !== "imageText") return;
+  const versionId = node.attrs?.["versionId"];
+  const src = node.attrs?.["src"];
+  if (typeof versionId === "string" && typeof src === "string") into.set(versionId, src);
+};
+
 const collectPictures = (nodes: RichNode[], into: Map<string, string>): void => {
   for (const node of nodes) {
-    if (node.type === "image" || node.type === "imageText") {
-      const versionId = node.attrs?.["versionId"];
-      const src = node.attrs?.["src"];
-      if (typeof versionId === "string" && typeof src === "string") into.set(versionId, src);
-    }
+    rememberPicture(node, into);
     if (node.content) collectPictures(node.content, into);
   }
 };

@@ -8092,6 +8092,97 @@ export type Database = {
           },
         ];
       };
+      product_reviews: {
+        Row: {
+          body: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          display_name: string | null;
+          id: string;
+          locale: string;
+          moderated_at: string | null;
+          moderated_by: string | null;
+          order_item_id: string;
+          product_id: string;
+          rating: number | null;
+          rejection_reason: string | null;
+          status: string;
+          variant_id: string;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          display_name?: string | null;
+          id?: string;
+          locale: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          order_item_id: string;
+          product_id: string;
+          rating?: number | null;
+          rejection_reason?: string | null;
+          status?: string;
+          variant_id: string;
+          version?: number;
+        };
+        Update: {
+          body?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          display_name?: string | null;
+          id?: string;
+          locale?: string;
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          order_item_id?: string;
+          product_id?: string;
+          rating?: number | null;
+          rejection_reason?: string | null;
+          status?: string;
+          variant_id?: string;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "product_reviews_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: true;
+            referencedRelation: "order_item_costs";
+            referencedColumns: ["order_item_id"];
+          },
+          {
+            foreignKeyName: "product_reviews_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: true;
+            referencedRelation: "order_item_costs_calc";
+            referencedColumns: ["order_item_id"];
+          },
+          {
+            foreignKeyName: "product_reviews_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: true;
+            referencedRelation: "order_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_reviews_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "product_reviews_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "product_variants";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       product_slug_history: {
         Row: {
           created_at: string;
@@ -9237,6 +9328,68 @@ export type Database = {
             columns: ["refund_id"];
             isOneToOne: false;
             referencedRelation: "payment_refunds";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      review_requests: {
+        Row: {
+          created_at: string;
+          due_at: string;
+          id: string;
+          order_item_id: string;
+          sent_at: string | null;
+          skip_reason: string | null;
+          status: string;
+          token_expires_at: string | null;
+          token_hash: string | null;
+          token_used_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          due_at: string;
+          id?: string;
+          order_item_id: string;
+          sent_at?: string | null;
+          skip_reason?: string | null;
+          status?: string;
+          token_expires_at?: string | null;
+          token_hash?: string | null;
+          token_used_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          due_at?: string;
+          id?: string;
+          order_item_id?: string;
+          sent_at?: string | null;
+          skip_reason?: string | null;
+          status?: string;
+          token_expires_at?: string | null;
+          token_hash?: string | null;
+          token_used_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "review_requests_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: true;
+            referencedRelation: "order_item_costs";
+            referencedColumns: ["order_item_id"];
+          },
+          {
+            foreignKeyName: "review_requests_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: true;
+            referencedRelation: "order_item_costs_calc";
+            referencedColumns: ["order_item_id"];
+          },
+          {
+            foreignKeyName: "review_requests_order_item_id_fkey";
+            columns: ["order_item_id"];
+            isOneToOne: true;
+            referencedRelation: "order_items";
             referencedColumns: ["id"];
           },
         ];
@@ -17482,6 +17635,10 @@ export type Database = {
         Args: { p_dedupe: string | null; p_payload: Json | null };
         Returns: undefined;
       };
+      shop_email_enqueue_at: {
+        Args: { p_dedupe: string | null; p_payload: Json | null; p_run_at: string | null };
+        Returns: undefined;
+      };
       shop_email_order_confirmation: { Args: { p_checkout: string | null }; Returns: undefined };
       shop_funnel_record: {
         Args: {
@@ -17516,6 +17673,15 @@ export type Database = {
         Returns: undefined;
       };
       shop_items_report: { Args: { p_from: string | null; p_to: string | null }; Returns: Json };
+      shop_late_payment_email: {
+        Args: {
+          p_amount_cents?: number | null;
+          p_currency?: string | null;
+          p_decision: string | null;
+          p_order: string | null;
+        };
+        Returns: undefined;
+      };
       shop_live_cart_hash: { Args: { p_cart: string | null }; Returns: string };
       shop_live_lines_calc: {
         Args: {
@@ -17610,6 +17776,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      shop_payment_reminder_live: { Args: { p_checkout: string | null }; Returns: boolean };
       shop_product:
         | { Args: { p_market: string | null; p_product: string | null }; Returns: Json }
         | {
@@ -17625,6 +17792,7 @@ export type Database = {
             };
             Returns: Json;
           };
+      shop_product_favorite_count: { Args: { p_product: string | null }; Returns: number };
       shop_product_ref: { Args: { p_locale: string | null; p_ref: string | null }; Returns: Json };
       shop_product_slugs: {
         Args: { p_market: string | null };

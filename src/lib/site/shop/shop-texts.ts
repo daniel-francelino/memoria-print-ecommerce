@@ -267,6 +267,7 @@ export interface ShopTexts {
     removing: string;
     addToBagFor: (name: string) => string;
     removedMessage: (name: string) => string;
+    savedBy: (count: string) => string;
   };
   cancellation: {
     button: string;
@@ -1162,6 +1163,7 @@ const pt: ShopTexts = {
     removing: "A remover…",
     addToBagFor: (name) => `Adicionar à sacola: ${name}`,
     removedMessage: (name) => `${name} foi retirado dos favoritos.`,
+    savedBy: (count) => `${count} pessoas guardaram este print`,
   },
   cancellation: {
     button: "Cancelar encomenda",
@@ -2260,6 +2262,7 @@ const en: ShopTexts = {
     removing: "Removing…",
     addToBagFor: (name) => `Add to bag: ${name}`,
     removedMessage: (name) => `${name} was removed from favorites.`,
+    savedBy: (count) => `${count} people saved this print`,
   },
   cancellation: {
     button: "Cancel order",
@@ -3346,6 +3349,7 @@ const es: ShopTexts = {
     removing: "Quitando…",
     addToBagFor: (name) => `Añadir a la cesta: ${name}`,
     removedMessage: (name) => `${name} se quitó de favoritos.`,
+    savedBy: (count) => `${count} personas guardaron este print`,
   },
   cancellation: {
     button: "Cancelar pedido",

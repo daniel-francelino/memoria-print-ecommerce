@@ -19,9 +19,12 @@ export const listAwaitingOrders = createServerFn({ method: "GET" })
     const caller = await requireActionServer(Action.Orders.ViewAwaiting);
     if (!caller) return denied;
 
-    const { data: rows, error } = await caller.supabase.rpc("shop_awaiting_orders_list", {
+    const args = {
       p_status: data.status === AwaitingTab.All ? null : data.status,
       p_search: cleanSearch(data.search) || null,
+    };
+    const { data: rows, error } = await caller.supabase.rpc("shop_awaiting_orders_list", {
+      ...args,
       p_limit: data.pageSize,
       p_offset: (data.page - 1) * data.pageSize,
     });
@@ -30,8 +33,7 @@ export const listAwaitingOrders = createServerFn({ method: "GET" })
     let total = Number(rows[0]?.total_count ?? 0);
     if (rows.length === 0 && data.page > 1) {
       const { data: first } = await caller.supabase.rpc("shop_awaiting_orders_list", {
-        p_status: data.status === AwaitingTab.All ? null : data.status,
-        p_search: cleanSearch(data.search) || null,
+        ...args,
         p_limit: 1,
         p_offset: 0,
       });

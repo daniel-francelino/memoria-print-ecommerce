@@ -143,6 +143,7 @@ export const ServiceRpc = {
   CustomerAddressesUpdate: "customer_addresses_update",
   CustomerProfileSet: "customer_profile_set",
   CustomerFavoritesIds: "customer_favorites_ids",
+  ShopProductFavoriteCount: "shop_product_favorite_count",
   CustomerFavoritesList: "customer_favorites_list",
   CustomerFavoritesSet: "customer_favorites_set",
   CustomerEmailChangeConfirm: "customer_email_change_confirm",

@@ -10,9 +10,8 @@ import {
   DialogTrigger,
 } from "@/components/shared/ui/dialog";
 import type { ShopRichBlock } from "@/lib/site/shop/catalog-types";
-import { descriptionDoc, descriptionLinkResolver } from "@/lib/site/shop/product-description";
-
-const NO_PICTURE = () => null;
+import { blockDoc, pictureLookup } from "@/lib/site/shop/block-view";
+import { descriptionLinkResolver } from "@/lib/site/shop/product-description";
 
 const triggerClass =
   "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-md border border-borda bg-areia-clara px-4 text-sm font-semibold text-tinta transition-colors hover:bg-areia-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -20,10 +19,10 @@ const triggerClass =
 export function SizeGuideDialog({ guide }: { guide: ShopRichBlock }) {
   const texts = useShopTexts();
   const language = useShopLanguage();
-  const doc = useMemo(() => descriptionDoc(guide.body, language), [guide.body, language]);
+  const doc = useMemo(() => blockDoc(guide.body, language), [guide.body, language]);
   const ctx = useMemo(
-    () => ({ resolve: descriptionLinkResolver(language), pictureOf: NO_PICTURE }),
-    [language],
+    () => ({ resolve: descriptionLinkResolver(language), pictureOf: pictureLookup(doc) }),
+    [doc, language],
   );
   const image = guide.image;
 

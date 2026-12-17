@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useClientEvent, useViewEvent } from "@/components/site/consent/use-client-event";
 import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
 import { FavoriteButton } from "@/components/site/shop/favorite-button";
+import { FavoriteCount } from "@/components/site/shop/favorite-count";
 import { PreviousPrice, PreviousPriceLabel } from "@/components/site/shop/previous-price";
 import {
   LearnMoreDialog,
@@ -62,9 +63,12 @@ export function ProductDetail({
         <ProductGallery images={images} name={name} />
       </div>
       <div className="flex flex-col gap-6">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
-          <FavoriteButton productId={productId} name={name} className="shrink-0" />
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
+            <FavoriteButton productId={productId} name={name} className="shrink-0" />
+          </div>
+          <FavoriteCount productId={productId} className="text-sm text-tinta/70" />
         </div>
         <p
           className={cn(
