@@ -79,6 +79,7 @@ const messages: Record<string, string> = {
     "Não foi possível gerar o código público da encomenda. Tente novamente.",
   order_closed: "Esta encomenda já está concluída ou cancelada.",
   order_awaiting_payment: "Esta encomenda aguarda pagamento e não pode ser alterada.",
+  awaiting_limit: "Já tens encomendas a aguardar pagamento. Paga uma delas ou espera que expire.",
   order_number_immutable: "O número da encomenda não pode ser alterado.",
   order_checkout_immutable: "O pagamento vinculado à encomenda não pode ser alterado.",
   order_not_confirmed:
@@ -678,11 +679,16 @@ const messages: Record<string, string> = {
   checkout_expired: "Esta tentativa de pagamento expirou. Volte ao carrinho e comece de novo.",
   checkout_idempotency_conflict: "Esta tentativa pertence a outro carrinho. Comece de novo.",
   checkout_not_found: "Checkout não encontrado.",
+  checkout_not_in_review: "Este checkout não tem pagamento em revisão para resolver.",
+  checkout_live: "O checkout ainda está ativo; aguarda que expire antes de resolver.",
+  order_status_terminal: "Uma encomenda expirada ou falhada não pode mudar de estado.",
   cart_changed: "O carrinho mudou. Confira os itens e tente de novo.",
   checkout_in_progress: "Há um pagamento em andamento para este carrinho. Aguarde a confirmação.",
   checkout_sweep_invalid: "O limite da limpeza de checkouts não é válido.",
   amount_mismatch: "O valor recebido não confere com o total do checkout.",
   settle_total_mismatch: "O total do pedido não confere com o total do checkout.",
+  settle_order_state: "A encomenda criada pelo checkout não ficou confirmada.",
+  settle_promote_failed: "Não foi possível confirmar a encomenda que aguardava pagamento.",
   settle_session_unattached:
     "A sessão de pagamento do checkout ainda não foi vinculada ao gateway.",
   settle_facts_invalid: "Os dados do pagamento do checkout não são válidos.",
@@ -707,6 +713,7 @@ export type ErrorCode =
   | "cart_token_conflict"
   | "cart_changed"
   | "checkout_in_progress"
+  | "awaiting_limit"
   | "shipping_price_changed"
   | "shipping_quote_stale"
   | "shipping_method_unavailable"
@@ -719,6 +726,7 @@ const PASSTHROUGH_CODES: readonly string[] = [
   "cart_token_conflict",
   "cart_changed",
   "checkout_in_progress",
+  "awaiting_limit",
   "shipping_price_changed",
   "shipping_quote_stale",
   "shipping_method_unavailable",

@@ -11,6 +11,8 @@ export const QueryKey = {
   AccountSupportList: "account-support-list",
   AccountSupportTicket: "account-support-ticket",
   Assignees: "assignees",
+  AwaitingOrders: "awaiting-orders",
+  AwaitingReviews: "awaiting-reviews",
   Calendar: "calendar",
   Categories: "categories",
   CategoryAttributes: "category-attributes",

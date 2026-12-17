@@ -198,6 +198,7 @@ export type Address = {
 export type OrderDetail = {
   id: string;
   number: string;
+  publicCode: string;
   status: OrderStatus;
   version: number;
   customer: { id: string; name: string } | null;

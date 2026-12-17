@@ -2,6 +2,12 @@ import { composeRecipientName } from "@/lib/shared/address/recipient-rules";
 import { logError } from "@/lib/shared/logger";
 import { SHOP_CAP_REACHED_MESSAGE } from "@/lib/shared/markets/quote-types";
 import { PaymentErrorCode, isPaymentError } from "@/lib/shared/payments/errors";
+import {
+  ExpireSessionOutcome,
+  expireProviderSession,
+  SHOP_EXPIRE_STALE_JOB_KIND,
+  STALE_RETRY_DELAY_MS,
+} from "@/lib/shared/payments/expire-session";
 import type { PaymentGateway } from "@/lib/shared/payments/gateway";
 import { PaymentSessionState } from "@/lib/shared/payments/records";
 import { STRIPE_MIN_SESSION_LIFETIME_MS } from "@/lib/shared/payments/stripe/endpoints";
@@ -32,6 +38,10 @@ export const CHECKOUT_SHIPPING_LABEL = "Frete";
 const LOG_TAG = "shop_checkout";
 const EXPIRED_KEY = "checkout_expired";
 const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
+const AWAITING_ORDER_STATE = "awaiting_payment";
+const MINUTE_MS = 60_000;
+export const CHECKOUT_MAX_LIFETIME_MINUTES = 1435;
+const AWAITING_METHODS: readonly string[] = ["card", "apple_pay", "google_pay"];
 
 const USABLE_STATES: readonly CheckoutState[] = [
   CheckoutState.Created,
@@ -161,17 +171,46 @@ const isDefinitiveRejection = (error: unknown) =>
   !error.outcomeUnknown &&
   !error.retryable;
 
-const expireStale = async (deps: CheckoutDeps, externalIds: readonly string[]) => {
-  for (const externalId of externalIds) {
-    try {
-      await deps.gateway.expireSession(externalId, `expire:${externalId}`);
-    } catch {
-      logError(LOG_TAG, "expire_stale_failed");
-    }
+const scheduleStaleRetry = async (deps: CheckoutDeps, externalIds: readonly string[]) => {
+  try {
+    await deps.rpc(ServiceRpc.JobsEnqueue, {
+      p_kind: SHOP_EXPIRE_STALE_JOB_KIND,
+      p_dedupe_key: `${SHOP_EXPIRE_STALE_JOB_KIND}:${[...externalIds].sort().join(",")}`,
+      p_payload: { externalIds },
+      p_run_at: new Date(deps.now().getTime() + STALE_RETRY_DELAY_MS).toISOString(),
+    });
+  } catch {
+    logError(LOG_TAG, "expire_stale_not_scheduled");
   }
 };
 
-const openSession = (deps: CheckoutDeps, snapshot: CheckoutSnapshot) => {
+const expireStale = async (deps: CheckoutDeps, externalIds: readonly string[]) => {
+  const failed: string[] = [];
+  for (const externalId of externalIds) {
+    const outcome = await expireProviderSession(deps.gateway, externalId);
+    if (outcome === ExpireSessionOutcome.Failed) failed.push(externalId);
+    if (outcome === ExpireSessionOutcome.Complete) logError(LOG_TAG, "expire_stale_complete");
+  }
+  if (failed.length === 0) return;
+  logError(LOG_TAG, "expire_stale_failed");
+  await scheduleStaleRetry(deps, failed);
+};
+
+const sessionExpiry = (deps: CheckoutDeps, snapshot: CheckoutSnapshot) => {
+  const ceiling = deps.now().getTime() + CHECKOUT_MAX_LIFETIME_MINUTES * MINUTE_MS;
+  return new Date(Math.min(new Date(snapshot.expiresAt).getTime(), ceiling));
+};
+
+const methodsFor = (snapshot: CheckoutSnapshot) =>
+  snapshot.orderState === AWAITING_ORDER_STATE
+    ? snapshot.allowedMethods.filter((method) => AWAITING_METHODS.includes(method))
+    : snapshot.allowedMethods;
+
+const openSession = (
+  deps: CheckoutDeps,
+  snapshot: CheckoutSnapshot,
+  allowedMethods: readonly string[],
+) => {
   const shipping = snapshot.shippingCents;
   return deps.gateway.createCheckoutSession({
     reference: { kind: GatewayReferenceKind.Checkout, id: snapshot.sessionId },
@@ -184,9 +223,10 @@ const openSession = (deps: CheckoutDeps, snapshot: CheckoutSnapshot) => {
     })),
     shipping: shipping > 0 ? { name: CHECKOUT_SHIPPING_LABEL, amountCents: shipping } : null,
     customerEmail: snapshot.customerEmail,
-    allowedMethods: snapshot.allowedMethods,
+    allowedMethods: [...allowedMethods],
     locale: snapshot.locale,
-    expiresAt: new Date(snapshot.expiresAt),
+    expiresAt: sessionExpiry(deps, snapshot),
+    ...(snapshot.orderState === AWAITING_ORDER_STATE ? { checkoutId: snapshot.checkoutId } : {}),
     successUrl: deps.successUrl,
     cancelUrl: deps.cancelUrl,
   });
@@ -211,14 +251,25 @@ export const runCheckout = async (
     return unavailable(CHECKOUT_UNAVAILABLE_MESSAGE, CheckoutDiagnostic.SnapshotUnusable);
   }
 
+  return openCheckoutSession(deps, snapshot);
+};
+
+export const openCheckoutSession = async (
+  deps: CheckoutDeps,
+  snapshot: CheckoutSnapshot,
+): Promise<CheckoutOutcome> => {
   const remaining = new Date(snapshot.expiresAt).getTime() - deps.now().getTime();
   if (remaining < STRIPE_MIN_SESSION_LIFETIME_MS) {
     return unavailable(CHECKOUT_LATE_MESSAGE, ATTEMPT_EXPIRED_DIAGNOSTIC);
   }
 
+  const allowedMethods = methodsFor(snapshot);
+  if (allowedMethods.length === 0) {
+    return unavailable(CHECKOUT_UNAVAILABLE_MESSAGE, CheckoutDiagnostic.SnapshotUnusable);
+  }
   let session: Awaited<ReturnType<typeof openSession>>;
   try {
-    session = await openSession(deps, snapshot);
+    session = await openSession(deps, snapshot, allowedMethods);
   } catch (error) {
     const code = isPaymentError(error) ? error.code : CheckoutDiagnostic.GatewayFailed;
     logError(LOG_TAG, code);

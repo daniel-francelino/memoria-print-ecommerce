@@ -213,8 +213,9 @@ begin
   perform pg_temp.ok((select t.agreed_cents from public.order_totals t where t.order_id = od) = (select total_cents from public.shop_checkouts where id = ck2), 'agreed equals checkout total');
   perform pg_temp.ok((select count(*) from public.order_items where order_id = od) = 1
                      and (select quantity from public.order_items where order_id = od) = 2, 'lines from the checkout');
-  perform pg_temp.ok(coalesce((select amount_cents from public.order_charges where order_id = od and kind = 'shipping'), 0)
-                     = (select shipping_cents from public.shop_checkouts where id = ck2), 'shipping charge equals checkout shipping');
+  perform pg_temp.ok((select shipping_cents from public.shop_checkouts where id = ck2) > 0
+                     and (select amount_cents from public.order_charges where order_id = od and kind = 'shipping')
+                     = (select shipping_cents from public.shop_checkouts where id = ck2), 'shipping above 0 equals the order charge');
   perform pg_temp.ok((select shipment_method from public.orders where id = od) is not null
                      and (select shipment_method from public.orders where id = od) = (select shipment_method from public.shop_checkouts where id = ck2)
                      and (select shipment_price_cents from public.orders where id = od) = (select shipping_cents from public.shop_checkouts where id = ck2)
@@ -263,6 +264,79 @@ begin
                       where c.idempotency_key = 'l107-lim') = 'expired', 'own superseded pair is not counted against the limit');
   perform pg_temp.ok((select count(*) from public.orders o join public.shop_checkouts c on c.id = o.checkout_id
                        where c.account_id = a2 and o.status = 'awaiting_payment') = 5, 'never more than 5 live awaiting orders');
+end $$;
+
+create function public.l107_skew() returns trigger
+language plpgsql as $$
+begin
+  new.unit_price_cents := new.unit_price_cents + 1;
+  return new;
+end $$;
+
+do $$
+declare
+  terms uuid := (select id from public.legal_document_versions where version_label = 'l107-v1');
+  cart1 uuid := (select id from public.shop_carts where token_hash = pg_temp.h(1));
+  live_ck uuid;
+  live_od uuid;
+  live_ps uuid;
+  got jsonb;
+  n_ck bigint;
+  n_ord bigint;
+begin
+  select id into live_ck from public.shop_checkouts where cart_id = cart1 and state in ('created', 'awaiting_payment');
+  select id into live_od from public.orders where checkout_id = live_ck;
+  select id into live_ps from public.payment_sessions where checkout_id = live_ck and kind = 'checkout';
+  perform pg_temp.ok(live_od is not null and (select status from public.orders where id = live_od) = 'awaiting_payment', 'fixture: live awaiting pair on cart 1');
+
+  update public.shop_settings set weekly_order_cap_active = true, weekly_order_cap = 1;
+  got := pg_temp.begin_as(1, 1, 'l107-cap', 'Eva', terms);
+  perform pg_temp.ok(got->>'status' = 'cap_reached', 'cap reached answer: ' || got::text);
+  perform pg_temp.ok((select state from public.shop_checkouts where id = live_ck) in ('created', 'awaiting_payment')
+                     and (select status from public.orders where id = live_od) = 'awaiting_payment'
+                     and (select state from public.payment_sessions where id = live_ps) in ('created', 'open'),
+                     'cap_reached leaves the live checkout, session and order untouched');
+  perform pg_temp.ok(not exists (select 1 from public.shop_checkouts where idempotency_key = 'l107-cap'), 'cap_reached creates nothing');
+  update public.shop_settings set weekly_order_cap_active = false, weekly_order_cap = null;
+
+  perform set_config('session_replication_role', 'replica', true);
+  update public.payment_sessions set state = 'processing', external_id = 'cs_l107_proc' where id = live_ps;
+  perform set_config('session_replication_role', 'origin', true);
+  perform pg_temp.expect(format($q$select pg_temp.begin_as(1, 1, 'l107-proc', 'Eva', %L)$q$, terms), 'checkout_in_progress');
+  perform pg_temp.ok((select status from public.orders where id = live_od) = 'awaiting_payment'
+                     and (select state from public.payment_sessions where id = live_ps) = 'processing', 'processing session protected, order untouched');
+  perform set_config('session_replication_role', 'replica', true);
+  update public.payment_sessions set state = 'created', external_id = null where id = live_ps;
+  perform set_config('session_replication_role', 'origin', true);
+
+  select count(*) into n_ck from public.shop_checkouts;
+  select count(*) into n_ord from public.orders;
+  create trigger l107_skew_trg before insert on public.order_items for each row execute function public.l107_skew();
+  perform pg_temp.expect(format($q$select pg_temp.begin_as(1, 1, 'l107-skew', 'Eva', %L)$q$, terms), 'checkout_blocked');
+  drop trigger l107_skew_trg on public.order_items;
+  perform pg_temp.ok((select count(*) from public.shop_checkouts) = n_ck and (select count(*) from public.orders) = n_ord
+                     and (select status from public.orders where id = live_od) = 'awaiting_payment'
+                     and (select state from public.shop_checkouts where id = live_ck) in ('created', 'awaiting_payment'),
+                     'agreed mismatch rolls back everything including the supersede');
+
+  update public.shop_settings set order_before_payment_enabled = false;
+  got := pg_temp.begin_as(1, 1, 'l107-fo-same', 'Carla', terms);
+  perform pg_temp.ok((got->>'replayed')::boolean and got->>'checkoutId' = live_ck::text and got->>'orderState' = 'awaiting_payment',
+                     'flag off still reuses the live awaiting pair');
+  got := pg_temp.begin_as(1, 1, 'l107-fo-new', 'Fran', terms);
+  perform pg_temp.ok((got->>'replayed')::boolean is false and got->>'orderState' is null
+                     and not exists (select 1 from public.orders where checkout_id = (got->>'checkoutId')::uuid), 'flag off new checkout has no order');
+  perform pg_temp.ok((select status from public.orders where id = live_od) = 'expired' and (select cancel_reason from public.orders where id = live_od) = 'payment_expired'
+                     and (select state from public.shop_checkouts where id = live_ck) = 'expired', 'flag off begin still expires the old awaiting order');
+  perform pg_temp.ok((select expires_at from public.shop_checkouts where id = (got->>'checkoutId')::uuid) = now() + interval '1440 minutes', 'flag off ttl uncapped');
+  update public.shop_settings set order_before_payment_enabled = true;
+
+  perform pg_temp.ok(not has_function_privilege('anon', 'public.shop_checkout_view(uuid)', 'execute')
+                     and not has_function_privilege('authenticated', 'public.shop_checkout_view(uuid)', 'execute')
+                     and not has_function_privilege('service_role', 'public.shop_checkout_view(uuid)', 'execute')
+                     and not has_function_privilege('anon', 'public.orders_shipping_snapshot()', 'execute')
+                     and not has_function_privilege('authenticated', 'public.orders_shipping_snapshot()', 'execute')
+                     and not has_function_privilege('service_role', 'public.orders_shipping_snapshot()', 'execute'), 'ACLs of view and snapshot');
 end $$;
 
 create function public.l107_fail() returns trigger

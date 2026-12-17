@@ -34,6 +34,7 @@ export type CreateSessionInput = {
   allowedMethods: string[];
   locale: string | null;
   expiresAt: Date;
+  checkoutId?: string;
   successUrl: string;
   cancelUrl: string;
 };

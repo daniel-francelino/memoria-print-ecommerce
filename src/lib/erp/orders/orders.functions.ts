@@ -272,6 +272,7 @@ export const getOrder = createServerFn({ method: "GET" })
       order: {
         id: row.id,
         number: row.number ?? "",
+        publicCode: row.public_code,
         status: row.status as OrderStatus,
         version: row.version,
         customer,

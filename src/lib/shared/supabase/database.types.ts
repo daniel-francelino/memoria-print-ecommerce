@@ -10004,6 +10004,7 @@ export type Database = {
           order_id: string | null;
           paid_at: string | null;
           request_hash: string | null;
+          scrubbed_at: string | null;
           ship_to: NonNullable<Json>;
           shipment_method: string | null;
           shipping_cents: number;
@@ -10046,6 +10047,7 @@ export type Database = {
           order_id?: string | null;
           paid_at?: string | null;
           request_hash?: string | null;
+          scrubbed_at?: string | null;
           ship_to: NonNullable<Json>;
           shipment_method?: string | null;
           shipping_cents: number;
@@ -10086,6 +10088,7 @@ export type Database = {
           order_id?: string | null;
           paid_at?: string | null;
           request_hash?: string | null;
+          scrubbed_at?: string | null;
           ship_to?: NonNullable<Json>;
           shipment_method?: string | null;
           shipping_cents?: number;
@@ -13844,6 +13847,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      customer_unpaid_order_get: {
+        Args: { p_code: string | null; p_session_hash: string | null };
+        Returns: Json;
+      };
+      customer_unpaid_orders_list: {
+        Args: { p_limit: number | null; p_session_hash: string | null };
+        Returns: Json;
+      };
       dashboard_attention: { Args: Record<PropertyKey, never>; Returns: Json };
       dashboard_focus_ids: { Args: { p_kind: string | null }; Returns: string[] };
       dashboard_pipeline: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -17236,6 +17247,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      shop_checkout_expire_checked: { Args: { p_checkout: string | null }; Returns: string };
       shop_checkout_expire_one: { Args: { p_checkout: string | null }; Returns: string };
       shop_checkout_order_payload: {
         Args: {
@@ -17246,6 +17258,44 @@ export type Database = {
         };
         Returns: Json;
       };
+      shop_checkout_owned_get: {
+        Args: { p_checkout?: string | null; p_code?: string | null; p_session_hash: string | null };
+        Returns: Json;
+      };
+      shop_checkout_pii_scrub: { Args: { p_checkout: string | null }; Returns: boolean };
+      shop_checkout_resume_load: {
+        Args: { p_checkout: string | null; p_session_hash: string | null };
+        Returns: Json;
+      };
+      shop_checkout_review_list: {
+        Args: { p_limit?: number | null };
+        Returns: {
+          buyer_email: string;
+          buyer_name: string;
+          checkout_id: string;
+          checkout_state: string;
+          currency: string;
+          exception_id: string;
+          kind: string;
+          opened_at: string;
+          order_code: string;
+          order_id: string;
+          order_number: string;
+          order_status: string;
+          receivable_id: string;
+          received_cents: number;
+          total_cents: number;
+        }[];
+      };
+      shop_checkout_review_open: { Args: { p_checkout: string | null }; Returns: boolean };
+      shop_checkout_review_resolve: {
+        Args: { p_checkout: string | null; p_reason: string | null };
+        Returns: Json;
+      };
+      shop_checkout_session_renew: {
+        Args: { p_checkout: string | null; p_session_hash: string | null };
+        Returns: Json;
+      };
       shop_checkout_settle: {
         Args: { p_checkout: string | null; p_facts: Json | null; p_session: string | null };
         Returns: Json;
@@ -17254,7 +17304,21 @@ export type Database = {
         Args: { p_checkout: string | null; p_replayed: boolean | null };
         Returns: Json;
       };
+      shop_checkout_status: {
+        Args: { p_checkout?: string | null; p_session_hash: string | null };
+        Returns: Json;
+      };
       shop_checkout_view: { Args: { p_checkout: string | null }; Returns: Json };
+      shop_checkouts_expire_candidates: {
+        Args: { p_grace_minutes?: number | null; p_limit?: number | null };
+        Returns: {
+          checkout_id: string;
+          expires_at: string;
+          external_id: string;
+          session_id: string;
+          session_state: string;
+        }[];
+      };
       shop_checkouts_expire_due: { Args: { p_limit: number | null }; Returns: number };
       shop_checkouts_lines_valid: {
         Args: {
@@ -17411,6 +17475,23 @@ export type Database = {
       };
       shop_order_invoice_ok: { Args: { p_order: string | null }; Returns: boolean };
       shop_order_paid: { Args: { p_order: string | null }; Returns: boolean };
+      shop_orders_unpaid_scrub: {
+        Args: { p_limit?: number | null; p_older_than?: string | null };
+        Returns: number;
+      };
+      shop_owned_summary: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["shop_checkouts"]["Row"],
+            Database["public"]["Tables"]["shop_checkouts"]["ComputedFields"]
+          > | null;
+          o: Omit<
+            Database["public"]["Tables"]["orders"]["Row"],
+            Database["public"]["Tables"]["orders"]["ComputedFields"]
+          > | null;
+        };
+        Returns: Json;
+      };
       shop_product:
         | { Args: { p_market: string | null; p_product: string | null }; Returns: Json }
         | {
@@ -17580,6 +17661,15 @@ export type Database = {
       };
       shop_tracking_view: { Args: { p_order: string | null }; Returns: Json };
       shop_traffic_report: { Args: { p_from: string | null; p_to: string | null }; Returns: Json };
+      shop_unpaid_phase: {
+        Args: {
+          p_checkout_state: string | null;
+          p_expires_at: string | null;
+          p_order_status: string | null;
+          p_review: boolean | null;
+        };
+        Returns: string;
+      };
       shop_variant_previous_price: {
         Args: {
           p_at: string | null;

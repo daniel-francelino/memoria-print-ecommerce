@@ -8,6 +8,7 @@ import type { CustomerSwitchesState } from "./customer-switches-types";
 const CUSTOMER_SWITCH_KEYS = [
   "customer_cancellation_enabled",
   "customer_invoices_enabled",
+  "order_before_payment_enabled",
 ] as const;
 
 export const getCustomerSwitches = createServerFn({ method: "GET" }).handler(
@@ -16,7 +17,9 @@ export const getCustomerSwitches = createServerFn({ method: "GET" }).handler(
     if (!caller) return denied;
     const { data, error } = await caller.supabase
       .from("shop_settings")
-      .select("customer_cancellation_enabled, customer_invoices_enabled, version")
+      .select(
+        "customer_cancellation_enabled, customer_invoices_enabled, order_before_payment_enabled, version",
+      )
       .maybeSingle();
     if (error) return fail(error, "Não foi possível carregar as opções do cliente.");
     return {
@@ -24,6 +27,7 @@ export const getCustomerSwitches = createServerFn({ method: "GET" }).handler(
       switches: {
         cancellationEnabled: data?.customer_cancellation_enabled === true,
         invoicesEnabled: data?.customer_invoices_enabled === true,
+        orderBeforePaymentEnabled: data?.order_before_payment_enabled === true,
         version: data?.version ?? 1,
       },
     };

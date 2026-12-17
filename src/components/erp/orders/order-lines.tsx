@@ -30,6 +30,7 @@ import {
 } from "@/lib/erp/orders/orders.functions";
 import {
   activeQuantity,
+  isUnpaidOrderStatus,
   lineTotalCents,
   stageLabels,
   type OrderDetail,
@@ -70,10 +71,12 @@ export function OrderLines({ order }: { order: OrderDetail }) {
   const { busy, run } = useRun();
   const canWork =
     can(auth, Action.Orders.ChangeStatus) &&
+    !isUnpaidOrderStatus(order.status) &&
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;
   const canEditLines =
     can(auth, Action.Orders.Update) &&
+    !isUnpaidOrderStatus(order.status) &&
     order.status !== OrderStatus.Draft &&
     order.status !== OrderStatus.Completed &&
     order.status !== OrderStatus.Cancelled;

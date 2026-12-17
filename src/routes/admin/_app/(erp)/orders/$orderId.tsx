@@ -32,6 +32,7 @@ import {
   OrderLines,
   TasksPanel,
 } from "@/components/erp/orders/order-panels";
+import { OrderUnpaidView } from "@/components/erp/orders/order-unpaid-view";
 import { OrderStatusActions } from "@/components/erp/orders/order-status-actions";
 import { OrderStatusBadge } from "@/components/erp/orders/order-status-badge";
 import { Badge } from "@/components/shared/ui/badge";
@@ -52,6 +53,7 @@ import {
   deliveryMethodLabels,
   deliveryState,
   priorityLabels,
+  isUnpaidOrderStatus,
   type OrderDetail,
   OrderStatus,
 } from "@/lib/erp/orders/types";
@@ -99,6 +101,7 @@ function OrderPage() {
   }
 
   const { order } = result;
+  if (isUnpaidOrderStatus(order.status)) return <OrderUnpaidView order={order} />;
   const active = order.lines.reduce((sum, line) => sum + activeQuantity(line), 0);
   const prepared = order.lines.reduce((sum, line) => sum + line.prepared, 0);
   const isDraft = order.status === OrderStatus.Draft;

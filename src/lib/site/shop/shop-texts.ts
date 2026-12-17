@@ -128,6 +128,7 @@ export interface ShopTexts {
     cartTokenConflict: string;
     cartChanged: string;
     checkoutInProgress: string;
+    awaitingLimit: string;
     shippingChanged: string;
     shippingStale: string;
     shippingMethodUnavailable: string;
@@ -969,6 +970,8 @@ const pt: ShopTexts = {
     cartChanged: "A sua sacola mudou. Confira os artigos e o resumo e volte a confirmar.",
     checkoutInProgress:
       "Há um pagamento em curso para esta sacola. Aguarde a confirmação antes de tentar de novo.",
+    awaitingLimit:
+      "Tem encomendas a aguardar pagamento. Pague uma delas ou aguarde que expire antes de começar outra.",
     shippingChanged: "O preço do envio mudou. Confira o novo total antes de pagar.",
     shippingStale:
       "As opções de envio foram atualizadas. Confira o envio e o total antes de pagar.",
@@ -1986,6 +1989,8 @@ const en: ShopTexts = {
     cartChanged: "Your bag has changed. Check the items and the summary, then confirm again.",
     checkoutInProgress:
       "A payment is already pending for this bag. Wait for the confirmation before trying again.",
+    awaitingLimit:
+      "You have orders awaiting payment. Pay one of them or wait for it to expire before starting another.",
     shippingChanged: "The shipping price has changed. Check the new total before paying.",
     shippingStale:
       "The shipping options were updated. Check the shipping and the total before paying.",
@@ -2991,6 +2996,8 @@ const es: ShopTexts = {
     cartChanged: "Tu cesta ha cambiado. Revisa los artículos y el resumen y confirma de nuevo.",
     checkoutInProgress:
       "Hay un pago en curso para esta cesta. Espera la confirmación antes de intentarlo de nuevo.",
+    awaitingLimit:
+      "Tienes pedidos pendientes de pago. Paga uno de ellos o espera a que caduque antes de empezar otro.",
     shippingChanged: "El precio del envío ha cambiado. Revisa el nuevo total antes de pagar.",
     shippingStale:
       "Las opciones de envío se han actualizado. Revisa el envío y el total antes de pagar.",

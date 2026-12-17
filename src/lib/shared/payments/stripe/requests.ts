@@ -89,6 +89,13 @@ function addLine(form: URLSearchParams, index: number, line: CheckoutLine, curre
   form.append(`${prefix}[quantity]`, String(line.quantity));
 }
 
+function appendCheckoutId(form: URLSearchParams, checkoutId: string | undefined) {
+  if (checkoutId === undefined) return;
+  if (!ROW_ID_PATTERN.test(checkoutId)) invalid();
+  form.append("metadata[checkout_id]", checkoutId);
+  form.append("payment_intent_data[metadata][checkout_id]", checkoutId);
+}
+
 export function buildSessionForm(
   input: CreateSessionInput,
   options: SessionFormOptions,
@@ -116,6 +123,7 @@ export function buildSessionForm(
   form.append("metadata[reference_id]", input.reference.id);
   form.append("payment_intent_data[metadata][reference_kind]", input.reference.kind);
   form.append("payment_intent_data[metadata][reference_id]", input.reference.id);
+  appendCheckoutId(form, input.checkoutId);
   input.lines.forEach((line, index) => addLine(form, index, line, currency));
   if (input.shipping !== null && input.shipping.amountCents > 0) {
     const shippingLine = { ...input.shipping, unitAmountCents: input.shipping.amountCents };

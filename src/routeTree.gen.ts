@@ -89,6 +89,7 @@ import { Route as AdminApperpMarketsIndexRouteImport } from './routes/admin/_app
 import { Route as AdminApperpMarketsMarketIdRouteImport } from './routes/admin/_app/(erp)/markets/$marketId'
 import { Route as AdminApperpOrdersIndexRouteImport } from './routes/admin/_app/(erp)/orders/index'
 import { Route as AdminApperpOrdersOrderIdRouteImport } from './routes/admin/_app/(erp)/orders/$orderId'
+import { Route as AdminApperpOrdersAwaitingRouteImport } from './routes/admin/_app/(erp)/orders/awaiting'
 import { Route as AdminApperpOrdersNewRouteImport } from './routes/admin/_app/(erp)/orders/new'
 import { Route as AdminApperpPaymentsIndexRouteImport } from './routes/admin/_app/(erp)/payments/index'
 import { Route as AdminApperpProductsIndexRouteImport } from './routes/admin/_app/(erp)/products/index'
@@ -581,6 +582,12 @@ const AdminApperpOrdersOrderIdRoute =
     path: '/orders/$orderId',
     getParentRoute: () => AdminAppRoute,
   } as any)
+const AdminApperpOrdersAwaitingRoute =
+  AdminApperpOrdersAwaitingRouteImport.update({
+    id: '/(erp)/orders/awaiting',
+    path: '/orders/awaiting',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpOrdersNewRoute = AdminApperpOrdersNewRouteImport.update({
   id: '/(erp)/orders/new',
   path: '/orders/new',
@@ -1002,6 +1009,7 @@ export interface FileRoutesByFullPath {
   '/admin/fairs/new': typeof AdminApperpFairsNewRoute
   '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/products/new': typeof AdminApperpProductsNewRoute
@@ -1141,6 +1149,7 @@ export interface FileRoutesByTo {
   '/admin/fairs/new': typeof AdminApperpFairsNewRoute
   '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/products/new': typeof AdminApperpProductsNewRoute
@@ -1285,6 +1294,7 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/fairs/new': typeof AdminApperpFairsNewRoute
   '/admin/_app/(erp)/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/_app/(erp)/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/_app/(erp)/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/_app/(erp)/orders/new': typeof AdminApperpOrdersNewRoute
   '/admin/_app/(erp)/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/_app/(erp)/products/new': typeof AdminApperpProductsNewRoute
@@ -1429,6 +1439,7 @@ export interface FileRouteTypes {
     | '/admin/fairs/new'
     | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
+    | '/admin/orders/awaiting'
     | '/admin/orders/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
@@ -1568,6 +1579,7 @@ export interface FileRouteTypes {
     | '/admin/fairs/new'
     | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
+    | '/admin/orders/awaiting'
     | '/admin/orders/new'
     | '/admin/products/$productId'
     | '/admin/products/new'
@@ -1711,6 +1723,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/fairs/new'
     | '/admin/_app/(erp)/markets/$marketId'
     | '/admin/_app/(erp)/orders/$orderId'
+    | '/admin/_app/(erp)/orders/awaiting'
     | '/admin/_app/(erp)/orders/new'
     | '/admin/_app/(erp)/products/$productId'
     | '/admin/_app/(erp)/products/new'
@@ -2373,6 +2386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminApperpOrdersOrderIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/(erp)/orders/awaiting': {
+      id: '/admin/_app/(erp)/orders/awaiting'
+      path: '/orders/awaiting'
+      fullPath: '/admin/orders/awaiting'
+      preLoaderRoute: typeof AdminApperpOrdersAwaitingRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(erp)/orders/new': {
       id: '/admin/_app/(erp)/orders/new'
       path: '/orders/new'
@@ -2942,6 +2962,7 @@ interface AdminAppRouteChildren {
   AdminApperpFairsNewRoute: typeof AdminApperpFairsNewRoute
   AdminApperpMarketsMarketIdRoute: typeof AdminApperpMarketsMarketIdRoute
   AdminApperpOrdersOrderIdRoute: typeof AdminApperpOrdersOrderIdRoute
+  AdminApperpOrdersAwaitingRoute: typeof AdminApperpOrdersAwaitingRoute
   AdminApperpOrdersNewRoute: typeof AdminApperpOrdersNewRoute
   AdminApperpProductsProductIdRoute: typeof AdminApperpProductsProductIdRoute
   AdminApperpProductsNewRoute: typeof AdminApperpProductsNewRoute
@@ -3033,6 +3054,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminApperpFairsNewRoute: AdminApperpFairsNewRoute,
   AdminApperpMarketsMarketIdRoute: AdminApperpMarketsMarketIdRoute,
   AdminApperpOrdersOrderIdRoute: AdminApperpOrdersOrderIdRoute,
+  AdminApperpOrdersAwaitingRoute: AdminApperpOrdersAwaitingRoute,
   AdminApperpOrdersNewRoute: AdminApperpOrdersNewRoute,
   AdminApperpProductsProductIdRoute: AdminApperpProductsProductIdRoute,
   AdminApperpProductsNewRoute: AdminApperpProductsNewRoute,
@@ -3126,13 +3148,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

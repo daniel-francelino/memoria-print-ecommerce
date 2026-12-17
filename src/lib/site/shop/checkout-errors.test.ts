@@ -21,6 +21,7 @@ const CODES = [
   ["cart_token_conflict", "cartTokenConflict"],
   ["cart_changed", "cartChanged"],
   ["checkout_in_progress", "checkoutInProgress"],
+  ["awaiting_limit", "awaitingLimit"],
   ["shipping_price_changed", "shippingChanged"],
   ["shipping_quote_stale", "shippingStale"],
   ["shipping_method_unavailable", "shippingMethodUnavailable"],

@@ -393,6 +393,7 @@ begin
     raise exception 'shipping_price_changed';
   end if;
 
+  begin
   for o in
     select * from public.shop_checkouts
      where cart_id = cart.id and state in ('created', 'awaiting_payment')
@@ -430,24 +431,28 @@ begin
     v_account := case when current_setting('app.checkout_account', true)
                            ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
                       then current_setting('app.checkout_account', true)::uuid end;
-    if v_account is not null then
-      perform pg_advisory_xact_lock(hashtextextended('shop_awaiting:' || v_account::text, 0));
-      select count(*) into v_awaiting
-        from public.orders x
-        join public.shop_checkouts k on k.id = x.checkout_id
-       where k.account_id = v_account and x.status = 'awaiting_payment' and k.expires_at > now();
-      if v_awaiting >= c_awaiting_limit then
-        raise exception 'awaiting_limit';
-      end if;
+    if v_account is null then
+      raise exception 'account_required';
+    end if;
+    perform pg_advisory_xact_lock(hashtextextended('shop_awaiting:' || v_account::text, 0));
+    select count(*) into v_awaiting
+      from public.orders x
+      join public.shop_checkouts k on k.id = x.checkout_id
+     where k.account_id = v_account and x.status = 'awaiting_payment' and k.expires_at > now();
+    if v_awaiting >= c_awaiting_limit then
+      raise exception 'awaiting_limit';
     end if;
   end if;
 
   if s.weekly_order_cap_active then
     perform pg_advisory_xact_lock(hashtextextended('shop_cap:global', 0));
     if public.shop_cap_reached() then
-      return jsonb_build_object('status', 'cap_reached');
+      raise exception using errcode = 'CR001', message = 'cap_reached';
     end if;
   end if;
+  exception when sqlstate 'CR001' then
+    return jsonb_build_object('status', 'cap_reached');
+  end;
 
   v_expires := now() + make_interval(mins => case when s.order_before_payment_enabled
                                                    then least(s.checkout_ttl_minutes, c_max_lifetime_minutes)

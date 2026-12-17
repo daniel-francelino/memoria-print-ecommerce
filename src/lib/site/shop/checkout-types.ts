@@ -82,7 +82,7 @@ const checkoutLineSchema = z.object({
   quantity: z.number().int().min(1),
 });
 
-const checkoutSnapshotSchema = z.object({
+export const checkoutSnapshotSchema = z.object({
   status: z.literal(CheckoutBeginStatus.Ok),
   replayed: z.boolean(),
   checkoutId: z.string().uuid(),
@@ -91,6 +91,7 @@ const checkoutSnapshotSchema = z.object({
   sessionExternalId: z.string().nullable(),
   sessionIdempotencyKey: z.string().min(1),
   state: z.nativeEnum(CheckoutState),
+  orderState: z.string().nullish(),
   currency: z.string().regex(/^[A-Z]{3}$/),
   subtotalCents: z.number().int().min(1),
   shippingCents: z.number().int().min(0),

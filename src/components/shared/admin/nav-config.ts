@@ -6,6 +6,7 @@ import {
   Calculator,
   Component,
   ClipboardList,
+  Clock,
   Clapperboard,
   Contact,
   CornerDownRight,
@@ -133,7 +134,19 @@ export const navigation: NavSection[] = [
   {
     label: "Operação",
     items: [
-      { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: Action.Orders.View },
+      {
+        title: "Encomendas",
+        icon: ClipboardList,
+        to: "/admin/orders",
+        action: Action.Orders.View,
+        exclude: ["/admin/orders/awaiting"],
+      },
+      {
+        title: "Aguardando pagamento",
+        icon: Clock,
+        to: "/admin/orders/awaiting",
+        action: Action.Orders.ViewAwaiting,
+      },
       { title: "Vendas", icon: Receipt, to: "/admin/sales", action: Action.Sales.View },
       { title: "Feiras", icon: Tent, to: "/admin/fairs", action: Action.Fairs.View },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: Action.Customers.View },
