@@ -29,6 +29,7 @@ type Copy = {
   productionNotice: (orderCode: string) => Content;
   deliveryNotice: (orderCode: string) => Content;
   orderCancelled: (orderCode: string, orderUrl: string) => Content;
+  paymentReminder: (orderCode: string, amount: string, payUrl: string) => Content;
   latePaymentDecision: (
     orderCode: string,
     amount: string,
@@ -194,6 +195,15 @@ const COPY: Record<EmailLocale, Copy> = {
           `A encomenda ${orderCode} foi cancelada. O valor pago serÃ¡ devolvido ao meio de pagamento original.`,
         ),
         action("Ver a encomenda", "Veja a encomenda na sua conta", orderUrl),
+      ),
+    }),
+    paymentReminder: (orderCode, amount, payUrl) => ({
+      subject: `O seu pedido ${orderCode} está à espera de pagamento`,
+      preheader: "Falta só concluir o pagamento.",
+      blocks: blocks(
+        text(`O pedido ${orderCode} ficou guardado, à espera de pagamento. Total: ${amount}.`),
+        action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
+        small("Se já pagou ou já não quer o pedido, ignore esta mensagem."),
       ),
     }),
     latePaymentDecision: (orderCode, amount, decision) =>
@@ -364,6 +374,15 @@ const COPY: Record<EmailLocale, Copy> = {
         action("Ver o pedido", "Veja o pedido na sua conta", orderUrl),
       ),
     }),
+    paymentReminder: (orderCode, amount, payUrl) => ({
+      subject: `Seu pedido ${orderCode} está esperando o pagamento`,
+      preheader: "Falta só concluir o pagamento.",
+      blocks: blocks(
+        text(`O pedido ${orderCode} ficou guardado, esperando o pagamento. Total: ${amount}.`),
+        action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
+        small("Se você já pagou ou não quer mais o pedido, ignore esta mensagem."),
+      ),
+    }),
     latePaymentDecision: (orderCode, amount, decision) =>
       decision === LatePaymentDecision.RefundRequested
         ? {
@@ -526,6 +545,15 @@ const COPY: Record<EmailLocale, Copy> = {
         action("View order", "See the order in your account", orderUrl),
       ),
     }),
+    paymentReminder: (orderCode, amount, payUrl) => ({
+      subject: `Your order ${orderCode} is waiting for payment`,
+      preheader: "Only the payment is left.",
+      blocks: blocks(
+        text(`Order ${orderCode} is saved and waiting for payment. Total: ${amount}.`),
+        action("Complete payment", "Sign in to your account to pay", payUrl),
+        small("If you already paid or no longer want the order, ignore this message."),
+      ),
+    }),
     latePaymentDecision: (orderCode, amount, decision) =>
       decision === LatePaymentDecision.RefundRequested
         ? {
@@ -566,6 +594,7 @@ const FOOTER_KINDS: Record<EmailTemplate, EmailFooterKind> = {
   [EmailTemplate.ProductionNotice]: EmailFooterKind.Order,
   [EmailTemplate.DeliveryNotice]: EmailFooterKind.Order,
   [EmailTemplate.OrderCancelled]: EmailFooterKind.Order,
+  [EmailTemplate.PaymentReminder]: EmailFooterKind.Order,
   [EmailTemplate.LatePaymentDecision]: EmailFooterKind.Order,
 };
 
@@ -642,6 +671,13 @@ export type TemplateInput =
       orderUrl: string;
     }
   | {
+      template: typeof EmailTemplate.PaymentReminder;
+      orderCode: string;
+      totalCents: number;
+      currency: string;
+      payUrl: string;
+    }
+  | {
       template: typeof EmailTemplate.LatePaymentDecision;
       orderCode: string;
       amountCents: number;
@@ -679,6 +715,12 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
       return copy.deliveryNotice(input.orderCode);
     case EmailTemplate.OrderCancelled:
       return copy.orderCancelled(input.orderCode, input.orderUrl);
+    case EmailTemplate.PaymentReminder:
+      return copy.paymentReminder(
+        input.orderCode,
+        formatEmailMoney(input.totalCents, input.currency, locale),
+        input.payUrl,
+      );
     case EmailTemplate.LatePaymentDecision:
       return copy.latePaymentDecision(
         input.orderCode,

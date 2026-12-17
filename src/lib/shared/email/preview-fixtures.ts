@@ -14,6 +14,8 @@ const NEWSLETTER_UNSUBSCRIBE_URL =
   "https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe";
 const TICKET_URL = "https://memoriaprint.pt/pt/conta/apoio/42";
 const ORDER_URL = "https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042";
+const PAY_URL =
+  "https://memoriaprint.pt/pt/conta/pedidos?checkout=00000000-0000-4000-8000-000000000042";
 const TRACKING_URL = "https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria";
 const TRACKING_CODE = "AB123456789PT";
 const ACCOUNT_CODE = "482913";
@@ -82,6 +84,13 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
   },
   { template: EmailTemplate.DeliveryNotice, orderCode: PUBLIC_ORDER_CODE },
   { template: EmailTemplate.OrderCancelled, orderCode: PUBLIC_ORDER_CODE, orderUrl: ORDER_URL },
+  {
+    template: EmailTemplate.PaymentReminder,
+    orderCode: PUBLIC_ORDER_CODE,
+    totalCents: 4990,
+    currency: "EUR",
+    payUrl: PAY_URL,
+  },
   { template: EmailTemplate.ProductionNotice, orderCode: PUBLIC_ORDER_CODE },
   {
     template: EmailTemplate.LatePaymentDecision,

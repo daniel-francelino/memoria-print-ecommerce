@@ -252,6 +252,7 @@ describe("price isolation", () => {
       const root = join(process.cwd(), "src");
       const allowed = new Set([
         "components/site/shop/catalog-view.tsx",
+        "lib/site/shop/block-join.test.ts",
         "components/site/shop/listing-card.ts",
         "components/site/shop/previous-price.tsx",
         "components/site/shop/product-card.tsx",

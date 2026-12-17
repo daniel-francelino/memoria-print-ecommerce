@@ -116,6 +116,7 @@ export const ServiceRpc = {
   FxRefreshTargets: "fx_refresh_targets",
   PaymentFxPending: "payment_fx_pending",
   PaymentFxRecordService: "payment_fx_record_service",
+  ShopPaymentReminderLive: "shop_payment_reminder_live",
   ShopTrackingCodeLive: "shop_tracking_code_live",
   ShopTrackingCodesPurge: "shop_tracking_codes_purge",
   ShopTrackingRequest: "shop_tracking_request",

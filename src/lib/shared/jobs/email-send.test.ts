@@ -710,13 +710,35 @@ describe("email.send handler, html allowlist", () => {
     },
     { template: EmailTemplate.ProductionNotice, payload: { orderCode: "OS-1" }, html: false },
     { template: EmailTemplate.DeliveryNotice, payload: { orderCode: "OS-1" }, html: false },
+    {
+      template: EmailTemplate.LatePaymentDecision,
+      payload: {
+        orderCode: "OS-1",
+        amountCents: 1000,
+        currency: "EUR",
+        decision: LatePaymentDecision.OrderAccepted,
+      },
+      html: false,
+    },
     { template: EmailTemplate.OrderCancelled, payload: { orderCode: "OS-1" }, html: false },
+    {
+      template: EmailTemplate.PaymentReminder,
+      payload: {
+        orderCode: "OS-1",
+        checkoutId: "00000000-0000-4000-8000-000000000042",
+        totalCents: 1000,
+        currency: "EUR",
+      },
+      html: true,
+    },
   ];
 
   const run = async (template: EmailTemplate, payload: Record<string, unknown>) => {
     const sender = createFakeEmailSender();
     const rpc = vi.fn(async (name: string) =>
-      name === ServiceRpc.CustomerLoginCodeLive || name === ServiceRpc.ShopTrackingCodeLive
+      name === ServiceRpc.CustomerLoginCodeLive ||
+      name === ServiceRpc.ShopTrackingCodeLive ||
+      name === ServiceRpc.ShopPaymentReminderLive
         ? true
         : undefined,
     );
@@ -896,6 +918,68 @@ describe("email.send handler, late payment decision", () => {
     ["bad recipient", decisionPayload(LatePaymentDecision.RefundRequested, { to: "nope" })],
   ])("rejects an invalid payload: %s", async (_name, payload) => {
     const { sender, rpc, handler } = build();
+    await expect(handler(job(payload), rpc)).rejects.toThrow();
+    expect(sender.sent).toHaveLength(0);
+  });
+});
+
+describe("email.send handler, payment reminder", () => {
+  const CHECKOUT = "00000000-0000-4000-8000-000000000042";
+  const reminderPayload = (extra: Record<string, unknown> = {}) => ({
+    template: EmailTemplate.PaymentReminder,
+    to: "ana@example.pt",
+    locale: "pt-PT",
+    orderCode: "OS-2027-0009",
+    checkoutId: CHECKOUT,
+    totalCents: 1999,
+    currency: "EUR",
+    ...extra,
+  });
+  const buildReminder = (live: boolean) => {
+    const sender = createFakeEmailSender();
+    const rpc = vi.fn(async (name: string) =>
+      name === ServiceRpc.ShopPaymentReminderLive ? live : undefined,
+    );
+    const handler = createEmailSendHandler({
+      sender,
+      readEnv: (name) => env[name],
+      now: () => NOW,
+    });
+    return { sender, rpc, handler };
+  };
+
+  it("re-checks the order, sends the account link with the checkout id and scrubs", async () => {
+    const { sender, rpc, handler } = buildReminder(true);
+    await handler(job(reminderPayload()), rpc);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.ShopPaymentReminderLive, { p_checkout: CHECKOUT });
+    const mail = sender.sent[0];
+    expect(mail?.kind).toBe("transactional");
+    expect(mail?.subject).toBe("O seu pedido OS-2027-0009 está à espera de pagamento");
+    expect(mail?.text).toContain(`https://shop.example/pt/conta/pedidos?checkout=${CHECKOUT}`);
+    expect(mail?.text).toMatch(/19,99/);
+    expect(mail?.tags).toEqual({ template: EmailTemplate.PaymentReminder });
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("drops and scrubs the job when the order is no longer awaiting payment", async () => {
+    const { sender, rpc, handler } = buildReminder(false);
+    await handler(job(reminderPayload()), rpc);
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it.each([
+    ["no checkout id", reminderPayload({ checkoutId: "x" })],
+    ["zero amount", reminderPayload({ totalCents: 0 })],
+    ["bad recipient", reminderPayload({ to: "nope" })],
+  ])("rejects an invalid payload: %s", async (_name, payload) => {
+    const { sender, rpc, handler } = buildReminder(true);
     await expect(handler(job(payload), rpc)).rejects.toThrow();
     expect(sender.sent).toHaveLength(0);
   });

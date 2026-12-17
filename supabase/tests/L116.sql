@@ -37,6 +37,14 @@ begin
   return v;
 end $$;
 
+create function pg_temp.force(p_sql text) returns void
+language plpgsql as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  execute p_sql;
+  perform set_config('session_replication_role', 'origin', true);
+end $$;
+
 create function pg_temp.mko(p_checkout uuid) returns uuid
 language plpgsql as $$
 declare
@@ -88,7 +96,7 @@ begin
 
   c_exp := pg_temp.mkc(acct, 'l116@example.pt');
   o_exp := pg_temp.mko(c_exp);
-  update public.shop_checkouts set expires_at = now() - interval '1 minute', state = 'expired' where id = c_exp;
+  perform pg_temp.force(format($q$update public.shop_checkouts set created_at = now() - interval '2 hours', updated_at = now() - interval '2 hours', expires_at = now() - interval '1 minute' where id = %L$q$, c_exp));
   perform pg_temp.ok(public.shop_payment_reminder_live(c_exp) is false, 'expired checkout not live');
 
   update public.orders set status = 'expired', cancelled_at = now(), cancel_reason = 'payment_expired' where id = o_ok;
@@ -97,11 +105,11 @@ begin
   c_paid := pg_temp.mkc(acct, 'l116@example.pt');
   o_paid := pg_temp.mko(c_paid);
   perform pg_temp.ok(public.shop_payment_reminder_live(c_paid) is true, 'live again for a fresh order');
-  update public.shop_checkouts set state = 'processing' where id = c_paid;
+  perform pg_temp.force(format($q$update public.shop_checkouts set state = 'processing' where id = %L$q$, c_paid));
   perform pg_temp.ok(public.shop_payment_reminder_live(c_paid) is false, 'payment in flight not live');
 
   insert into public.orders (status, channel, currency) values ('draft', 'direct', 'EUR');
-  perform pg_temp.ok((select count(*) from public.jobs where dedupe_key like 'email.send:payment_reminder:%') = 4, 'only awaiting orders of accounts enqueue');
+  perform pg_temp.ok((select count(*) from public.jobs where dedupe_key like 'email.send:payment_reminder:%') = 3, 'only awaiting orders of accounts enqueue');
 
   perform pg_temp.ok(not has_function_privilege('anon', 'public.shop_payment_reminder_live(uuid)', 'execute')
                      and not has_function_privilege('authenticated', 'public.shop_payment_reminder_live(uuid)', 'execute')

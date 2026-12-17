@@ -8,6 +8,7 @@ export {
   collectionIndexPath,
   collectionPath,
   productPath,
+  CHECKOUT_PARAM,
 } from "@/lib/shared/content/store-paths";
 
 export const TRAILING_SLASH = "/";
@@ -18,7 +19,6 @@ export const isPath = (pathname: string, path: string) => {
 };
 
 export const PAYMENT_PARAM = "payment";
-export const CHECKOUT_PARAM = "checkout";
 export const PAYMENT_NOT_COMPLETED = "not_completed";
 
 export const TOKEN_PAGE_PATHS: readonly string[] = [

@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderEmail } from "@/lib/shared/email/templates";
 import {
   EmailLocale,
   EmailSecurityEvent,
   EmailTemplate,
+  PAYMENT_REMINDER_DELAY_MINUTES,
   LatePaymentDecision,
 } from "@/lib/shared/email/types";
 
@@ -266,5 +268,39 @@ describe("late payment decision", () => {
 
   it("registers the template id", () => {
     expect(EmailTemplate.LatePaymentDecision).toBe("late_payment_decision");
+  });
+});
+
+describe("payment reminder template", () => {
+  const PAY_URL = "https://shop.example/pt/conta/pedidos?checkout=abc";
+  const SUBJECTS: Record<string, string> = {
+    [EmailLocale.PtPt]: "O seu pedido MP-7 está à espera de pagamento",
+    [EmailLocale.PtBr]: "Seu pedido MP-7 está esperando o pagamento",
+    [EmailLocale.En]: "Your order MP-7 is waiting for payment",
+    es: "Your order MP-7 is waiting for payment",
+  };
+
+  it("renders the order code, amount and account link in every locale", () => {
+    for (const locale of Object.keys(SUBJECTS)) {
+      const mail = renderEmail(locale, {
+        template: EmailTemplate.PaymentReminder,
+        orderCode: "MP-7",
+        totalCents: 1999,
+        currency: "EUR",
+        payUrl: PAY_URL,
+      });
+      expect(mail.subject).toBe(SUBJECTS[locale]);
+      expect(mail.text).toContain("MP-7");
+      expect(mail.text).toMatch(/19[,.]99/);
+      expect(mail.text).toContain(PAY_URL);
+    }
+  });
+
+  it("keeps the delay and the SQL constant in agreement", () => {
+    const sql = readFileSync(
+      "supabase/migrations/20270223001500_payment_reminder_email.sql",
+      "utf8",
+    );
+    expect(sql).toContain(`make_interval(mins => ${PAYMENT_REMINDER_DELAY_MINUTES})`);
   });
 });

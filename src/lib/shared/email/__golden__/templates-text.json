@@ -298,5 +298,29 @@
   "en#24": {
     "subject": "Your order MP-2026-0042 is in production",
     "text": "Order MP-2026-0042 is now in production.\n\nWe will email you again when it ships."
+  },
+  "pt-PT#25": {
+    "subject": "Vamos reembolsar o pagamento do pedido MP-2026-0042",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois de o pedido expirar, por isso não o conseguimos manter.\n\nPedimos o reembolso de 49,90 € ao meio de pagamento original e vamos tratar dele."
+  },
+  "pt-BR#25": {
+    "subject": "Vamos reembolsar o pagamento do pedido MP-2026-0042",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois de o pedido expirar, então não conseguimos mantê-lo.\n\nPedimos o reembolso de € 49,90 ao meio de pagamento original e vamos cuidar disso."
+  },
+  "en#25": {
+    "subject": "We will refund the payment for order MP-2026-0042",
+    "text": "The payment for order MP-2026-0042 arrived after the order expired, so we could not keep it.\n\nWe asked for a refund of €49.90 to the original payment method and will process it."
+  },
+  "pt-PT#26": {
+    "subject": "O seu pedido MP-2026-0042 está confirmado",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois do prazo, mas aceitámos o pedido. Total: 49,90 €.\n\nAvisamos quando seguir viagem."
+  },
+  "pt-BR#26": {
+    "subject": "Seu pedido MP-2026-0042 está confirmado",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois do prazo, mas aceitamos o pedido. Total: € 49,90.\n\nAvisamos quando ele seguir viagem."
+  },
+  "en#26": {
+    "subject": "Your order MP-2026-0042 is confirmed",
+    "text": "The payment for order MP-2026-0042 arrived after the deadline, but we accepted the order. Total: €49.90.\n\nWe will let you know when it ships."
   }
 }

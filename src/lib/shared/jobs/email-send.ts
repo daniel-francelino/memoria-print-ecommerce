@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import { AccountRoute, CHECKOUT_PARAM, accountPath } from "@/lib/shared/content/store-paths";
 import { DEFAULT_LANGUAGE_CODE, languageFromLocale } from "@/lib/shared/language";
 import {
   renderEmail,
@@ -138,6 +138,14 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     orderCode,
   }),
   z.object({
+    template: z.literal(EmailTemplate.PaymentReminder),
+    ...recipient,
+    orderCode,
+    checkoutId: z.string().uuid(),
+    totalCents: z.number().int().positive(),
+    currency: z.string().length(3),
+  }),
+  z.object({
     template: z.literal(EmailTemplate.LatePaymentDecision),
     ...recipient,
     orderCode,
@@ -225,6 +233,14 @@ const inputOf = async (
         orderCode: payload.orderCode,
         orderUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderCode)}`,
       };
+    case EmailTemplate.PaymentReminder:
+      return {
+        template: payload.template,
+        orderCode: payload.orderCode,
+        totalCents: payload.totalCents,
+        currency: payload.currency,
+        payUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}?${CHECKOUT_PARAM}=${encodeURIComponent(payload.checkoutId)}`,
+      };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
     case EmailTemplate.ProductionNotice:
@@ -242,6 +258,7 @@ export const HTML_TEMPLATES: ReadonlySet<EmailTemplate> = new Set([
   EmailTemplate.WaitlistConfirmation,
   EmailTemplate.SupportReceived,
   EmailTemplate.SupportReply,
+  EmailTemplate.PaymentReminder,
 ]);
 
 const unsubscribeHeadersOf = (unsubscribeUrl: string) =>
@@ -296,6 +313,11 @@ const deferOrScrub = async (
 };
 
 const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
+  if (payload.template === EmailTemplate.PaymentReminder) {
+    return (
+      (await rpc(ServiceRpc.ShopPaymentReminderLive, { p_checkout: payload.checkoutId })) === true
+    );
+  }
   if (payload.template === EmailTemplate.AccountSecurityNotice) {
     return payload.expiresAt === undefined || Date.parse(payload.expiresAt) > now;
   }

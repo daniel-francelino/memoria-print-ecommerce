@@ -13,6 +13,7 @@ export const EmailTemplate = {
   ProductionNotice: "production_notice",
   DeliveryNotice: "delivery_notice",
   OrderCancelled: "order_cancelled",
+  PaymentReminder: "payment_reminder",
   LatePaymentDecision: "late_payment_decision",
 } as const;
 export type EmailTemplate = ValueOf<typeof EmailTemplate>;
@@ -48,6 +49,8 @@ export const EmailLocale = {
   En: "en",
 } as const;
 export type EmailLocale = ValueOf<typeof EmailLocale>;
+
+export const PAYMENT_REMINDER_DELAY_MINUTES = 60;
 
 export const EMAIL_JOB_KIND = "email.send";
 export const EMAIL_MAX_ATTEMPTS = 5;
