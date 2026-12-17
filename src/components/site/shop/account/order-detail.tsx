@@ -16,11 +16,7 @@ import {
 } from "@/components/site/shop/account/order-detail-parts";
 import { UnpaidOrderDetail } from "@/components/site/shop/account/unpaid-order-detail";
 import { OrderTimeline } from "@/components/site/shop/order-timeline";
-import {
-  shopAccountCardClass,
-  shopCompactButtonClass,
-  shopLinkClass,
-} from "@/components/site/shop/shop-styles";
+import { shopAccountCardClass, shopCompactButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDate, formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
@@ -36,7 +32,6 @@ import {
 } from "@/lib/site/shop/account/order-detail-view";
 import { isOrderCode } from "@/lib/site/shop/order-code";
 import { orderStageLabel } from "@/lib/site/shop/tracking-status";
-import { productPath } from "@/lib/shared/content/store-paths";
 
 const LOAD_FAILED = "account_order_load_failed";
 const BLOCK_TITLE_CLASS = ORDER_BLOCK_TITLE_CLASS;

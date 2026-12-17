@@ -5,13 +5,19 @@ export const AWAITING_REVIEW_LIMIT = 50;
 export const AWAITING_REASON_MIN = 3;
 export const AWAITING_REASON_MAX = 300;
 
-export type AwaitingTab = "all" | "awaiting_payment" | "expired" | "failed";
+export const AwaitingTab = {
+  All: "all",
+  Awaiting: OrderStatus.AwaitingPayment,
+  Expired: OrderStatus.Expired,
+  Failed: OrderStatus.Failed,
+} as const;
+export type AwaitingTab = (typeof AwaitingTab)[keyof typeof AwaitingTab];
 
 export const awaitingTabs: { value: AwaitingTab; label: string }[] = [
-  { value: "all", label: "Todas" },
-  { value: OrderStatus.AwaitingPayment, label: "Aguardando" },
-  { value: OrderStatus.Expired, label: "Expiradas" },
-  { value: OrderStatus.Failed, label: "Falharam" },
+  { value: AwaitingTab.All, label: "Todas" },
+  { value: AwaitingTab.Awaiting, label: "Aguardando" },
+  { value: AwaitingTab.Expired, label: "Expiradas" },
+  { value: AwaitingTab.Failed, label: "Falharam" },
 ];
 
 export const ReviewKind = {

@@ -17090,6 +17090,29 @@ export type Database = {
         Args: { p_from: string | null; p_to: string | null };
         Returns: undefined;
       };
+      shop_awaiting_orders_list: {
+        Args: {
+          p_limit?: number | null;
+          p_offset?: number | null;
+          p_search?: string | null;
+          p_status?: string | null;
+        };
+        Returns: {
+          buyer_email: string;
+          buyer_name: string;
+          checkout_state: string;
+          created_at: string;
+          currency: string;
+          expires_at: string;
+          market_name: string;
+          number: string;
+          order_id: string;
+          public_code: string;
+          status: string;
+          total_cents: number;
+          total_count: number;
+        }[];
+      };
       shop_bag_country_count: { Args: { p_country: string | null }; Returns: undefined };
       shop_bag_country_report: {
         Args: { p_from: string | null; p_to: string | null };
@@ -17293,7 +17316,11 @@ export type Database = {
         Returns: Json;
       };
       shop_checkout_session_renew: {
-        Args: { p_checkout: string | null; p_session_hash: string | null };
+        Args: {
+          p_checkout: string | null;
+          p_expected_session: string | null;
+          p_session_hash: string | null;
+        };
         Returns: Json;
       };
       shop_checkout_settle: {
@@ -17305,7 +17332,7 @@ export type Database = {
         Returns: Json;
       };
       shop_checkout_status: {
-        Args: { p_checkout?: string | null; p_session_hash: string | null };
+        Args: { p_checkout: string | null; p_session_hash: string | null };
         Returns: Json;
       };
       shop_checkout_view: { Args: { p_checkout: string | null }; Returns: Json };

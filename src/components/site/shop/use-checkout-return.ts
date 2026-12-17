@@ -12,7 +12,7 @@ import {
 
 const STATUS_FAILED = "checkout_status_failed";
 
-export const useCheckoutReturn = (enabled: boolean) => {
+export const useCheckoutReturn = (enabled: boolean, requestedId: string | null) => {
   const startedAt = useRef(Date.now());
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
@@ -23,10 +23,10 @@ export const useCheckoutReturn = (enabled: boolean) => {
   }, [enabled]);
 
   const query = useQuery({
-    queryKey: [QueryKey.ShopCheckoutStatus],
-    enabled,
+    queryKey: [QueryKey.ShopCheckoutStatus, requestedId],
+    enabled: enabled && requestedId !== null,
     queryFn: async () => {
-      const result = await getCheckoutStatus({ data: {} });
+      const result = await getCheckoutStatus({ data: { checkoutId: requestedId ?? "" } });
       if (!result.ok) throw new Error(STATUS_FAILED);
       return result;
     },
@@ -44,7 +44,7 @@ export const useCheckoutReturn = (enabled: boolean) => {
   const phase = query.data?.phase ?? null;
   const unavailable = query.isError && query.data === undefined;
   const view: ReturnView =
-    !enabled || query.isPending
+    !enabled || requestedId === null || query.isPending
       ? ReturnView.Unavailable
       : returnViewOf(phase, timedOut ? CHECKOUT_POLL_WINDOW_MS : 0, unavailable);
   return { view, checkoutId: query.data?.checkoutId ?? null, phase };

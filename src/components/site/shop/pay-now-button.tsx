@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { BusySpinner } from "@/components/site/shop/busy-spinner";
@@ -9,6 +10,8 @@ import { thanksPath } from "@/lib/shared/content/store-paths";
 import { siteButtonClass } from "@/lib/site/button-class";
 import { localisedFailure } from "@/lib/site/shop/checkout-errors";
 import { resumeCheckoutPayment } from "@/lib/site/shop/checkout-resume.functions";
+import { QueryKey } from "@/lib/shared/query-keys";
+import { CHECKOUT_PARAM } from "@/lib/site/shop/shop-paths";
 import { PayTargetKind, payTargetOf } from "@/lib/site/shop/pay-redirect";
 import { cn } from "@/lib/shared/utils";
 
@@ -30,7 +33,20 @@ export function PayNowButton({
   const [message, setMessage] = useState<string | null>(null);
   const [restartNeeded, setRestartNeeded] = useState(false);
   const running = useRef(false);
+  const queryClient = useQueryClient();
   useBusyFocusReturn(busy);
+
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      running.current = false;
+      setBusy(false);
+      void queryClient.invalidateQueries({ queryKey: [QueryKey.AccountUnpaidOrder] });
+      void queryClient.invalidateQueries({ queryKey: [QueryKey.AccountUnpaidOrders] });
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, [queryClient]);
 
   const run = async () => {
     if (running.current) return;
@@ -45,7 +61,7 @@ export function PayNowButton({
         return;
       }
       if (target.kind === PayTargetKind.Thanks) {
-        window.location.assign(thanksPath(language));
+        window.location.assign(`${thanksPath(language)}?${CHECKOUT_PARAM}=${checkoutId}`);
         return;
       }
       if (target.kind === PayTargetKind.Restart) {

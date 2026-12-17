@@ -10,9 +10,18 @@ Este módulo regista movimentos de dinheiro de clientes confirmados pela equipa;
 
 ## Uma única conta a receber
 
-Cada OS confirmada tem uma `receivable` (conta a receber) própria. Quando gera uma venda, esta referencia a mesma conta. Uma venda direta cria a sua conta. O cliente pode ter várias contas, mas cada recebimento pertence a uma única conta nesta fase.
+Cada OS confirmada (e cada encomenda da loja paga) tem uma `receivable` (conta a receber) própria. Quando gera uma venda, esta referencia a mesma conta. Uma venda direta cria a sua conta. O cliente pode ter várias contas, mas cada recebimento pertence a uma única conta nesta fase.
 
 Não manter `order_id` e `sale_id` como duas dívidas independentes, nem copiar pagamentos na conclusão da OS. O histórico mostra ambas as referências, mas agrega por `receivable_id`. Transferência de um recebimento entre contas exige estorno do registo errado e novo registo ligado à correção, nunca alteração silenciosa da origem.
+
+### Encomendas da loja ainda não pagas (fluxo desligado por omissão)
+
+Com `shop_settings.order_before_payment_enabled` ligado, a encomenda da loja existe como `awaiting_payment` antes de o webhook confirmar o pagamento; desligado, nasce só na liquidação, como antes. Regras:
+
+- **A verdade do pagamento continua a ser o webhook.** O regresso do browser nunca confirma. Só o webhook promove a encomenda a paga e cria a conta a receber e o recebimento.
+- Enquanto não paga, a encomenda não tem número (`number` nulo; atribuído ao pagar) nem conta a receber, e **não conta** como receita, valor a receber ou relatório.
+- `expired` e `failed` são estados terminais e nunca se apagam; os dados pessoais do checkout são removidos aos 90 dias.
+- Pagamento tardio (depois de expirar/falhar): revisão manual com reembolso proposto por omissão; resolver a exceção primeiro, reembolsar depois. Ver [shop-order-before-payment.md](../espacos/shop-order-before-payment.md).
 
 ## Valores e estados derivados
 

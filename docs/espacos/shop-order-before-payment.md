@@ -1,6 +1,51 @@
 # Order created before payment
 
-Status: proposal (owner request). Nothing designed or built. Critical zone (checkout, Stripe webhook): needs `ecommerce-integrations` and `financial-auditor`, plus independent review.
+Status: **implemented behind a flag, not enabled.** `shop_settings.order_before_payment_enabled` is `false` by default; with it off, checkout behaves as before (order created at settlement). Critical zone (checkout, Stripe webhook): reviewed by `ecommerce-integrations`, `financial-auditor`, `security-analyst` and `data-integrity-auditor`.
+
+Sections below "Today (evidence)" through "Impact" are the original proposal and design notes. Where they differ from "Final decisions" here, the decisions win (for example the 24 h lifetime replaces the 45 min TTL of Decision 3). "Today (evidence)" describes the flag-off path.
+
+## Where things are
+
+- Migrations: `supabase/migrations/20270223000100` to `20270223000900` (`order_awaiting_payment*`).
+- Design: `docs/design/order-awaiting-payment-step1.md`, `-step2.md`, `-ui.md`, `-tests.md`.
+- Audit reports: `docs/auditorias/order-awaiting-payment-*.md` (step, T1 to T9b reviews).
+- Pending owner items: `docs/espacos/shop-pending-decisions.md`.
+- Scheduler contract: `docs/espacos/scheduled-jobs-and-cron-api.md`.
+
+## Final decisions
+
+Source: `shop-pending-decisions.md` (the full table, including open items, lives there).
+
+- Order number assigned at payment (`orders.number` is null while unpaid; `public_code` is the reference). Gaps after rollback still possible (accountant to confirm).
+- Unpaid lifetime 24 h (Stripe Checkout maximum). Expiry sweep is Stripe-first with a 15 min grace; job kind `shop.expire`.
+- New order statuses `awaiting_payment`, `expired`, `failed` (terminal; never deleted). Unpaid orders are excluded from revenue, receivables, reports, analytics, calendar, POD and invoices.
+- Late payment on an expired/failed order: manual review, refund proposed by default; customer email only after staff decide (email still to build).
+- Max 5 awaiting orders per account. Only the signed-in account that owns the checkout may pay or resume. Unpaid expired/failed orders visible in the account for 30 days.
+- Retention: checkout personal data scrubbed after 90 days (`shop_orders_unpaid_scrub`).
+- Card and wallets only at launch; MB Way, Multibanco and transfer stay off until per-method deadlines exist.
+- Return page polls up to 60 s, then "confirming payment" with a link to the account.
+- ERP: own route `/admin/orders/awaiting`; actions `orders.view_awaiting` and `orders.resolve_awaiting`, not auto-granted, to be assigned to administrators.
+- Two late payments on one order: keep the `duplicate_charge` block; resolve the exception first, then refund.
+
+## How to enable safely
+
+Do not turn the flag on in production until all are done:
+
+1. External scheduler ("Memoria Print API") calls `POST /api/jobs/tick` every 1-2 min and enqueues `shop.expire` every 10 min with a bucketed dedupe key; failures alert.
+2. `orders.view_awaiting` and `orders.resolve_awaiting` assigned to the admin role in the ERP.
+3. Local `npx supabase db reset`, then `npm run check:consistency`, `npm run db:types` (empty diff) and SQL tests `L105`, `L106`, `L88`.
+4. Stripe test-mode run: pay, abandon (expiry), pay after expiry (review), duplicate session.
+5. Owner reviews the open items in `shop-pending-decisions.md` (known gaps: late-payment email, concurrency tests, checkout PII readable with `shop.view`).
+6. Turn the flag on through `shop_settings_set` (the change is logged).
+
+## ERP runbook
+
+- List: `/admin/orders/awaiting` (needs `orders.view_awaiting`). Shows awaiting, expired, failed and review cases. Buyer name and email are visible only with `orders.resolve_awaiting`.
+- Review cases (late payment, amount or currency mismatch, settle failure): open the case, then resolve it with a reason (min. 3 characters). Resolving closes an order still awaiting payment as `failed`; it never pays it.
+- Resolve first, then refund: the refund is requested only after the review is resolved. Refunds follow the normal flow in [Pagamentos](../modulos/pagamentos.md).
+- Payment exceptions (for example `duplicate_charge`) stay open, and keep blocking refunds, until closed with `payment_exception_resolve_staff`.
+- [confirm] exact button labels in the UI; see `docs/design/order-awaiting-payment-ui.md`.
+
 
 ## Today (evidence)
 

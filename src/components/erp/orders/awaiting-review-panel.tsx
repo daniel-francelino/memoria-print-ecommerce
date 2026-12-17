@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { CircleCheck, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ const LOAD_ERROR = "Não foi possível carregar os pagamentos em revisão.";
 
 export function AwaitingReviewPanel() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [resolving, setResolving] = useState<AwaitingReview | null>(null);
   const query = useQuery({
     queryKey: [QueryKey.AwaitingReviews],
@@ -40,7 +41,11 @@ export function AwaitingReviewPanel() {
     <SectionCard
       title="Pagamentos em revisão"
       icon={ShieldAlert}
-      tip="Pagamentos recebidos que não puderam confirmar a encomenda: pagamento tardio, valor ou moeda diferentes, ou falha ao confirmar. O reembolso é proposto e feito depois, em Pagamentos."
+      tip={{
+        label: "Sobre os pagamentos em revisão",
+        content:
+          "Pagamentos recebidos que não puderam confirmar a encomenda: pagamento tardio, valor ou moeda diferentes, ou falha ao confirmar. O reembolso é proposto e feito depois, em Pagamentos.",
+      }}
     >
       <ReviewBody
         pending={query.isPending}
@@ -73,6 +78,7 @@ export function AwaitingReviewPanel() {
           await Promise.all([
             queryClient.invalidateQueries({ queryKey: [QueryKey.AwaitingReviews] }),
             queryClient.invalidateQueries({ queryKey: [QueryKey.AwaitingOrders] }),
+            router.invalidate(),
           ]);
           return null;
         }}

@@ -26,12 +26,15 @@ export const isStripeCheckoutUrl = (value: string) => {
   }
 };
 
+const successTarget = (url: string | null): PayTarget => {
+  if (url === null) return { kind: PayTargetKind.Thanks };
+  return isStripeCheckoutUrl(url)
+    ? { kind: PayTargetKind.Redirect, url }
+    : { kind: PayTargetKind.Restart };
+};
+
 export const payTargetOf = (outcome: CheckoutOutcome): PayTarget => {
-  if (outcome.ok) {
-    if (outcome.url === null) return { kind: PayTargetKind.Thanks };
-    if (isStripeCheckoutUrl(outcome.url)) return { kind: PayTargetKind.Redirect, url: outcome.url };
-    return { kind: PayTargetKind.Restart };
-  }
+  if (outcome.ok) return successTarget(outcome.url);
   if ("diagnostic" in outcome && outcome.diagnostic === ATTEMPT_EXPIRED_DIAGNOSTIC) {
     return { kind: PayTargetKind.Restart };
   }

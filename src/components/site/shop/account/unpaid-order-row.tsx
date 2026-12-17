@@ -57,7 +57,11 @@ export function UnpaidOrderRow({ order }: { order: UnpaidOrderItem }) {
               {copy.closedOn(formatDayIn(order.closedAt, lang))}
             </p>
           ) : null}
-          <ul className="flex gap-4 overflow-x-auto pb-2">
+          <ul
+            tabIndex={0}
+            aria-label={texts.account.orderDetail.itemsLabel}
+            className="flex gap-4 overflow-x-auto rounded-sm pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             {order.items.map((item) => (
               <li
                 key={`${item.productId}-${item.variantId}`}

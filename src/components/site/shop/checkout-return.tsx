@@ -27,12 +27,12 @@ const STATE_KEY: Partial<Record<ReturnView, ThanksStateKey>> = {
   [ReturnView.Expired]: "expired",
 };
 
-export function CheckoutReturn() {
+export function CheckoutReturn({ checkoutId: requestedId }: { checkoutId: string | null }) {
   const language = useShopLanguage();
   const texts = useShopTexts();
   const copy = texts.thanks;
   const signedIn = useAccountSignedIn();
-  const { view, checkoutId } = useCheckoutReturn(signedIn === true);
+  const { view, checkoutId } = useCheckoutReturn(signedIn === true, requestedId);
   const stateKey = STATE_KEY[view];
   const needsOrder = stateKey !== undefined && view !== ReturnView.Paid;
   const orders = useUnpaidOrders(needsOrder);
@@ -59,7 +59,7 @@ export function CheckoutReturn() {
       >
         {order ? (
           <p className="text-sm text-tinta">
-            {copy.codeLabel}: <span className="select-all font-semibold">{order.publicCode}</span>
+            <span className="select-all font-semibold">{copy.codeLine(order.publicCode)}</span>
           </p>
         ) : null}
         {view === ReturnView.Failed || view === ReturnView.Slow || view === ReturnView.Review

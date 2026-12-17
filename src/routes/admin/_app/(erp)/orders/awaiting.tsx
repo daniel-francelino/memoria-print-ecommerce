@@ -11,11 +11,7 @@ import { useListState } from "@/hooks/shared/use-list-state";
 import { Action } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
-import {
-  AWAITING_PAGE_SIZE,
-  awaitingTabs,
-  type AwaitingTab,
-} from "@/lib/erp/orders/awaiting-types";
+import { AWAITING_PAGE_SIZE, awaitingTabs, AwaitingTab } from "@/lib/erp/orders/awaiting-types";
 import { listAwaitingOrders } from "@/lib/erp/orders/awaiting.functions";
 import { listTableProps } from "@/lib/shared/list-table";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -27,7 +23,7 @@ export const Route = createFileRoute("/admin/_app/(erp)/orders/awaiting")({
 });
 
 function AwaitingPage() {
-  const list = useListState<AwaitingTab>("all");
+  const list = useListState<AwaitingTab>(AwaitingTab.All);
   const query = useQuery({
     queryKey: [QueryKey.AwaitingOrders, list.status, list.debouncedSearch, list.page],
     queryFn: () =>

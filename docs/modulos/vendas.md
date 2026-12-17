@@ -8,6 +8,8 @@ Registar o que foi vendido, em que canal, a quem quando identificado e por quant
 
 Uma venda é um registo comercial interno. Não substitui documentação fiscal. Nesta fase, o site e as redes sociais são canais registados pela equipa; não há importação automática, carrinho ou processamento de pagamentos online.
 
+Encomendas da loja que aguardam pagamento (`awaiting_payment`, `expired`, `failed`; fluxo desligado por omissão) não são vendas, não têm número nem conta a receber e ficam fora de receita, relatórios e análise; só o webhook de pagamento as promove. Ver [Pagamentos](pagamentos.md#encomendas-da-loja-ainda-não-pagas-fluxo-desligado-por-omissão).
+
 ## Origens e dados
 
 | Campo | Regra |

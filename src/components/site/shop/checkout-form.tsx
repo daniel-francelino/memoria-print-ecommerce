@@ -53,6 +53,7 @@ import {
   type SummaryShipping,
 } from "@/lib/site/shop/checkout-shipping";
 import { buildPhone } from "@/lib/shared/phone";
+import { isStripeCheckoutUrl } from "@/lib/site/shop/pay-redirect";
 import { settleWithin } from "@/lib/site/shop/settle-within";
 import type { Language } from "@/lib/shared/content/types";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -78,7 +79,6 @@ const SAVE_PROFILE_LABEL_ID = "checkout-save-profile-label";
 const SAVE_ADDRESS_ID = "checkout-save-address";
 const SAVE_ADDRESS_LABEL_ID = "checkout-save-address-label";
 const SAVE_WAIT_MS = 1500;
-const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
 const OPTIONAL_FIELDS: ReadonlySet<FieldName> = new Set(["line2"]);
 const RECIPIENT_FIELDS: readonly FieldName[] = ["firstName", "lastName"];
 const PHONE_FIELD_NAME = "phone";
@@ -192,15 +192,6 @@ const errorsOf = (error: { issues: ZodIssue[] }, texts: ShopTexts, values: Value
         : addressIssueMessage(issue, texts.addresses.errors, texts.checkout.invalidField);
   }
   return { errors };
-};
-
-const isStripeUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === STRIPE_CHECKOUT_HOST;
-  } catch {
-    return false;
-  }
 };
 
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -396,7 +387,7 @@ export function CheckoutForm({
         await settleSaves();
         return window.location.assign(thanksPath(language));
       }
-      if (outcome.ok && outcome.url !== null && isStripeUrl(outcome.url)) {
+      if (outcome.ok && outcome.url !== null && isStripeCheckoutUrl(outcome.url)) {
         await settleSaves();
         return window.location.assign(outcome.url);
       }

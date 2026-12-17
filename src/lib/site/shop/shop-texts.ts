@@ -488,6 +488,7 @@ export interface ShopTexts {
     note: string;
     accountOrders: string;
     codeLabel: string;
+    codeLine: (code: string) => string;
     viewOrder: string;
     payAgain: string;
     backToBag: string;
@@ -500,6 +501,7 @@ export interface ShopTexts {
     hints: Record<UnpaidPhaseKey, string>;
     codeLabel: string;
     noNumberNote: string;
+    shipToLine: (name: string) => string;
     payNow: string;
     payNowFor: (code: string) => string;
     restart: string;
@@ -1394,6 +1396,7 @@ const pt: ShopTexts = {
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
     accountOrders: "Ver as minhas encomendas",
     codeLabel: "Código da encomenda",
+    codeLine: (code) => `Código da encomenda: ${code}`,
     viewOrder: "Ver a encomenda",
     payAgain: "Tentar pagar de novo",
     backToBag: "Voltar à sacola",
@@ -1445,6 +1448,7 @@ const pt: ShopTexts = {
     },
     codeLabel: "Código da encomenda",
     noNumberNote: "O número da encomenda é atribuído quando o pagamento é confirmado.",
+    shipToLine: (name) => `Entrega para: ${name}`,
     payNow: "Pagar agora",
     payNowFor: (code) => `Pagar agora a encomenda ${code}`,
     restart: "Recomeçar pagamento",
@@ -2477,6 +2481,7 @@ const en: ShopTexts = {
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
     accountOrders: "View my orders",
     codeLabel: "Order code",
+    codeLine: (code) => `Order code: ${code}`,
     viewOrder: "View the order",
     payAgain: "Try paying again",
     backToBag: "Back to the bag",
@@ -2528,6 +2533,7 @@ const en: ShopTexts = {
     },
     codeLabel: "Order code",
     noNumberNote: "The order number is assigned once the payment is confirmed.",
+    shipToLine: (name) => `Deliver to: ${name}`,
     payNow: "Pay now",
     payNowFor: (code) => `Pay now: order ${code}`,
     restart: "Restart payment",
@@ -3550,6 +3556,7 @@ const es: ShopTexts = {
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
     accountOrders: "Ver mis pedidos",
     codeLabel: "Código del pedido",
+    codeLine: (code) => `Código del pedido: ${code}`,
     viewOrder: "Ver el pedido",
     payAgain: "Intentar pagar de nuevo",
     backToBag: "Volver a la bolsa",
@@ -3601,6 +3608,7 @@ const es: ShopTexts = {
     },
     codeLabel: "Código del pedido",
     noNumberNote: "El número de pedido se asigna cuando se confirma el pago.",
+    shipToLine: (name) => `Entrega para: ${name}`,
     payNow: "Pagar ahora",
     payNowFor: (code) => `Pagar ahora el pedido ${code}`,
     restart: "Reiniciar el pago",

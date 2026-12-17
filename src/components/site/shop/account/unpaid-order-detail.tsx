@@ -59,7 +59,7 @@ export function UnpaidOrderDetail({ number }: { number: string }) {
     }
   }, [paidCode, number, lang, navigate]);
 
-  if (!valid || (query.isSuccess && query.data === null)) {
+  if (!valid || paidCode === number || (query.isSuccess && query.data === null)) {
     return <AccountState kind={AccountStateKind.NotFound} />;
   }
   if (query.isError) {
@@ -83,15 +83,14 @@ export function UnpaidOrderDetail({ number }: { number: string }) {
       <OrderCrumbs />
       <AccountShell
         heading={order.publicCode}
-        lead={`${texts.account.orderDetail.placedOn(formatDayIn(order.createdAt, lang))} | ${copy.codeLabel}`}
+        lead={texts.account.orderDetail.placedOn(formatDayIn(order.createdAt, lang))}
         width={AccountShellWidth.App}
       >
-        <section
-          aria-live="polite"
-          className={cn(shopAccountCardClass, "flex min-w-0 flex-col items-start gap-3")}
-        >
-          <UnpaidBadge phase={phase} />
-          <p className="text-tinta">{copy.hints[phase]}</p>
+        <section className={cn(shopAccountCardClass, "flex min-w-0 flex-col items-start gap-3")}>
+          <div aria-live="polite" className="flex flex-col items-start gap-3">
+            <UnpaidBadge phase={phase} />
+            <p className="text-tinta">{copy.hints[phase]}</p>
+          </div>
           <p className="text-sm text-tinta-suave">{copy.noNumberNote}</p>
           {order.phase === UnpaidPhase.Awaiting ? (
             <p className="text-sm text-tinta">
@@ -123,9 +122,7 @@ export function UnpaidOrderDetail({ number }: { number: string }) {
         <section className={cn(shopAccountCardClass, "flex min-w-0 flex-col gap-4")}>
           <h2 className={ORDER_BLOCK_TITLE_CLASS}>{texts.account.orderDetail.summary}</h2>
           {order.shipToName ? (
-            <p className="text-sm text-tinta-suave">
-              {texts.account.orderDetail.shipTo}: {order.shipToName}
-            </p>
+            <p className="text-sm text-tinta-suave">{copy.shipToLine(order.shipToName)}</p>
           ) : null}
           <OrderLines order={order} />
           <dl className="flex flex-col gap-1 text-sm">
