@@ -73,7 +73,7 @@ Dependências (`requires`) guardadas no catálogo, por exemplo:
 - `pos.manage_sessions` → `pos.use`
 - `orders.change_status` → `orders.view`
 - `orders.view_awaiting` → `orders.view`: ver a lista «Aguardando pagamento» e encomendas por pagar, expiradas ou falhadas; sem ela estas encomendas ficam invisíveis. Não atribuída automaticamente.
-- `orders.resolve_awaiting` → `orders.view_awaiting`: resolver casos de pagamento tardio em revisão e ver nome/e-mail do comprador. Não atribuída automaticamente; a atribuir ao admin no ERP.
+- `orders.resolve_awaiting` → `orders.view_awaiting`: resolver casos de pagamento tardio em revisão e ver nome/e-mail do comprador. Não atribuída automaticamente a nenhum role; o role de sistema `admin` já a tem implicitamente.
 - `reports.view_profit` → `reports.view`, `costs.view`
 - `users.approve` → `users.view`
 

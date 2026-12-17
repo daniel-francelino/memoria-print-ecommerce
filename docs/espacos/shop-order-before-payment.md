@@ -32,7 +32,7 @@ Source: `shop-pending-decisions.md` (the full table, including open items, lives
 Do not turn the flag on in production until all are done:
 
 1. External scheduler ("Memoria Print API") calls `POST /api/jobs/tick` every 1-2 min and enqueues `shop.expire` every 10 min with a bucketed dedupe key; failures alert.
-2. `orders.view_awaiting` and `orders.resolve_awaiting` assigned to the admin role in the ERP.
+2. `orders.view_awaiting` and `orders.resolve_awaiting`: the system `admin` role has them implicitly (`has_action` is true for `is_admin()`); no role is granted them in `role_actions`. Grant them to another role only deliberately.
 3. Local `npx supabase db reset`, then `npm run check:consistency`, `npm run db:types` (empty diff) and SQL tests `L105`, `L106`, `L88`.
 4. Stripe test-mode run: pay, abandon (expiry), pay after expiry (review), duplicate session.
 5. Owner reviews the open items in `shop-pending-decisions.md` (known gaps: late-payment email, concurrency tests, checkout PII readable with `shop.view`).
