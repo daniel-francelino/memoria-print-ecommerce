@@ -151,7 +151,8 @@ describe("blockImageIds", () => {
       ID,
     ]);
     const comparison = emptyComparison();
-    comparison.en.columns[0]!.image_version_id = ID;
+    const first = comparison.en.columns[0];
+    if (first) first.image_version_id = ID;
     expect(blockImageIds(null, comparison, "comparison")).toEqual([ID]);
   });
 });

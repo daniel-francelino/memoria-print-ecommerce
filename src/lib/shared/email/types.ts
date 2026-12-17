@@ -13,8 +13,15 @@ export const EmailTemplate = {
   ProductionNotice: "production_notice",
   DeliveryNotice: "delivery_notice",
   OrderCancelled: "order_cancelled",
+  LatePaymentDecision: "late_payment_decision",
 } as const;
 export type EmailTemplate = ValueOf<typeof EmailTemplate>;
+
+export const LatePaymentDecision = {
+  RefundRequested: "refund_requested",
+  OrderAccepted: "order_accepted",
+} as const;
+export type LatePaymentDecision = ValueOf<typeof LatePaymentDecision>;
 
 export const EmailSecurityEvent = {
   PasswordChanged: "password_changed",

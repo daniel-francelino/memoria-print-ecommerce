@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Json } from "@/lib/shared/supabase/database.types";
 import {
   docImages,
   emptyDoc,
@@ -64,7 +65,7 @@ export type ContentBlock = {
   kind: ContentBlockKind;
   name: string;
   title: Translatable | null;
-  body: unknown;
+  body: Json;
   imageVersionId: string | null;
   imageAlt: Translatable;
   version: number;
@@ -117,26 +118,30 @@ const comparisonLangSchema = z.object({
   columns: z.array(comparisonColumnSchema).min(COMPARISON_MIN_COLUMNS).max(COMPARISON_MAX_COLUMNS),
 });
 
-export const comparisonBodySchema = z
-  .object({ pt: comparisonLangSchema, en: comparisonLangSchema, es: comparisonLangSchema })
-  .superRefine((body, ctx) => {
-    const count = body.pt.columns.length;
-    if (body.en.columns.length !== count || body.es.columns.length !== count) {
+const comparisonShape = z.object({
+  pt: comparisonLangSchema,
+  en: comparisonLangSchema,
+  es: comparisonLangSchema,
+});
+
+export const comparisonBodySchema = comparisonShape.superRefine((body, ctx) => {
+  const count = body.pt.columns.length;
+  if (body.en.columns.length !== count || body.es.columns.length !== count) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Todos os idiomas devem ter o mesmo número de colunas.",
+    });
+  }
+  body.pt.columns.forEach((column, index) => {
+    if (!column.heading) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Todos os idiomas devem ter o mesmo número de colunas.",
+        path: ["pt", "columns", index, "heading"],
+        message: "Escreva o título da coluna em português.",
       });
     }
-    body.pt.columns.forEach((column, index) => {
-      if (!column.heading) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["pt", "columns", index, "heading"],
-          message: "Escreva o título da coluna em português.",
-        });
-      }
-    });
   });
+});
 
 const common = { id: id.nullable(), name: nameSchema, version: z.number().int().min(0) };
 
@@ -219,7 +224,7 @@ export const emptyComparison = (): ComparisonBody => {
 };
 
 export const readComparison = (value: unknown): ComparisonBody => {
-  const parsed = comparisonBodySchema.safeParse(value);
+  const parsed = comparisonShape.safeParse(value);
   return parsed.success ? parsed.data : emptyComparison();
 };
 
@@ -261,11 +266,8 @@ export const blockImageIds = (
   if (imageVersionId) ids.add(imageVersionId);
   if (kind === "comparison") {
     const parsed = readComparison(body);
-    for (const lang of SUPPORTED_LANGUAGES) {
-      for (const column of parsed[lang].columns) {
-        if (column.image_version_id) ids.add(column.image_version_id);
-      }
-    }
+    const columns = SUPPORTED_LANGUAGES.flatMap((lang) => parsed[lang].columns);
+    columns.forEach((column) => column.image_version_id && ids.add(column.image_version_id));
   } else {
     const rich = readRich(body);
     for (const lang of SUPPORTED_LANGUAGES) docImages(rich[lang]).forEach((item) => ids.add(item));

@@ -3,6 +3,7 @@ import {
   EmailAccountCodePurpose,
   EmailSecurityEvent,
   EmailTemplate,
+  LatePaymentDecision,
 } from "@/lib/shared/email/types";
 
 const PUBLIC_ORDER_CODE = "MP-2026-0042";
@@ -82,4 +83,18 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
   { template: EmailTemplate.DeliveryNotice, orderCode: PUBLIC_ORDER_CODE },
   { template: EmailTemplate.OrderCancelled, orderCode: PUBLIC_ORDER_CODE, orderUrl: ORDER_URL },
   { template: EmailTemplate.ProductionNotice, orderCode: PUBLIC_ORDER_CODE },
+  {
+    template: EmailTemplate.LatePaymentDecision,
+    orderCode: PUBLIC_ORDER_CODE,
+    amountCents: 4990,
+    currency: "EUR",
+    decision: LatePaymentDecision.RefundRequested,
+  },
+  {
+    template: EmailTemplate.LatePaymentDecision,
+    orderCode: PUBLIC_ORDER_CODE,
+    amountCents: 4990,
+    currency: "EUR",
+    decision: LatePaymentDecision.OrderAccepted,
+  },
 ];

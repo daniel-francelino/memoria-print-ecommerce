@@ -2,6 +2,7 @@ import { serializeDescription } from "@/lib/shared/content/product-description";
 import { descriptionOf, descriptionPlainText } from "@/lib/site/shop/product-description";
 import type { PublishedSite } from "@/lib/shared/content/types";
 import type { Cart } from "@/lib/site/shop/cart-types";
+import { contentBlocksFor } from "@/lib/site/shop/block-join";
 import { CatalogStatus } from "@/lib/site/shop/catalog-types";
 import type {
   CatalogItem,
@@ -71,6 +72,7 @@ export const withProductImages = (
   const published = publishedProductsById(site).get(detail.product.id);
   const image = published ? imageOf(site, published) : null;
   const richDescription = descriptionOf(published?.description);
+  const contentBlocks = contentBlocksFor(site, published?.categoryId);
   return {
     ...detail,
     product: {
@@ -78,6 +80,7 @@ export const withProductImages = (
       description: descriptionPlainText(richDescription),
       richDescription: serializeDescription(richDescription),
       images: image ? [image] : [],
+      ...(contentBlocks ? { contentBlocks } : {}),
     },
   };
 };

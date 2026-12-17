@@ -681,6 +681,11 @@ export interface ShopTexts {
     deliveryTitle: string;
     itemsTitle: string;
   };
+  sizeGuide: {
+    button: string;
+    title: string;
+    close: string;
+  };
   pdp: {
     addToBag: string;
     decrease: string;
@@ -940,6 +945,14 @@ export interface ShopTexts {
       goodbyeShop: string;
       back: string;
     };
+  };
+  productBlocks: {
+    learnMoreLink: string;
+    learnMoreDescription: string;
+    close: string;
+    comparisonExpand: (title: string) => string;
+    comparisonCollapse: (title: string) => string;
+    comparisonFallbackTitle: string;
   };
 }
 
@@ -1670,6 +1683,11 @@ const pt: ShopTexts = {
     deliveryTitle: "Entrega",
     itemsTitle: "Revise os seus produtos",
   },
+  sizeGuide: {
+    button: "Guia de tamanhos",
+    title: "Guia de tamanhos",
+    close: "Fechar",
+  },
   pdp: {
     addToBag: "Adicionar à sacola",
     decrease: "Diminuir quantidade",
@@ -2026,6 +2044,14 @@ const pt: ShopTexts = {
       goodbyeShop: "Ver os prints",
       back: "Voltar às definições",
     },
+  },
+  productBlocks: {
+    learnMoreLink: "Saiba mais sobre os nossos produtos",
+    learnMoreDescription: "Informação detalhada sobre os materiais e a produção dos nossos prints.",
+    close: "Fechar",
+    comparisonExpand: (title) => `Mostrar ${title}`,
+    comparisonCollapse: (title) => `Esconder ${title}`,
+    comparisonFallbackTitle: "Comparação",
   },
 };
 
@@ -2750,6 +2776,11 @@ const en: ShopTexts = {
     deliveryTitle: "Delivery",
     itemsTitle: "Review your items",
   },
+  sizeGuide: {
+    button: "Size guide",
+    title: "Size guide",
+    close: "Close",
+  },
   pdp: {
     addToBag: "Add to bag",
     decrease: "Decrease quantity",
@@ -3098,6 +3129,14 @@ const en: ShopTexts = {
       goodbyeShop: "See the prints",
       back: "Back to settings",
     },
+  },
+  productBlocks: {
+    learnMoreLink: "Learn more about our products",
+    learnMoreDescription: "Detailed information about the materials and production of our prints.",
+    close: "Close",
+    comparisonExpand: (title) => `Show ${title}`,
+    comparisonCollapse: (title) => `Hide ${title}`,
+    comparisonFallbackTitle: "Comparison",
   },
 };
 
@@ -3825,6 +3864,11 @@ const es: ShopTexts = {
     deliveryTitle: "Entrega",
     itemsTitle: "Revise sus productos",
   },
+  sizeGuide: {
+    button: "Guía de tallas",
+    title: "Guía de tallas",
+    close: "Cerrar",
+  },
   pdp: {
     addToBag: "Añadir a la cesta",
     decrease: "Disminuir cantidad",
@@ -4181,6 +4225,15 @@ const es: ShopTexts = {
       goodbyeShop: "Ver los prints",
       back: "Volver a ajustes",
     },
+  },
+  productBlocks: {
+    learnMoreLink: "Más información sobre nuestros productos",
+    learnMoreDescription:
+      "Información detallada sobre los materiales y la producción de nuestros prints.",
+    close: "Cerrar",
+    comparisonExpand: (title) => `Mostrar ${title}`,
+    comparisonCollapse: (title) => `Ocultar ${title}`,
+    comparisonFallbackTitle: "Comparación",
   },
 };
 

@@ -16,6 +16,7 @@ import {
   EmailProviderConfigError,
   EmailRetryableError,
   EmailTemplate,
+  LatePaymentDecision,
 } from "@/lib/shared/email/types";
 import { JobDeferred, JobPermanentFailure, type JobContext } from "@/lib/shared/jobs/runner";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
@@ -849,6 +850,53 @@ describe("email.send handler, order cancelled", () => {
     await expect(handler(job({ ...cancelledPayload(), orderCode: "" }), rpc)).rejects.toThrow();
     const noSite = createEmailSendHandler({ sender, readEnv: () => undefined, now: () => NOW });
     await expect(noSite(job(cancelledPayload()), rpc)).rejects.toThrow();
+    expect(sender.sent).toHaveLength(0);
+  });
+});
+
+describe("email.send handler, late payment decision", () => {
+  const decisionPayload = (decision: string, extra: Record<string, unknown> = {}) => ({
+    template: EmailTemplate.LatePaymentDecision,
+    to: "ana@example.pt",
+    locale: "pt-PT",
+    orderCode: "OS-2027-0009",
+    amountCents: 1999,
+    currency: "EUR",
+    decision,
+    ...extra,
+  });
+
+  it("sends the refund notice with no link and scrubs", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(
+      job(decisionPayload(LatePaymentDecision.RefundRequested, { note: "SECRET" })),
+      rpc,
+    );
+    const mail = sender.sent[0];
+    expect(mail?.subject).toBe("Vamos reembolsar o pagamento do pedido OS-2027-0009");
+    expect(mail?.text).toMatch(/19,99/);
+    expect(`${mail?.subject} ${mail?.text}`).not.toMatch(/SECRET/);
+    expect(mail?.tags).toEqual({ template: EmailTemplate.LatePaymentDecision });
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("sends the accepted notice", async () => {
+    const { sender, rpc, handler } = build();
+    await handler(job(decisionPayload(LatePaymentDecision.OrderAccepted)), rpc);
+    expect(sender.sent[0]?.subject).toBe("O seu pedido OS-2027-0009 está confirmado");
+  });
+
+  it.each([
+    ["unknown decision", decisionPayload("other")],
+    ["zero amount", decisionPayload(LatePaymentDecision.RefundRequested, { amountCents: 0 })],
+    ["bad currency", decisionPayload(LatePaymentDecision.RefundRequested, { currency: "EURO" })],
+    ["bad recipient", decisionPayload(LatePaymentDecision.RefundRequested, { to: "nope" })],
+  ])("rejects an invalid payload: %s", async (_name, payload) => {
+    const { sender, rpc, handler } = build();
+    await expect(handler(job(payload), rpc)).rejects.toThrow();
     expect(sender.sent).toHaveLength(0);
   });
 });

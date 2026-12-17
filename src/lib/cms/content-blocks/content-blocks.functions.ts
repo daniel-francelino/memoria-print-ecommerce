@@ -78,7 +78,7 @@ export const saveContentBlock = createServerFn({ method: "POST" })
       p_kind: data.kind,
       p_name: data.name,
       p_title: data.title as Json,
-      p_body: data.body as unknown as Json,
+      p_body: JSON.parse(JSON.stringify(data.body)) as Json,
       p_image: data.imageVersionId,
       p_alt: data.imageAlt as Json,
       p_version: data.version,

@@ -5,6 +5,7 @@ import {
   EmailLocale,
   EmailSecurityEvent,
   EmailTemplate,
+  LatePaymentDecision,
 } from "@/lib/shared/email/types";
 
 export type RenderedEmail = { subject: string; text: string; html: string };
@@ -28,6 +29,11 @@ type Copy = {
   productionNotice: (orderCode: string) => Content;
   deliveryNotice: (orderCode: string) => Content;
   orderCancelled: (orderCode: string, orderUrl: string) => Content;
+  latePaymentDecision: (
+    orderCode: string,
+    amount: string,
+    decision: LatePaymentDecision,
+  ) => Content;
 };
 
 const text = (value: string): Block => ({ type: "paragraph", text: value });
@@ -190,6 +196,30 @@ const COPY: Record<EmailLocale, Copy> = {
         action("Ver a encomenda", "Veja a encomenda na sua conta", orderUrl),
       ),
     }),
+    latePaymentDecision: (orderCode, amount, decision) =>
+      decision === LatePaymentDecision.RefundRequested
+        ? {
+            subject: `Vamos reembolsar o pagamento do pedido ${orderCode}`,
+            preheader: "O pagamento chegou depois de o pedido expirar.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois de o pedido expirar, por isso não o conseguimos manter.`,
+              ),
+              text(
+                `Pedimos o reembolso de ${amount} ao meio de pagamento original e vamos tratar dele.`,
+              ),
+            ),
+          }
+        : {
+            subject: `O seu pedido ${orderCode} está confirmado`,
+            preheader: "Aceitámos o seu pedido.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois do prazo, mas aceitámos o pedido. Total: ${amount}.`,
+              ),
+              text("Avisamos quando seguir viagem."),
+            ),
+          },
   },
   [EmailLocale.PtBr]: {
     orderConfirmation: (orderCode, total) => ({
@@ -334,6 +364,30 @@ const COPY: Record<EmailLocale, Copy> = {
         action("Ver o pedido", "Veja o pedido na sua conta", orderUrl),
       ),
     }),
+    latePaymentDecision: (orderCode, amount, decision) =>
+      decision === LatePaymentDecision.RefundRequested
+        ? {
+            subject: `Vamos reembolsar o pagamento do pedido ${orderCode}`,
+            preheader: "O pagamento chegou depois de o pedido expirar.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois de o pedido expirar, então não conseguimos mantê-lo.`,
+              ),
+              text(
+                `Pedimos o reembolso de ${amount} ao meio de pagamento original e vamos cuidar disso.`,
+              ),
+            ),
+          }
+        : {
+            subject: `Seu pedido ${orderCode} está confirmado`,
+            preheader: "Aceitamos o seu pedido.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois do prazo, mas aceitamos o pedido. Total: ${amount}.`,
+              ),
+              text("Avisamos quando ele seguir viagem."),
+            ),
+          },
   },
   [EmailLocale.En]: {
     orderConfirmation: (orderCode, total) => ({
@@ -472,6 +526,30 @@ const COPY: Record<EmailLocale, Copy> = {
         action("View order", "See the order in your account", orderUrl),
       ),
     }),
+    latePaymentDecision: (orderCode, amount, decision) =>
+      decision === LatePaymentDecision.RefundRequested
+        ? {
+            subject: `We will refund the payment for order ${orderCode}`,
+            preheader: "The payment arrived after the order expired.",
+            blocks: blocks(
+              text(
+                `The payment for order ${orderCode} arrived after the order expired, so we could not keep it.`,
+              ),
+              text(
+                `We asked for a refund of ${amount} to the original payment method and will process it.`,
+              ),
+            ),
+          }
+        : {
+            subject: `Your order ${orderCode} is confirmed`,
+            preheader: "We accepted your order.",
+            blocks: blocks(
+              text(
+                `The payment for order ${orderCode} arrived after the deadline, but we accepted the order. Total: ${amount}.`,
+              ),
+              text("We will let you know when it ships."),
+            ),
+          },
   },
 };
 
@@ -488,6 +566,7 @@ const FOOTER_KINDS: Record<EmailTemplate, EmailFooterKind> = {
   [EmailTemplate.ProductionNotice]: EmailFooterKind.Order,
   [EmailTemplate.DeliveryNotice]: EmailFooterKind.Order,
   [EmailTemplate.OrderCancelled]: EmailFooterKind.Order,
+  [EmailTemplate.LatePaymentDecision]: EmailFooterKind.Order,
 };
 
 const PORTUGUESE = "pt";
@@ -561,6 +640,13 @@ export type TemplateInput =
       template: typeof EmailTemplate.OrderCancelled;
       orderCode: string;
       orderUrl: string;
+    }
+  | {
+      template: typeof EmailTemplate.LatePaymentDecision;
+      orderCode: string;
+      amountCents: number;
+      currency: string;
+      decision: LatePaymentDecision;
     };
 
 const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
@@ -593,6 +679,12 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
       return copy.deliveryNotice(input.orderCode);
     case EmailTemplate.OrderCancelled:
       return copy.orderCancelled(input.orderCode, input.orderUrl);
+    case EmailTemplate.LatePaymentDecision:
+      return copy.latePaymentDecision(
+        input.orderCode,
+        formatEmailMoney(input.amountCents, input.currency, locale),
+        input.decision,
+      );
   }
 };
 

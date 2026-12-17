@@ -1,9 +1,10 @@
 import { Check } from "lucide-react";
 import { useId, useRef, type KeyboardEvent } from "react";
+import { SizeGuideDialog } from "@/components/site/shop/size-guide-dialog";
 import { useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
-import type { ProductVariant } from "@/lib/site/shop/catalog-types";
+import type { ProductVariant, ShopRichBlock } from "@/lib/site/shop/catalog-types";
 
 const NEXT_KEYS = ["ArrowRight", "ArrowDown"];
 const PREVIOUS_KEYS = ["ArrowLeft", "ArrowUp"];
@@ -16,11 +17,13 @@ export function VariantPicker({
   currency,
   value,
   onChange,
+  sizeGuide = null,
 }: {
   variants: ProductVariant[];
   currency: string;
   value: string;
   onChange: (variantId: string) => void;
+  sizeGuide?: ShopRichBlock | null;
 }) {
   const texts = useShopTexts();
   const legendId = useId();
@@ -49,9 +52,12 @@ export function VariantPicker({
 
   return (
     <div className="flex flex-col gap-3">
-      <p id={legendId} className="text-sm font-semibold text-tinta">
-        {texts.product.variantLegend}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p id={legendId} className="text-sm font-semibold text-tinta">
+          {texts.product.variantLegend}
+        </p>
+        {sizeGuide ? <SizeGuideDialog guide={sizeGuide} /> : null}
+      </div>
       <div role="radiogroup" aria-labelledby={legendId} className="flex flex-wrap gap-3">
         {variants.map((variant, index) => {
           const checked = index === activeIndex;

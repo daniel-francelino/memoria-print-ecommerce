@@ -24,6 +24,7 @@ import {
   EmailAccountCodePurpose,
   EmailSecurityEvent,
   EmailTemplate,
+  LatePaymentDecision,
   type EmailSender,
 } from "@/lib/shared/email/types";
 import {
@@ -136,6 +137,14 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     ...recipient,
     orderCode,
   }),
+  z.object({
+    template: z.literal(EmailTemplate.LatePaymentDecision),
+    ...recipient,
+    orderCode,
+    amountCents: z.number().int().positive(),
+    currency: z.string().length(3),
+    decision: z.nativeEnum(LatePaymentDecision),
+  }),
 ]);
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;
 
@@ -220,6 +229,7 @@ const inputOf = async (
     case EmailTemplate.ShippingNotice:
     case EmailTemplate.ProductionNotice:
     case EmailTemplate.DeliveryNotice:
+    case EmailTemplate.LatePaymentDecision:
       return payload;
   }
 };

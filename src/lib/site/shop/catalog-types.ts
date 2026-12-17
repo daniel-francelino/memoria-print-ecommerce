@@ -83,6 +83,42 @@ export const shopImageSchema = z.object({
 });
 export type ShopImage = z.infer<typeof shopImageSchema>;
 
+const translatedDocsSchema = z.object({
+  pt: richDescriptionSchema,
+  en: richDescriptionSchema,
+  es: richDescriptionSchema,
+});
+
+export const shopRichBlockSchema = z.object({
+  title: translatedTextSchema.nullable(),
+  body: translatedDocsSchema.nullable(),
+  image: shopImageSchema.nullable(),
+});
+export type ShopRichBlock = z.infer<typeof shopRichBlockSchema>;
+
+export const shopComparisonColumnSchema = z.object({
+  heading: translatedTextSchema,
+  note: translatedTextSchema,
+  image: shopImageSchema.nullable(),
+  bullets: translatedDocsSchema.nullable(),
+});
+export type ShopComparisonColumn = z.infer<typeof shopComparisonColumnSchema>;
+
+export const shopComparisonBlockSchema = z.object({
+  title: translatedTextSchema.nullable(),
+  subtitle: translatedTextSchema,
+  columns: z.array(shopComparisonColumnSchema),
+});
+export type ShopComparisonBlock = z.infer<typeof shopComparisonBlockSchema>;
+
+export const shopContentBlocksSchema = z.object({
+  details: shopRichBlockSchema.nullable(),
+  learnMore: shopRichBlockSchema.nullable(),
+  comparison: shopComparisonBlockSchema.nullable(),
+  sizeGuide: shopRichBlockSchema.nullable(),
+});
+export type ShopContentBlocks = z.infer<typeof shopContentBlocksSchema>;
+
 export const catalogItemSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
@@ -136,6 +172,7 @@ export const shopProductSchema = z.object({
       description: z.string().nullable(),
       richDescription: richDescriptionSchema.optional(),
       images: z.array(shopImageSchema).default([]),
+      contentBlocks: shopContentBlocksSchema.optional(),
       variants: z.array(productVariantSchema).min(1),
     })
     .nullable(),

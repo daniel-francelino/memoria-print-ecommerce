@@ -114,7 +114,7 @@ export function BlockForm({
       const withError = SUPPORTED_LANGUAGES.find((lang) =>
         Object.keys(next).some((path) => path.split(".").includes(lang)),
       );
-      if (withError) setLanguage(withError);
+      setLanguage(withError ?? language);
       toast.error("Revise os campos destacados.");
       focusFirstInvalid(formRef.current);
       return;

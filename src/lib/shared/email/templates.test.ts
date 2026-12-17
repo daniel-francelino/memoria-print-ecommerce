@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { renderEmail } from "@/lib/shared/email/templates";
-import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
+import {
+  EmailLocale,
+  EmailSecurityEvent,
+  EmailTemplate,
+  LatePaymentDecision,
+} from "@/lib/shared/email/types";
 
 describe("shipping notice", () => {
   const trackingUrl = "https://track.example/AB123?a=1&b=2";
@@ -215,5 +220,51 @@ describe("order cancelled", () => {
   it("has a registered template id that the enum and the log allowlist agree on", () => {
     expect(EmailTemplate.OrderCancelled).toBe("order_cancelled");
     expect(Object.values(EmailTemplate)).toContain("order_cancelled");
+  });
+});
+
+describe("late payment decision", () => {
+  const EXPECTED = {
+    [EmailLocale.PtPt]: {
+      refund: ["Vamos reembolsar o pagamento do pedido MP-7", "Pedimos o reembolso de 49,90"],
+      accepted: ["O seu pedido MP-7 está confirmado", "mas aceitámos o pedido"],
+    },
+    [EmailLocale.PtBr]: {
+      refund: ["Vamos reembolsar o pagamento do pedido MP-7", "Pedimos o reembolso de R$"],
+      accepted: ["Seu pedido MP-7 está confirmado", "mas aceitamos o pedido"],
+    },
+    [EmailLocale.En]: {
+      refund: ["We will refund the payment for order MP-7", "We asked for a refund of"],
+      accepted: ["Your order MP-7 is confirmed", "but we accepted the order"],
+    },
+  };
+
+  it("renders both decisions in every locale with the order code and the amount only", () => {
+    for (const locale of Object.values(EmailLocale)) {
+      const refund = renderEmail(locale, {
+        template: EmailTemplate.LatePaymentDecision,
+        orderCode: "MP-7",
+        amountCents: 4990,
+        currency: locale === EmailLocale.PtBr ? "BRL" : "EUR",
+        decision: LatePaymentDecision.RefundRequested,
+      });
+      expect(refund.subject).toBe(EXPECTED[locale].refund[0]);
+      expect(refund.text).toContain(EXPECTED[locale].refund[1]);
+      const accepted = renderEmail(locale, {
+        template: EmailTemplate.LatePaymentDecision,
+        orderCode: "MP-7",
+        amountCents: 4990,
+        currency: "EUR",
+        decision: LatePaymentDecision.OrderAccepted,
+      });
+      expect(accepted.subject).toBe(EXPECTED[locale].accepted[0]);
+      expect(accepted.text).toContain(EXPECTED[locale].accepted[1]);
+      expect(accepted.text).toMatch(/49,90|49\.90/);
+      expect(Object.keys(accepted).sort()).toEqual(["html", "subject", "text"]);
+    }
+  });
+
+  it("registers the template id", () => {
+    expect(EmailTemplate.LatePaymentDecision).toBe("late_payment_decision");
   });
 });
