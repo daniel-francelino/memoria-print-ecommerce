@@ -442,7 +442,6 @@ export interface ShopTexts {
     saveToAccountHint: string;
     saveToAccountFailed: string;
     saveAddress: string;
-    countryMismatch: (name: string) => string;
     orderNotice: { lead: string; terms: string; join: string; privacy: string; end: string };
     fields: Record<CheckoutFieldKey, string>;
   };
@@ -480,7 +479,6 @@ export interface ShopTexts {
     newAddress: string;
     newAddressTitle: string;
     useSaved: string;
-    otherCountry: string;
   };
   thanks: {
     title: string;
@@ -1400,7 +1398,6 @@ const pt: ShopTexts = {
     saveToAccountFailed:
       "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
     saveAddress: "Guardar esta morada para compras futuras",
-    countryMismatch: (name) => `Esta sacola só pode ser entregue em ${name}.`,
     orderNotice: {
       lead: "Ao concluir o pedido, concorda com os ",
       terms: "Termos e Condições",
@@ -1460,7 +1457,6 @@ const pt: ShopTexts = {
     newAddress: "Usar outra morada",
     newAddressTitle: "Nova morada",
     useSaved: "Usar uma morada guardada",
-    otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
   },
   thanks: {
     title: "Obrigado | Memoria Print",
@@ -2561,7 +2557,6 @@ const en: ShopTexts = {
     saveToAccountFailed:
       "We couldn't save your name and phone to your account. You can do it in Settings.",
     saveAddress: "Save this address for future purchases",
-    countryMismatch: (name) => `This bag can only be delivered to ${name}.`,
     orderNotice: {
       lead: "By placing your order, you agree to our ",
       terms: "Terms and Conditions",
@@ -2621,7 +2616,6 @@ const en: ShopTexts = {
     newAddress: "Use another address",
     newAddressTitle: "New address",
     useSaved: "Use a saved address",
-    otherCountry: "You have saved addresses, but none for this delivery country.",
   },
   thanks: {
     title: "Thank you | Memoria Print",
@@ -3711,7 +3705,6 @@ const es: ShopTexts = {
     saveToAccountFailed:
       "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
     saveAddress: "Guardar esta dirección para futuras compras",
-    countryMismatch: (name) => `Esta cesta solo se puede entregar en ${name}.`,
     orderNotice: {
       lead: "Al completar el pedido, aceptas nuestros ",
       terms: "Términos y Condiciones",
@@ -3771,7 +3764,6 @@ const es: ShopTexts = {
     newAddress: "Usar otra dirección",
     newAddressTitle: "Nueva dirección",
     useSaved: "Usar una dirección guardada",
-    otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
   },
   thanks: {
     title: "Gracias | Memoria Print",

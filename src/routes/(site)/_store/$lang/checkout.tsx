@@ -177,7 +177,6 @@ function CheckoutPage() {
       {ready ? (
         <CheckoutForm
           country={filled.countryCode}
-          countryName={market.name}
           items={filled.items}
           currency={filled.currency}
           terms={terms.data ?? null}

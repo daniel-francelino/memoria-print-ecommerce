@@ -33,8 +33,6 @@ import {
   EMPTY_PROFILE,
   isPhoneValid,
   defaultAddressOf,
-  prefillCandidates,
-  prefillOnlyOtherCountries,
   prefillValuesOf,
   recipientLabelOf,
   profileSaveOf,
@@ -210,7 +208,6 @@ const NO_ADDRESSES: readonly AccountAddress[] = [];
 
 export function CheckoutForm({
   country,
-  countryName,
   items,
   currency,
   terms,
@@ -226,7 +223,6 @@ export function CheckoutForm({
   summary,
 }: {
   country: string;
-  countryName: string;
   items: CartItem[];
   currency: string;
   terms: CurrentTerms | null;
@@ -255,11 +251,10 @@ export function CheckoutForm({
   const [phoneError, setPhoneError] = useState<string | undefined>();
   const phoneValue = buildPhone(phoneEdit.national, phoneEdit.country);
   const [choice, setChoice] = useState<string | null>(null);
-  const candidates = prefillCandidates(savedAddresses, country);
   const selected =
     choice === null
-      ? defaultAddressOf(candidates)
-      : (candidates.find((a) => a.id === choice) ?? null);
+      ? defaultAddressOf(savedAddresses)
+      : (savedAddresses.find((a) => a.id === choice) ?? null);
   const names = nameEdit ?? recipientNamesOf(profile);
   const hideRecipient = shouldHideRecipientFields(profile, nameEdit !== null);
   const offerSave = shouldOfferProfileSave(profile, onSaveProfile !== undefined);
@@ -269,7 +264,6 @@ export function CheckoutForm({
   const saveInFlight = useRef<Promise<boolean> | null>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [chosenCountry, setChosenCountry] = useState(country);
-  const [countryError, setCountryError] = useState<string | undefined>();
   const [saveAddressChoice, setSaveAddressChoice] = useState<boolean | null>(null);
   const addressSaved = useRef(false);
   const offerSaveAddress =
@@ -339,10 +333,6 @@ export function CheckoutForm({
       phone: showPhone ? phoneValue : (profile.phone ?? ""),
     };
     const shipCountry = selected ? selected.country : chosenCountry;
-    const countryProblem =
-      shipCountry.toUpperCase() === country.toUpperCase()
-        ? undefined
-        : texts.countryMismatch(countryName);
     const key = JSON.stringify([shipValues, customer, shipCountry, terms.id, shippingSelection]);
     const parsed = checkoutStartSchema.safeParse(
       buildInput(
@@ -362,8 +352,7 @@ export function CheckoutForm({
         : undefined;
     setErrors(found?.errors ?? {});
     setPhoneError(phoneProblem);
-    setCountryError(countryProblem);
-    const invalid = !parsed.success || Boolean(phoneProblem) || Boolean(countryProblem);
+    const invalid = !parsed.success || Boolean(phoneProblem);
     if (invalid) setMessage(texts.formInvalid);
     const first = FIELD_ORDER.find((name) => found?.errors[name]);
     if (invalid && phoneProblem && !first) return focusPhone();
@@ -494,23 +483,17 @@ export function CheckoutForm({
           className={SECTION_CLASS}
           bodyClassName={GRID_CLASS}
         >
-          {candidates.length > 0 ? (
+          {savedAddresses.length > 0 ? (
             <CheckoutAddressCard
-              addresses={candidates}
+              addresses={savedAddresses}
               selected={selected}
               recipient={recipientLabelOf(names)}
-              countryName={countryName}
               onSelect={(id) => {
                 setChoice(id);
                 setNameEdit(null);
                 setErrors({});
               }}
             />
-          ) : null}
-          {prefillOnlyOtherCountries(savedAddresses, country) ? (
-            <p className="text-sm text-tinta-suave sm:col-span-2">
-              {allTexts.checkoutAddresses.otherCountry}
-            </p>
           ) : null}
           {hideRecipient ? null : RECIPIENT_FIELDS.map(fieldOf)}
           {selected ? null : DELIVERY_FIELDS.map(fieldOf)}
@@ -519,14 +502,10 @@ export function CheckoutForm({
               <CountrySelect
                 name="country"
                 value={chosenCountry}
-                onChange={(code) => {
-                  setChosenCountry(code);
-                  setCountryError(undefined);
-                }}
+                onChange={setChosenCountry}
                 marketCode={country}
                 required
                 disabled={busy}
-                error={countryError}
               />
             </div>
           )}
