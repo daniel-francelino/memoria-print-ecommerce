@@ -803,6 +803,18 @@ export interface ShopTexts {
       quantity: (count: number) => string;
       viewProduct: string;
       actions: string;
+      pdf: {
+        title: string;
+        item: string;
+        quantity: string;
+        unitPrice: string;
+        lineTotal: string;
+        button: string;
+        buttonFor: (number: string) => string;
+        preparing: string;
+        retry: string;
+        failed: string;
+      };
     };
     nav: {
       label: string;
@@ -1906,6 +1918,18 @@ const pt: ShopTexts = {
       quantity: (count) => `Quantidade: ${count}`,
       viewProduct: "Ver o produto",
       actions: "Ações do pedido",
+      pdf: {
+        title: "Detalhes do pedido",
+        item: "Artigo",
+        quantity: "Qtd.",
+        unitPrice: "Preço unit.",
+        lineTotal: "Total",
+        button: "Transferir PDF do pedido",
+        buttonFor: (number) => `Transferir PDF com os detalhes do pedido ${number}`,
+        preparing: "A preparar…",
+        retry: "Tentar novamente",
+        failed: "Não foi possível gerar o PDF. Tente novamente.",
+      },
     },
     nav: {
       label: "Conta",
@@ -3046,6 +3070,18 @@ const en: ShopTexts = {
       quantity: (count) => `Quantity: ${count}`,
       viewProduct: "View product",
       actions: "Order actions",
+      pdf: {
+        title: "Order details",
+        item: "Item",
+        quantity: "Qty",
+        unitPrice: "Unit price",
+        lineTotal: "Total",
+        button: "Download order PDF",
+        buttonFor: (number) => `Download PDF with the details of order ${number}`,
+        preparing: "Preparing…",
+        retry: "Try again",
+        failed: "We could not create the PDF. Please try again.",
+      },
     },
     nav: {
       label: "Account",
@@ -4187,6 +4223,18 @@ const es: ShopTexts = {
       quantity: (count) => `Cantidad: ${count}`,
       viewProduct: "Ver el producto",
       actions: "Acciones del pedido",
+      pdf: {
+        title: "Detalles del pedido",
+        item: "Artículo",
+        quantity: "Cant.",
+        unitPrice: "Precio unit.",
+        lineTotal: "Total",
+        button: "Descargar PDF del pedido",
+        buttonFor: (number) => `Descargar PDF con los detalles del pedido ${number}`,
+        preparing: "Preparando…",
+        retry: "Intentar de nuevo",
+        failed: "No se pudo generar el PDF. Inténtalo de nuevo.",
+      },
     },
     nav: {
       label: "Cuenta",
