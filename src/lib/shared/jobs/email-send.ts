@@ -17,6 +17,7 @@ import {
 import { buildListUnsubscribeHeaders, isSafeHeaderValue } from "@/lib/shared/email/headers";
 import {
   buildNewsletterUnsubscribeToken,
+  NEWSLETTER_ONE_CLICK_PATH,
   newsletterUnsubscribeSecretOf,
 } from "@/lib/shared/email/newsletter-unsubscribe-token";
 import {
@@ -258,7 +259,7 @@ const inputOf = async (
         payUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderCode)}`,
       };
     case EmailTemplate.ReviewRequest: {
-      const reviewUrl = `${siteUrlOf(readEnv)}${reviewPagePath(languageOf(payload.locale))}?${REVIEW_TOKEN_PARAM}=${encodeURIComponent(payload.token)}`;
+      const reviewUrl = `${siteUrlOf(readEnv)}${reviewPagePath(languageOf(payload.locale))}#${REVIEW_TOKEN_PARAM}=${encodeURIComponent(payload.token)}`;
       if (!payload.subscriberId) throw new EmailPermanentError("review_unsubscribe_missing");
       const unsubscribeToken = await buildNewsletterUnsubscribeToken(
         unsubscribeSecretOf(readEnv),
@@ -293,7 +294,10 @@ export const HTML_TEMPLATES: ReadonlySet<EmailTemplate> = new Set([
 ]);
 
 const unsubscribeHeadersOf = (unsubscribeUrl: string) =>
-  buildListUnsubscribeHeaders({ httpsUrl: unsubscribeUrl });
+  buildListUnsubscribeHeaders({
+    httpsUrl: unsubscribeUrl.replace(NEWSLETTER_UNSUBSCRIBE_PATH, NEWSLETTER_ONE_CLICK_PATH),
+    oneClick: true,
+  });
 
 const DEFER_SECONDS = 3600;
 

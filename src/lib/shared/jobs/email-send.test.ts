@@ -809,14 +809,15 @@ describe("email.send handler, html allowlist", () => {
     }
   });
 
-  it("adds only the https List-Unsubscribe header to the newsletter confirmation", async () => {
+  it("adds the https one-click List-Unsubscribe headers to the newsletter confirmation", async () => {
     const { mail } = await run(EmailTemplate.NewsletterConfirm, {
       token: TOKEN,
       subscriberId: SUBSCRIBER_ID,
     });
     const unsubscribeToken = await buildNewsletterUnsubscribeToken("test-secret", SUBSCRIBER_ID);
     expect(mail?.headers).toEqual({
-      "List-Unsubscribe": `<https://shop.example/newsletter/unsubscribe?token=${unsubscribeToken}>`,
+      "List-Unsubscribe": `<https://shop.example/api/email/unsubscribe?token=${unsubscribeToken}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     });
     expect(mail?.html).toContain(`newsletter/unsubscribe?token=${unsubscribeToken}`);
   });
@@ -900,10 +901,11 @@ describe("email.send handler, review request", () => {
       REVIEW_SUBSCRIBER,
     );
     expect(mail?.kind).toBe(EmailKind.Marketing);
-    expect(mail?.text).toContain(`https://shop.example/pt/review?token=${REVIEW_TOKEN}`);
-    expect(mail?.html).toContain(`https://shop.example/pt/review?token=${REVIEW_TOKEN}`);
+    expect(mail?.text).toContain(`https://shop.example/pt/review#token=${REVIEW_TOKEN}`);
+    expect(mail?.html).toContain(`https://shop.example/pt/review#token=${REVIEW_TOKEN}`);
     expect(mail?.headers).toEqual({
-      "List-Unsubscribe": `<https://shop.example/newsletter/unsubscribe?token=${unsubscribeToken}>`,
+      "List-Unsubscribe": `<https://shop.example/api/email/unsubscribe?token=${unsubscribeToken}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     });
     expect(rpc).toHaveBeenCalledWith(
       ServiceRpc.EmailSuppressionCheck,
@@ -918,7 +920,7 @@ describe("email.send handler, review request", () => {
   it("uses the language of the locale in the link", async () => {
     const { sender, handler } = handlerOf();
     await handler(job(reviewPayload({ locale: "en" })), suppressionRpc(false));
-    expect(sender.sent[0]?.text).toContain(`https://shop.example/en/review?token=${REVIEW_TOKEN}`);
+    expect(sender.sent[0]?.text).toContain(`https://shop.example/en/review#token=${REVIEW_TOKEN}`);
   });
 
   it("sends nothing to a suppressed recipient and still scrubs the token", async () => {

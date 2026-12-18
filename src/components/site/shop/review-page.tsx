@@ -33,6 +33,17 @@ const stripQuery = () => {
   window.history.replaceState(window.history.state, "", window.location.pathname);
 };
 
+export function ReviewLoading() {
+  const texts = useShopTexts().reviewForm;
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6" aria-busy>
+      <p role="status" className="text-tinta-suave">
+        {texts.loading}
+      </p>
+    </div>
+  );
+}
+
 export function ReviewPage({
   token,
   onPeek,

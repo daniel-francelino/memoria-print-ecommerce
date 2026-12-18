@@ -28,6 +28,7 @@ import { Route as AdminsharedPendingRouteImport } from './routes/admin/(shared)/
 import { Route as AdminsharedRecoverPasswordRouteImport } from './routes/admin/(shared)/recover-password'
 import { Route as AdminsharedRegisterRouteImport } from './routes/admin/(shared)/register'
 import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(shared)/reset-password'
+import { Route as ApiEmailUnsubscribeRouteImport } from './routes/api/email/unsubscribe'
 import { Route as ApiEmailWebhookRouteImport } from './routes/api/email/webhook'
 import { Route as ApiJobsTickRouteImport } from './routes/api/jobs/tick'
 import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gelato'
@@ -251,6 +252,11 @@ const AdminsharedResetPasswordRoute =
     path: '/admin/reset-password',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiEmailUnsubscribeRoute = ApiEmailUnsubscribeRouteImport.update({
+  id: '/api/email/unsubscribe',
+  path: '/api/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEmailWebhookRoute = ApiEmailWebhookRouteImport.update({
   id: '/api/email/webhook',
   path: '/api/email/webhook',
@@ -978,6 +984,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
@@ -1123,6 +1130,7 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
@@ -1269,6 +1277,7 @@ export interface FileRoutesById {
   '/admin/(shared)/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/(shared)/register': typeof AdminsharedRegisterRoute
   '/admin/(shared)/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
@@ -1417,6 +1426,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/email/unsubscribe'
     | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
@@ -1562,6 +1572,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/email/unsubscribe'
     | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
@@ -1707,6 +1718,7 @@ export interface FileRouteTypes {
     | '/admin/(shared)/recover-password'
     | '/admin/(shared)/register'
     | '/admin/(shared)/reset-password'
+    | '/api/email/unsubscribe'
     | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
@@ -1854,6 +1866,7 @@ export interface RootRouteChildren {
   AdminsharedRecoverPasswordRoute: typeof AdminsharedRecoverPasswordRoute
   AdminsharedRegisterRoute: typeof AdminsharedRegisterRoute
   AdminsharedResetPasswordRoute: typeof AdminsharedResetPasswordRoute
+  ApiEmailUnsubscribeRoute: typeof ApiEmailUnsubscribeRoute
   ApiEmailWebhookRoute: typeof ApiEmailWebhookRoute
   ApiJobsTickRoute: typeof ApiJobsTickRoute
   ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
@@ -1995,6 +2008,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/reset-password'
       fullPath: '/admin/reset-password'
       preLoaderRoute: typeof AdminsharedResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/email/unsubscribe': {
+      id: '/api/email/unsubscribe'
+      path: '/api/email/unsubscribe'
+      fullPath: '/api/email/unsubscribe'
+      preLoaderRoute: typeof ApiEmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/email/webhook': {
@@ -3204,6 +3224,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminsharedRecoverPasswordRoute: AdminsharedRecoverPasswordRoute,
   AdminsharedRegisterRoute: AdminsharedRegisterRoute,
   AdminsharedResetPasswordRoute: AdminsharedResetPasswordRoute,
+  ApiEmailUnsubscribeRoute: ApiEmailUnsubscribeRoute,
   ApiEmailWebhookRoute: ApiEmailWebhookRoute,
   ApiJobsTickRoute: ApiJobsTickRoute,
   ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,

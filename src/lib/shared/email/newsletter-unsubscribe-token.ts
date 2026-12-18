@@ -6,6 +6,7 @@ const DEV_SECRET = "newsletter-dev-secret";
 
 export const NEWSLETTER_UNSUBSCRIBE_TOKEN_LENGTH = ID_LENGTH + MAC_LENGTH;
 export const NEWSLETTER_UNSUBSCRIBE_TOKEN_PATTERN = /^[0-9a-f-]{36}[A-Za-z0-9_-]{43}$/;
+export const NEWSLETTER_ONE_CLICK_PATH = "/api/email/unsubscribe";
 export const NEWSLETTER_LIST_UNSUBSCRIBE_POST = "List-Unsubscribe=One-Click";
 
 export const newsletterUnsubscribeSecretOf = (raw: string | undefined, production: boolean) =>
