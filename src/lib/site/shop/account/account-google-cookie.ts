@@ -15,4 +15,4 @@ export const writeOauthCookie = (value: string) =>
     maxAge: OAUTH_MAX_AGE_SECONDS,
   });
 
-export const clearOauthCookie = () => deleteCookie(OAUTH_COOKIE, { path: "/" });
+export const clearOauthCookie = () => deleteCookie(OAUTH_COOKIE, { path: "/", secure: IS_PROD });

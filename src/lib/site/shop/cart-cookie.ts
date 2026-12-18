@@ -47,7 +47,7 @@ export const writeCartToken = (token: string, expiresAt: string) => {
   });
 };
 
-export const clearCartToken = () => deleteCookie(CART_COOKIE, { path: "/" });
+export const clearCartToken = () => deleteCookie(CART_COOKIE, { path: "/", secure: IS_PROD });
 
 const VISITOR_COOKIE = IS_PROD ? "__Host-mp_visitor" : "mp_visitor";
 const VISITOR_MAX_AGE_SECONDS = 60 * 60 * 24 * 180;
@@ -66,7 +66,7 @@ export const writeVisitorId = () =>
     maxAge: VISITOR_MAX_AGE_SECONDS,
   });
 
-export const clearVisitorId = () => deleteCookie(VISITOR_COOKIE, { path: "/" });
+export const clearVisitorId = () => deleteCookie(VISITOR_COOKIE, { path: "/", secure: IS_PROD });
 
 const ipv6Prefix = (ip: string, size: number = IPV6_PREFIX_GROUPS): string => {
   const [head = "", tail = ""] = ip.split("::");
