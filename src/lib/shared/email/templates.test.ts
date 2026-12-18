@@ -274,8 +274,8 @@ describe("late payment decision", () => {
 describe("payment reminder template", () => {
   const PAY_URL = "https://shop.example/pt/conta/pedidos/OS-2027-0009";
   const SUBJECTS: Record<string, string> = {
-    [EmailLocale.PtPt]: "O seu pedido MP-7 est· ‡ espera de pagamento",
-    [EmailLocale.PtBr]: "Seu pedido MP-7 est· esperando o pagamento",
+    [EmailLocale.PtPt]: "O seu pedido MP-7 est√° √† espera de pagamento",
+    [EmailLocale.PtBr]: "Seu pedido MP-7 est√° esperando o pagamento",
     [EmailLocale.En]: "Your order MP-7 is waiting for payment",
     es: "Your order MP-7 is waiting for payment",
   };

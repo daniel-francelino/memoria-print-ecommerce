@@ -203,12 +203,12 @@ const COPY: Record<EmailLocale, Copy> = {
       ),
     }),
     paymentReminder: (orderCode, amount, payUrl) => ({
-      subject: `O seu pedido ${orderCode} está à espera de pagamento`,
-      preheader: "Falta só concluir o pagamento.",
+      subject: `O seu pedido ${orderCode} estÃ¡ Ã  espera de pagamento`,
+      preheader: "Falta sÃ³ concluir o pagamento.",
       blocks: blocks(
-        text(`O pedido ${orderCode} ficou guardado, à espera de pagamento. Total: ${amount}.`),
+        text(`O pedido ${orderCode} ficou guardado, Ã  espera de pagamento. Total: ${amount}.`),
         action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
-        small("Se já pagou ou já não quer o pedido, ignore esta mensagem."),
+        small("Se jÃ¡ pagou ou jÃ¡ nÃ£o quer o pedido, ignore esta mensagem."),
       ),
     }),
     reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
@@ -394,12 +394,12 @@ const COPY: Record<EmailLocale, Copy> = {
       ),
     }),
     paymentReminder: (orderCode, amount, payUrl) => ({
-      subject: `Seu pedido ${orderCode} está esperando o pagamento`,
-      preheader: "Falta só concluir o pagamento.",
+      subject: `Seu pedido ${orderCode} estÃ¡ esperando o pagamento`,
+      preheader: "Falta sÃ³ concluir o pagamento.",
       blocks: blocks(
         text(`O pedido ${orderCode} ficou guardado, esperando o pagamento. Total: ${amount}.`),
         action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
-        small("Se você já pagou ou não quer mais o pedido, ignore esta mensagem."),
+        small("Se vocÃª jÃ¡ pagou ou nÃ£o quer mais o pedido, ignore esta mensagem."),
       ),
     }),
     reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
