@@ -41,9 +41,10 @@ export const listUnsentOrders = createServerFn({ method: "GET" }).handler(
     if (error) return fail(error, QUEUE_ERROR);
     const fetched = data ?? [];
     const shown = fetched.slice(0, POD_QUEUE_LIMIT);
-    const flagged = await caller.supabase.rpc("orders_below_floor", {
-      p_orders: shown.map((row) => row.order_id ?? ""),
-    });
+    const ids = shown.flatMap((row) => (row.order_id ? [row.order_id] : []));
+    const flagged = ids.length
+      ? await caller.supabase.rpc("orders_below_floor", { p_orders: ids })
+      : { data: [], error: null };
     if (flagged.error) return fail(flagged.error, QUEUE_ERROR);
     const belowFloor = new Set(flagged.data ?? []);
     return {

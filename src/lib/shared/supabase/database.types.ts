@@ -15390,9 +15390,9 @@ export type Database = {
         Args: { p_expected: string | null; p_id: string | null };
         Returns: undefined;
       };
+      order_below_floor: { Args: { p_order: string | null }; Returns: boolean | null };
       order_refresh_status: { Args: { p_order: string | null }; Returns: undefined };
-      order_below_floor: { Args: { p_order: string | null }; Returns: boolean };
-      orders_below_floor: { Args: { p_orders: string[] | null }; Returns: string[] };
+      orders_below_floor: { Args: { p_orders: string[] | null }; Returns: string[] | null };
       order_set_items: {
         Args: { p_items: Json | null; p_order: string | null };
         Returns: undefined;

@@ -213,8 +213,14 @@ begin
   blockers := public.pod_send_blockers(od, false);
   perform pg_temp.ok(not (blockers @> array['destination_unverified']), 'live-quoted GB order does not need a verified destination: ' || blockers::text);
 
+  perform pg_temp.ok(public.orders_below_floor('{}'::uuid[]) = '{}'::uuid[], 'empty batch gives an empty list');
+  perform pg_temp.ok(public.orders_below_floor(array[gen_random_uuid()]) = '{}'::uuid[], 'unknown id is not flagged');
+  perform set_config('request.jwt.claims', json_build_object('sub', gen_random_uuid()::text, 'role', 'authenticated')::text, true);
+  perform pg_temp.ok(public.orders_below_floor(array[od]) is null and public.order_below_floor(od) is null, 'no costs.view gives null');
   perform pg_temp.ok(not has_function_privilege('anon', 'public.order_below_floor(uuid)', 'execute')
                      and not has_function_privilege('anon', 'public.orders_below_floor(uuid[])', 'execute')
+                     and not has_function_privilege('service_role', 'public.orders_below_floor(uuid[])', 'execute')
+                     and not has_function_privilege('service_role', 'public.order_below_floor(uuid)', 'execute')
                      and not has_function_privilege('service_role', 'public.shop_live_option_ok(uuid, text, jsonb, jsonb, bigint, boolean)', 'execute'),
                      'ACL kept');
 end $$;
