@@ -28,6 +28,6 @@ export const writeAccountToken = (token: string, expiresAt: string): boolean => 
   return true;
 };
 
-export const clearAccountToken = () => deleteCookie(ACCOUNT_COOKIE, { path: "/" });
+export const clearAccountToken = () => deleteCookie(ACCOUNT_COOKIE, { path: "/", secure: IS_PROD });
 
 export const markNoStore = () => setResponseHeader("Cache-Control", NO_STORE);
