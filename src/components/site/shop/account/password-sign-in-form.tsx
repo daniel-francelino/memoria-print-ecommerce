@@ -60,7 +60,6 @@ export function PasswordSignInForm({
   useEffect(() => {
     const stored = readFlowEmail();
     if (stored) setEmail(stored);
-    clearFlowEmail();
   }, []);
 
   useEffect(() => {

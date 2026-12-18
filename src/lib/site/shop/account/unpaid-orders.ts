@@ -1,3 +1,5 @@
+import { withOrderImages } from "@/lib/site/shop/account/account-order-images";
+import type { ShowcaseSite } from "@/lib/site/shop/showcase-join";
 import type { ServiceRpcArgs, ServiceRpcName } from "@/lib/shared/supabase/service.server";
 import { ServiceRpc } from "@/lib/shared/supabase/service.server";
 import {
@@ -31,6 +33,7 @@ export type UnpaidOrdersDeps = {
   allowed: (key: string, limit: number, window: string) => Promise<boolean>;
   tokenHash: (token: string) => Promise<string>;
   fail: (reason: string) => void;
+  site?: () => Promise<ShowcaseSite | null>;
 };
 
 const listFailure = (): UnpaidOrdersOutcome => ({
@@ -70,7 +73,14 @@ export const runListUnpaidOrders = async (
     });
     const parsed = unpaidOrdersAnswerSchema.safeParse(raw);
     if (!parsed.success || parsed.data.status !== UnpaidAnswerStatus.Ok) return listFailure();
-    return { ok: true, items: parsed.data.items };
+    const site = deps.site ? await deps.site() : null;
+    return {
+      ok: true,
+      items: parsed.data.items.map((item) => ({
+        ...item,
+        items: withOrderImages(item.items, site),
+      })),
+    };
   } catch {
     deps.fail(UnpaidOrdersFailure.ListFailed);
     return listFailure();
@@ -94,7 +104,11 @@ export const runGetUnpaidOrder = async (
     });
     const parsed = unpaidOrderAnswerSchema.safeParse(raw);
     if (!parsed.success) return orderFailure();
-    if (parsed.data.status === UnpaidAnswerStatus.Ok) return { ok: true, order: parsed.data.order };
+    if (parsed.data.status === UnpaidAnswerStatus.Ok) {
+      const site = deps.site ? await deps.site() : null;
+      const { order } = parsed.data;
+      return { ok: true, order: { ...order, lines: withOrderImages(order.lines, site) } };
+    }
     if (parsed.data.status === UnpaidAnswerStatus.Paid) {
       return { ok: false, paidCode: parsed.data.publicCode };
     }

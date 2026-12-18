@@ -1,7 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { RotateCw } from "lucide-react";
 import { useRef, useState } from "react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
-import { shopCompactButtonClass, shopLinkClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonIconClass,
+  shopCompactButtonClass,
+  shopLinkClass,
+} from "@/components/site/shop/shop-styles";
 import { pulseBag } from "@/components/site/shop/use-bag-pulse";
 import { useSelectedMarket } from "@/components/site/shop/use-selected-market";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -64,14 +69,15 @@ export function ReorderButton({ number }: { number: string }) {
     : [];
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-stretch gap-2">
       <button
         type="button"
         disabled={busy}
         aria-label={busy ? texts.adding : texts.buttonFor(number)}
         onClick={() => void run()}
-        className={shopCompactButtonClass}
+        className={`${shopCompactButtonClass} w-full gap-2`}
       >
+        <RotateCw className={shopButtonIconClass} aria-hidden />
         {busy ? texts.adding : texts.button}
       </button>
       {outcome && !outcome.ok ? (

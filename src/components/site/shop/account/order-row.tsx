@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { LifeBuoy } from "lucide-react";
 import { ReorderButton } from "@/components/site/shop/account/reorder-button";
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
-import { shopCompactButtonClass } from "@/components/site/shop/shop-styles";
+import { shopButtonIconClass, shopCompactButtonClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDayIn, formatMoney } from "@/lib/shared/format";
 import type { OrderSummary } from "@/lib/site/shop/account/account-orders-types";
@@ -80,14 +81,15 @@ export function OrderRow({ order }: { order: OrderSummary }) {
             ) : null}
           </ul>
         </div>
-        <div className="flex flex-wrap items-start gap-2 lg:w-56 lg:shrink-0 lg:flex-col">
+        <div className="flex flex-col gap-2 lg:w-56 lg:shrink-0">
           <ReorderButton number={order.code} />
           <Link
             to="/$lang/account/support/new"
             params={{ lang }}
             search={{ order: order.code }}
-            className={shopCompactButtonClass}
+            className={`${shopCompactButtonClass} w-full gap-2`}
           >
+            <LifeBuoy className={shopButtonIconClass} aria-hidden />
             {texts.support.orderHelp}
           </Link>
         </div>

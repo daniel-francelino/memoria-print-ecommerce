@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { logError } from "@/lib/shared/logger";
+import { readCached } from "@/lib/site/public/published-read";
 import { serviceRpc } from "@/lib/shared/supabase/service.server";
 import { markNoStore, readAccountToken } from "@/lib/site/shop/account/account-cookie";
 import {
@@ -28,6 +29,10 @@ const buildDeps = (): UnpaidOrdersDeps => ({
   allowed,
   tokenHash: async (token) => byteaOf(await sha256Hex(token)),
   fail: (reason) => logError(LOG_TAG, reason),
+  site: async () => {
+    const read = await readCached();
+    return read.kind === "ok" ? read.site : null;
+  },
 });
 
 const ipHashOf = async (): Promise<string | null> => {

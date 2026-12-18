@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hashIp } from "@/lib/site/shop/ip-hash";
-import { buildNewsletterDeps } from "@/lib/site/shop/newsletter.functions";
+import { buildNewsletterDeps } from "@/lib/site/shop/newsletter-deps.server";
 import { handleOneClickUnsubscribe } from "@/lib/site/shop/newsletter-one-click";
 
 const CLIENT_IP_HEADER = "cf-connecting-ip";

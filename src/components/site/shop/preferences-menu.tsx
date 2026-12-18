@@ -30,8 +30,9 @@ export function PreferencesMenu({
   const changeCurrency = useCurrencyChange();
   const languageLabelId = useId();
   const currencyLabelId = useId();
-  const triggerText = [language.toUpperCase(), currency?.code].filter(Boolean).join(" · ");
-  const triggerCurrencyFlag = currency ? currencyFlag(currency.code) : null;
+  const shownCurrency = released.length > 1 ? currency : undefined;
+  const triggerText = [language.toUpperCase(), shownCurrency?.code].filter(Boolean).join(" · ");
+  const triggerCurrencyFlag = shownCurrency ? currencyFlag(shownCurrency.code) : null;
 
   return (
     <Popover>
@@ -44,11 +45,11 @@ export function PreferencesMenu({
       >
         <CountryFlag code={SHOP_LANGUAGE_FLAGS[language]} />
         {language.toUpperCase()}
-        {currency ? (
+        {shownCurrency ? (
           <span className="hidden items-center gap-2 sm:flex">
             <span aria-hidden>·</span>
             {triggerCurrencyFlag ? <CountryFlag code={triggerCurrencyFlag} /> : null}
-            {currency.code}
+            {shownCurrency.code}
           </span>
         ) : null}
         <ChevronDown aria-hidden className="size-3.5" />
@@ -76,29 +77,31 @@ export function PreferencesMenu({
             ))}
           </RadioGroup>
         </section>
-        <section className="space-y-2">
-          <h2 id={currencyLabelId} className="text-sm font-semibold">
-            {texts.currency}
-          </h2>
-          <RadioGroup
-            aria-labelledby={currencyLabelId}
-            value={currency?.code ?? ""}
-            onValueChange={(code) => void changeCurrency(code)}
-          >
-            {released.map((item) => (
-              <label
-                key={item.code}
-                className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
-              >
-                <RadioGroupItem value={item.code} />
-                {currencyFlag(item.code) ? (
-                  <CountryFlag code={currencyFlag(item.code) ?? ""} />
-                ) : null}
-                {item.code} - {item.name}
-              </label>
-            ))}
-          </RadioGroup>
-        </section>
+        {shownCurrency ? (
+          <section className="space-y-2">
+            <h2 id={currencyLabelId} className="text-sm font-semibold">
+              {texts.currency}
+            </h2>
+            <RadioGroup
+              aria-labelledby={currencyLabelId}
+              value={currency?.code ?? ""}
+              onValueChange={(code) => void changeCurrency(code)}
+            >
+              {released.map((item) => (
+                <label
+                  key={item.code}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
+                >
+                  <RadioGroupItem value={item.code} />
+                  {currencyFlag(item.code) ? (
+                    <CountryFlag code={currencyFlag(item.code) ?? ""} />
+                  ) : null}
+                  {item.code} - {item.name}
+                </label>
+              ))}
+            </RadioGroup>
+          </section>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

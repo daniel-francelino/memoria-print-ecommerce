@@ -39,6 +39,8 @@ export function useAccountSignOut() {
     const signedOut: AccountSessionView = { signedIn: false };
     clearAccountFlowStorage();
     for (const key of ACCOUNT_QUERY_KEYS) queryClient.removeQueries({ queryKey: [key] });
+    queryClient.setQueryData([QueryKey.ShopCart], null);
+    queryClient.removeQueries({ queryKey: [QueryKey.ShopCartClaim] });
     queryClient.setQueryData([QueryKey.AccountSession], signedOut);
     await queryClient.invalidateQueries({ queryKey: [QueryKey.AccountSession] });
     await router.navigate({ href: signInHref(lang, null) });

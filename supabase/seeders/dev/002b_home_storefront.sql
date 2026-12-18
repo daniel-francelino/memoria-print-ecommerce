@@ -106,7 +106,7 @@ begin
         'text', pg_temp.t('Pagas com cartão num ambiente seguro', 'You pay by card in a secure environment', 'Pagas con tarjeta en un entorno seguro')),
       jsonb_build_object('icon', 'headset',
         'title', pg_temp.t('Fala connosco', 'Talk to us', 'Habla con nosotros'),
-        'text', pg_temp.t('Ajuda pelo WhatsApp com dúvidas', 'Help on WhatsApp with any questions', 'Ayuda por WhatsApp con tus dudas'))))) returning id into benefits;
+        'text', pg_temp.t('Ajuda por e-mail com dúvidas', 'Help by e-mail with any questions', 'Ayuda por correo electrónico con tus dudas'))))) returning id into benefits;
 
   insert into public.site_blocks (component, content) values ('newsletter', jsonb_build_object(
     'title', pg_temp.t('Fique por perto', 'Stay close', 'Quédate cerca'),
