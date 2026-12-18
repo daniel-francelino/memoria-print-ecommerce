@@ -34,7 +34,9 @@ describe("unpaid texts", () => {
     for (const language of ["pt", "en", "es"] as const) {
       for (const key of UNPAID_PHASE_KEYS) {
         expect(shopTexts[language].unpaid.badges[key].length).toBeGreaterThan(0);
-        expect(shopTexts[language].unpaid.hints[key].length).toBeGreaterThan(0);
+        const hint = shopTexts[language].unpaid.hints[key];
+        if (key === "awaiting") expect(hint).toBe("");
+        else expect(hint.length).toBeGreaterThan(0);
       }
       expect(shopTexts[language].thanks.codeLine("MP-AAAA-BBBB")).toContain("MP-AAAA-BBBB");
       expect(shopTexts[language].unpaid.shipToLine("Ana")).toContain("Ana");

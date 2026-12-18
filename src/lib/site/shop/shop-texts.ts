@@ -1508,7 +1508,7 @@ const pt: ShopTexts = {
       failed: "Pagamento não concluído",
     },
     hints: {
-      awaiting: "Ainda não recebemos o pagamento. A encomenda só avança depois de paga.",
+      awaiting: "",
       processing: "Estamos a confirmar o pagamento. Não é preciso pagar de novo.",
       review:
         "Recebemos o pagamento e estamos a confirmar a encomenda. Contactaremos se for preciso.",
@@ -2667,7 +2667,7 @@ const en: ShopTexts = {
       failed: "Payment not completed",
     },
     hints: {
-      awaiting: "We have not received the payment yet. The order only moves forward once paid.",
+      awaiting: "",
       processing: "We are confirming the payment. There is no need to pay again.",
       review:
         "We received the payment and are confirming the order. We will contact you if needed.",
@@ -3815,7 +3815,7 @@ const es: ShopTexts = {
       failed: "Pago no completado",
     },
     hints: {
-      awaiting: "Todavía no hemos recibido el pago. El pedido solo avanza una vez pagado.",
+      awaiting: "",
       processing: "Estamos confirmando el pago. No hace falta pagar de nuevo.",
       review:
         "Hemos recibido el pago y estamos confirmando el pedido. Te contactaremos si hace falta.",

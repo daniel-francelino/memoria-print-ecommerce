@@ -46,7 +46,9 @@ export function UnpaidOrderRow({ order }: { order: UnpaidOrderItem }) {
           <div className="flex flex-wrap items-center gap-2">
             <UnpaidBadge phase={phase} />
           </div>
-          <p className="text-sm text-tinta-suave">{copy.hints[phase]}</p>
+          {copy.hints[phase] ? (
+            <p className="text-sm text-tinta-suave">{copy.hints[phase]}</p>
+          ) : null}
           {order.phase === UnpaidPhase.Awaiting ? (
             <p className="text-sm text-tinta">
               {copy.payUntil(formatDateTimeIn(order.expiresAt, lang))}

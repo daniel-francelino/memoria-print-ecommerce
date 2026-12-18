@@ -89,7 +89,7 @@ export function UnpaidOrderDetail({ number }: { number: string }) {
         <section className={cn(shopAccountCardClass, "flex min-w-0 flex-col items-start gap-3")}>
           <div aria-live="polite" className="flex flex-col items-start gap-3">
             <UnpaidBadge phase={phase} />
-            <p className="text-tinta">{copy.hints[phase]}</p>
+            {copy.hints[phase] ? <p className="text-tinta">{copy.hints[phase]}</p> : null}
           </div>
           <p className="text-sm text-tinta-suave">{copy.noNumberNote}</p>
           {order.phase === UnpaidPhase.Awaiting ? (
