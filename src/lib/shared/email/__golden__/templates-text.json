@@ -298,5 +298,53 @@
   "en#24": {
     "subject": "Your order MP-2026-0042 is in production",
     "text": "Order MP-2026-0042 is now in production.\n\nWe will email you again when it ships."
+  },
+  "pt-PT#25": {
+    "subject": "Vamos reembolsar o pagamento do pedido MP-2026-0042",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois de o pedido expirar, por isso não o conseguimos manter.\n\nPedimos o reembolso de 49,90 € ao meio de pagamento original e vamos tratar dele."
+  },
+  "pt-BR#25": {
+    "subject": "Vamos reembolsar o pagamento do pedido MP-2026-0042",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois de o pedido expirar, então não conseguimos mantê-lo.\n\nPedimos o reembolso de € 49,90 ao meio de pagamento original e vamos cuidar disso."
+  },
+  "en#25": {
+    "subject": "We will refund the payment for order MP-2026-0042",
+    "text": "The payment for order MP-2026-0042 arrived after the order expired, so we could not keep it.\n\nWe asked for a refund of €49.90 to the original payment method and will process it."
+  },
+  "pt-PT#26": {
+    "subject": "O seu pedido MP-2026-0042 está confirmado",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois do prazo, mas aceitámos o pedido. Total: 49,90 €.\n\nAvisamos quando seguir viagem."
+  },
+  "pt-BR#26": {
+    "subject": "Seu pedido MP-2026-0042 está confirmado",
+    "text": "O pagamento do pedido MP-2026-0042 chegou depois do prazo, mas aceitamos o pedido. Total: € 49,90.\n\nAvisamos quando ele seguir viagem."
+  },
+  "en#26": {
+    "subject": "Your order MP-2026-0042 is confirmed",
+    "text": "The payment for order MP-2026-0042 arrived after the deadline, but we accepted the order. Total: €49.90.\n\nWe will let you know when it ships."
+  },
+  "pt-PT#27": {
+    "subject": "O seu pedido MP-2026-0042 est� � espera de pagamento",
+    "text": "O pedido MP-2026-0042 ficou guardado, � espera de pagamento. Total: 49,90 €.\n\nEntre na sua conta para pagar: https://memoriaprint.pt/pt/conta/pedidos/OS-2027-0042\n\nSe j� pagou ou j� n�o quer o pedido, ignore esta mensagem."
+  },
+  "pt-BR#27": {
+    "subject": "Seu pedido MP-2026-0042 est� esperando o pagamento",
+    "text": "O pedido MP-2026-0042 ficou guardado, esperando o pagamento. Total: € 49,90.\n\nEntre na sua conta para pagar: https://memoriaprint.pt/pt/conta/pedidos/OS-2027-0042\n\nSe voc� j� pagou ou n�o quer mais o pedido, ignore esta mensagem."
+  },
+  "en#27": {
+    "subject": "Your order MP-2026-0042 is waiting for payment",
+    "text": "Order MP-2026-0042 is saved and waiting for payment. Total: €49.90.\n\nSign in to your account to pay: https://memoriaprint.pt/pt/conta/pedidos/OS-2027-0042\n\nIf you already paid or no longer want the order, ignore this message."
+  },
+  "pt-PT#28": {
+    "subject": "Diga-nos o que achou de Serra da Estrela A3",
+    "text": "A sua compra \"Serra da Estrela A3\" já chegou. Gostávamos de saber a sua opinião sincera.\n\nDemora cerca de 1 minuto: https://memoriaprint.pt/pt/review?token=preview-review\n\nA sua opinião pode ser publicada no site depois de aprovada, só com o seu primeiro nome.\n\nNão quer receber estes e-mails? Cancele aqui: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "pt-BR#28": {
+    "subject": "Conta pra gente o que achou de Serra da Estrela A3",
+    "text": "Sua compra \"Serra da Estrela A3\" já chegou. Queremos saber sua opinião sincera.\n\nLeva cerca de 1 minuto: https://memoriaprint.pt/pt/review?token=preview-review\n\nSua opinião pode ser publicada no site depois de aprovada, só com seu primeiro nome.\n\nNão quer receber estes e-mails? Cancele aqui: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "en#28": {
+    "subject": "Tell us what you think of Serra da Estrela A3",
+    "text": "Your purchase \"Serra da Estrela A3\" has arrived. We would love your honest opinion.\n\nIt takes about 1 minute: https://memoriaprint.pt/pt/review?token=preview-review\n\nYour review may be published on the site once approved, with your first name only.\n\nDo not want these emails? Unsubscribe here: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
   }
 }

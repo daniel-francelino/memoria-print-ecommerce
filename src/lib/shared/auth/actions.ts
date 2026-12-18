@@ -60,6 +60,9 @@ export const Action = {
     Cancel: "orders.cancel",
     Share: "orders.share",
     Chat: "orders.chat",
+    ViewAwaiting: "orders.view_awaiting",
+    ResolveAwaiting: "orders.resolve_awaiting",
+    ModerateReviews: "orders.moderate_reviews",
   },
   Sales: {
     View: "sales.view",

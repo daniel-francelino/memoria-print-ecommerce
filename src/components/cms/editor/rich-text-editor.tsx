@@ -154,6 +154,50 @@ const makeImage = (pictureOf: (versionId: string) => string | null) =>
     },
   });
 
+const makeImageText = (pictureOf: (versionId: string) => string | null) =>
+  Node.create({
+    name: "imageText",
+    group: "block",
+    content: "(heading | paragraph | bulletList | orderedList)+",
+    isolating: true,
+    defining: true,
+    draggable: true,
+    addAttributes() {
+      return {
+        versionId: { default: "" },
+        alt: { default: "" },
+        side: { default: "left" },
+      };
+    },
+    parseHTML() {
+      return [{ tag: "div[data-image-text]", contentElement: "[data-image-text-body]" }];
+    },
+    renderHTML({ node }) {
+      return [
+        "div",
+        {
+          "data-image-text": "",
+          "data-version": node.attrs["versionId"],
+          "data-side": node.attrs["side"],
+          class: cn(
+            "my-4 flex gap-4 rounded-xl border border-dashed border-borda p-3",
+            node.attrs["side"] === "right" && "flex-row-reverse",
+          ),
+        },
+        [
+          "img",
+          {
+            src: pictureOf(String(node.attrs["versionId"])) ?? "",
+            alt: node.attrs["alt"],
+            contenteditable: "false",
+            class: "h-32 w-32 shrink-0 rounded-lg object-cover",
+          },
+        ],
+        ["div", { "data-image-text-body": "", class: "min-w-0 flex-1" }, 0],
+      ];
+    },
+  });
+
 export function RichTextEditor({
   value,
   onChange,
@@ -167,6 +211,7 @@ export function RichTextEditor({
   rememberPicture,
   label,
   images = true,
+  imageText = false,
 }: {
   value: RichDoc;
   onChange: (doc: RichDoc) => void;
@@ -180,11 +225,12 @@ export function RichTextEditor({
   rememberPicture: (versionId: string, url: string | null) => void;
   label: string;
   images?: boolean;
+  imageText?: boolean;
 }) {
   const auth = useAuth();
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkValue, setLinkValue] = useState<SiteLinkValue | null>(null);
-  const [imageOpen, setImageOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState<"image" | "imageText" | null>(null);
 
   const extensions = useMemo(
     () => [
@@ -200,6 +246,7 @@ export function RichTextEditor({
       AccentText,
       HandwrittenNote,
       makeImage(pictureOf),
+      makeImageText(pictureOf),
       CharacterCount.configure({ limit: max }),
       Placeholder.configure({ placeholder: placeholder ?? "Escreva o texto…" }),
     ],
@@ -258,7 +305,8 @@ export function RichTextEditor({
         editor={editor}
         disabled={disabled}
         onLink={openLink}
-        onImage={images ? () => setImageOpen(true) : undefined}
+        onImage={images ? () => setImageOpen("image") : undefined}
+        onImageText={imageText ? () => setImageOpen("imageText") : undefined}
       />
       <EditorContent editor={editor} />
       <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
@@ -275,6 +323,37 @@ export function RichTextEditor({
                 }
               />
             </label>
+          ) : editor.isActive("imageText") ? (
+            <span className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2">
+                Texto alternativo da imagem
+                <Input
+                  className="h-8 w-56"
+                  value={String(editor.getAttributes("imageText")["alt"] ?? "")}
+                  maxLength={300}
+                  onChange={(event) =>
+                    editor.chain().updateAttributes("imageText", { alt: event.target.value }).run()
+                  }
+                />
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  editor
+                    .chain()
+                    .updateAttributes("imageText", {
+                      side:
+                        editor.getAttributes("imageText")["side"] === "right" ? "left" : "right",
+                    })
+                    .run()
+                }
+              >
+                Imagem à{" "}
+                {editor.getAttributes("imageText")["side"] === "right" ? "direita" : "esquerda"}
+              </Button>
+            </span>
           ) : (
             "Selecione um texto para formatar."
           )}
@@ -316,8 +395,8 @@ export function RichTextEditor({
 
       {imageOpen && can(auth, Action.Media.View) ? (
         <MediaPicker
-          open={imageOpen}
-          onOpenChange={setImageOpen}
+          open
+          onOpenChange={(open) => setImageOpen(open ? imageOpen : null)}
           max={1}
           title="Escolher uma imagem para o texto"
           onConfirm={(items) => {
@@ -327,10 +406,18 @@ export function RichTextEditor({
               editor
                 .chain()
                 .focus()
-                .insertContent({ type: "image", attrs: { versionId: version.id, alt: "" } })
+                .insertContent(
+                  imageOpen === "imageText"
+                    ? {
+                        type: "imageText",
+                        attrs: { versionId: version.id, alt: "", side: "left" },
+                        content: [{ type: "paragraph" }],
+                      }
+                    : { type: "image", attrs: { versionId: version.id, alt: "" } },
+                )
                 .run();
             }
-            setImageOpen(false);
+            setImageOpen(null);
           }}
         />
       ) : null}

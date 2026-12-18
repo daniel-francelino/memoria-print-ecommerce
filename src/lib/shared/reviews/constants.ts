@@ -1,0 +1,12 @@
+export const REVIEW_EMAIL_DELAY_HOURS = 24;
+export const REVIEW_TOKEN_TTL_DAYS = 60;
+export const REVIEW_MIN_COUNT_FOR_AVERAGE = 5;
+export const REVIEW_RATING_MIN = 1;
+export const REVIEW_RATING_MAX = 5;
+export const REVIEW_BODY_MIN = 1;
+export const REVIEW_BODY_MAX = 2000;
+export const REVIEW_DISPLAY_NAME_MAX = 80;
+export const REVIEW_REJECTION_REASON_MIN = 3;
+export const REVIEW_REJECTION_REASON_MAX = 500;
+export const REVIEW_TOKEN_BYTES = 32;
+export const REVIEW_PAGE_SIZE = 10;

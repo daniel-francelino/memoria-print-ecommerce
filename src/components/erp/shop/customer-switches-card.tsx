@@ -50,6 +50,20 @@ const SWITCHES = [
     on: "Documentos na área do cliente ligados.",
     off: "Documentos na área do cliente desligados.",
   },
+  {
+    id: "order-before-payment-enabled",
+    field: "order_before_payment_enabled",
+    label: "Encomenda criada antes do pagamento",
+    warning:
+      "Só ligue depois de o agendador chamar a rota de tarefas em produção, com pagamento só por cartão e carteiras digitais. Desligar não apaga encomendas já a aguardar pagamento.",
+    conditions: [
+      "O agendador externo chama a rota de tarefas em produção.",
+      "O pagamento está limitado a cartão e carteiras digitais.",
+      "A equipa sabe resolver pagamentos recebidos após a expiração.",
+    ],
+    on: "Encomenda antes do pagamento ligada.",
+    off: "Encomenda antes do pagamento desligada.",
+  },
 ] as const;
 
 type SwitchItem = (typeof SWITCHES)[number];
@@ -96,9 +110,9 @@ export function CustomerSwitchesCard() {
   const canManage = can(auth, Action.Shop.Manage);
 
   function valueOf(field: SwitchItem["field"]) {
-    return field === "customer_cancellation_enabled"
-      ? switches.cancellationEnabled
-      : switches.invoicesEnabled;
+    if (field === "customer_cancellation_enabled") return switches.cancellationEnabled;
+    if (field === "customer_invoices_enabled") return switches.invoicesEnabled;
+    return switches.orderBeforePaymentEnabled;
   }
 
   const refetch = () => client.invalidateQueries({ queryKey: [QueryKey.CustomerSwitches] });

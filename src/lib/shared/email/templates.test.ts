@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderEmail } from "@/lib/shared/email/templates";
-import { EmailLocale, EmailSecurityEvent, EmailTemplate } from "@/lib/shared/email/types";
+import {
+  EmailLocale,
+  EmailSecurityEvent,
+  EmailTemplate,
+  PAYMENT_REMINDER_DELAY_MINUTES,
+  LatePaymentDecision,
+} from "@/lib/shared/email/types";
 
 describe("shipping notice", () => {
   const trackingUrl = "https://track.example/AB123?a=1&b=2";
@@ -215,5 +222,85 @@ describe("order cancelled", () => {
   it("has a registered template id that the enum and the log allowlist agree on", () => {
     expect(EmailTemplate.OrderCancelled).toBe("order_cancelled");
     expect(Object.values(EmailTemplate)).toContain("order_cancelled");
+  });
+});
+
+describe("late payment decision", () => {
+  const EXPECTED = {
+    [EmailLocale.PtPt]: {
+      refund: ["Vamos reembolsar o pagamento do pedido MP-7", "Pedimos o reembolso de 49,90"],
+      accepted: ["O seu pedido MP-7 estÃ¡ confirmado", "mas aceitÃ¡mos o pedido"],
+    },
+    [EmailLocale.PtBr]: {
+      refund: ["Vamos reembolsar o pagamento do pedido MP-7", "Pedimos o reembolso de R$"],
+      accepted: ["Seu pedido MP-7 estÃ¡ confirmado", "mas aceitamos o pedido"],
+    },
+    [EmailLocale.En]: {
+      refund: ["We will refund the payment for order MP-7", "We asked for a refund of"],
+      accepted: ["Your order MP-7 is confirmed", "but we accepted the order"],
+    },
+  };
+
+  it("renders both decisions in every locale with the order code and the amount only", () => {
+    for (const locale of Object.values(EmailLocale)) {
+      const refund = renderEmail(locale, {
+        template: EmailTemplate.LatePaymentDecision,
+        orderCode: "MP-7",
+        amountCents: 4990,
+        currency: locale === EmailLocale.PtBr ? "BRL" : "EUR",
+        decision: LatePaymentDecision.RefundRequested,
+      });
+      expect(refund.subject).toBe(EXPECTED[locale].refund[0]);
+      expect(refund.text).toContain(EXPECTED[locale].refund[1]);
+      const accepted = renderEmail(locale, {
+        template: EmailTemplate.LatePaymentDecision,
+        orderCode: "MP-7",
+        amountCents: 4990,
+        currency: "EUR",
+        decision: LatePaymentDecision.OrderAccepted,
+      });
+      expect(accepted.subject).toBe(EXPECTED[locale].accepted[0]);
+      expect(accepted.text).toContain(EXPECTED[locale].accepted[1]);
+      expect(accepted.text).toMatch(/49,90|49\.90/);
+      expect(Object.keys(accepted).sort()).toEqual(["html", "subject", "text"]);
+    }
+  });
+
+  it("registers the template id", () => {
+    expect(EmailTemplate.LatePaymentDecision).toBe("late_payment_decision");
+  });
+});
+
+describe("payment reminder template", () => {
+  const PAY_URL = "https://shop.example/pt/conta/pedidos/OS-2027-0009";
+  const SUBJECTS: Record<string, string> = {
+    [EmailLocale.PtPt]: "O seu pedido MP-7 está à espera de pagamento",
+    [EmailLocale.PtBr]: "Seu pedido MP-7 está esperando o pagamento",
+    [EmailLocale.En]: "Your order MP-7 is waiting for payment",
+    es: "Your order MP-7 is waiting for payment",
+  };
+
+  it("renders the order code, amount and account link in every locale", () => {
+    for (const locale of Object.keys(SUBJECTS)) {
+      const mail = renderEmail(locale, {
+        template: EmailTemplate.PaymentReminder,
+        orderCode: "MP-7",
+        totalCents: 1999,
+        currency: "EUR",
+        payUrl: PAY_URL,
+      });
+      expect(mail.subject).toBe(SUBJECTS[locale]);
+      expect(mail.text).toContain("MP-7");
+      expect(mail.text).toMatch(/19[,.]99/);
+      expect(mail.text).toContain(PAY_URL);
+    }
+  });
+
+  it("keeps the delay and the SQL constant in agreement", () => {
+    const sql = readFileSync(
+      "supabase/migrations/20270223001600_payment_reminder_email.sql",
+      "utf8",
+    );
+    expect(sql).toContain(`make_interval(mins => ${PAYMENT_REMINDER_DELAY_MINUTES})`);
   });
 });

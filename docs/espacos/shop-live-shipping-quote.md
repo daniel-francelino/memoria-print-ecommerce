@@ -75,3 +75,5 @@ Status: migration applied in production (2026-12-12); `shipping_live_quote` and 
    25. `order_shipping_billing_record` twice with same values ok, different values raises `order_shipping_immutable`; drift columns computed.
 3. Reviews: ecommerce-integrations, financial-auditor, data-integrity-auditor, security-analyst, code-reviewer.
 4. Enable `shipping_method_choice`, then `shipping_live_quote`, in test mode first.
+
+> Update 2026-12-18: the live-quote path no longer requires the destination to equal the market country; see `shop-destination-vs-market.md`.

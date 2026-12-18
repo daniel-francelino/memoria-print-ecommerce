@@ -28,7 +28,8 @@ export type RichNode = {
     | "horizontalRule"
     | "hardBreak"
     | "text"
-    | "image";
+    | "image"
+    | "imageText";
   attrs?: Record<string, unknown>;
   content?: RichNode[];
   text?: string;
@@ -56,7 +57,7 @@ export function docText(node: RichNode | RichDoc | null | undefined): string {
 
 export const isDocEmpty = (doc: RichDoc | null | undefined) => {
   if (!doc) return true;
-  const hasImage = JSON.stringify(doc).includes('"type":"image"');
+  const hasImage = /"type":"image(Text)?"/.test(JSON.stringify(doc));
   return docText(doc).trim() === "" && !hasImage;
 };
 
@@ -64,7 +65,7 @@ export function docImages(doc: RichDoc | RichNode | null | undefined): string[] 
   if (!doc) return [];
   const out: string[] = [];
   const visit = (node: RichNode | RichDoc) => {
-    if (node.type === "image") {
+    if (node.type === "image" || node.type === "imageText") {
       const versionId = node.attrs?.["versionId"];
       if (typeof versionId === "string") out.push(versionId);
     }
@@ -85,6 +86,11 @@ export function docLinks(doc: RichDoc | null | undefined): Link[] {
   if (doc) visit(doc);
   return out;
 }
+
+export const IMAGE_TEXT_SIDES = ["left", "right"] as const;
+export type ImageTextSide = (typeof IMAGE_TEXT_SIDES)[number];
+
+const IMAGE_TEXT_CHILDREN = ["heading", "paragraph", "bulletList", "orderedList"];
 
 const alignSchema = z.enum(["left", "center", "right"]).nullish();
 const accentSchema = z.enum(RICH_ACCENTS);
@@ -145,6 +151,21 @@ const nodeSchema: z.ZodType<RichNode> = z.lazy(() =>
           align: z.enum(["left", "center", "right"]).nullish(),
         })
         .passthrough(),
+    }),
+    z.object({
+      type: z.literal("imageText"),
+      attrs: z
+        .object({
+          versionId: z.string().uuid(),
+          alt: z.string().max(300).optional().default(""),
+          side: z.enum(IMAGE_TEXT_SIDES).optional().default("left"),
+        })
+        .passthrough(),
+      content: z
+        .array(nodeSchema)
+        .min(1)
+        .max(50)
+        .refine((children) => children.every((child) => IMAGE_TEXT_CHILDREN.includes(child.type))),
     }),
   ]),
 ) as z.ZodType<RichNode>;

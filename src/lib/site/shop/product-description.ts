@@ -33,7 +33,7 @@ const NO_LINK_TARGETS: LinkContext = {
 
 const withoutImages = (nodes: RichNode[]): RichNode[] =>
   nodes
-    .filter((node) => node.type !== "image")
+    .filter((node) => node.type !== "image" && node.type !== "imageText")
     .map((node) => (node.content ? { ...node, content: withoutImages(node.content) } : node));
 
 export const descriptionOf = (
@@ -49,10 +49,11 @@ export const descriptionOf = (
 export const descriptionDoc = (
   value: RichTranslatable | null | undefined,
   language: Language,
+  allowImages = false,
 ): RichDoc | null => {
   if (!value) return null;
   const doc = richIn(value, language);
-  const clean: RichDoc = { ...doc, content: withoutImages(doc.content) };
+  const clean: RichDoc = allowImages ? doc : { ...doc, content: withoutImages(doc.content) };
   return isDocEmpty(clean) ? null : clean;
 };
 

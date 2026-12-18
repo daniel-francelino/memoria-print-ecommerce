@@ -32,6 +32,7 @@ export type PodQueueRow = {
   readyAuto: boolean;
   readyManual: boolean;
   blockers: string[];
+  belowFloor: boolean;
 };
 
 export type PodStuckRow = {

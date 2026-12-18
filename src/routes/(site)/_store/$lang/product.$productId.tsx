@@ -120,6 +120,8 @@ function ProductBody({
       images={product.images}
       variants={product.variants}
       currency={currency}
+      contentBlocks={product.contentBlocks}
+      sizeGuide={product.contentBlocks?.sizeGuide ?? null}
       onAdd={add}
     />
   );

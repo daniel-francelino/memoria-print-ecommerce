@@ -2,8 +2,15 @@ import { useState } from "react";
 import { useClientEvent, useViewEvent } from "@/components/site/consent/use-client-event";
 import { AddToCartButton, type AddOutcome } from "@/components/site/shop/add-to-cart-button";
 import { FavoriteButton } from "@/components/site/shop/favorite-button";
+import { FavoriteCount } from "@/components/site/shop/favorite-count";
 import { PreviousPrice, PreviousPriceLabel } from "@/components/site/shop/previous-price";
+import {
+  LearnMoreDialog,
+  ProductComparison,
+  ProductDetailsBlock,
+} from "@/components/site/shop/product-blocks";
 import { ProductDescription } from "@/components/site/shop/product-description";
+import { ProductReviews } from "@/components/site/shop/product-reviews";
 import { ProductGallery } from "@/components/site/shop/product-gallery";
 import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
@@ -13,7 +20,12 @@ import { ClientEvent, ClientEventOrigin } from "@/lib/shared/consent/consent-con
 import type { JsonValue } from "@/lib/shared/content/types";
 import { formatMoney } from "@/lib/shared/format";
 import { cn } from "@/lib/shared/utils";
-import type { ProductVariant, ShopImage } from "@/lib/site/shop/catalog-types";
+import type {
+  ProductVariant,
+  ShopContentBlocks,
+  ShopImage,
+  ShopRichBlock,
+} from "@/lib/site/shop/catalog-types";
 import { validPreviousPrice } from "@/lib/site/shop/previous-price";
 
 export function ProductDetail({
@@ -23,7 +35,9 @@ export function ProductDetail({
   images,
   variants,
   currency,
+  contentBlocks,
   onAdd,
+  sizeGuide = null,
 }: {
   productId: string;
   name: string;
@@ -31,7 +45,9 @@ export function ProductDetail({
   images: ShopImage[];
   variants: ProductVariant[];
   currency: string;
+  contentBlocks?: ShopContentBlocks | null | undefined;
   onAdd: (variantId: string, quantity: number) => Promise<AddOutcome>;
+  sizeGuide?: ShopRichBlock | null;
 }) {
   const texts = useShopTexts();
   const trackEvent = useClientEvent();
@@ -48,9 +64,12 @@ export function ProductDetail({
         <ProductGallery images={images} name={name} />
       </div>
       <div className="flex flex-col gap-6">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
-          <FavoriteButton productId={productId} name={name} className="shrink-0" />
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="font-display text-3xl text-tinta md:text-4xl">{name}</h1>
+            <FavoriteButton productId={productId} name={name} className="shrink-0" />
+          </div>
+          <FavoriteCount productId={productId} className="text-sm text-tinta/70" />
         </div>
         <p
           className={cn(
@@ -67,11 +86,14 @@ export function ProductDetail({
           />
         </p>
         <ProductDescription description={description} />
+        {contentBlocks?.learnMore ? <LearnMoreDialog block={contentBlocks.learnMore} /> : null}
+        {contentBlocks?.comparison ? <ProductComparison block={contentBlocks.comparison} /> : null}
         <VariantPicker
           variants={variants}
           currency={currency}
           value={selected.id}
           onChange={setPicked}
+          sizeGuide={sizeGuide}
         />
         <div className="flex flex-col gap-2">
           <p className="text-sm font-semibold text-tinta">{texts.product.quantity}</p>
@@ -106,6 +128,10 @@ export function ProductDetail({
             />
           </div>
         </div>
+        {contentBlocks?.details ? <ProductDetailsBlock block={contentBlocks.details} /> : null}
+      </div>
+      <div className="lg:col-span-2">
+        <ProductReviews productId={productId} />
       </div>
     </div>
   );

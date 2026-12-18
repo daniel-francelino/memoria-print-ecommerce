@@ -44,6 +44,7 @@ import type {
   PackingItem,
 } from "./types";
 import { FairStatus } from "./types";
+import { unpaidOrderStatusesFilter } from "@/lib/erp/orders/types";
 import { Group } from "@/lib/erp/reports/types";
 import { Action } from "@/lib/shared/auth/actions";
 
@@ -296,6 +297,7 @@ export const getFairActivity = createServerFn({ method: "GET" })
           .from("orders")
           .select("id, number, status, customers(name)")
           .eq("fair_id", data.id)
+          .not("status", "in", unpaidOrderStatusesFilter())
           .order("created_at", { ascending: false })
           .limit(50),
       ]);
@@ -312,7 +314,7 @@ export const getFairActivity = createServerFn({ method: "GET" })
         })),
         orders: (orders.data ?? []).map((row) => ({
           id: row["id"],
-          number: row["number"],
+          number: (row["number"] as string | null) ?? "",
           status: row["status"],
           customerName:
             one(row["customers"] as { name: string } | { name: string }[] | null)?.name ?? null,

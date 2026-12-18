@@ -38,7 +38,7 @@ import { allowed } from "@/lib/site/shop/rate-limit";
 
 const UNSUBSCRIBE_SECRET_ENV = "IP_HASH_SECRET";
 
-const buildDeps = (): NewsletterDeps => ({
+export const buildNewsletterDeps = (): NewsletterDeps => ({
   rpc: (name, args) => serviceRpc(name, args),
   allowed,
   hmac: async (value) => (await hashIp(value)) ?? "",
@@ -62,7 +62,7 @@ export const joinNewsletter = createServerFn({ method: "POST" })
     markNoStore();
     const ipHash = await ipHashOf();
     if (!ipHash) return { status: NewsletterJoinStatus.Invalid };
-    return runNewsletterJoin(buildDeps(), { ipHash }, data);
+    return runNewsletterJoin(buildNewsletterDeps(), { ipHash }, data);
   });
 
 export const confirmNewsletter = createServerFn({ method: "POST" })
@@ -71,7 +71,7 @@ export const confirmNewsletter = createServerFn({ method: "POST" })
     markNoStore();
     const ipHash = await ipHashOf();
     if (!ipHash) return { status: NewsletterConfirmStatus.Invalid };
-    return runNewsletterConfirm(buildDeps(), { ipHash }, data.token);
+    return runNewsletterConfirm(buildNewsletterDeps(), { ipHash }, data.token);
   });
 
 export const unsubscribeNewsletter = createServerFn({ method: "POST" })
@@ -80,7 +80,7 @@ export const unsubscribeNewsletter = createServerFn({ method: "POST" })
     markNoStore();
     const ipHash = await ipHashOf();
     if (!ipHash) return { status: NewsletterUnsubscribeStatus.Invalid };
-    return runNewsletterUnsubscribe(buildDeps(), { ipHash }, data.token);
+    return runNewsletterUnsubscribe(buildNewsletterDeps(), { ipHash }, data.token);
   });
 
 export const getAccountNewsletter = createServerFn({ method: "POST" }).handler(
@@ -88,7 +88,7 @@ export const getAccountNewsletter = createServerFn({ method: "POST" }).handler(
     markNoStore();
     const ipHash = await ipHashOf();
     if (!ipHash) return { status: NewsletterAccountState.SignedOut };
-    return runGetAccountNewsletter(buildDeps(), ipHash, readAccountToken());
+    return runGetAccountNewsletter(buildNewsletterDeps(), ipHash, readAccountToken());
   },
 );
 
@@ -98,5 +98,5 @@ export const setAccountNewsletter = createServerFn({ method: "POST" })
     markNoStore();
     const ipHash = await ipHashOf();
     if (!ipHash) return { status: NewsletterAccountSetStatus.Invalid };
-    return runSetAccountNewsletter(buildDeps(), ipHash, readAccountToken(), data);
+    return runSetAccountNewsletter(buildNewsletterDeps(), ipHash, readAccountToken(), data);
   });

@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PaymentError, PaymentErrorCode } from "@/lib/shared/payments/errors";
+import { buildSessionForm } from "@/lib/shared/payments/stripe/requests";
 import {
   createFakePaymentGateway,
   FAKE_SESSION_URL,
@@ -270,5 +271,112 @@ describe("runCheckout", () => {
     const outcome = await runCheckout(failing, request);
     expect(outcome.ok).toBe(false);
     expect(calls.map((c) => c.name)).toEqual([ServiceRpc.ShopCheckoutBeginAccount]);
+  });
+});
+
+describe("runCheckout with an awaiting order", () => {
+  const awaiting = (overrides: Record<string, unknown> = {}) =>
+    snapshot({ orderState: "awaiting_payment", ...overrides });
+
+  it("sends ids only in metadata and client reference, and no code in success_url", async () => {
+    const { gateway, deps } = setup(awaiting());
+    await runCheckout(deps, request);
+    const sent = gateway.captured[0];
+    expect(sent?.checkoutId).toBe(ID);
+    if (!sent) throw new Error("no session sent");
+    const form = buildSessionForm(sent, { now: new Date(0) });
+    expect(form.get("metadata[checkout_id]")).toBe(ID);
+    expect(form.get("payment_intent_data[metadata][checkout_id]")).toBe(ID);
+    expect(form.get("client_reference_id")).toBe(`checkout_${SESSION}`);
+    const metadata = [...form.entries()].filter(([key]) => key.includes("metadata"));
+    for (const [, value] of metadata) {
+      expect(value).toMatch(/^[0-9a-f-]{36}$|^checkout$/);
+    }
+    expect(form.get("success_url")).toBe(`${deps.successUrl}?checkout=${ID}`);
+    expect(form.get("success_url")).not.toMatch(/public_code|code=/);
+  });
+
+  it("does not add the checkout id for a legacy checkout", async () => {
+    const { gateway, deps } = setup(snapshot());
+    await runCheckout(deps, request);
+    expect(gateway.captured[0]?.checkoutId).toBeUndefined();
+  });
+
+  it("keeps the session expiry equal to the database expiry and under the Stripe maximum", async () => {
+    const { gateway, deps } = setup(awaiting({ expiresAt: new Date(1435 * 60_000).toISOString() }));
+    await runCheckout(deps, request);
+    expect(gateway.captured[0]?.expiresAt.getTime()).toBe(1435 * 60_000);
+    const late = setup(awaiting({ expiresAt: new Date(24 * 60 * 60_000).toISOString() }));
+    await runCheckout(late.deps, request);
+    expect(late.gateway.captured[0]?.expiresAt.getTime()).toBe(1435 * 60_000);
+  });
+
+  it("opens the session with card and wallets only", async () => {
+    const { gateway, deps } = setup(awaiting({ allowedMethods: ["card", "mb_way", "multibanco"] }));
+    await runCheckout(deps, request);
+    expect(gateway.captured[0]?.allowedMethods).toEqual(["card"]);
+    const delayed = setup(awaiting({ allowedMethods: ["mb_way", "multibanco"] }));
+    const outcome = await runCheckout(delayed.deps, request);
+    expect(outcome.ok).toBe(false);
+    expect(delayed.gateway.sessionCount).toBe(0);
+  });
+
+  it("expires the stale sessions at Stripe, tolerating 404 and completed ones", async () => {
+    const { gateway } = setup(awaiting());
+    const open = await gateway.createCheckoutSession({
+      reference: { kind: "checkout", id: "old-1" },
+      idempotencyKey: "old-1",
+      currency: "EUR",
+      lines: [{ name: "Print", unitAmountCents: 100, quantity: 1 }],
+      shipping: null,
+      customerEmail: null,
+      allowedMethods: ["card"],
+      locale: null,
+      expiresAt: new Date(LIFETIME_MS),
+      successUrl: "https://shop.test/a",
+      cancelUrl: "https://shop.test/b",
+    });
+    const paid = await gateway.createCheckoutSession({
+      reference: { kind: "checkout", id: "old-2" },
+      idempotencyKey: "old-2",
+      currency: "EUR",
+      lines: [{ name: "Print", unitAmountCents: 100, quantity: 1 }],
+      shipping: null,
+      customerEmail: null,
+      allowedMethods: ["card"],
+      locale: null,
+      expiresAt: new Date(LIFETIME_MS),
+      successUrl: "https://shop.test/a",
+      cancelUrl: "https://shop.test/b",
+    });
+    gateway.markPaid(paid.externalId);
+    const begun = awaiting({
+      staleExternalIds: [open.externalId, paid.externalId, "cs_test_gone"],
+    });
+    const again = setup(begun);
+    const outcome = await runCheckout({ ...again.deps, gateway }, request);
+    expect(outcome.ok).toBe(true);
+    expect((await gateway.retrieveSession(open.externalId)).status).toBe("expired");
+    expect((await gateway.retrieveSession(paid.externalId)).status).toBe("complete");
+  });
+
+  it("schedules a retry job for superseded sessions that Stripe could not expire", async () => {
+    const { gateway, deps, calls } = setup(awaiting({ staleExternalIds: ["cs_test_fake9"] }));
+    vi.spyOn(gateway, "retrieveSession").mockImplementation(async (id) => {
+      if (id === "cs_test_fake9") throw new PaymentError(PaymentErrorCode.Api5xx, { status: 503 });
+      throw new PaymentError(PaymentErrorCode.Api4xx, { status: 404 });
+    });
+    await runCheckout(deps, request);
+    const enqueue = calls.find((call) => call.name === ServiceRpc.JobsEnqueue);
+    expect(enqueue?.args).toMatchObject({
+      p_kind: "shop.expire_stale",
+      p_payload: { externalIds: ["cs_test_fake9"] },
+    });
+  });
+
+  it("schedules nothing when the stale sessions expired or are gone", async () => {
+    const { deps, calls } = setup(awaiting({ staleExternalIds: ["cs_test_gone"] }));
+    await runCheckout(deps, request);
+    expect(calls.map((call) => call.name)).not.toContain(ServiceRpc.JobsEnqueue);
   });
 });

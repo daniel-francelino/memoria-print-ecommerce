@@ -64,7 +64,7 @@ export const listRegisteredInvoices = createServerFn({ method: "GET" }).handler(
       rows: (data ?? []).map((row) => ({
         id: row.id,
         orderId: row.order_id,
-        orderNumber: row.orders.number,
+        orderNumber: row.orders.number ?? "",
         orderVersion: row.orders.version,
         kind: row.kind as InvoiceKind,
         series: row.series,

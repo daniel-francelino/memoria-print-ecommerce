@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { shopInlineLinkClass } from "@/components/site/shop/shop-styles";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { Label } from "@/components/shared/ui/label";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
+import { countryNameOf } from "@/lib/site/shop/account/order-detail-view";
 
 export const NEW_ADDRESS_ID = "";
 
@@ -11,11 +12,16 @@ const OPTION_CLASS =
   "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-borda bg-areia px-3 py-2";
 const CHANGE_CLASS = `${shopInlineLinkClass} inline-flex min-h-11 shrink-0 items-center text-sm`;
 
-function AddressLines({ address, countryName }: { address: AccountAddress; countryName: string }) {
+function AddressLines({ address }: { address: AccountAddress }) {
+  const language = useShopLanguage();
   const locality = [address.postalCode, address.city].filter(Boolean).join(" ");
-  const lines = [address.line1, address.line2, locality, address.region, countryName].filter(
-    (line): line is string => Boolean(line),
-  );
+  const lines = [
+    address.line1,
+    address.line2,
+    locality,
+    address.region,
+    countryNameOf(address.country, language),
+  ].filter((line): line is string => Boolean(line));
   return (
     <span className="flex flex-col text-sm text-tinta-suave">
       {lines.map((line) => (
@@ -29,13 +35,11 @@ export function CheckoutAddressCard({
   addresses,
   selected,
   recipient,
-  countryName,
   onSelect,
 }: {
   addresses: readonly AccountAddress[];
   selected: AccountAddress | null;
   recipient: string;
-  countryName: string;
   onSelect: (id: string) => void;
 }) {
   const texts = useShopTexts().checkoutAddresses;
@@ -61,7 +65,7 @@ export function CheckoutAddressCard({
               <span className="text-sm font-medium text-tinta">
                 {address.label ?? (recipient || address.line1)}
               </span>
-              <AddressLines address={address} countryName={countryName} />
+              <AddressLines address={address} />
             </span>
           </Label>
         ))}
@@ -92,7 +96,7 @@ export function CheckoutAddressCard({
     <div className="flex items-start justify-between gap-4 rounded-md border border-borda bg-areia px-4 py-2 sm:col-span-2">
       <div className="flex flex-col">
         <p className="text-sm font-medium text-tinta">{title}</p>
-        {selected ? <AddressLines address={selected} countryName={countryName} /> : null}
+        {selected ? <AddressLines address={selected} /> : null}
       </div>
       <button type="button" className={CHANGE_CLASS} onClick={() => setChoosing(true)}>
         {selected ? texts.change : texts.useSaved}

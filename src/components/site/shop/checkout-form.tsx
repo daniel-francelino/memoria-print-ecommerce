@@ -33,8 +33,6 @@ import {
   EMPTY_PROFILE,
   isPhoneValid,
   defaultAddressOf,
-  prefillCandidates,
-  prefillOnlyOtherCountries,
   prefillValuesOf,
   recipientLabelOf,
   profileSaveOf,
@@ -53,6 +51,7 @@ import {
   type SummaryShipping,
 } from "@/lib/site/shop/checkout-shipping";
 import { buildPhone } from "@/lib/shared/phone";
+import { isStripeCheckoutUrl } from "@/lib/site/shop/pay-redirect";
 import { settleWithin } from "@/lib/site/shop/settle-within";
 import type { Language } from "@/lib/shared/content/types";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
@@ -78,7 +77,6 @@ const SAVE_PROFILE_LABEL_ID = "checkout-save-profile-label";
 const SAVE_ADDRESS_ID = "checkout-save-address";
 const SAVE_ADDRESS_LABEL_ID = "checkout-save-address-label";
 const SAVE_WAIT_MS = 1500;
-const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
 const OPTIONAL_FIELDS: ReadonlySet<FieldName> = new Set(["line2"]);
 const RECIPIENT_FIELDS: readonly FieldName[] = ["firstName", "lastName"];
 const PHONE_FIELD_NAME = "phone";
@@ -194,15 +192,6 @@ const errorsOf = (error: { issues: ZodIssue[] }, texts: ShopTexts, values: Value
   return { errors };
 };
 
-const isStripeUrl = (value: string) => {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === STRIPE_CHECKOUT_HOST;
-  } catch {
-    return false;
-  }
-};
-
 const focusId = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
 const focusPhone = () =>
@@ -219,7 +208,6 @@ const NO_ADDRESSES: readonly AccountAddress[] = [];
 
 export function CheckoutForm({
   country,
-  countryName,
   items,
   currency,
   terms,
@@ -235,7 +223,6 @@ export function CheckoutForm({
   summary,
 }: {
   country: string;
-  countryName: string;
   items: CartItem[];
   currency: string;
   terms: CurrentTerms | null;
@@ -264,11 +251,10 @@ export function CheckoutForm({
   const [phoneError, setPhoneError] = useState<string | undefined>();
   const phoneValue = buildPhone(phoneEdit.national, phoneEdit.country);
   const [choice, setChoice] = useState<string | null>(null);
-  const candidates = prefillCandidates(savedAddresses, country);
   const selected =
     choice === null
-      ? defaultAddressOf(candidates)
-      : (candidates.find((a) => a.id === choice) ?? null);
+      ? defaultAddressOf(savedAddresses)
+      : (savedAddresses.find((a) => a.id === choice) ?? null);
   const names = nameEdit ?? recipientNamesOf(profile);
   const hideRecipient = shouldHideRecipientFields(profile, nameEdit !== null);
   const offerSave = shouldOfferProfileSave(profile, onSaveProfile !== undefined);
@@ -278,7 +264,6 @@ export function CheckoutForm({
   const saveInFlight = useRef<Promise<boolean> | null>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [chosenCountry, setChosenCountry] = useState(country);
-  const [countryError, setCountryError] = useState<string | undefined>();
   const [saveAddressChoice, setSaveAddressChoice] = useState<boolean | null>(null);
   const addressSaved = useRef(false);
   const offerSaveAddress =
@@ -348,10 +333,6 @@ export function CheckoutForm({
       phone: showPhone ? phoneValue : (profile.phone ?? ""),
     };
     const shipCountry = selected ? selected.country : chosenCountry;
-    const countryProblem =
-      shipCountry.toUpperCase() === country.toUpperCase()
-        ? undefined
-        : texts.countryMismatch(countryName);
     const key = JSON.stringify([shipValues, customer, shipCountry, terms.id, shippingSelection]);
     const parsed = checkoutStartSchema.safeParse(
       buildInput(
@@ -371,8 +352,7 @@ export function CheckoutForm({
         : undefined;
     setErrors(found?.errors ?? {});
     setPhoneError(phoneProblem);
-    setCountryError(countryProblem);
-    const invalid = !parsed.success || Boolean(phoneProblem) || Boolean(countryProblem);
+    const invalid = !parsed.success || Boolean(phoneProblem);
     if (invalid) setMessage(texts.formInvalid);
     const first = FIELD_ORDER.find((name) => found?.errors[name]);
     if (invalid && phoneProblem && !first) return focusPhone();
@@ -396,7 +376,7 @@ export function CheckoutForm({
         await settleSaves();
         return window.location.assign(thanksPath(language));
       }
-      if (outcome.ok && outcome.url !== null && isStripeUrl(outcome.url)) {
+      if (outcome.ok && outcome.url !== null && isStripeCheckoutUrl(outcome.url)) {
         await settleSaves();
         return window.location.assign(outcome.url);
       }
@@ -503,23 +483,17 @@ export function CheckoutForm({
           className={SECTION_CLASS}
           bodyClassName={GRID_CLASS}
         >
-          {candidates.length > 0 ? (
+          {savedAddresses.length > 0 ? (
             <CheckoutAddressCard
-              addresses={candidates}
+              addresses={savedAddresses}
               selected={selected}
               recipient={recipientLabelOf(names)}
-              countryName={countryName}
               onSelect={(id) => {
                 setChoice(id);
                 setNameEdit(null);
                 setErrors({});
               }}
             />
-          ) : null}
-          {prefillOnlyOtherCountries(savedAddresses, country) ? (
-            <p className="text-sm text-tinta-suave sm:col-span-2">
-              {allTexts.checkoutAddresses.otherCountry}
-            </p>
           ) : null}
           {hideRecipient ? null : RECIPIENT_FIELDS.map(fieldOf)}
           {selected ? null : DELIVERY_FIELDS.map(fieldOf)}
@@ -528,14 +502,10 @@ export function CheckoutForm({
               <CountrySelect
                 name="country"
                 value={chosenCountry}
-                onChange={(code) => {
-                  setChosenCountry(code);
-                  setCountryError(undefined);
-                }}
+                onChange={setChosenCountry}
                 marketCode={country}
                 required
                 disabled={busy}
-                error={countryError}
               />
             </div>
           )}

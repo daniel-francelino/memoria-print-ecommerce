@@ -57,6 +57,24 @@ describe("descriptionDoc", () => {
     };
     expect(descriptionDoc(withImage, "pt")).toEqual(doc("Texto"));
   });
+
+  it("drops imageText nodes", () => {
+    const withImageText: RichTranslatable = {
+      ...emptyRich(),
+      pt: {
+        type: "doc",
+        content: [
+          {
+            type: "imageText",
+            attrs: { versionId: IMAGE_ID },
+            content: [{ type: "paragraph", content: [{ type: "text", text: "Dentro" }] }],
+          },
+          { type: "paragraph", content: [{ type: "text", text: "Texto" }] },
+        ],
+      },
+    };
+    expect(descriptionDoc(withImageText, "pt")).toEqual(doc("Texto"));
+  });
 });
 
 describe("descriptionPlainText", () => {

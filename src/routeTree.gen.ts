@@ -28,12 +28,14 @@ import { Route as AdminsharedPendingRouteImport } from './routes/admin/(shared)/
 import { Route as AdminsharedRecoverPasswordRouteImport } from './routes/admin/(shared)/recover-password'
 import { Route as AdminsharedRegisterRouteImport } from './routes/admin/(shared)/register'
 import { Route as AdminsharedResetPasswordRouteImport } from './routes/admin/(shared)/reset-password'
+import { Route as ApiEmailUnsubscribeRouteImport } from './routes/api/email/unsubscribe'
 import { Route as ApiEmailWebhookRouteImport } from './routes/api/email/webhook'
 import { Route as ApiJobsTickRouteImport } from './routes/api/jobs/tick'
 import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gelato'
 import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
 import { Route as siteStoreLangBagRouteImport } from './routes/(site)/_store/$lang/bag'
 import { Route as siteStoreLangCheckoutRouteImport } from './routes/(site)/_store/$lang/checkout'
+import { Route as siteStoreLangReviewRouteImport } from './routes/(site)/_store/$lang/review'
 import { Route as siteStoreLangThanksRouteImport } from './routes/(site)/_store/$lang/thanks'
 import { Route as siteStoreLangTrackRouteImport } from './routes/(site)/_store/$lang/track'
 import { Route as siteStoreNewsletterConfirmRouteImport } from './routes/(site)/_store/newsletter.confirm'
@@ -89,7 +91,9 @@ import { Route as AdminApperpMarketsIndexRouteImport } from './routes/admin/_app
 import { Route as AdminApperpMarketsMarketIdRouteImport } from './routes/admin/_app/(erp)/markets/$marketId'
 import { Route as AdminApperpOrdersIndexRouteImport } from './routes/admin/_app/(erp)/orders/index'
 import { Route as AdminApperpOrdersOrderIdRouteImport } from './routes/admin/_app/(erp)/orders/$orderId'
+import { Route as AdminApperpOrdersAwaitingRouteImport } from './routes/admin/_app/(erp)/orders/awaiting'
 import { Route as AdminApperpOrdersNewRouteImport } from './routes/admin/_app/(erp)/orders/new'
+import { Route as AdminApperpOrdersReviewsRouteImport } from './routes/admin/_app/(erp)/orders/reviews'
 import { Route as AdminApperpPaymentsIndexRouteImport } from './routes/admin/_app/(erp)/payments/index'
 import { Route as AdminApperpProductsIndexRouteImport } from './routes/admin/_app/(erp)/products/index'
 import { Route as AdminApperpProductsProductIdRouteImport } from './routes/admin/_app/(erp)/products/$productId'
@@ -148,6 +152,7 @@ import { Route as siteStoreLangAccountAuthSettingsSessionsRouteImport } from './
 import { Route as siteStoreLangAccountAuthSupportIndexRouteImport } from './routes/(site)/_store/$lang/account/_auth/support.index'
 import { Route as siteStoreLangAccountAuthSupportNumberRouteImport } from './routes/(site)/_store/$lang/account/_auth/support.$number'
 import { Route as siteStoreLangAccountAuthSupportNewRouteImport } from './routes/(site)/_store/$lang/account/_auth/support.new'
+import { Route as AdminAppcmsSiteCatalogBlocksIndexRouteImport } from './routes/admin/_app/(cms)/site/catalog/blocks/index'
 import { Route as AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/collections/$collectionId'
 import { Route as AdminAppcmsSiteCatalogProductsProductIdRouteImport } from './routes/admin/_app/(cms)/site/catalog/products/$productId'
 
@@ -247,6 +252,11 @@ const AdminsharedResetPasswordRoute =
     path: '/admin/reset-password',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiEmailUnsubscribeRoute = ApiEmailUnsubscribeRouteImport.update({
+  id: '/api/email/unsubscribe',
+  path: '/api/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiEmailWebhookRoute = ApiEmailWebhookRouteImport.update({
   id: '/api/email/webhook',
   path: '/api/email/webhook',
@@ -275,6 +285,11 @@ const siteStoreLangBagRoute = siteStoreLangBagRouteImport.update({
 const siteStoreLangCheckoutRoute = siteStoreLangCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => siteStoreLangRouteRoute,
+} as any)
+const siteStoreLangReviewRoute = siteStoreLangReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => siteStoreLangRouteRoute,
 } as any)
 const siteStoreLangThanksRoute = siteStoreLangThanksRouteImport.update({
@@ -581,11 +596,23 @@ const AdminApperpOrdersOrderIdRoute =
     path: '/orders/$orderId',
     getParentRoute: () => AdminAppRoute,
   } as any)
+const AdminApperpOrdersAwaitingRoute =
+  AdminApperpOrdersAwaitingRouteImport.update({
+    id: '/(erp)/orders/awaiting',
+    path: '/orders/awaiting',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpOrdersNewRoute = AdminApperpOrdersNewRouteImport.update({
   id: '/(erp)/orders/new',
   path: '/orders/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminApperpOrdersReviewsRoute =
+  AdminApperpOrdersReviewsRouteImport.update({
+    id: '/(erp)/orders/reviews',
+    path: '/orders/reviews',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpPaymentsIndexRoute =
   AdminApperpPaymentsIndexRouteImport.update({
     id: '/(erp)/payments/',
@@ -920,6 +947,12 @@ const siteStoreLangAccountAuthSupportNewRoute =
     path: '/support/new',
     getParentRoute: () => siteStoreLangAccountAuthRouteRoute,
   } as any)
+const AdminAppcmsSiteCatalogBlocksIndexRoute =
+  AdminAppcmsSiteCatalogBlocksIndexRouteImport.update({
+    id: '/(cms)/site/catalog/blocks/',
+    path: '/site/catalog/blocks/',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminAppcmsSiteCatalogCollectionsCollectionIdRoute =
   AdminAppcmsSiteCatalogCollectionsCollectionIdRouteImport.update({
     id: '/(cms)/site/catalog/collections/$collectionId',
@@ -951,6 +984,7 @@ export interface FileRoutesByFullPath {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
@@ -958,6 +992,7 @@ export interface FileRoutesByFullPath {
   '/$lang/': typeof siteLangIndexRoute
   '/$lang/bag': typeof siteStoreLangBagRoute
   '/$lang/checkout': typeof siteStoreLangCheckoutRoute
+  '/$lang/review': typeof siteStoreLangReviewRoute
   '/$lang/thanks': typeof siteStoreLangThanksRoute
   '/$lang/track': typeof siteStoreLangTrackRoute
   '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
@@ -1002,7 +1037,9 @@ export interface FileRoutesByFullPath {
   '/admin/fairs/new': typeof AdminApperpFairsNewRoute
   '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/orders/reviews': typeof AdminApperpOrdersReviewsRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/products/new': typeof AdminApperpProductsNewRoute
   '/admin/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
@@ -1074,6 +1111,7 @@ export interface FileRoutesByFullPath {
   '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
   '/$lang/account/settings/': typeof siteStoreLangAccountAuthSettingsIndexRoute
   '/$lang/account/support/': typeof siteStoreLangAccountAuthSupportIndexRoute
+  '/admin/site/catalog/blocks/': typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 export interface FileRoutesByTo {
   '/$': typeof siteSplatRoute
@@ -1092,12 +1130,14 @@ export interface FileRoutesByTo {
   '/admin/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/register': typeof AdminsharedRegisterRoute
   '/admin/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
   '/$lang/bag': typeof siteStoreLangBagRoute
   '/$lang/checkout': typeof siteStoreLangCheckoutRoute
+  '/$lang/review': typeof siteStoreLangReviewRoute
   '/$lang/thanks': typeof siteStoreLangThanksRoute
   '/$lang/track': typeof siteStoreLangTrackRoute
   '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
@@ -1141,7 +1181,9 @@ export interface FileRoutesByTo {
   '/admin/fairs/new': typeof AdminApperpFairsNewRoute
   '/admin/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/orders/reviews': typeof AdminApperpOrdersReviewsRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/products/new': typeof AdminApperpProductsNewRoute
   '/admin/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
@@ -1213,6 +1255,7 @@ export interface FileRoutesByTo {
   '/admin/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
   '/$lang/account/settings': typeof siteStoreLangAccountAuthSettingsIndexRoute
   '/$lang/account/support': typeof siteStoreLangAccountAuthSupportIndexRoute
+  '/admin/site/catalog/blocks': typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1234,6 +1277,7 @@ export interface FileRoutesById {
   '/admin/(shared)/recover-password': typeof AdminsharedRecoverPasswordRoute
   '/admin/(shared)/register': typeof AdminsharedRegisterRoute
   '/admin/(shared)/reset-password': typeof AdminsharedResetPasswordRoute
+  '/api/email/unsubscribe': typeof ApiEmailUnsubscribeRoute
   '/api/email/webhook': typeof ApiEmailWebhookRoute
   '/api/jobs/tick': typeof ApiJobsTickRoute
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
@@ -1241,6 +1285,7 @@ export interface FileRoutesById {
   '/(site)/$lang/': typeof siteLangIndexRoute
   '/(site)/_store/$lang/bag': typeof siteStoreLangBagRoute
   '/(site)/_store/$lang/checkout': typeof siteStoreLangCheckoutRoute
+  '/(site)/_store/$lang/review': typeof siteStoreLangReviewRoute
   '/(site)/_store/$lang/thanks': typeof siteStoreLangThanksRoute
   '/(site)/_store/$lang/track': typeof siteStoreLangTrackRoute
   '/(site)/_store/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
@@ -1285,7 +1330,9 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/fairs/new': typeof AdminApperpFairsNewRoute
   '/admin/_app/(erp)/markets/$marketId': typeof AdminApperpMarketsMarketIdRoute
   '/admin/_app/(erp)/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
+  '/admin/_app/(erp)/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/_app/(erp)/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/_app/(erp)/orders/reviews': typeof AdminApperpOrdersReviewsRoute
   '/admin/_app/(erp)/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/_app/(erp)/products/new': typeof AdminApperpProductsNewRoute
   '/admin/_app/(erp)/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
@@ -1357,6 +1404,7 @@ export interface FileRoutesById {
   '/admin/_app/(cms)/site/catalog/products/$productId': typeof AdminAppcmsSiteCatalogProductsProductIdRoute
   '/(site)/_store/$lang/account/_auth/settings/': typeof siteStoreLangAccountAuthSettingsIndexRoute
   '/(site)/_store/$lang/account/_auth/support/': typeof siteStoreLangAccountAuthSupportIndexRoute
+  '/admin/_app/(cms)/site/catalog/blocks/': typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1378,6 +1426,7 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/email/unsubscribe'
     | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
@@ -1385,6 +1434,7 @@ export interface FileRouteTypes {
     | '/$lang/'
     | '/$lang/bag'
     | '/$lang/checkout'
+    | '/$lang/review'
     | '/$lang/thanks'
     | '/$lang/track'
     | '/newsletter/confirm'
@@ -1429,7 +1479,9 @@ export interface FileRouteTypes {
     | '/admin/fairs/new'
     | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
+    | '/admin/orders/awaiting'
     | '/admin/orders/new'
+    | '/admin/orders/reviews'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/purchases/$purchaseId'
@@ -1501,6 +1553,7 @@ export interface FileRouteTypes {
     | '/admin/site/catalog/products/$productId'
     | '/$lang/account/settings/'
     | '/$lang/account/support/'
+    | '/admin/site/catalog/blocks/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
@@ -1519,12 +1572,14 @@ export interface FileRouteTypes {
     | '/admin/recover-password'
     | '/admin/register'
     | '/admin/reset-password'
+    | '/api/email/unsubscribe'
     | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
     | '/$lang/bag'
     | '/$lang/checkout'
+    | '/$lang/review'
     | '/$lang/thanks'
     | '/$lang/track'
     | '/newsletter/confirm'
@@ -1568,7 +1623,9 @@ export interface FileRouteTypes {
     | '/admin/fairs/new'
     | '/admin/markets/$marketId'
     | '/admin/orders/$orderId'
+    | '/admin/orders/awaiting'
     | '/admin/orders/new'
+    | '/admin/orders/reviews'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/purchases/$purchaseId'
@@ -1640,6 +1697,7 @@ export interface FileRouteTypes {
     | '/admin/site/catalog/products/$productId'
     | '/$lang/account/settings'
     | '/$lang/account/support'
+    | '/admin/site/catalog/blocks'
   id:
     | '__root__'
     | '/(site)/_store'
@@ -1660,6 +1718,7 @@ export interface FileRouteTypes {
     | '/admin/(shared)/recover-password'
     | '/admin/(shared)/register'
     | '/admin/(shared)/reset-password'
+    | '/api/email/unsubscribe'
     | '/api/email/webhook'
     | '/api/jobs/tick'
     | '/api/webhooks/gelato'
@@ -1667,6 +1726,7 @@ export interface FileRouteTypes {
     | '/(site)/$lang/'
     | '/(site)/_store/$lang/bag'
     | '/(site)/_store/$lang/checkout'
+    | '/(site)/_store/$lang/review'
     | '/(site)/_store/$lang/thanks'
     | '/(site)/_store/$lang/track'
     | '/(site)/_store/newsletter/confirm'
@@ -1711,7 +1771,9 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/fairs/new'
     | '/admin/_app/(erp)/markets/$marketId'
     | '/admin/_app/(erp)/orders/$orderId'
+    | '/admin/_app/(erp)/orders/awaiting'
     | '/admin/_app/(erp)/orders/new'
+    | '/admin/_app/(erp)/orders/reviews'
     | '/admin/_app/(erp)/products/$productId'
     | '/admin/_app/(erp)/products/new'
     | '/admin/_app/(erp)/purchases/$purchaseId'
@@ -1783,6 +1845,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(cms)/site/catalog/products/$productId'
     | '/(site)/_store/$lang/account/_auth/settings/'
     | '/(site)/_store/$lang/account/_auth/support/'
+    | '/admin/_app/(cms)/site/catalog/blocks/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1803,6 +1866,7 @@ export interface RootRouteChildren {
   AdminsharedRecoverPasswordRoute: typeof AdminsharedRecoverPasswordRoute
   AdminsharedRegisterRoute: typeof AdminsharedRegisterRoute
   AdminsharedResetPasswordRoute: typeof AdminsharedResetPasswordRoute
+  ApiEmailUnsubscribeRoute: typeof ApiEmailUnsubscribeRoute
   ApiEmailWebhookRoute: typeof ApiEmailWebhookRoute
   ApiJobsTickRoute: typeof ApiJobsTickRoute
   ApiWebhooksGelatoRoute: typeof ApiWebhooksGelatoRoute
@@ -1946,6 +2010,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminsharedResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/email/unsubscribe': {
+      id: '/api/email/unsubscribe'
+      path: '/api/email/unsubscribe'
+      fullPath: '/api/email/unsubscribe'
+      preLoaderRoute: typeof ApiEmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/email/webhook': {
       id: '/api/email/webhook'
       path: '/api/email/webhook'
@@ -1986,6 +2057,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/$lang/checkout'
       preLoaderRoute: typeof siteStoreLangCheckoutRouteImport
+      parentRoute: typeof siteStoreLangRouteRoute
+    }
+    '/(site)/_store/$lang/review': {
+      id: '/(site)/_store/$lang/review'
+      path: '/review'
+      fullPath: '/$lang/review'
+      preLoaderRoute: typeof siteStoreLangReviewRouteImport
       parentRoute: typeof siteStoreLangRouteRoute
     }
     '/(site)/_store/$lang/thanks': {
@@ -2373,11 +2451,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminApperpOrdersOrderIdRouteImport
       parentRoute: typeof AdminAppRoute
     }
+    '/admin/_app/(erp)/orders/awaiting': {
+      id: '/admin/_app/(erp)/orders/awaiting'
+      path: '/orders/awaiting'
+      fullPath: '/admin/orders/awaiting'
+      preLoaderRoute: typeof AdminApperpOrdersAwaitingRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(erp)/orders/new': {
       id: '/admin/_app/(erp)/orders/new'
       path: '/orders/new'
       fullPath: '/admin/orders/new'
       preLoaderRoute: typeof AdminApperpOrdersNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/orders/reviews': {
+      id: '/admin/_app/(erp)/orders/reviews'
+      path: '/orders/reviews'
+      fullPath: '/admin/orders/reviews'
+      preLoaderRoute: typeof AdminApperpOrdersReviewsRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(erp)/payments/': {
@@ -2786,6 +2878,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteStoreLangAccountAuthSupportNewRouteImport
       parentRoute: typeof siteStoreLangAccountAuthRouteRoute
     }
+    '/admin/_app/(cms)/site/catalog/blocks/': {
+      id: '/admin/_app/(cms)/site/catalog/blocks/'
+      path: '/site/catalog/blocks'
+      fullPath: '/admin/site/catalog/blocks/'
+      preLoaderRoute: typeof AdminAppcmsSiteCatalogBlocksIndexRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(cms)/site/catalog/collections/$collectionId': {
       id: '/admin/_app/(cms)/site/catalog/collections/$collectionId'
       path: '/site/catalog/collections/$collectionId'
@@ -2853,6 +2952,7 @@ const siteStoreLangAccountAuthRouteRouteWithChildren =
 interface siteStoreLangRouteRouteChildren {
   siteStoreLangBagRoute: typeof siteStoreLangBagRoute
   siteStoreLangCheckoutRoute: typeof siteStoreLangCheckoutRoute
+  siteStoreLangReviewRoute: typeof siteStoreLangReviewRoute
   siteStoreLangThanksRoute: typeof siteStoreLangThanksRoute
   siteStoreLangTrackRoute: typeof siteStoreLangTrackRoute
   siteStoreLangAccountAuthRouteRoute: typeof siteStoreLangAccountAuthRouteRouteWithChildren
@@ -2870,6 +2970,7 @@ interface siteStoreLangRouteRouteChildren {
 const siteStoreLangRouteRouteChildren: siteStoreLangRouteRouteChildren = {
   siteStoreLangBagRoute: siteStoreLangBagRoute,
   siteStoreLangCheckoutRoute: siteStoreLangCheckoutRoute,
+  siteStoreLangReviewRoute: siteStoreLangReviewRoute,
   siteStoreLangThanksRoute: siteStoreLangThanksRoute,
   siteStoreLangTrackRoute: siteStoreLangTrackRoute,
   siteStoreLangAccountAuthRouteRoute:
@@ -2942,7 +3043,9 @@ interface AdminAppRouteChildren {
   AdminApperpFairsNewRoute: typeof AdminApperpFairsNewRoute
   AdminApperpMarketsMarketIdRoute: typeof AdminApperpMarketsMarketIdRoute
   AdminApperpOrdersOrderIdRoute: typeof AdminApperpOrdersOrderIdRoute
+  AdminApperpOrdersAwaitingRoute: typeof AdminApperpOrdersAwaitingRoute
   AdminApperpOrdersNewRoute: typeof AdminApperpOrdersNewRoute
+  AdminApperpOrdersReviewsRoute: typeof AdminApperpOrdersReviewsRoute
   AdminApperpProductsProductIdRoute: typeof AdminApperpProductsProductIdRoute
   AdminApperpProductsNewRoute: typeof AdminApperpProductsNewRoute
   AdminApperpPurchasesPurchaseIdRoute: typeof AdminApperpPurchasesPurchaseIdRoute
@@ -2998,6 +3101,7 @@ interface AdminAppRouteChildren {
   AdminAppsharedMediaVirtualIndexRoute: typeof AdminAppsharedMediaVirtualIndexRoute
   AdminAppcmsSiteCatalogCollectionsCollectionIdRoute: typeof AdminAppcmsSiteCatalogCollectionsCollectionIdRoute
   AdminAppcmsSiteCatalogProductsProductIdRoute: typeof AdminAppcmsSiteCatalogProductsProductIdRoute
+  AdminAppcmsSiteCatalogBlocksIndexRoute: typeof AdminAppcmsSiteCatalogBlocksIndexRoute
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
@@ -3033,7 +3137,9 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminApperpFairsNewRoute: AdminApperpFairsNewRoute,
   AdminApperpMarketsMarketIdRoute: AdminApperpMarketsMarketIdRoute,
   AdminApperpOrdersOrderIdRoute: AdminApperpOrdersOrderIdRoute,
+  AdminApperpOrdersAwaitingRoute: AdminApperpOrdersAwaitingRoute,
   AdminApperpOrdersNewRoute: AdminApperpOrdersNewRoute,
+  AdminApperpOrdersReviewsRoute: AdminApperpOrdersReviewsRoute,
   AdminApperpProductsProductIdRoute: AdminApperpProductsProductIdRoute,
   AdminApperpProductsNewRoute: AdminApperpProductsNewRoute,
   AdminApperpPurchasesPurchaseIdRoute: AdminApperpPurchasesPurchaseIdRoute,
@@ -3092,6 +3198,8 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
     AdminAppcmsSiteCatalogCollectionsCollectionIdRoute,
   AdminAppcmsSiteCatalogProductsProductIdRoute:
     AdminAppcmsSiteCatalogProductsProductIdRoute,
+  AdminAppcmsSiteCatalogBlocksIndexRoute:
+    AdminAppcmsSiteCatalogBlocksIndexRoute,
 }
 
 const AdminAppRouteWithChildren = AdminAppRoute._addFileChildren(
@@ -3116,6 +3224,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminsharedRecoverPasswordRoute: AdminsharedRecoverPasswordRoute,
   AdminsharedRegisterRoute: AdminsharedRegisterRoute,
   AdminsharedResetPasswordRoute: AdminsharedResetPasswordRoute,
+  ApiEmailUnsubscribeRoute: ApiEmailUnsubscribeRoute,
   ApiEmailWebhookRoute: ApiEmailWebhookRoute,
   ApiJobsTickRoute: ApiJobsTickRoute,
   ApiWebhooksGelatoRoute: ApiWebhooksGelatoRoute,
@@ -3126,13 +3235,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

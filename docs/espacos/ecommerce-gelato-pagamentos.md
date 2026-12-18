@@ -76,7 +76,7 @@ Visitante            Site/Servidor                Gateway              ERP      
 
 Regras:
 1. O **preço e o total são calculados no servidor** a partir do ERP e da cotação de portes. O browser nunca envia preços.
-2. A encomenda e a conta a receber nascem na criação da sessão de pagamento, em estado «a aguardar pagamento». Se a sessão expirar, a encomenda expira (e liberta qualquer reserva).
+2. **Implementado atrás de flag (desligada):** a encomenda nasce na criação da sessão de pagamento, em estado `awaiting_payment`, com `public_code` e sem número; o número e a conta a receber nascem no pagamento (webhook). Vida de 24 h; o job `shop.expire` expira primeiro na Stripe (tolerância 15 min) e depois a encomenda (`expired`/`failed`, terminais). Pagamento tardio vai para revisão manual com reembolso proposto. Só cartão e carteiras no arranque; MB WAY, Multibanco e transferência ficam por ativar. Dados pessoais de encomendas não pagas apagados aos 90 dias. Não há reservas de stock. Detalhes: [shop-order-before-payment.md](shop-order-before-payment.md).
 3. O pedido na Gelato só é criado depois do pagamento confirmado, de forma **idempotente**: o mesmo webhook entregue duas vezes não cria dois pedidos (`orderReferenceId` = identificador da nossa encomenda).
 4. Se a Gelato recusar o pedido (morada inválida, produto indisponível), a encomenda fica **bloqueada** com motivo e alerta; a pessoa da equipa corrige e reenvia, ou reembolsa.
 
@@ -230,7 +230,7 @@ Eventos a tratar: sessão concluída, pagamento falhado, sessão expirada, reemb
 - **A fonte da verdade do pagamento é o webhook**, nunca o regresso do browser à página «obrigado».
 - **Idempotência em todo o lado:** chave por evento do gateway, por sessão e por encomenda.
 - **Nenhum dado de cartão** toca o servidor ou a base de dados.
-- Assíncrono: Multibanco pode demorar dias a confirmar; MB WAY é imediato mas expira. A encomenda tem prazo de pagamento por método e estados próprios.
+- Assíncrono: Multibanco pode demorar dias a confirmar; MB WAY é imediato mas expira. A encomenda tem prazo de pagamento por método e estados próprios. *Proposta; não implementado:* no arranque só cartão e carteiras, com um prazo único de 24 h; o prazo por método só existirá quando os métodos assíncronos forem ativados.
 - A UI do ERP continua a permitir registo manual (numerário, transferência), mas movimentos do gateway ficam **bloqueados para edição** e conciliados por `external_ref`.
 
 ### 6.5 Cloudflare Workers
@@ -281,7 +281,7 @@ Convenção do projeto: nomes de tabelas e colunas em inglês; escritas só por 
 | **Produtos / Variações** | Novo fornecimento «produção externa (Gelato)»; separador «Gelato»: escolher `productUid`, ver custo cotado, especificação do ficheiro, estado do mapeamento; margem mínima; preço público ativo por variação |
 | **Biblioteca** | Ação «gerar ficheiro de impressão» por variação/produto, com validação de resolução e proporção; aviso se o original for pequeno |
 | **CMS / Site** | Preços visíveis por produto (hoje `show_price`); componentes novos: *página de produto*, *carrinho*, *checkout*, *obrigado*, *acompanhar encomenda*; textos de sistema do checkout editáveis; vitrine leva variações e preço. Respeitar o tom da marca (evocar → conectar → convidar; evitar «compre») |
-| **Encomendas** | Origem «site»; etapa automática «Enviar à Gelato»; estado «a aguardar pagamento» com expiração; bloqueio «falha na produção externa»; botão «reenviar»/«cancelar na Gelato» |
+| **Encomendas** | Origem «site»; etapa automática «Enviar à Gelato»; estado «a aguardar pagamento» com expiração (implementado atrás de flag: lista `/admin/orders/awaiting`, ações `orders.view_awaiting`/`orders.resolve_awaiting`); bloqueio «falha na produção externa»; botão «reenviar»/«cancelar na Gelato» |
 | **Pagamentos** | Aceita movimentos de gateway (automáticos, imutáveis); reembolso por API a partir da OS; conciliação por `external_ref`; fim da frase «não cobra cartões» |
 | **Vendas** | O canal «site» passa a ser automático (a OS concluída gera a venda); devoluções ligam ao reembolso do gateway |
 | **Stock** | Variações de produção externa **não têm stock**; sem reservas. Mantém-se para o resto |

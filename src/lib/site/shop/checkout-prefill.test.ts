@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { AccountAddress } from "@/lib/site/shop/account/account-addresses-types";
 import {
   defaultAddressOf,
-  prefillCandidates,
-  prefillOnlyOtherCountries,
   prefillLoad,
   prefillValuesOf,
   isPhoneValid,
@@ -60,14 +58,6 @@ describe("prefillValuesOf", () => {
   });
 });
 
-describe("prefillCandidates", () => {
-  it("keeps only addresses of the cart destination country", () => {
-    const other = { ...address, id: "22222222-2222-4222-8222-222222222222", country: "ES" };
-    expect(prefillCandidates([address, other], "pt")).toEqual([address]);
-    expect(prefillCandidates([address, other], "FR")).toEqual([]);
-  });
-});
-
 describe("defaultAddressOf", () => {
   const second = { ...address, id: "22222222-2222-4222-8222-222222222222", isDefault: true };
 
@@ -99,22 +89,6 @@ describe("prefillLoad", () => {
         throw new Error("network");
       }),
     ).toEqual([]);
-  });
-});
-
-describe("prefillOnlyOtherCountries", () => {
-  const other = { ...address, id: "22222222-2222-4222-8222-222222222222", country: "ES" };
-
-  it("is true when addresses exist but none match the country", () => {
-    expect(prefillOnlyOtherCountries([other], "PT")).toBe(true);
-  });
-
-  it("is false for guests with no saved addresses", () => {
-    expect(prefillOnlyOtherCountries([], "PT")).toBe(false);
-  });
-
-  it("is false when at least one address matches", () => {
-    expect(prefillOnlyOtherCountries([address, other], "pt")).toBe(false);
   });
 });
 

@@ -1,15 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ClaimCta } from "@/components/site/shop/claim-cta";
-import { PaymentNotice } from "@/components/site/shop/payment-notice";
-import { shopLinkClass } from "@/components/site/shop/shop-styles";
-import { useAccountSignedIn } from "@/components/site/shop/use-favorites";
-import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
+import { CheckoutReturn } from "@/components/site/shop/checkout-return";
+import { CHECKOUT_PARAM } from "@/lib/site/shop/shop-paths";
 import { shopTextsOf } from "@/lib/site/shop/shop-head";
-import { accountPath } from "@/lib/shared/content/store-paths";
 
 const ROBOTS_NOINDEX = "noindex";
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const Route = createFileRoute("/(site)/_store/$lang/thanks")({
+  validateSearch: (search: Record<string, unknown>): { checkout?: string } => {
+    const value = search[CHECKOUT_PARAM];
+    return typeof value === "string" && UUID_PATTERN.test(value) ? { checkout: value } : {};
+  },
   head: ({ matches }) => ({
     meta: [
       { title: shopTextsOf(matches).thanks.title },
@@ -20,20 +21,6 @@ export const Route = createFileRoute("/(site)/_store/$lang/thanks")({
 });
 
 function ThanksPage() {
-  const language = useShopLanguage();
-  const texts = useShopTexts().thanks;
-  const signedIn = useAccountSignedIn();
-  return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <PaymentNotice title={texts.heading} lead={texts.lead} note={texts.note} />
-      {signedIn ? (
-        <div>
-          <a href={accountPath(language)} className={shopLinkClass}>
-            {texts.accountOrders}
-          </a>
-        </div>
-      ) : null}
-      <ClaimCta />
-    </div>
-  );
+  const { checkout } = Route.useSearch();
+  return <CheckoutReturn checkoutId={checkout ?? null} />;
 }

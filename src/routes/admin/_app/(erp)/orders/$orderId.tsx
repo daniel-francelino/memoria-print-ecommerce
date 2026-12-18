@@ -32,6 +32,7 @@ import {
   OrderLines,
   TasksPanel,
 } from "@/components/erp/orders/order-panels";
+import { OrderUnpaidView } from "@/components/erp/orders/order-unpaid-view";
 import { OrderStatusActions } from "@/components/erp/orders/order-status-actions";
 import { OrderStatusBadge } from "@/components/erp/orders/order-status-badge";
 import { Badge } from "@/components/shared/ui/badge";
@@ -52,6 +53,7 @@ import {
   deliveryMethodLabels,
   deliveryState,
   priorityLabels,
+  isUnpaidOrderStatus,
   type OrderDetail,
   OrderStatus,
 } from "@/lib/erp/orders/types";
@@ -65,11 +67,17 @@ export const Route = createFileRoute("/admin/_app/(erp)/orders/$orderId")({
     aba: search["aba"] === "cliente" || search["aba"] === "gestao" ? search["aba"] : undefined,
   }),
   beforeLoad: ({ context }) => requireAction(context, Action.Orders.View),
-  loader: async ({ params }) => ({
-    order: await getOrder({ data: { id: params.orderId } }),
-    assignees: await listAssignees(),
-    receivable: await getReceivable({ data: { orderId: params.orderId } }),
-  }),
+  loader: async ({ params }) => {
+    const order = await getOrder({ data: { id: params.orderId } });
+    if (order.ok && isUnpaidOrderStatus(order.order.status)) {
+      return { order, assignees: null, receivable: null };
+    }
+    return {
+      order,
+      assignees: await listAssignees(),
+      receivable: await getReceivable({ data: { orderId: params.orderId } }),
+    };
+  },
   pendingComponent: () => <PageSkeleton />,
   component: OrderPage,
 });
@@ -85,7 +93,7 @@ function OrderPage() {
     result.ok && can(auth, Action.Orders.Chat),
   );
   const [exporting, setExporting] = useState(false);
-  const assignees = assigneesResult.ok ? assigneesResult.assignees : [];
+  const assignees = assigneesResult?.ok ? assigneesResult.assignees : [];
 
   if (!result.ok) {
     return (
@@ -99,10 +107,11 @@ function OrderPage() {
   }
 
   const { order } = result;
+  if (isUnpaidOrderStatus(order.status)) return <OrderUnpaidView order={order} />;
   const active = order.lines.reduce((sum, line) => sum + activeQuantity(line), 0);
   const prepared = order.lines.reduce((sum, line) => sum + line.prepared, 0);
   const isDraft = order.status === OrderStatus.Draft;
-  const account = receivable.ok ? receivable.receivable : null;
+  const account = receivable?.ok ? receivable.receivable : null;
   const paymentIndicator = account
     ? `${receivableStatusLabels[account.status]}${account.overdue ? " · em atraso" : ""}`
     : "Sem acesso aos valores";

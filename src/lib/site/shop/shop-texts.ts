@@ -12,6 +12,13 @@ export const TRACKING_STATUS_KEYS = [
   "cancelled",
 ] as const;
 
+export const UNPAID_PHASE_KEYS = ["awaiting", "processing", "review", "expired", "failed"] as const;
+export type UnpaidPhaseKey = (typeof UNPAID_PHASE_KEYS)[number];
+
+export const THANKS_STATE_KEYS = ["paid", "slow", "review", "failed", "expired"] as const;
+export type ThanksStateKey = (typeof THANKS_STATE_KEYS)[number];
+export type ThanksNotice = { heading: string; lead: string; note: string };
+
 export const ORDER_STAGE_KEYS = [
   "awaiting_production",
   "in_production",
@@ -128,6 +135,7 @@ export interface ShopTexts {
     cartTokenConflict: string;
     cartChanged: string;
     checkoutInProgress: string;
+    awaitingLimit: string;
     shippingChanged: string;
     shippingStale: string;
     shippingMethodUnavailable: string;
@@ -259,6 +267,7 @@ export interface ShopTexts {
     removing: string;
     addToBagFor: (name: string) => string;
     removedMessage: (name: string) => string;
+    savedBy: (count: string) => string;
   };
   cancellation: {
     button: string;
@@ -433,7 +442,6 @@ export interface ShopTexts {
     saveToAccountHint: string;
     saveToAccountFailed: string;
     saveAddress: string;
-    countryMismatch: (name: string) => string;
     orderNotice: { lead: string; terms: string; join: string; privacy: string; end: string };
     fields: Record<CheckoutFieldKey, string>;
   };
@@ -471,7 +479,6 @@ export interface ShopTexts {
     newAddress: string;
     newAddressTitle: string;
     useSaved: string;
-    otherCountry: string;
   };
   thanks: {
     title: string;
@@ -479,6 +486,33 @@ export interface ShopTexts {
     lead: string;
     note: string;
     accountOrders: string;
+    codeLabel: string;
+    codeLine: (code: string) => string;
+    viewOrder: string;
+    payAgain: string;
+    backToBag: string;
+    states: Record<ThanksStateKey, ThanksNotice>;
+  };
+  unpaid: {
+    sectionHeading: string;
+    listLabel: string;
+    badges: Record<UnpaidPhaseKey, string>;
+    hints: Record<UnpaidPhaseKey, string>;
+    codeLabel: string;
+    noNumberNote: string;
+    shipToLine: (name: string) => string;
+    payNow: string;
+    payNowFor: (code: string) => string;
+    restart: string;
+    paying: string;
+    payUntil: (time: string) => string;
+    restartHint: string;
+    payError: string;
+    restartNeeded: string;
+    backToBag: string;
+    viewPrints: string;
+    closedOn: (date: string) => string;
+    paidRedirect: string;
   };
   support: {
     link: string;
@@ -646,6 +680,11 @@ export interface ShopTexts {
     deliveryTitle: string;
     itemsTitle: string;
   };
+  sizeGuide: {
+    button: string;
+    title: string;
+    close: string;
+  };
   pdp: {
     addToBag: string;
     decrease: string;
@@ -762,6 +801,18 @@ export interface ShopTexts {
       quantity: (count: number) => string;
       viewProduct: string;
       actions: string;
+      pdf: {
+        title: string;
+        item: string;
+        quantity: string;
+        unitPrice: string;
+        lineTotal: string;
+        button: string;
+        buttonFor: (number: string) => string;
+        preparing: string;
+        retry: string;
+        failed: string;
+      };
     };
     nav: {
       label: string;
@@ -906,6 +957,60 @@ export interface ShopTexts {
       back: string;
     };
   };
+  productBlocks: {
+    learnMoreLink: string;
+    learnMoreDescription: string;
+    close: string;
+    comparisonExpand: (title: string) => string;
+    comparisonCollapse: (title: string) => string;
+    comparisonFallbackTitle: string;
+  };
+  reviewsList: {
+    heading: string;
+    anonymous: string;
+    starsLabel: (rating: number, max: number) => string;
+    averageLabel: (average: string, count: string) => string;
+    countLabel: (count: string) => string;
+    showMore: string;
+    loadingMore: string;
+    loadMoreFailed: string;
+  };
+  reviewForm: {
+    pageTitle: string;
+    loading: string;
+    invalidTitle: string;
+    invalidLead: string;
+    heading: string;
+    lead: string;
+    productLabel: string;
+    ratingLegend: string;
+    starsLabel: (rating: number, max: number) => string;
+    bodyLabel: string;
+    bodyHint: (max: number) => string;
+    anonymousLabel: string;
+    anonymousHelp: string;
+    anonymousOnly: string;
+    submit: string;
+    submitting: string;
+    ratingRequired: string;
+    bodyRequired: string;
+    failed: string;
+    rateLimited: string;
+    thanksTitle: string;
+    thanksLead: string;
+    deleteLead: string;
+    deleteButton: string;
+    deleteConfirm: string;
+    deleteConfirmYes: string;
+    deleteCancel: string;
+    deleting: string;
+    deleteFailed: string;
+    deletedTitle: string;
+    deletedLead: string;
+    alreadyTitle: string;
+    alreadyLead: string;
+    home: string;
+  };
 }
 
 const pt: ShopTexts = {
@@ -969,6 +1074,8 @@ const pt: ShopTexts = {
     cartChanged: "A sua sacola mudou. Confira os artigos e o resumo e volte a confirmar.",
     checkoutInProgress:
       "Há um pagamento em curso para esta sacola. Aguarde a confirmação antes de tentar de novo.",
+    awaitingLimit:
+      "Tem encomendas a aguardar pagamento. Pague uma delas ou aguarde que expire antes de começar outra.",
     shippingChanged: "O preço do envio mudou. Confira o novo total antes de pagar.",
     shippingStale:
       "As opções de envio foram atualizadas. Confira o envio e o total antes de pagar.",
@@ -1112,6 +1219,7 @@ const pt: ShopTexts = {
     removing: "A remover…",
     addToBagFor: (name) => `Adicionar à sacola: ${name}`,
     removedMessage: (name) => `${name} foi retirado dos favoritos.`,
+    savedBy: (count) => `${count} pessoas guardaram este print`,
   },
   cancellation: {
     button: "Cancelar encomenda",
@@ -1290,7 +1398,6 @@ const pt: ShopTexts = {
     saveToAccountFailed:
       "Não foi possível guardar o seu nome e telemóvel na conta. Pode fazê-lo em Definições.",
     saveAddress: "Guardar esta morada para compras futuras",
-    countryMismatch: (name) => `Esta sacola só pode ser entregue em ${name}.`,
     orderNotice: {
       lead: "Ao concluir o pedido, concorda com os ",
       terms: "Termos e Condições",
@@ -1350,7 +1457,6 @@ const pt: ShopTexts = {
     newAddress: "Usar outra morada",
     newAddressTitle: "Nova morada",
     useSaved: "Usar uma morada guardada",
-    otherCountry: "Tem moradas guardadas, mas nenhuma para este país de entrega.",
   },
   thanks: {
     title: "Obrigado | Memoria Print",
@@ -1358,6 +1464,72 @@ const pt: ShopTexts = {
     lead: "Assim que o pagamento for confirmado, receberá uma mensagem por e-mail. Pode demorar alguns minutos.",
     note: "Esta página não confirma o pagamento por si só. Não é preciso pagar de novo.",
     accountOrders: "Ver as minhas encomendas",
+    codeLabel: "Código da encomenda",
+    codeLine: (code) => `Código da encomenda: ${code}`,
+    viewOrder: "Ver a encomenda",
+    payAgain: "Tentar pagar de novo",
+    backToBag: "Voltar à sacola",
+    states: {
+      paid: {
+        heading: "Pagamento confirmado",
+        lead: "Obrigado! Recebemos o seu pagamento e vamos preparar a sua encomenda.",
+        note: "Pode acompanhar a encomenda na sua conta.",
+      },
+      slow: {
+        heading: "Ainda a confirmar o pagamento",
+        lead: "O pagamento ainda não foi confirmado. Pode demorar alguns minutos; enviaremos um e-mail quando estiver confirmado.",
+        note: "Não é preciso pagar de novo. Pode ver o estado na sua conta.",
+      },
+      review: {
+        heading: "Estamos a confirmar a sua encomenda",
+        lead: "Recebemos o pagamento e estamos a confirmar a encomenda. Contactaremos se for preciso.",
+        note: "Não é preciso pagar de novo.",
+      },
+      failed: {
+        heading: "O pagamento não foi concluído",
+        lead: "O pagamento não foi concluído. Pode tentar de novo a partir da sua conta.",
+        note: "Se precisar de ajuda, fale connosco.",
+      },
+      expired: {
+        heading: "O prazo de pagamento terminou",
+        lead: "Esta encomenda expirou sem pagamento. Pode voltar à sacola e recomeçar.",
+        note: "Se o pagamento tiver sido feito entretanto, receberá um e-mail.",
+      },
+    },
+  },
+  unpaid: {
+    sectionHeading: "Pagamento por concluir",
+    listLabel: "Encomendas por pagar",
+    badges: {
+      awaiting: "A aguardar pagamento",
+      processing: "A confirmar pagamento",
+      review: "Pagamento em revisão",
+      expired: "Expirada",
+      failed: "Pagamento não concluído",
+    },
+    hints: {
+      awaiting: "Ainda não recebemos o pagamento. A encomenda só avança depois de paga.",
+      processing: "Estamos a confirmar o pagamento. Não é preciso pagar de novo.",
+      review:
+        "Recebemos o pagamento e estamos a confirmar a encomenda. Contactaremos se for preciso.",
+      expired: "O prazo de pagamento terminou. Pode voltar a montar a sacola.",
+      failed: "O pagamento não foi concluído. Pode tentar de novo.",
+    },
+    codeLabel: "Código da encomenda",
+    noNumberNote: "O número da encomenda é atribuído quando o pagamento é confirmado.",
+    shipToLine: (name) => `Entrega para: ${name}`,
+    payNow: "Pagar agora",
+    payNowFor: (code) => `Pagar agora a encomenda ${code}`,
+    restart: "Recomeçar pagamento",
+    paying: "A preparar o pagamento…",
+    payUntil: (time) => `Pode pagar até ${time}`,
+    restartHint: "Falta pouco tempo para este pagamento. Recomece para continuar.",
+    payError: "Não foi possível abrir o pagamento. Tente novamente em instantes.",
+    restartNeeded: "O prazo desta tentativa terminou. Volte à sacola para recomeçar.",
+    backToBag: "Voltar à sacola",
+    viewPrints: "Ver os prints",
+    closedOn: (date) => `Encerrada em ${date}`,
+    paidRedirect: "Esta encomenda já foi paga.",
   },
   support: {
     link: "Fale connosco",
@@ -1567,6 +1739,11 @@ const pt: ShopTexts = {
     deliveryTitle: "Entrega",
     itemsTitle: "Revise os seus produtos",
   },
+  sizeGuide: {
+    button: "Guia de tamanhos",
+    title: "Guia de tamanhos",
+    close: "Fechar",
+  },
   pdp: {
     addToBag: "Adicionar à sacola",
     decrease: "Diminuir quantidade",
@@ -1737,6 +1914,18 @@ const pt: ShopTexts = {
       quantity: (count) => `Quantidade: ${count}`,
       viewProduct: "Ver o produto",
       actions: "Ações do pedido",
+      pdf: {
+        title: "Detalhes do pedido",
+        item: "Artigo",
+        quantity: "Qtd.",
+        unitPrice: "Preço unit.",
+        lineTotal: "Total",
+        button: "Transferir PDF do pedido",
+        buttonFor: (number) => `Transferir PDF com os detalhes do pedido ${number}`,
+        preparing: "A preparar…",
+        retry: "Tentar novamente",
+        failed: "Não foi possível gerar o PDF. Tente novamente.",
+      },
     },
     nav: {
       label: "Conta",
@@ -1924,6 +2113,64 @@ const pt: ShopTexts = {
       back: "Voltar às definições",
     },
   },
+  productBlocks: {
+    learnMoreLink: "Saiba mais sobre os nossos produtos",
+    learnMoreDescription: "Informação detalhada sobre os materiais e a produção dos nossos prints.",
+    close: "Fechar",
+    comparisonExpand: (title) => `Mostrar ${title}`,
+    comparisonCollapse: (title) => `Esconder ${title}`,
+    comparisonFallbackTitle: "Comparação",
+  },
+  reviewsList: {
+    heading: "Avaliações",
+    anonymous: "Anónimo",
+    starsLabel: (rating, max) => `${rating} de ${max} estrelas`,
+    averageLabel: (average, count) => `${average} de 5, com base em ${count} avaliações`,
+    countLabel: (count) => (count === "1" ? "1 avaliação" : `${count} avaliações`),
+    showMore: "Ver mais avaliações",
+    loadingMore: "A carregar…",
+    loadMoreFailed: "Não foi possível carregar mais avaliações. Tente novamente.",
+  },
+  reviewForm: {
+    pageTitle: "Avalie a sua compra",
+    loading: "A carregar…",
+    invalidTitle: "Esta ligação já não é válida",
+    invalidLead:
+      "A ligação pode ter expirado ou já ter sido utilizada. Se precisar de ajuda, fale connosco.",
+    heading: "Como correu a sua compra?",
+    lead: "A sua opinião ajuda outras pessoas a escolher. Demora menos de um minuto.",
+    productLabel: "Produto",
+    ratingLegend: "A sua classificação",
+    starsLabel: (rating, max) => `${rating} de ${max} estrelas`,
+    bodyLabel: "A sua avaliação",
+    bodyHint: (max) => `Até ${max} caracteres.`,
+    anonymousLabel: "Publicar como anónimo",
+    anonymousHelp:
+      "Se desmarcar, mostramos apenas o seu primeiro nome. Nunca mostramos o apelido nem o e-mail.",
+    anonymousOnly: "A sua avaliação será publicada como anónima.",
+    submit: "Enviar avaliação",
+    submitting: "A enviar…",
+    ratingRequired: "Escolha uma classificação de 1 a 5 estrelas.",
+    bodyRequired: "Escreva a sua avaliação.",
+    failed: "Não foi possível enviar agora. Tente novamente dentro de instantes.",
+    rateLimited: "Demasiadas tentativas. Aguarde um pouco e tente novamente.",
+    thanksTitle: "Obrigado pela sua avaliação",
+    thanksLead:
+      "Recebemo-la e está a aguardar aprovação. Depois de aprovada, aparece na página do produto.",
+    deleteLead: "Mudou de ideias? Pode apagar a sua avaliação.",
+    deleteButton: "Apagar a minha avaliação",
+    deleteConfirm:
+      "Apagar de forma definitiva? Não será possível enviar outra avaliação para este artigo.",
+    deleteConfirmYes: "Sim, apagar",
+    deleteCancel: "Cancelar",
+    deleting: "A apagar…",
+    deleteFailed: "Não foi possível apagar agora. Tente novamente dentro de instantes.",
+    deletedTitle: "Avaliação apagada",
+    deletedLead: "A sua avaliação foi apagada.",
+    alreadyTitle: "Já recebemos a sua avaliação",
+    alreadyLead: "Esta ligação só pode ser utilizada uma vez. Obrigado!",
+    home: "Voltar à loja",
+  },
 };
 
 const en: ShopTexts = {
@@ -1986,6 +2233,8 @@ const en: ShopTexts = {
     cartChanged: "Your bag has changed. Check the items and the summary, then confirm again.",
     checkoutInProgress:
       "A payment is already pending for this bag. Wait for the confirmation before trying again.",
+    awaitingLimit:
+      "You have orders awaiting payment. Pay one of them or wait for it to expire before starting another.",
     shippingChanged: "The shipping price has changed. Check the new total before paying.",
     shippingStale:
       "The shipping options were updated. Check the shipping and the total before paying.",
@@ -2129,6 +2378,7 @@ const en: ShopTexts = {
     removing: "Removing…",
     addToBagFor: (name) => `Add to bag: ${name}`,
     removedMessage: (name) => `${name} was removed from favorites.`,
+    savedBy: (count) => `${count} people saved this print`,
   },
   cancellation: {
     button: "Cancel order",
@@ -2307,7 +2557,6 @@ const en: ShopTexts = {
     saveToAccountFailed:
       "We couldn't save your name and phone to your account. You can do it in Settings.",
     saveAddress: "Save this address for future purchases",
-    countryMismatch: (name) => `This bag can only be delivered to ${name}.`,
     orderNotice: {
       lead: "By placing your order, you agree to our ",
       terms: "Terms and Conditions",
@@ -2367,7 +2616,6 @@ const en: ShopTexts = {
     newAddress: "Use another address",
     newAddressTitle: "New address",
     useSaved: "Use a saved address",
-    otherCountry: "You have saved addresses, but none for this delivery country.",
   },
   thanks: {
     title: "Thank you | Memoria Print",
@@ -2375,6 +2623,72 @@ const en: ShopTexts = {
     lead: "Once the payment is confirmed, you will receive an email. It may take a few minutes.",
     note: "This page does not confirm the payment by itself. There is no need to pay again.",
     accountOrders: "View my orders",
+    codeLabel: "Order code",
+    codeLine: (code) => `Order code: ${code}`,
+    viewOrder: "View the order",
+    payAgain: "Try paying again",
+    backToBag: "Back to the bag",
+    states: {
+      paid: {
+        heading: "Payment confirmed",
+        lead: "Thank you! We received your payment and will prepare your order.",
+        note: "You can follow the order in your account.",
+      },
+      slow: {
+        heading: "Still confirming your payment",
+        lead: "The payment has not been confirmed yet. It may take a few minutes; we will email you once it is confirmed.",
+        note: "There is no need to pay again. You can check the status in your account.",
+      },
+      review: {
+        heading: "We are confirming your order",
+        lead: "We received the payment and are confirming the order. We will contact you if needed.",
+        note: "There is no need to pay again.",
+      },
+      failed: {
+        heading: "The payment was not completed",
+        lead: "The payment was not completed. You can try again from your account.",
+        note: "If you need help, talk to us.",
+      },
+      expired: {
+        heading: "The payment window has ended",
+        lead: "This order expired without payment. You can go back to the bag and start again.",
+        note: "If the payment was made in the meantime, you will receive an email.",
+      },
+    },
+  },
+  unpaid: {
+    sectionHeading: "Payment to complete",
+    listLabel: "Unpaid orders",
+    badges: {
+      awaiting: "Awaiting payment",
+      processing: "Confirming payment",
+      review: "Payment under review",
+      expired: "Expired",
+      failed: "Payment not completed",
+    },
+    hints: {
+      awaiting: "We have not received the payment yet. The order only moves forward once paid.",
+      processing: "We are confirming the payment. There is no need to pay again.",
+      review:
+        "We received the payment and are confirming the order. We will contact you if needed.",
+      expired: "The payment window has ended. You can build the bag again.",
+      failed: "The payment was not completed. You can try again.",
+    },
+    codeLabel: "Order code",
+    noNumberNote: "The order number is assigned once the payment is confirmed.",
+    shipToLine: (name) => `Deliver to: ${name}`,
+    payNow: "Pay now",
+    payNowFor: (code) => `Pay now: order ${code}`,
+    restart: "Restart payment",
+    paying: "Preparing the payment…",
+    payUntil: (time) => `You can pay until ${time}`,
+    restartHint: "There is little time left for this payment. Restart to continue.",
+    payError: "We could not open the payment. Please try again in a moment.",
+    restartNeeded: "This attempt has ended. Go back to the bag to start again.",
+    backToBag: "Back to the bag",
+    viewPrints: "See the prints",
+    closedOn: (date) => `Closed on ${date}`,
+    paidRedirect: "This order has already been paid.",
   },
   support: {
     link: "Contact us",
@@ -2579,6 +2893,11 @@ const en: ShopTexts = {
     deliveryTitle: "Delivery",
     itemsTitle: "Review your items",
   },
+  sizeGuide: {
+    button: "Size guide",
+    title: "Size guide",
+    close: "Close",
+  },
   pdp: {
     addToBag: "Add to bag",
     decrease: "Decrease quantity",
@@ -2745,6 +3064,18 @@ const en: ShopTexts = {
       quantity: (count) => `Quantity: ${count}`,
       viewProduct: "View product",
       actions: "Order actions",
+      pdf: {
+        title: "Order details",
+        item: "Item",
+        quantity: "Qty",
+        unitPrice: "Unit price",
+        lineTotal: "Total",
+        button: "Download order PDF",
+        buttonFor: (number) => `Download PDF with the details of order ${number}`,
+        preparing: "Preparing…",
+        retry: "Try again",
+        failed: "We could not create the PDF. Please try again.",
+      },
     },
     nav: {
       label: "Account",
@@ -2928,6 +3259,63 @@ const en: ShopTexts = {
       back: "Back to settings",
     },
   },
+  productBlocks: {
+    learnMoreLink: "Learn more about our products",
+    learnMoreDescription: "Detailed information about the materials and production of our prints.",
+    close: "Close",
+    comparisonExpand: (title) => `Show ${title}`,
+    comparisonCollapse: (title) => `Hide ${title}`,
+    comparisonFallbackTitle: "Comparison",
+  },
+  reviewsList: {
+    heading: "Reviews",
+    anonymous: "Anonymous",
+    starsLabel: (rating, max) => `${rating} out of ${max} stars`,
+    averageLabel: (average, count) => `${average} out of 5, based on ${count} reviews`,
+    countLabel: (count) => (count === "1" ? "1 review" : `${count} reviews`),
+    showMore: "Show more reviews",
+    loadingMore: "Loading…",
+    loadMoreFailed: "We could not load more reviews. Please try again.",
+  },
+  reviewForm: {
+    pageTitle: "Review your purchase",
+    loading: "Loading…",
+    invalidTitle: "This link is no longer valid",
+    invalidLead: "The link may have expired or already been used. If you need help, contact us.",
+    heading: "How was your purchase?",
+    lead: "Your opinion helps others choose. It takes less than a minute.",
+    productLabel: "Product",
+    ratingLegend: "Your rating",
+    starsLabel: (rating, max) => `${rating} of ${max} stars`,
+    bodyLabel: "Your review",
+    bodyHint: (max) => `Up to ${max} characters.`,
+    anonymousLabel: "Publish as anonymous",
+    anonymousHelp:
+      "If you turn this off, we show only your first name. We never show your surname or email.",
+    anonymousOnly: "Your review will be published as anonymous.",
+    submit: "Send review",
+    submitting: "Sending…",
+    ratingRequired: "Choose a rating from 1 to 5 stars.",
+    bodyRequired: "Write your review.",
+    failed: "We could not send it right now. Please try again shortly.",
+    rateLimited: "Too many attempts. Please wait a moment and try again.",
+    thanksTitle: "Thank you for your review",
+    thanksLead:
+      "We received it and it is awaiting approval. Once approved, it appears on the product page.",
+    deleteLead: "Changed your mind? You can delete your review.",
+    deleteButton: "Delete my review",
+    deleteConfirm:
+      "Delete it permanently? You will not be able to send another review for this item.",
+    deleteConfirmYes: "Yes, delete",
+    deleteCancel: "Cancel",
+    deleting: "Deleting…",
+    deleteFailed: "We could not delete it right now. Please try again shortly.",
+    deletedTitle: "Review deleted",
+    deletedLead: "Your review has been deleted.",
+    alreadyTitle: "We already received your review",
+    alreadyLead: "This link can only be used once. Thank you!",
+    home: "Back to the shop",
+  },
 };
 
 const es: ShopTexts = {
@@ -2991,6 +3379,8 @@ const es: ShopTexts = {
     cartChanged: "Tu cesta ha cambiado. Revisa los artículos y el resumen y confirma de nuevo.",
     checkoutInProgress:
       "Hay un pago en curso para esta cesta. Espera la confirmación antes de intentarlo de nuevo.",
+    awaitingLimit:
+      "Tienes pedidos pendientes de pago. Paga uno de ellos o espera a que caduque antes de empezar otro.",
     shippingChanged: "El precio del envío ha cambiado. Revisa el nuevo total antes de pagar.",
     shippingStale:
       "Las opciones de envío se han actualizado. Revisa el envío y el total antes de pagar.",
@@ -3134,6 +3524,7 @@ const es: ShopTexts = {
     removing: "Quitando…",
     addToBagFor: (name) => `Añadir a la cesta: ${name}`,
     removedMessage: (name) => `${name} se quitó de favoritos.`,
+    savedBy: (count) => `${count} personas guardaron este print`,
   },
   cancellation: {
     button: "Cancelar pedido",
@@ -3314,7 +3705,6 @@ const es: ShopTexts = {
     saveToAccountFailed:
       "No pudimos guardar tu nombre y teléfono en tu cuenta. Puedes hacerlo en Ajustes.",
     saveAddress: "Guardar esta dirección para futuras compras",
-    countryMismatch: (name) => `Esta cesta solo se puede entregar en ${name}.`,
     orderNotice: {
       lead: "Al completar el pedido, aceptas nuestros ",
       terms: "Términos y Condiciones",
@@ -3374,7 +3764,6 @@ const es: ShopTexts = {
     newAddress: "Usar otra dirección",
     newAddressTitle: "Nueva dirección",
     useSaved: "Usar una dirección guardada",
-    otherCountry: "Tienes direcciones guardadas, pero ninguna para este país de entrega.",
   },
   thanks: {
     title: "Gracias | Memoria Print",
@@ -3382,6 +3771,72 @@ const es: ShopTexts = {
     lead: "En cuanto se confirme el pago, recibirás un email. Puede tardar unos minutos.",
     note: "Esta página no confirma el pago por sí sola. No hace falta pagar de nuevo.",
     accountOrders: "Ver mis pedidos",
+    codeLabel: "Código del pedido",
+    codeLine: (code) => `Código del pedido: ${code}`,
+    viewOrder: "Ver el pedido",
+    payAgain: "Intentar pagar de nuevo",
+    backToBag: "Volver a la bolsa",
+    states: {
+      paid: {
+        heading: "Pago confirmado",
+        lead: "¡Gracias! Hemos recibido tu pago y vamos a preparar tu pedido.",
+        note: "Puedes seguir el pedido en tu cuenta.",
+      },
+      slow: {
+        heading: "Aún confirmando el pago",
+        lead: "El pago todavía no está confirmado. Puede tardar unos minutos; te enviaremos un email cuando se confirme.",
+        note: "No hace falta pagar de nuevo. Puedes ver el estado en tu cuenta.",
+      },
+      review: {
+        heading: "Estamos confirmando tu pedido",
+        lead: "Hemos recibido el pago y estamos confirmando el pedido. Te contactaremos si hace falta.",
+        note: "No hace falta pagar de nuevo.",
+      },
+      failed: {
+        heading: "El pago no se completó",
+        lead: "El pago no se completó. Puedes intentarlo de nuevo desde tu cuenta.",
+        note: "Si necesitas ayuda, habla con nosotros.",
+      },
+      expired: {
+        heading: "El plazo de pago ha terminado",
+        lead: "Este pedido caducó sin pago. Puedes volver a la bolsa y empezar de nuevo.",
+        note: "Si el pago se hizo entretanto, recibirás un email.",
+      },
+    },
+  },
+  unpaid: {
+    sectionHeading: "Pago pendiente",
+    listLabel: "Pedidos sin pagar",
+    badges: {
+      awaiting: "Esperando el pago",
+      processing: "Confirmando el pago",
+      review: "Pago en revisión",
+      expired: "Caducado",
+      failed: "Pago no completado",
+    },
+    hints: {
+      awaiting: "Todavía no hemos recibido el pago. El pedido solo avanza una vez pagado.",
+      processing: "Estamos confirmando el pago. No hace falta pagar de nuevo.",
+      review:
+        "Hemos recibido el pago y estamos confirmando el pedido. Te contactaremos si hace falta.",
+      expired: "El plazo de pago ha terminado. Puedes volver a preparar la bolsa.",
+      failed: "El pago no se completó. Puedes intentarlo de nuevo.",
+    },
+    codeLabel: "Código del pedido",
+    noNumberNote: "El número de pedido se asigna cuando se confirma el pago.",
+    shipToLine: (name) => `Entrega para: ${name}`,
+    payNow: "Pagar ahora",
+    payNowFor: (code) => `Pagar ahora el pedido ${code}`,
+    restart: "Reiniciar el pago",
+    paying: "Preparando el pago…",
+    payUntil: (time) => `Puedes pagar hasta ${time}`,
+    restartHint: "Queda poco tiempo para este pago. Reinícialo para continuar.",
+    payError: "No se pudo abrir el pago. Inténtalo de nuevo en un momento.",
+    restartNeeded: "Este intento ha terminado. Vuelve a la bolsa para empezar de nuevo.",
+    backToBag: "Volver a la bolsa",
+    viewPrints: "Ver los prints",
+    closedOn: (date) => `Cerrado el ${date}`,
+    paidRedirect: "Este pedido ya está pagado.",
   },
   support: {
     link: "Habla con nosotros",
@@ -3586,6 +4041,11 @@ const es: ShopTexts = {
     deliveryTitle: "Entrega",
     itemsTitle: "Revise sus productos",
   },
+  sizeGuide: {
+    button: "Guía de tallas",
+    title: "Guía de tallas",
+    close: "Cerrar",
+  },
   pdp: {
     addToBag: "Añadir a la cesta",
     decrease: "Disminuir cantidad",
@@ -3755,6 +4215,18 @@ const es: ShopTexts = {
       quantity: (count) => `Cantidad: ${count}`,
       viewProduct: "Ver el producto",
       actions: "Acciones del pedido",
+      pdf: {
+        title: "Detalles del pedido",
+        item: "Artículo",
+        quantity: "Cant.",
+        unitPrice: "Precio unit.",
+        lineTotal: "Total",
+        button: "Descargar PDF del pedido",
+        buttonFor: (number) => `Descargar PDF con los detalles del pedido ${number}`,
+        preparing: "Preparando…",
+        retry: "Intentar de nuevo",
+        failed: "No se pudo generar el PDF. Inténtalo de nuevo.",
+      },
     },
     nav: {
       label: "Cuenta",
@@ -3942,6 +4414,65 @@ const es: ShopTexts = {
       goodbyeShop: "Ver los prints",
       back: "Volver a ajustes",
     },
+  },
+  productBlocks: {
+    learnMoreLink: "Más información sobre nuestros productos",
+    learnMoreDescription:
+      "Información detallada sobre los materiales y la producción de nuestros prints.",
+    close: "Cerrar",
+    comparisonExpand: (title) => `Mostrar ${title}`,
+    comparisonCollapse: (title) => `Ocultar ${title}`,
+    comparisonFallbackTitle: "Comparación",
+  },
+  reviewsList: {
+    heading: "Opiniones",
+    anonymous: "Anónimo",
+    starsLabel: (rating, max) => `${rating} de ${max} estrellas`,
+    averageLabel: (average, count) => `${average} de 5, según ${count} opiniones`,
+    countLabel: (count) => (count === "1" ? "1 opinión" : `${count} opiniones`),
+    showMore: "Ver más opiniones",
+    loadingMore: "Cargando…",
+    loadMoreFailed: "No se pudieron cargar más opiniones. Inténtalo de nuevo.",
+  },
+  reviewForm: {
+    pageTitle: "Valora tu compra",
+    loading: "Cargando…",
+    invalidTitle: "Este enlace ya no es válido",
+    invalidLead:
+      "El enlace puede haber caducado o haberse utilizado ya. Si necesitas ayuda, contáctanos.",
+    heading: "¿Qué tal ha ido tu compra?",
+    lead: "Tu opinión ayuda a otras personas a elegir. Lleva menos de un minuto.",
+    productLabel: "Producto",
+    ratingLegend: "Tu valoración",
+    starsLabel: (rating, max) => `${rating} de ${max} estrellas`,
+    bodyLabel: "Tu reseña",
+    bodyHint: (max) => `Hasta ${max} caracteres.`,
+    anonymousLabel: "Publicar como anónimo",
+    anonymousHelp:
+      "Si lo desactivas, mostramos solo tu nombre de pila. Nunca mostramos tu apellido ni tu correo.",
+    anonymousOnly: "Tu reseña se publicará como anónima.",
+    submit: "Enviar reseña",
+    submitting: "Enviando…",
+    ratingRequired: "Elige una valoración de 1 a 5 estrellas.",
+    bodyRequired: "Escribe tu reseña.",
+    failed: "No se ha podido enviar ahora. Inténtalo de nuevo en unos instantes.",
+    rateLimited: "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    thanksTitle: "Gracias por tu reseña",
+    thanksLead:
+      "La hemos recibido y está pendiente de aprobación. Una vez aprobada, aparecerá en la página del producto.",
+    deleteLead: "¿Has cambiado de opinión? Puedes borrar tu reseña.",
+    deleteButton: "Borrar mi reseña",
+    deleteConfirm:
+      "¿Borrarla de forma definitiva? No podrás enviar otra reseña para este artículo.",
+    deleteConfirmYes: "Sí, borrar",
+    deleteCancel: "Cancelar",
+    deleting: "Borrando…",
+    deleteFailed: "No se ha podido borrar ahora. Inténtalo de nuevo en unos instantes.",
+    deletedTitle: "Reseña borrada",
+    deletedLead: "Tu reseña ha sido borrada.",
+    alreadyTitle: "Ya hemos recibido tu reseña",
+    alreadyLead: "Este enlace solo se puede usar una vez. ¡Gracias!",
+    home: "Volver a la tienda",
   },
 };
 

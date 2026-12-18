@@ -30,6 +30,7 @@ export const shopSettingsPatch = z
     pod_auto_send: z.boolean(),
     customer_cancellation_enabled: z.boolean(),
     customer_invoices_enabled: z.boolean(),
+    order_before_payment_enabled: z.boolean(),
   })
   .partial()
   .strict()

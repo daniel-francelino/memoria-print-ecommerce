@@ -49,7 +49,7 @@ Convenção: `modulo.verbo`, em inglês. `view` = ver; as restantes escrevem. Os
 | **Preços e custos** | `costs.view` (ver custo unitário e margem), `prices.update` |
 | **Stock** | `stock.view`, `stock.adjust` (entradas, saídas e ajustes), `stock.manage_items` |
 | **Clientes** | `customers.view`, `customers.create`, `customers.update`, `customers.delete` |
-| **Encomendas** | `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `orders.cancel`, `orders.share`, `orders.chat` |
+| **Encomendas** | `orders.view`, `orders.create`, `orders.update`, `orders.change_status`, `orders.cancel`, `orders.share`, `orders.chat`, `orders.view_awaiting`, `orders.resolve_awaiting`, `orders.moderate_reviews` |
 | **Vendas** | `sales.view`, `sales.create`, `sales.apply_discount`, `sales.void` |
 | **Ponto de venda** | `pos.use`, `pos.manage_sessions` |
 | **Pagamentos** | `payments.view`, `payments.register`, `payments.delete` |
@@ -72,6 +72,9 @@ Dependências (`requires`) guardadas no catálogo, por exemplo:
 - `pos.use` → `sales.create`, `products.view`
 - `pos.manage_sessions` → `pos.use`
 - `orders.change_status` → `orders.view`
+- `orders.view_awaiting` → `orders.view`: ver a lista «Aguardando pagamento» e encomendas por pagar, expiradas ou falhadas; sem ela estas encomendas ficam invisíveis. Não atribuída automaticamente.
+- `orders.resolve_awaiting` → `orders.view_awaiting`: resolver casos de pagamento tardio em revisão e ver nome/e-mail do comprador. Não atribuída automaticamente a nenhum role; o role de sistema `admin` já a tem implicitamente.
+- `orders.moderate_reviews` → `orders.view`: moderar avaliações de produtos (aprovar, rejeitar com motivo, apagar). Não atribuída automaticamente a nenhum role; o role de sistema `admin` já a tem implicitamente.
 - `reports.view_profit` → `reports.view`, `costs.view`
 - `users.approve` → `users.view`
 

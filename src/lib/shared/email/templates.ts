@@ -5,6 +5,7 @@ import {
   EmailLocale,
   EmailSecurityEvent,
   EmailTemplate,
+  LatePaymentDecision,
 } from "@/lib/shared/email/types";
 
 export type RenderedEmail = { subject: string; text: string; html: string };
@@ -28,6 +29,17 @@ type Copy = {
   productionNotice: (orderCode: string) => Content;
   deliveryNotice: (orderCode: string) => Content;
   orderCancelled: (orderCode: string, orderUrl: string) => Content;
+  paymentReminder: (orderCode: string, amount: string, payUrl: string) => Content;
+  latePaymentDecision: (
+    orderCode: string,
+    amount: string,
+    decision: LatePaymentDecision,
+  ) => Content;
+  reviewRequest: (
+    productName: string,
+    reviewUrl: string,
+    unsubscribeUrl: string | undefined,
+  ) => Content;
 };
 
 const text = (value: string): Block => ({ type: "paragraph", text: value });
@@ -190,6 +202,53 @@ const COPY: Record<EmailLocale, Copy> = {
         action("Ver a encomenda", "Veja a encomenda na sua conta", orderUrl),
       ),
     }),
+    paymentReminder: (orderCode, amount, payUrl) => ({
+      subject: `O seu pedido ${orderCode} está à espera de pagamento`,
+      preheader: "Falta só concluir o pagamento.",
+      blocks: blocks(
+        text(`O pedido ${orderCode} ficou guardado, à espera de pagamento. Total: ${amount}.`),
+        action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
+        small("Se já pagou ou já não quer o pedido, ignore esta mensagem."),
+      ),
+    }),
+    reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
+      subject: `Diga-nos o que achou de ${productName}`,
+      preheader: "Demora 1 minuto.",
+      blocks: blocks(
+        text(`A sua compra "${productName}" jÃ¡ chegou. GostÃ¡vamos de saber a sua opiniÃ£o sincera.`),
+        action("Deixar a minha opiniÃ£o", "Demora cerca de 1 minuto", reviewUrl),
+        small(
+          "A sua opiniÃ£o pode ser publicada no site depois de aprovada, sÃ³ com o seu primeiro nome.",
+        ),
+        unsubscribeUrl
+          ? small("NÃ£o quer receber estes e-mails? Cancele aqui", unsubscribeUrl)
+          : null,
+      ),
+    }),
+    latePaymentDecision: (orderCode, amount, decision) =>
+      decision === LatePaymentDecision.RefundRequested
+        ? {
+            subject: `Vamos reembolsar o pagamento do pedido ${orderCode}`,
+            preheader: "O pagamento chegou depois de o pedido expirar.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois de o pedido expirar, por isso nÃ£o o conseguimos manter.`,
+              ),
+              text(
+                `Pedimos o reembolso de ${amount} ao meio de pagamento original e vamos tratar dele.`,
+              ),
+            ),
+          }
+        : {
+            subject: `O seu pedido ${orderCode} estÃ¡ confirmado`,
+            preheader: "AceitÃ¡mos o seu pedido.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois do prazo, mas aceitÃ¡mos o pedido. Total: ${amount}.`,
+              ),
+              text("Avisamos quando seguir viagem."),
+            ),
+          },
   },
   [EmailLocale.PtBr]: {
     orderConfirmation: (orderCode, total) => ({
@@ -334,6 +393,53 @@ const COPY: Record<EmailLocale, Copy> = {
         action("Ver o pedido", "Veja o pedido na sua conta", orderUrl),
       ),
     }),
+    paymentReminder: (orderCode, amount, payUrl) => ({
+      subject: `Seu pedido ${orderCode} está esperando o pagamento`,
+      preheader: "Falta só concluir o pagamento.",
+      blocks: blocks(
+        text(`O pedido ${orderCode} ficou guardado, esperando o pagamento. Total: ${amount}.`),
+        action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
+        small("Se você já pagou ou não quer mais o pedido, ignore esta mensagem."),
+      ),
+    }),
+    reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
+      subject: `Conta pra gente o que achou de ${productName}`,
+      preheader: "Leva 1 minuto.",
+      blocks: blocks(
+        text(`Sua compra "${productName}" jÃ¡ chegou. Queremos saber sua opiniÃ£o sincera.`),
+        action("Deixar minha opiniÃ£o", "Leva cerca de 1 minuto", reviewUrl),
+        small(
+          "Sua opiniÃ£o pode ser publicada no site depois de aprovada, sÃ³ com seu primeiro nome.",
+        ),
+        unsubscribeUrl
+          ? small("NÃ£o quer receber estes e-mails? Cancele aqui", unsubscribeUrl)
+          : null,
+      ),
+    }),
+    latePaymentDecision: (orderCode, amount, decision) =>
+      decision === LatePaymentDecision.RefundRequested
+        ? {
+            subject: `Vamos reembolsar o pagamento do pedido ${orderCode}`,
+            preheader: "O pagamento chegou depois de o pedido expirar.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois de o pedido expirar, entÃ£o nÃ£o conseguimos mantÃª-lo.`,
+              ),
+              text(
+                `Pedimos o reembolso de ${amount} ao meio de pagamento original e vamos cuidar disso.`,
+              ),
+            ),
+          }
+        : {
+            subject: `Seu pedido ${orderCode} estÃ¡ confirmado`,
+            preheader: "Aceitamos o seu pedido.",
+            blocks: blocks(
+              text(
+                `O pagamento do pedido ${orderCode} chegou depois do prazo, mas aceitamos o pedido. Total: ${amount}.`,
+              ),
+              text("Avisamos quando ele seguir viagem."),
+            ),
+          },
   },
   [EmailLocale.En]: {
     orderConfirmation: (orderCode, total) => ({
@@ -472,6 +578,49 @@ const COPY: Record<EmailLocale, Copy> = {
         action("View order", "See the order in your account", orderUrl),
       ),
     }),
+    paymentReminder: (orderCode, amount, payUrl) => ({
+      subject: `Your order ${orderCode} is waiting for payment`,
+      preheader: "Only the payment is left.",
+      blocks: blocks(
+        text(`Order ${orderCode} is saved and waiting for payment. Total: ${amount}.`),
+        action("Complete payment", "Sign in to your account to pay", payUrl),
+        small("If you already paid or no longer want the order, ignore this message."),
+      ),
+    }),
+    reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
+      subject: `Tell us what you think of ${productName}`,
+      preheader: "It takes 1 minute.",
+      blocks: blocks(
+        text(`Your purchase "${productName}" has arrived. We would love your honest opinion.`),
+        action("Leave my review", "It takes about 1 minute", reviewUrl),
+        small("Your review may be published on the site once approved, with your first name only."),
+        unsubscribeUrl ? small("Do not want these emails? Unsubscribe here", unsubscribeUrl) : null,
+      ),
+    }),
+    latePaymentDecision: (orderCode, amount, decision) =>
+      decision === LatePaymentDecision.RefundRequested
+        ? {
+            subject: `We will refund the payment for order ${orderCode}`,
+            preheader: "The payment arrived after the order expired.",
+            blocks: blocks(
+              text(
+                `The payment for order ${orderCode} arrived after the order expired, so we could not keep it.`,
+              ),
+              text(
+                `We asked for a refund of ${amount} to the original payment method and will process it.`,
+              ),
+            ),
+          }
+        : {
+            subject: `Your order ${orderCode} is confirmed`,
+            preheader: "We accepted your order.",
+            blocks: blocks(
+              text(
+                `The payment for order ${orderCode} arrived after the deadline, but we accepted the order. Total: ${amount}.`,
+              ),
+              text("We will let you know when it ships."),
+            ),
+          },
   },
 };
 
@@ -488,6 +637,9 @@ const FOOTER_KINDS: Record<EmailTemplate, EmailFooterKind> = {
   [EmailTemplate.ProductionNotice]: EmailFooterKind.Order,
   [EmailTemplate.DeliveryNotice]: EmailFooterKind.Order,
   [EmailTemplate.OrderCancelled]: EmailFooterKind.Order,
+  [EmailTemplate.PaymentReminder]: EmailFooterKind.Order,
+  [EmailTemplate.LatePaymentDecision]: EmailFooterKind.Order,
+  [EmailTemplate.ReviewRequest]: EmailFooterKind.Newsletter,
 };
 
 const PORTUGUESE = "pt";
@@ -561,6 +713,26 @@ export type TemplateInput =
       template: typeof EmailTemplate.OrderCancelled;
       orderCode: string;
       orderUrl: string;
+    }
+  | {
+      template: typeof EmailTemplate.PaymentReminder;
+      orderCode: string;
+      totalCents: number;
+      currency: string;
+      payUrl: string;
+    }
+  | {
+      template: typeof EmailTemplate.LatePaymentDecision;
+      orderCode: string;
+      amountCents: number;
+      currency: string;
+      decision: LatePaymentDecision;
+    }
+  | {
+      template: typeof EmailTemplate.ReviewRequest;
+      productName: string;
+      reviewUrl: string;
+      unsubscribeUrl?: string | undefined;
     };
 
 const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
@@ -593,6 +765,20 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
       return copy.deliveryNotice(input.orderCode);
     case EmailTemplate.OrderCancelled:
       return copy.orderCancelled(input.orderCode, input.orderUrl);
+    case EmailTemplate.PaymentReminder:
+      return copy.paymentReminder(
+        input.orderCode,
+        formatEmailMoney(input.totalCents, input.currency, locale),
+        input.payUrl,
+      );
+    case EmailTemplate.LatePaymentDecision:
+      return copy.latePaymentDecision(
+        input.orderCode,
+        formatEmailMoney(input.amountCents, input.currency, locale),
+        input.decision,
+      );
+    case EmailTemplate.ReviewRequest:
+      return copy.reviewRequest(input.productName, input.reviewUrl, input.unsubscribeUrl);
   }
 };
 
@@ -614,6 +800,8 @@ export const renderEmail = (
       title: subject,
       body: renderBlocksHtml(parts, locale),
       footerKind: FOOTER_KINDS[input.template],
+      unsubscribeUrl:
+        input.template === EmailTemplate.ReviewRequest ? input.unsubscribeUrl : undefined,
       siteUrl: options.siteUrl,
     }),
   };

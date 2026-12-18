@@ -146,6 +146,13 @@ export const bagPath = (language: Language) => storePath(language, StoreRoute.Ba
 export const checkoutPath = (language: Language) => storePath(language, StoreRoute.Checkout);
 export const thanksPath = (language: Language) => storePath(language, StoreRoute.Thanks);
 export const trackPath = (language: Language) => storePath(language, StoreRoute.Track);
+export const CHECKOUT_PARAM = "checkout";
+export const REVIEW_PAGE_SEGMENT = "review";
+export const REVIEW_TOKEN_PARAM = "token";
+
+export const reviewPagePath = (language: Language) =>
+  `${PATH_SEPARATOR}${language}${PATH_SEPARATOR}${REVIEW_PAGE_SEGMENT}`;
+
 export const accountRootPath = (language: Language) => storePath(language, StoreRoute.Account);
 
 export const accountPath = (language: Language, ...routes: AccountRoute[]): string =>

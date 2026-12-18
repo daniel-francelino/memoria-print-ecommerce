@@ -93,9 +93,22 @@ function applyMark(
   }
 }
 
-function Node({ node, ctx, path }: { node: RichNode; ctx: RichTextContext; path: string }) {
+const CHECKLIST =
+  "list-none pl-0 [&>li]:flex [&>li]:gap-2 [&>li]:before:mt-0.5 [&>li]:before:font-bold [&>li]:before:text-cacto [&>li]:before:content-['✓']";
+
+function Node({
+  node,
+  ctx,
+  path,
+  checklist,
+}: {
+  node: RichNode;
+  ctx: RichTextContext;
+  path: string;
+  checklist: boolean;
+}) {
   const children = (node.content ?? []).map((child, index) => (
-    <Node key={index} node={child} ctx={ctx} path={`${path}.${index}`} />
+    <Node key={index} node={child} ctx={ctx} path={`${path}.${index}`} checklist={checklist} />
   ));
   const align = ALIGN[String(node.attrs?.["textAlign"] ?? "")] ?? "";
 
@@ -142,7 +155,12 @@ function Node({ node, ctx, path }: { node: RichNode; ctx: RichTextContext; path:
       );
     case "bulletList":
       return (
-        <ul className="my-4 list-disc space-y-1.5 pl-6 text-tinta-suave marker:text-terracota">
+        <ul
+          className={cn(
+            "my-4 space-y-1.5 text-tinta-suave",
+            checklist ? CHECKLIST : "list-disc pl-6 marker:text-terracota",
+          )}
+        >
           {children}
         </ul>
       );
@@ -154,6 +172,29 @@ function Node({ node, ctx, path }: { node: RichNode; ctx: RichTextContext; path:
       );
     case "listItem":
       return <li className="[&_p]:my-1">{children}</li>;
+    case "imageText": {
+      const url = ctx.pictureOf({ versionId: String(node.attrs?.["versionId"] ?? "") });
+      const alt = String(node.attrs?.["alt"] ?? "");
+      const right = node.attrs?.["side"] === "right";
+      return (
+        <div className="my-8 grid items-center gap-6 md:grid-cols-2 md:gap-10">
+          <div className={cn(right && "md:order-2")}>
+            {url ? (
+              <img src={url} alt={alt} loading="lazy" className="w-full rounded-2xl" />
+            ) : (
+              <div
+                role="img"
+                aria-label={alt || "Imagem por escolher"}
+                className="flex aspect-video items-center justify-center rounded-2xl bg-areia-escura text-sm text-tinta-suave"
+              >
+                Imagem indisponível
+              </div>
+            )}
+          </div>
+          <div className={cn(right && "md:order-1")}>{children}</div>
+        </div>
+      );
+    }
     case "image": {
       const url = ctx.pictureOf({ versionId: String(node.attrs?.["versionId"] ?? "") });
       const alt = String(node.attrs?.["alt"] ?? "");
@@ -184,16 +225,18 @@ export function RichTextView({
   doc,
   ctx,
   className,
+  checklist = false,
 }: {
   doc: RichDoc | null | undefined;
   ctx: RichTextContext;
   className?: string;
+  checklist?: boolean;
 }) {
   if (!doc) return null;
   return (
     <div className={cn("rich-text", className)}>
       {doc.content.map((node, index) => (
-        <Node key={index} node={node} ctx={ctx} path={String(index)} />
+        <Node key={index} node={node} ctx={ctx} path={String(index)} checklist={checklist} />
       ))}
     </div>
   );

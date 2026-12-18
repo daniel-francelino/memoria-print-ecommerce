@@ -1,11 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
+  Blocks,
   CalendarDays,
   Boxes,
   Calculator,
   Component,
   ClipboardList,
+  Clock,
+  MessageSquareText,
   Clapperboard,
   Contact,
   CornerDownRight,
@@ -133,7 +136,25 @@ export const navigation: NavSection[] = [
   {
     label: "Operação",
     items: [
-      { title: "Encomendas", icon: ClipboardList, to: "/admin/orders", action: Action.Orders.View },
+      {
+        title: "Encomendas",
+        icon: ClipboardList,
+        to: "/admin/orders",
+        action: Action.Orders.View,
+        exclude: ["/admin/orders/awaiting", "/admin/orders/reviews"],
+      },
+      {
+        title: "Aguardando pagamento",
+        icon: Clock,
+        to: "/admin/orders/awaiting",
+        action: Action.Orders.ViewAwaiting,
+      },
+      {
+        title: "Avaliações",
+        icon: MessageSquareText,
+        to: "/admin/orders/reviews",
+        action: Action.Orders.ModerateReviews,
+      },
       { title: "Vendas", icon: Receipt, to: "/admin/sales", action: Action.Sales.View },
       { title: "Feiras", icon: Tent, to: "/admin/fairs", action: Action.Fairs.View },
       { title: "Clientes", icon: Contact, to: "/admin/customers", action: Action.Customers.View },
@@ -254,6 +275,13 @@ export const siteNavigation: NavSection[] = [
         title: "Vitrine do catálogo",
         icon: LayoutGrid,
         to: "/admin/site/catalog",
+        exclude: ["/admin/site/catalog/blocks"],
+        action: Action.Site.Catalog,
+      },
+      {
+        title: "Blocos de conteúdo",
+        icon: Blocks,
+        to: "/admin/site/catalog/blocks",
         action: Action.Site.Catalog,
       },
       {

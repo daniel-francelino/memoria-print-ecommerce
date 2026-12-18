@@ -8,6 +8,17 @@ import {
 } from "@/lib/erp/payments/gateway/jobs/fx-record";
 import { expireSiblingSessions } from "@/lib/erp/payments/gateway/expire-siblings";
 import { REFUND_ORPHANS_JOB_KIND, sweepRefundOrphans } from "@/lib/shared/jobs/refund-execute";
+import {
+  createDueCheckoutsStep,
+  createShopExpireHandler,
+  createShopExpireStaleHandler,
+  SHOP_EXPIRE_JOB_KIND,
+  SHOP_EXPIRE_STALE_JOB_KIND,
+} from "@/lib/erp/payments/gateway/jobs/shop-expire";
+import {
+  createReviewDispatchHandler,
+  REVIEW_DISPATCH_JOB_KIND,
+} from "@/lib/erp/payments/gateway/jobs/review-dispatch";
 import { reconcileSessions } from "@/lib/erp/payments/gateway/jobs/reconcile";
 import {
   resolveStripeSecretKey,
@@ -50,6 +61,8 @@ export const GatewayJobKind = {
   Expire: "payment.expire",
   Reconcile: "payment.reconcile",
   ShopPurge: "shop.purge",
+  ShopExpire: SHOP_EXPIRE_JOB_KIND,
+  ShopExpireStale: SHOP_EXPIRE_STALE_JOB_KIND,
 } as const;
 
 export const createGatewaySweepHandler =
@@ -99,16 +112,16 @@ export const createShopPurgeHandler =
   (
     now: () => number = Date.now,
     supportStorage: () => ServerStorage | null = () => guardedSupportStorage()?.storage ?? null,
+    dueCheckouts: PurgeStep = (_job, rpc) =>
+      rpc(ServiceRpc.ShopCheckoutsExpireDue, { p_limit: CHECKOUT_EXPIRE_LIMIT }),
   ): JobHandler =>
   async (job, rpc) => {
     job.signal.throwIfAborted();
     const deadline = now() + PURGE_BUDGET_MS;
     const steps: [string, PurgeStep][] = [
       ["rate_limit", () => rpc(ServiceRpc.RateLimitPurge, { p_older_than: RATE_LIMIT_RETENTION })],
-      [
-        "checkouts_expire",
-        () => rpc(ServiceRpc.ShopCheckoutsExpireDue, { p_limit: CHECKOUT_EXPIRE_LIMIT }),
-      ],
+      ["checkouts_expire", () => dueCheckouts(job, rpc)],
+      ["unpaid_orders_scrub", batchedPurge(ServiceRpc.ShopOrdersUnpaidScrub, now, deadline)],
       [
         "tracking_codes",
         () => rpc(ServiceRpc.ShopTrackingCodesPurge, { p_limit: CART_PURGE_LIMIT }),
@@ -164,7 +177,13 @@ export const createGatewayHandlers = (
   [GatewayJobKind.RefundOrphans]: createRefundOrphansHandler(readEnv, createGateway),
   [GatewayJobKind.Expire]: createPaymentExpireHandler(),
   [GatewayJobKind.Reconcile]: createPaymentReconcileHandler(readEnv, createGateway),
-  [GatewayJobKind.ShopPurge]: createShopPurgeHandler(),
+  [GatewayJobKind.ShopPurge]: createShopPurgeHandler(
+    Date.now,
+    undefined,
+    createDueCheckoutsStep(readEnv, createGateway),
+  ),
+  [GatewayJobKind.ShopExpireStale]: createShopExpireStaleHandler(readEnv, createGateway),
+  [GatewayJobKind.ShopExpire]: createShopExpireHandler(readEnv, createGateway),
   [POD_RESUME_JOB_KIND]: createPodResumeHandler(async (code) =>
     podProviderFor(code, { active: true }),
   ),
@@ -173,6 +192,7 @@ export const createGatewayHandlers = (
     signUrl: signPrintUrl,
   }),
   [POD_EVENTS_JOB_KIND]: createPodEventsHandler(readEnv),
+  [REVIEW_DISPATCH_JOB_KIND]: createReviewDispatchHandler(),
   [FX_REFRESH_JOB_KIND]: createFxRefreshHandler(),
   [FX_RECORD_JOB_KIND]: createFxRecordHandler(readEnv, createSettlementReader),
   ...createEmailHandlers({ sender: createEmailSender({ readEnv }), readEnv }),

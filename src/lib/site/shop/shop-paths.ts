@@ -8,6 +8,7 @@ export {
   collectionIndexPath,
   collectionPath,
   productPath,
+  CHECKOUT_PARAM,
 } from "@/lib/shared/content/store-paths";
 
 export const TRAILING_SLASH = "/";

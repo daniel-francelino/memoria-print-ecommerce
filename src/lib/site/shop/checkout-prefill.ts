@@ -49,12 +49,6 @@ export const shouldHideRecipientFields = (profile: AccountProfile, edited: boole
 export const recipientLabelOf = (names: RecipientNames): string =>
   nameFits(names.firstName) && nameFits(names.lastName) ? composeRecipientName(names) : "";
 
-export const prefillCandidates = (
-  addresses: readonly AccountAddress[],
-  country: string,
-): AccountAddress[] =>
-  addresses.filter((address) => address.country.toUpperCase() === country.toUpperCase());
-
 export const prefillLoad = async (
   list: () => Promise<AccountAddressesOutcome>,
 ): Promise<AccountAddress[]> => {
@@ -68,11 +62,6 @@ export const prefillLoad = async (
 
 export const defaultAddressOf = (candidates: readonly AccountAddress[]): AccountAddress | null =>
   candidates.find((address) => address.isDefault) ?? candidates[0] ?? null;
-
-export const prefillOnlyOtherCountries = (
-  addresses: readonly AccountAddress[],
-  country: string,
-): boolean => addresses.length > 0 && prefillCandidates(addresses, country).length === 0;
 
 export const EMPTY_PROFILE: AccountProfile = {
   firstName: null,

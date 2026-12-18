@@ -45,6 +45,7 @@ import type {
   Settlement,
 } from "./types";
 import { CostQuality } from "./types";
+import { OrderStatus, unpaidOrderStatusesFilter } from "@/lib/erp/orders/types";
 import { ALL } from "@/lib/shared/enums";
 import { Action } from "@/lib/shared/auth/actions";
 
@@ -254,7 +255,7 @@ export const searchOrdersForCosts = createServerFn({ method: "GET" })
       let query = caller.supabase
         .from("orders")
         .select("id, number, customers(name)")
-        .neq("status", "draft")
+        .not("status", "in", unpaidOrderStatusesFilter(OrderStatus.Draft))
         .order("created_at", { ascending: false })
         .limit(20);
       const search = cleanSearch(data.search);
@@ -268,7 +269,7 @@ export const searchOrdersForCosts = createServerFn({ method: "GET" })
           const customer = row["customers"] as { name: string } | { name: string }[] | null;
           return {
             id: row["id"],
-            number: row["number"],
+            number: (row["number"] as string | null) ?? "",
             customerName: (Array.isArray(customer) ? customer[0]?.name : customer?.name) ?? null,
           };
         }),
@@ -448,7 +449,7 @@ export const getOrderCosts = createServerFn({ method: "GET" })
         ok: true,
         order: {
           id: order.id,
-          number: order.number,
+          number: order.number ?? "",
           status: order.status,
         },
         lines: (items.data ?? []).map((item): OrderLineCost => {

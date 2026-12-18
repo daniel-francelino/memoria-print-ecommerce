@@ -36,6 +36,7 @@ const LOAD_ERROR = "Não foi possível carregar a fila de envio.";
 const SEND_LABEL = "Enviar à Gelato";
 const MANUAL_LABEL = "Enviar manualmente";
 const MANUAL_TAG = "Envio manual";
+const BELOW_FLOOR_TAG = "Abaixo da margem mínima";
 const WAITING = "Aguardando liberação.";
 const CONFIRM_DESCRIPTION =
   "O pedido será enviado à Gelato para impressão e entrega. Depois de enviado, não dá para desfazer por aqui.";
@@ -77,7 +78,9 @@ const toasters = {
 };
 
 const rowDetail = (row: PodQueueRow) =>
-  [row.countryCode, row.podState].filter(Boolean).join(DETAIL_SEPARATOR);
+  [row.countryCode, row.podState, row.belowFloor ? BELOW_FLOOR_TAG : null]
+    .filter(Boolean)
+    .join(DETAIL_SEPARATOR);
 
 export function OrderPodSendQueue() {
   const auth = useAuth();

@@ -183,6 +183,36 @@ describe("buildProductJsonLd", () => {
     ],
   };
 
+  it("omits aggregateRating below the threshold", () => {
+    const data = buildProductJsonLd({
+      base: BASE,
+      language: "pt",
+      currency: "EUR",
+      product,
+      rating: { ratingValue: 5, reviewCount: 4 },
+    });
+    expect(data).not.toHaveProperty("aggregateRating");
+    expect(
+      buildProductJsonLd({ base: BASE, language: "pt", currency: "EUR", product, rating: null }),
+    ).not.toHaveProperty("aggregateRating");
+  });
+
+  it("adds aggregateRating at the threshold without personal data", () => {
+    const data = buildProductJsonLd({
+      base: BASE,
+      language: "pt",
+      currency: "EUR",
+      product,
+      rating: { ratingValue: 4.4, reviewCount: 5 },
+    });
+    expect(data?.["aggregateRating"]).toEqual({
+      "@type": "AggregateRating",
+      ratingValue: 4.4,
+      reviewCount: 5,
+    });
+    expect(JSON.stringify(data)).not.toMatch(/review"|author|reviewBody|displayName/i);
+  });
+
   it("builds an Offer from server values", () => {
     const data = buildProductJsonLd({ base: BASE, language: "pt", currency: "EUR", product });
     expect(data).toMatchObject({
