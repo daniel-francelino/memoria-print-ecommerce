@@ -1,6 +1,6 @@
 # Shop: shipping destination independent of market
 
-Status: **decisions confirmed and implemented (2026-12-18), pending independent review.** Critical zone (checkout, price, Gelato send). Owner intent: in the first phase the market must not block a sale. A customer who wants delivery in the UK must see shipping options and be able to buy. Extends `shop-live-shipping-quote.md` and `market-restructure.md`.
+Status: **decisions confirmed and implemented (2026-12-18), reviewed by four specialists; market items below are deferred by the owner.** Critical zone (checkout, price, Gelato send). Owner intent: in the first phase the market must not block a sale. A customer who wants delivery in the UK must see shipping options and be able to buy. Extends `shop-live-shipping-quote.md` and `market-restructure.md`.
 
 ## Principle
 
@@ -14,7 +14,18 @@ Status: **decisions confirmed and implemented (2026-12-18), pending independent 
 - Send gate: the open market is the order's selling market (`shop_checkouts.market_id`); verified destinations are required only for orders without a live quote.
 - ERP: the Gelato send queue shows "Abaixo da margem mínima" (`orders_below_floor`, needs `costs.view`).
 - Checkout: no country/market mismatch error; saved addresses of any country are offered.
-- Not done: docs `market-activation-pt.md`, `shop-live-shipping-quote.md`, `modulos/vendas.md` still describe country = market; independent review (`ecommerce-integrations`, `financial-auditor`, `data-integrity-auditor`, `code-reviewer`); real Gelato quote for a non-PT address.
+- Review follow-ups done: below-floor flag recomputed at checkout start (`shop_checkouts.below_floor`) and shown on the order detail (Entregas panel) and in the Gelato send queue; flag functions require `costs.view` and `orders.view`.
+- Not done: `modulos/vendas.md` still describes country = market; real Gelato quote for a non-PT address (does it quote EUR, need customs fields, which hub serves it) `[confirmar]`; `shipping_live_quote` on for PT in production `[confirmar]`.
+
+## Deferred: market selection (owner, 2026-12-18)
+
+The market is out of scope for now and will be designed later: a country selector at the page footer sets the visitor's market, language and currency together. Each market has its own fixed prices (e.g. EUR 29.90 in PT and a different USD price for the US); the owner carries the exchange-rate risk, in either direction. The market the buyer picked always wins over the address: a Portuguese person living in the UK who picks Portugal buys in the PT market and ships to the UK. Until then a cart stays on the market it started in, even if the address country has its own open market (no automatic switch). Findings from the review parked for that work:
+
+- **Returns for destinations without a market** (`return_request_open`, `20270128000100_returns.sql`): the window is read from `return_policies` by delivery country, and that table only accepts countries that have a `markets` row, so an order shipped to e.g. ES or FR cannot be returned. Should read the policy of the selling market (`shop_checkouts.market_id`) with the delivery country as fallback. Also a legal question (EU 14-day withdrawal) for the owner and accountant.
+- **Payment methods** are filtered by the selling market country, not the destination (a UK buyer on the PT market sees PT methods such as MB WAY / Multibanco).
+- **Markets without live quotes:** the checkout form no longer blocks a saved address of another country; the server refuses at submit (`destination_not_served`).
+- **Replay of the same checkout idempotency key** after another tab changed the cart destination returns `destination_not_served` instead of the previous checkout (fails safe, nothing duplicated).
+- **Orders created in the ERP/PDV** shipping abroad still use the delivery country's market for the send gate.
 
 ## Today (what blocks, before this change)
 

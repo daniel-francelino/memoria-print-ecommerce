@@ -17,6 +17,7 @@ import {
   OrderStatus,
 } from "@/lib/erp/orders/types";
 import { SectionCard } from "@/components/shared/admin/section-card";
+import { OrderBelowFloorNotice } from "./order-below-floor-notice";
 import { PanelTitle } from "./order-panels-shared";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
 import { useRun } from "@/hooks/shared/use-run";
@@ -69,6 +70,7 @@ export function FulfillmentPanel({ order }: { order: OrderDetail }) {
 
   return (
     <SectionCard className="space-y-3">
+      <OrderBelowFloorNotice orderId={order.id} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PanelTitle icon={Truck}>Entregas</PanelTitle>
         {canDeliver && deliverable.length > 0 ? (

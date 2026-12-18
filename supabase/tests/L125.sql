@@ -1,5 +1,5 @@
 -- Usage: docker exec -i supabase_db_memoria-print psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/L125.sql   (rolls back; ISOLATED/LOCAL DATABASE ONLY, superuser)
--- Needs migrations up to 20270224000200, the seeded PT market, the gelato provider and 3 active authorial variants.
+-- Needs migrations up to 20270224000300, the seeded PT market, the gelato provider and 3 active authorial variants.
 -- Covers: live shipping with a destination different from the selling market (docs/espacos/shop-destination-vs-market.md):
 -- GB destination on the PT market without a verified destination row (quote, checkout, order country), a quote below the margin floor is sold and flagged
 -- (below_floor, order_below_floor), a ship-to different from the quoted destination is refused, the market-country destination still works,
@@ -201,6 +201,21 @@ begin
   got := pg_temp.begin_as(3, 'PT', terms, 500);
   perform pg_temp.ok(q->>'status' = 'ok' and got->>'status' = 'ok', 'market-country destination still works: ' || got::text);
 
+  q := pg_temp.quote(4, 'GB', v[2], 1000, 700);
+  perform pg_temp.ok((select count(*) from public.shop_shipping_quotes where cart_id = (select id from public.shop_carts where token_hash = pg_temp.h(4)) and below_floor) = 0,
+                     'setup: quote above the floor');
+  update public.shop_margin_floors set min_cents = 5000 where currency = 'EUR';
+  got := pg_temp.begin_as(4, 'GB', terms, 700);
+  update public.shop_margin_floors set min_cents = 352 where currency = 'EUR';
+  perform pg_temp.ok(got->>'status' = 'ok' and (select below_floor from public.shop_checkouts where id = (got->>'checkoutId')::uuid), 'floor re-checked at checkout start: ' || got::text);
+  perform pg_temp.ok(public.order_below_floor((select id from public.orders where checkout_id = (got->>'checkoutId')::uuid)) is true, 'order flagged from the checkout');
+
+  perform setval('public.order_number_seq', greatest((select last_value from public.order_number_seq),
+                     (select coalesce(max(substring(o.number from '[0-9]+$')::bigint), 0) from public.orders o where o.number ~ '^OS-[0-9]{4}-[0-9]+$')) + 1);
+  perform public.shop_checkout_attach(ck, 'cs_l125_1');
+  got := public.shop_checkout_settle(ck, (select ps.id from public.payment_sessions ps where ps.checkout_id = ck and ps.kind = 'checkout' limit 1),
+                                     pg_temp.facts('pi_l125_1', (select c.total_cents from public.shop_checkouts c where c.id = ck)));
+  perform pg_temp.ok(got->>'status' = 'settled', 'setup: GB order paid: ' || got::text);
   perform pg_temp.ok(not (public.pod_send_hard_blockers(od) @> array['market_closed']), 'GB order: no market_closed while the PT market is open');
   perform set_config('session_replication_role', 'replica', true);
   update public.markets set state = 'closed' where id = pt;

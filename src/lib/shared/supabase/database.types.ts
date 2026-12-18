@@ -10169,6 +10169,7 @@ export type Database = {
       shop_checkouts: {
         Row: {
           account_id: string | null;
+          below_floor: boolean;
           cart_id: string | null;
           client_ip_hash: string | null;
           created_at: string;
@@ -10212,6 +10213,7 @@ export type Database = {
         ComputedFields: "shop_checkout_order_payload";
         Insert: {
           account_id?: string | null;
+          below_floor?: boolean;
           cart_id?: string | null;
           client_ip_hash?: string | null;
           created_at?: string;
@@ -10253,6 +10255,7 @@ export type Database = {
         };
         Update: {
           account_id?: string | null;
+          below_floor?: boolean;
           cart_id?: string | null;
           client_ip_hash?: string | null;
           created_at?: string;
