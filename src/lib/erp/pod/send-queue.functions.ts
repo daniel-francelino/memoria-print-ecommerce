@@ -40,10 +40,16 @@ export const listUnsentOrders = createServerFn({ method: "GET" }).handler(
       .limit(POD_QUEUE_LIMIT + 1);
     if (error) return fail(error, QUEUE_ERROR);
     const fetched = data ?? [];
+    const shown = fetched.slice(0, POD_QUEUE_LIMIT);
+    const flagged = await caller.supabase.rpc("orders_below_floor", {
+      p_orders: shown.map((row) => row.order_id ?? ""),
+    });
+    if (flagged.error) return fail(flagged.error, QUEUE_ERROR);
+    const belowFloor = new Set(flagged.data ?? []);
     return {
       ok: true,
       truncated: fetched.length > POD_QUEUE_LIMIT,
-      rows: fetched.slice(0, POD_QUEUE_LIMIT).map((row) => ({
+      rows: shown.map((row) => ({
         orderId: row.order_id ?? "",
         orderNumber: row.order_number ?? "",
         orderStatus: row.order_status ?? "",
@@ -52,6 +58,7 @@ export const listUnsentOrders = createServerFn({ method: "GET" }).handler(
         readyAuto: row.ready_auto === true,
         readyManual: row.ready_manual === true,
         blockers: row.send_blockers ?? [],
+        belowFloor: belowFloor.has(row.order_id ?? ""),
       })),
     };
   },

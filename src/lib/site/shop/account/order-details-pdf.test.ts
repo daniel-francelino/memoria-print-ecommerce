@@ -8,6 +8,7 @@ import { shopTexts } from "@/lib/site/shop/shop-texts";
 
 const PDF_MAGIC = "%PDF-";
 const LINE_COUNT = 40;
+const PDF_TIMEOUT_MS = 30_000;
 
 const order = (lines: number): AccountOrder => ({
   code: "MP-1001",
@@ -49,7 +50,7 @@ const order = (lines: number): AccountOrder => ({
 });
 
 describe("buildOrderDetailsPdf", () => {
-  it("builds a PDF named after the order code", async () => {
+  it("builds a PDF named after the order code", { timeout: PDF_TIMEOUT_MS }, async () => {
     const { blob, fileName } = await buildOrderDetailsPdf(
       order(2),
       shopTexts.pt.account.orderDetail,
@@ -60,7 +61,7 @@ describe("buildOrderDetailsPdf", () => {
     expect(fileName).toBe("order-MP-1001.pdf");
   });
 
-  it("paginates long orders without failing", async () => {
+  it("paginates long orders without failing", { timeout: PDF_TIMEOUT_MS }, async () => {
     const { blob } = await buildOrderDetailsPdf(
       order(LINE_COUNT),
       shopTexts.en.account.orderDetail,

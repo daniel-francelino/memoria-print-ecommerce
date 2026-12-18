@@ -10110,6 +10110,7 @@ export type Database = {
           market_id: string;
           region: string | null;
           revision: number;
+          ship_country: string | null;
           token_hash: string;
         };
         ComputedFields: never;
@@ -10124,6 +10125,7 @@ export type Database = {
           market_id: string;
           region?: string | null;
           revision?: number;
+          ship_country?: string | null;
           token_hash: string;
         };
         Update: {
@@ -10137,6 +10139,7 @@ export type Database = {
           market_id?: string;
           region?: string | null;
           revision?: number;
+          ship_country?: string | null;
           token_hash?: string;
         };
         Relationships: [
@@ -10904,6 +10907,7 @@ export type Database = {
       shop_shipping_quotes: {
         Row: {
           batch_id: string;
+          below_floor: boolean;
           cart_hash: string;
           cart_id: string;
           country_code: string;
@@ -10927,6 +10931,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           batch_id: string;
+          below_floor?: boolean;
           cart_hash: string;
           cart_id: string;
           country_code: string;
@@ -10949,6 +10954,7 @@ export type Database = {
         };
         Update: {
           batch_id?: string;
+          below_floor?: boolean;
           cart_hash?: string;
           cart_id?: string;
           country_code?: string;
@@ -15385,6 +15391,8 @@ export type Database = {
         Returns: undefined;
       };
       order_refresh_status: { Args: { p_order: string | null }; Returns: undefined };
+      order_below_floor: { Args: { p_order: string | null }; Returns: boolean };
+      orders_below_floor: { Args: { p_orders: string[] | null }; Returns: string[] };
       order_set_items: {
         Args: { p_items: Json | null; p_order: string | null };
         Returns: undefined;
@@ -17785,6 +17793,7 @@ export type Database = {
         Args: {
           p_costs: Json | null;
           p_currency: string | null;
+          p_enforce_floor: boolean | null;
           p_lines: Json | null;
           p_market: string | null;
           p_shipping: number | null;

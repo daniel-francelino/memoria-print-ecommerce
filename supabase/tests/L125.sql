@@ -1,5 +1,5 @@
 -- Usage: docker exec -i supabase_db_memoria-print psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/L125.sql   (rolls back; ISOLATED/LOCAL DATABASE ONLY, superuser)
--- Needs migrations up to 20270224000100, the seeded PT market, the gelato provider and 3 active authorial variants.
+-- Needs migrations up to 20270224000200, the seeded PT market, the gelato provider and 3 active authorial variants.
 -- Covers: live shipping with a destination different from the selling market (docs/espacos/shop-destination-vs-market.md):
 -- GB destination on the PT market without a verified destination row (quote, checkout, order country), a quote below the margin floor is sold and flagged
 -- (below_floor, order_below_floor), a ship-to different from the quoted destination is refused, the market-country destination still works,
@@ -194,6 +194,8 @@ begin
   got := pg_temp.begin_as(2, 'GB', terms, 700);
   perform pg_temp.ok(got->>'status' = 'ok', 'below-floor checkout is sold: ' || got::text);
   perform pg_temp.ok(public.order_below_floor((select id from public.orders where checkout_id = (got->>'checkoutId')::uuid)) is true, 'order flagged below floor');
+  perform pg_temp.ok(public.orders_below_floor(array[od, (select id from public.orders where checkout_id = (got->>'checkoutId')::uuid)])
+                     = array[(select id from public.orders where checkout_id = (got->>'checkoutId')::uuid)], 'batch lists only the flagged order');
 
   q := pg_temp.quote(3, 'PT', v[1], 1000, 500);
   got := pg_temp.begin_as(3, 'PT', terms, 500);
@@ -212,6 +214,7 @@ begin
   perform pg_temp.ok(not (blockers @> array['destination_unverified']), 'live-quoted GB order does not need a verified destination: ' || blockers::text);
 
   perform pg_temp.ok(not has_function_privilege('anon', 'public.order_below_floor(uuid)', 'execute')
+                     and not has_function_privilege('anon', 'public.orders_below_floor(uuid[])', 'execute')
                      and not has_function_privilege('service_role', 'public.shop_live_option_ok(uuid, text, jsonb, jsonb, bigint, boolean)', 'execute'),
                      'ACL kept');
 end $$;
