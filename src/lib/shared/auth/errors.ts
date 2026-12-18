@@ -700,6 +700,14 @@ const messages: Record<string, string> = {
   settle_session_unattached:
     "A sessão de pagamento do checkout ainda não foi vinculada ao gateway.",
   settle_facts_invalid: "Os dados do pagamento do checkout não são válidos.",
+  review_token_invalid: "Este link de avaliação não é válido ou já foi utilizado.",
+  review_rating_invalid: "Escolha uma nota de 1 a 5.",
+  review_body_invalid: "Escreva a avaliação com até 2.000 caracteres.",
+  review_not_found: "Avaliação não encontrada.",
+  review_reason_invalid: "Indique o motivo da rejeição, com 3 a 500 caracteres.",
+  review_status_invalid: "Estado de avaliação inválido.",
+  review_transition_invalid: "Esta avaliação já está neste estado ou foi apagada.",
+  review_dispatch_invalid: "O limite do envio de pedidos de avaliação não é válido.",
   "violates RESTRICT setting of foreign key": "Não é possível excluir: o registro está em uso.",
 };
 

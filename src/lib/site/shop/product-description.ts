@@ -33,7 +33,7 @@ const NO_LINK_TARGETS: LinkContext = {
 
 const withoutImages = (nodes: RichNode[]): RichNode[] =>
   nodes
-    .filter((node) => node.type !== "image")
+    .filter((node) => node.type !== "image" && node.type !== "imageText")
     .map((node) => (node.content ? { ...node, content: withoutImages(node.content) } : node));
 
 export const descriptionOf = (

@@ -17001,6 +17001,56 @@ export type Database = {
         Args: { p_movement: string | null; p_reason: string | null };
         Returns: string;
       };
+      review_admin_approve: {
+        Args: { p_id: string | null; p_version: number | null };
+        Returns: Json;
+      };
+      review_admin_delete: {
+        Args: { p_id: string | null; p_version: number | null };
+        Returns: Json;
+      };
+      review_admin_list: {
+        Args: { p_limit?: number | null; p_offset?: number | null; p_status: string | null };
+        Returns: Json;
+      };
+      review_admin_moderate: {
+        Args: {
+          p_id: string | null;
+          p_reason: string | null;
+          p_to: string | null;
+          p_version: number | null;
+        };
+        Returns: Json;
+      };
+      review_admin_reject: {
+        Args: { p_id: string | null; p_reason: string | null; p_version: number | null };
+        Returns: Json;
+      };
+      review_delete_own: { Args: { p_token: string | null }; Returns: Json };
+      review_first_name: { Args: { p_order: string | null }; Returns: string };
+      review_peek: { Args: { p_token: string | null }; Returns: Json };
+      review_public_list: {
+        Args: { p_page?: number | null; p_page_size?: number | null; p_product: string | null };
+        Returns: Json;
+      };
+      review_request_block_reason: { Args: { p_item: string | null }; Returns: string };
+      review_request_dispatch: { Args: { p_limit?: number | null }; Returns: number };
+      review_request_email: { Args: { p_order: string | null }; Returns: string };
+      review_request_schedule: { Args: { p_item: string | null }; Returns: boolean };
+      review_requests_void: {
+        Args: { p_item?: string | null; p_order: string | null };
+        Returns: undefined;
+      };
+      review_submit: {
+        Args: {
+          p_anonymous: boolean | null;
+          p_body: string | null;
+          p_rating: number | null;
+          p_token: string | null;
+        };
+        Returns: Json;
+      };
+      review_token_hash: { Args: { p_token: string | null }; Returns: string };
       revoke_media_share: { Args: { p_id: string | null }; Returns: undefined };
       revoke_order_portal_link: { Args: { p_order: string | null }; Returns: undefined };
       sale_catalog: {
@@ -17997,6 +18047,13 @@ export type Database = {
           p_shared: string | null;
         };
         Returns: string;
+      };
+      site_block_categories_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          id: string;
+          name: string;
+        }[];
       };
       site_block_version_ids: {
         Args: { p_body: Json | null; p_image: string | null };

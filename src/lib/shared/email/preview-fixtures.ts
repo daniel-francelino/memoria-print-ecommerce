@@ -14,8 +14,7 @@ const NEWSLETTER_UNSUBSCRIBE_URL =
   "https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe";
 const TICKET_URL = "https://memoriaprint.pt/pt/conta/apoio/42";
 const ORDER_URL = "https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042";
-const PAY_URL =
-  "https://memoriaprint.pt/pt/conta/pedidos?checkout=00000000-0000-4000-8000-000000000042";
+const PAY_URL = "https://memoriaprint.pt/pt/conta/pedidos/OS-2027-0042";
 const TRACKING_URL = "https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria";
 const TRACKING_CODE = "AB123456789PT";
 const ACCOUNT_CODE = "482913";

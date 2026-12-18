@@ -24,7 +24,7 @@ export const listContentBlocks = createServerFn({ method: "GET" }).handler(
     const [blocks, links, categories] = await Promise.all([
       caller.supabase.rpc("site_content_blocks_list"),
       caller.supabase.rpc("site_category_content_blocks_list"),
-      caller.supabase.from("product_categories").select("id, name").order("name"),
+      caller.supabase.rpc("site_block_categories_list"),
     ]);
     if (blocks.error) return fail(blocks.error, LOAD_FAILURE);
     if (links.error) return fail(links.error, LOAD_FAILURE);

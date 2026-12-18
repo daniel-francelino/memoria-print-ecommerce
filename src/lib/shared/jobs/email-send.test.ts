@@ -955,7 +955,8 @@ describe("email.send handler, payment reminder", () => {
     const mail = sender.sent[0];
     expect(mail?.kind).toBe("transactional");
     expect(mail?.subject).toBe("O seu pedido OS-2027-0009 está à espera de pagamento");
-    expect(mail?.text).toContain(`https://shop.example/pt/conta/pedidos?checkout=${CHECKOUT}`);
+    expect(mail?.text).toContain("https://shop.example/pt/conta/pedidos/OS-2027-0009");
+    expect(mail?.text).not.toContain(CHECKOUT);
     expect(mail?.text).toMatch(/19,99/);
     expect(mail?.tags).toEqual({ template: EmailTemplate.PaymentReminder });
     expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {

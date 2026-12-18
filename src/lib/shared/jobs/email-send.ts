@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AccountRoute, CHECKOUT_PARAM, accountPath } from "@/lib/shared/content/store-paths";
+import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
 import { DEFAULT_LANGUAGE_CODE, languageFromLocale } from "@/lib/shared/language";
 import {
   renderEmail,
@@ -239,7 +239,7 @@ const inputOf = async (
         orderCode: payload.orderCode,
         totalCents: payload.totalCents,
         currency: payload.currency,
-        payUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}?${CHECKOUT_PARAM}=${encodeURIComponent(payload.checkoutId)}`,
+        payUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderCode)}`,
       };
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
