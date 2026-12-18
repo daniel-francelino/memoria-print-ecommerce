@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { CreditCard } from "lucide-react";
 import { AccountMessage, AccountMessageKind } from "@/components/site/shop/account-message";
 import { BusySpinner } from "@/components/site/shop/busy-spinner";
-import { shopButtonContentClass, shopLinkClass } from "@/components/site/shop/shop-styles";
+import {
+  shopButtonContentClass,
+  shopButtonIconClass,
+  shopLinkClass,
+} from "@/components/site/shop/shop-styles";
 import { useBusyFocusReturn } from "@/components/site/shop/use-busy-focus-return";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { thanksPath } from "@/lib/shared/content/store-paths";
@@ -78,16 +83,16 @@ export function PayNowButton({
   };
 
   return (
-    <div className={cn("flex flex-col items-stretch gap-2 sm:items-start", className)}>
+    <div className={cn("flex flex-col items-stretch gap-2", className)}>
       <button
         type="button"
         disabled={busy}
         aria-busy={busy}
         aria-label={busy || restart ? undefined : copy.payNowFor(code)}
         onClick={() => void run()}
-        className={siteButtonClass("lg", cn(shopButtonContentClass, "w-full sm:w-auto"))}
+        className={siteButtonClass("lg", cn(shopButtonContentClass, "w-full"))}
       >
-        {busy ? <BusySpinner /> : null}
+        {busy ? <BusySpinner /> : <CreditCard className={shopButtonIconClass} aria-hidden />}
         {busy ? copy.paying : restart ? copy.restart : copy.payNow}
       </button>
       <AccountMessage message={message} kind={AccountMessageKind.Error} />

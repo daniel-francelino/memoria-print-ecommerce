@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
+import { CreditCard } from "lucide-react";
 import { UnpaidBadge } from "@/components/site/shop/account/unpaid-badge";
 import { ImageSource } from "@/components/site/shop/image-source";
 import { ProductImage } from "@/components/site/shop/product-image";
-import { shopButtonContentClass, shopCompactButtonClass } from "@/components/site/shop/shop-styles";
+import { shopButtonContentClass, shopButtonIconClass } from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDateTimeIn, formatDayIn, formatMoney } from "@/lib/shared/format";
 import { siteButtonClass } from "@/lib/site/button-class";
@@ -37,9 +38,19 @@ export function UnpaidOrderRow({ order }: { order: UnpaidOrderItem }) {
             <dd className="text-sm text-tinta">{formatMoney(order.totalCents, order.currency)}</dd>
           </div>
         </dl>
-        <p className="text-xs font-semibold uppercase tracking-wide text-tinta-suave">
-          {copy.codeLabel} <span className="break-all text-tinta">{order.publicCode}</span>
-        </p>
+        <div className="flex min-w-0 flex-col gap-0.5 sm:items-end">
+          <p className="text-xs font-semibold uppercase tracking-wide text-tinta-suave">
+            {copy.codeLabel} <span className="break-all text-tinta">{order.publicCode}</span>
+          </p>
+          <Link
+            to="/$lang/account/orders/$number"
+            params={{ lang, number: order.publicCode }}
+            aria-label={detailsLabel}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-terracota-escura underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {orders.viewDetails}
+          </Link>
+        </div>
       </div>
       <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-col gap-3">
@@ -87,26 +98,19 @@ export function UnpaidOrderRow({ order }: { order: UnpaidOrderItem }) {
             ) : null}
           </ul>
         </div>
-        <div className="flex flex-col gap-2 lg:w-56 lg:shrink-0">
-          {payable ? (
+        {payable ? (
+          <div className="flex flex-col gap-2 lg:w-56 lg:shrink-0">
             <Link
               to="/$lang/account/orders/$number"
               params={{ lang, number: order.publicCode }}
               aria-label={order.restartRequired ? undefined : copy.payNowFor(order.publicCode)}
               className={siteButtonClass("md", `${shopButtonContentClass} w-full`)}
             >
+              <CreditCard className={shopButtonIconClass} aria-hidden />
               {order.restartRequired ? copy.restart : copy.payNow}
             </Link>
-          ) : null}
-          <Link
-            to="/$lang/account/orders/$number"
-            params={{ lang, number: order.publicCode }}
-            aria-label={detailsLabel}
-            className={`${shopCompactButtonClass} min-h-11 w-full`}
-          >
-            {orders.viewDetails}
-          </Link>
-        </div>
+          </div>
+        ) : null}
       </div>
     </li>
   );

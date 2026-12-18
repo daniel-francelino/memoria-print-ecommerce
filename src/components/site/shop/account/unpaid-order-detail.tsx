@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { CalendarClock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { AccountShell, AccountShellWidth } from "@/components/site/shop/account/account-shell";
@@ -13,7 +14,11 @@ import { UnpaidBadge } from "@/components/site/shop/account/unpaid-badge";
 import { useSessionExpiry } from "@/components/site/shop/account/use-session-expiry";
 import { PayNowButton } from "@/components/site/shop/pay-now-button";
 import { ShopLoading, ShopLoadingVariant } from "@/components/site/shop/shop-states";
-import { shopAccountCardClass, shopLinkClass } from "@/components/site/shop/shop-styles";
+import {
+  shopAccountCardClass,
+  shopButtonIconClass,
+  shopLinkClass,
+} from "@/components/site/shop/shop-styles";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { formatDateTimeIn, formatDayIn, formatMoney } from "@/lib/shared/format";
 import { QueryKey } from "@/lib/shared/query-keys";
@@ -86,37 +91,45 @@ export function UnpaidOrderDetail({ number }: { number: string }) {
         lead={texts.account.orderDetail.placedOn(formatDayIn(order.createdAt, lang))}
         width={AccountShellWidth.App}
       >
-        <section className={cn(shopAccountCardClass, "flex min-w-0 flex-col items-start gap-3")}>
-          <div aria-live="polite" className="flex flex-col items-start gap-3">
-            <UnpaidBadge phase={phase} />
+        <section
+          className={cn(
+            shopAccountCardClass,
+            "flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center sm:justify-between",
+          )}
+        >
+          <div aria-live="polite" className="flex min-w-0 flex-col items-start gap-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <UnpaidBadge phase={phase} />
+              {order.phase === UnpaidPhase.Awaiting ? (
+                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta">
+                  <CalendarClock className={shopButtonIconClass} aria-hidden />
+                  {copy.payUntil(formatDateTimeIn(order.expiresAt, lang))}
+                </p>
+              ) : null}
+            </div>
             {copy.hints[phase] ? <p className="text-tinta">{copy.hints[phase]}</p> : null}
+            <p className="text-sm text-tinta-suave">{copy.noNumberNote}</p>
+            {order.restartRequired && showPayAction(order) ? (
+              <p className="text-sm text-tinta-suave">{copy.restartHint}</p>
+            ) : null}
+            {closed && order.closedAt ? (
+              <p className="text-sm text-tinta-suave">
+                {copy.closedOn(formatDayIn(order.closedAt, lang))}
+              </p>
+            ) : null}
+            {order.phase === UnpaidPhase.Expired || order.phase === UnpaidPhase.Failed ? (
+              <Link to="/$lang/bag" params={{ lang }} className={shopLinkClass}>
+                {copy.backToBag}
+              </Link>
+            ) : null}
           </div>
-          <p className="text-sm text-tinta-suave">{copy.noNumberNote}</p>
-          {order.phase === UnpaidPhase.Awaiting ? (
-            <p className="text-sm text-tinta">
-              {copy.payUntil(formatDateTimeIn(order.expiresAt, lang))}
-            </p>
-          ) : null}
-          {order.restartRequired && showPayAction(order) ? (
-            <p className="text-sm text-tinta-suave">{copy.restartHint}</p>
-          ) : null}
-          {closed && order.closedAt ? (
-            <p className="text-sm text-tinta-suave">
-              {copy.closedOn(formatDayIn(order.closedAt, lang))}
-            </p>
-          ) : null}
           {showPayAction(order) ? (
             <PayNowButton
               checkoutId={order.checkoutId}
               code={order.publicCode}
               restart={order.restartRequired}
-              className="w-full sm:w-auto"
+              className="w-full sm:w-56 sm:shrink-0"
             />
-          ) : null}
-          {order.phase === UnpaidPhase.Expired || order.phase === UnpaidPhase.Failed ? (
-            <Link to="/$lang/bag" params={{ lang }} className={shopLinkClass}>
-              {copy.backToBag}
-            </Link>
           ) : null}
         </section>
         <section className={cn(shopAccountCardClass, "flex min-w-0 flex-col gap-4")}>
