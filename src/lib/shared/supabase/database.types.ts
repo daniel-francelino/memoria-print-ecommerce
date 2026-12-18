@@ -17028,6 +17028,7 @@ export type Database = {
       };
       review_delete_own: { Args: { p_token: string | null }; Returns: Json };
       review_first_name: { Args: { p_order: string | null }; Returns: string };
+      review_order_fully_refunded: { Args: { p_order: string | null }; Returns: boolean };
       review_peek: { Args: { p_token: string | null }; Returns: Json };
       review_public_list: {
         Args: { p_page?: number | null; p_page_size?: number | null; p_product: string | null };

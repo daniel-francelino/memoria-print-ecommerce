@@ -1,6 +1,6 @@
 -- Usage: docker exec -i supabase_db_memoria-print psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/L119.sql   (rolls back; LOCAL DATABASE ONLY, superuser)
 -- Needs migrations up to 20270223002200 and an order with at least 3 live lines (or 2 orders) in the local database.
--- Covers: repeated schedule creates one request, ineligible lines (not subscribed, unsubscribed, suppressed-by-consent, invalid e-mail, cancelled, refunded return, reviewed) create none,
+-- Covers (refund rule: partial order-level refund voids none, full refund voids all lines, line cancel voids only that line): repeated schedule creates one request, ineligible lines (not subscribed, unsubscribed, suppressed-by-consent, invalid e-mail, cancelled, refunded return, reviewed) create none,
 -- manual completion creates none, two lines two requests, dispatch stores only a hash and enqueues once with the raw token only in the job, third attempt none, void on order cancel, line cancel and return refund.
 begin;
 
@@ -21,6 +21,8 @@ declare
   v_n int;
   v_job_payload jsonb;
   v_hash bytea;
+  v_recv uuid;
+  v_pay uuid;
 begin
   select i.order_id into v_order from public.order_items i
    group by i.order_id having count(*) filter (where i.quantity_cancelled < i.quantity) >= 3 limit 1;
@@ -76,6 +78,30 @@ begin
   perform pg_temp.ok(public.review_request_schedule(v_items[3]) = false, 'earlier review blocks');
   update public.product_reviews set status = 'deleted', rating = null, body = null, display_name = null, deleted_at = now() where order_item_id = v_items[3];
   perform pg_temp.ok(public.review_request_schedule(v_items[3]) = false, 'tombstone blocks the third attempt');
+
+  select id into v_recv from public.receivables where order_id = v_order;
+  if v_recv is null then
+    insert into public.receivables (order_id, customer_id, base_cents, currency) values (v_order, v_customer, 1000, 'EUR') returning id into v_recv;
+  end if;
+  insert into public.payments (receivable_id, kind, method, amount_cents, effect_cents, effective_date, currency, batch_id)
+    values (v_recv, 'receipt', 'card', 1000, 1000, current_date, 'EUR', gen_random_uuid()) returning id into v_pay;
+  update public.review_requests set status = 'sent', sent_at = now(), token_hash = decode(repeat('ab', 32), 'hex'), token_expires_at = now() + interval '60 days'
+   where order_item_id = v_items[1];
+  update public.review_requests set status = 'sent', sent_at = now(), token_hash = decode(repeat('cd', 32), 'hex'), token_expires_at = now() + interval '60 days'
+   where order_item_id = v_items[2];
+  alter table public.payment_refunds disable trigger payment_refunds_b_guard_trg;
+  insert into public.payment_refunds (receivable_id, original_payment_id, provider, external_id, amount_cents, currency, state, reason, idempotency_key)
+    values (v_recv, v_pay, 'stripe', 'l119-partial', 400, 'EUR', 'succeeded', 'l119', 'l119-partial');
+  perform pg_temp.ok((select count(*) from public.review_requests where order_item_id = any (v_items) and status = 'sent') = 2, 'partial refund voids none');
+  perform pg_temp.ok(public.review_request_block_reason(v_items[3]) is distinct from 'refunded', 'partial refund does not block lines');
+  update public.order_items set quantity_delivered = 0, quantity_shipped = 0, quantity_prepared = 0, quantity_cancelled = quantity where id = v_items[1];
+  perform pg_temp.ok((select status from public.review_requests where order_item_id = v_items[1]) = 'void'
+    and (select status from public.review_requests where order_item_id = v_items[2]) = 'sent', 'line cancel voids only that line');
+  insert into public.payment_refunds (receivable_id, original_payment_id, provider, external_id, amount_cents, currency, state, reason, idempotency_key)
+    values (v_recv, v_pay, 'stripe', 'l119-rest', (select sum(amount_cents) - 400 from public.payments where receivable_id = v_recv and kind = 'receipt'), 'EUR', 'succeeded', 'l119', 'l119-rest');
+  perform pg_temp.ok((select status from public.review_requests where order_item_id = v_items[2]) = 'void', 'full refund voids all remaining lines');
+  perform pg_temp.ok(public.review_request_block_reason(v_items[3]) = 'refunded', 'full refund blocks scheduling');
+  update public.order_items set quantity_cancelled = 0 where id = v_items[1];
 
   update public.review_requests set status = 'scheduled', sent_at = null, token_hash = null, token_expires_at = null where order_item_id = v_items[1];
   update public.review_requests set status = 'sent', sent_at = now(), token_hash = decode(repeat('ab', 32), 'hex'), token_expires_at = now() + interval '60 days'
