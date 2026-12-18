@@ -1,13 +1,22 @@
 # Shop: shipping destination independent of market
 
-Status: **decisions confirmed (2026-12-18), not implemented.** Critical zone (checkout, price, Gelato send). Owner intent: in the first phase the market must not block a sale. A customer who wants delivery in the UK must see shipping options and be able to buy. Extends `shop-live-shipping-quote.md` and `market-restructure.md`.
+Status: **decisions confirmed and implemented (2026-12-18), pending independent review.** Critical zone (checkout, price, Gelato send). Owner intent: in the first phase the market must not block a sale. A customer who wants delivery in the UK must see shipping options and be able to buy. Extends `shop-live-shipping-quote.md` and `market-restructure.md`.
 
 ## Principle
 
 - **Market** = selling context: price, currency, tax treatment (and later, tax rules). Its purpose is to tax correctly, not to gate destinations.
 - **Destination** = country of the shipping address. Availability is decided by the live Gelato quote, not by a market state.
 
-## Today (what blocks)
+## Implemented
+
+- Migrations `20270224000100_shop_destination_independent_of_market.sql` and `20270224000200_orders_below_floor_batch.sql`; SQL test `supabase/tests/L125.sql`.
+- `shop_carts.ship_country` holds the destination (null = market country); `shop_shipping_quotes.below_floor` flags quotes under the margin floor. Live path only: markets without live quotes keep destination = market country.
+- Send gate: the open market is the order's selling market (`shop_checkouts.market_id`); verified destinations are required only for orders without a live quote.
+- ERP: the Gelato send queue shows "Abaixo da margem mínima" (`orders_below_floor`, needs `costs.view`).
+- Checkout: no country/market mismatch error; saved addresses of any country are offered.
+- Not done: docs `market-activation-pt.md`, `shop-live-shipping-quote.md`, `modulos/vendas.md` still describe country = market; independent review (`ecommerce-integrations`, `financial-auditor`, `data-integrity-auditor`, `code-reviewer`); real Gelato quote for a non-PT address.
+
+## Today (what blocks, before this change)
 
 | Point | Evidence |
 |---|---|

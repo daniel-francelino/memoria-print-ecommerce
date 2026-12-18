@@ -63,7 +63,6 @@ describe("CheckoutForm contact section", () => {
           { value: "en" },
           createElement(CheckoutForm, {
             country: "PT",
-            countryName: "Portugal",
             items,
             currency: "EUR",
             terms: null,
