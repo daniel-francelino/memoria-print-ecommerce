@@ -13,6 +13,7 @@ import {
 } from "@/lib/site/shop/account/account-sessions";
 import {
   AccountActionReason,
+  ACCOUNT_CODE_DEFAULT_TTL_MINUTES,
   accountCodeRequestMessage,
 } from "@/lib/site/shop/account/account-types";
 
@@ -66,7 +67,10 @@ describe("runRequestEmailChange", () => {
     const first = await runRequestEmailChange(free.deps, caller, TOKEN, input);
     const second = await runRequestEmailChange(taken.deps, caller, TOKEN, input);
     expect(first).toEqual(second);
-    expect(first).toEqual({ ok: true, message: accountCodeRequestMessage(10) });
+    expect(first).toEqual({
+      ok: true,
+      message: accountCodeRequestMessage(10),
+    });
     expect(free.rpc.mock.calls.map(([name]) => name)).toEqual(
       taken.rpc.mock.calls.map(([name]) => name),
     );
@@ -97,7 +101,10 @@ describe("runRequestEmailChange", () => {
   it("fails closed without calling the database when the limiter denies", async () => {
     const { deps, rpc } = makeDeps(stored, { allowed: vi.fn(async () => false) });
     const result = await runRequestEmailChange(deps, caller, TOKEN, input);
-    expect(result).toEqual({ ok: true, message: accountCodeRequestMessage(10) });
+    expect(result).toEqual({
+      ok: true,
+      message: accountCodeRequestMessage(ACCOUNT_CODE_DEFAULT_TTL_MINUTES),
+    });
     expect(rpc).not.toHaveBeenCalled();
   });
 
@@ -114,7 +121,7 @@ describe("runRequestEmailChange", () => {
     });
     expect(await runRequestEmailChange(deps, caller, TOKEN, input)).toEqual({
       ok: true,
-      message: accountCodeRequestMessage(10),
+      message: accountCodeRequestMessage(ACCOUNT_CODE_DEFAULT_TTL_MINUTES),
     });
     expect(deps.fail).toHaveBeenCalled();
   });

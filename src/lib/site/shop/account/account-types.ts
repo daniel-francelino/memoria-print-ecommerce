@@ -24,7 +24,7 @@ export const AccountCodeStatus = { Stored: "stored", Skipped: "skipped" } as con
 export const AccountVerifyStatus = { Ok: "ok", Invalid: "invalid" } as const;
 export const AccountSessionStatus = { Ok: "ok", None: "none", Rotated: "rotated" } as const;
 
-export const ACCOUNT_CODE_DEFAULT_TTL_MINUTES = 10;
+export const ACCOUNT_CODE_DEFAULT_TTL_MINUTES = 30;
 export const ACCOUNT_DEFAULT_EMAIL_LOCALE = "pt";
 
 export const accountCodeRequestMessage = (minutes: number) =>

@@ -38,7 +38,7 @@ import { allowed } from "@/lib/site/shop/rate-limit";
 
 const UNSUBSCRIBE_SECRET_ENV = "IP_HASH_SECRET";
 
-export const buildNewsletterDeps = (): NewsletterDeps => ({
+const buildNewsletterDeps = (): NewsletterDeps => ({
   rpc: (name, args) => serviceRpc(name, args),
   allowed,
   hmac: async (value) => (await hashIp(value)) ?? "",
