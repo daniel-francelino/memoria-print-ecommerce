@@ -14,6 +14,7 @@ const NEWSLETTER_UNSUBSCRIBE_URL =
   "https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe";
 const TICKET_URL = "https://memoriaprint.pt/pt/conta/apoio/42";
 const ORDER_URL = "https://memoriaprint.pt/pt/conta/pedidos/MP-2026-0042";
+const REVIEW_URL = "https://memoriaprint.pt/pt/review?token=preview-review";
 const PAY_URL = "https://memoriaprint.pt/pt/conta/pedidos/OS-2027-0042";
 const TRACKING_URL = "https://tracking.example.com/AB123456789PT?lang=pt&ref=memoria";
 const TRACKING_CODE = "AB123456789PT";
@@ -104,5 +105,11 @@ export const PREVIEW_FIXTURES: readonly TemplateInput[] = [
     totalCents: 4990,
     currency: "EUR",
     payUrl: PAY_URL,
+  },
+  {
+    template: EmailTemplate.ReviewRequest,
+    productName: "Serra da Estrela A3",
+    reviewUrl: REVIEW_URL,
+    unsubscribeUrl: NEWSLETTER_UNSUBSCRIBE_URL,
   },
 ];

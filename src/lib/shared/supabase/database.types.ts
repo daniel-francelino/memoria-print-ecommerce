@@ -9334,10 +9334,13 @@ export type Database = {
       };
       review_requests: {
         Row: {
+          attempts: number;
           created_at: string;
           due_at: string;
           id: string;
           order_item_id: string;
+          prev_token_expires_at: string | null;
+          prev_token_hash: string | null;
           sent_at: string | null;
           skip_reason: string | null;
           status: string;
@@ -9347,10 +9350,13 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          attempts?: number;
           created_at?: string;
           due_at: string;
           id?: string;
           order_item_id: string;
+          prev_token_expires_at?: string | null;
+          prev_token_hash?: string | null;
           sent_at?: string | null;
           skip_reason?: string | null;
           status?: string;
@@ -9359,10 +9365,13 @@ export type Database = {
           token_used_at?: string | null;
         };
         Update: {
+          attempts?: number;
           created_at?: string;
           due_at?: string;
           id?: string;
           order_item_id?: string;
+          prev_token_expires_at?: string | null;
+          prev_token_hash?: string | null;
           sent_at?: string | null;
           skip_reason?: string | null;
           status?: string;
@@ -9393,6 +9402,25 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      review_sweep_cursor: {
+        Row: {
+          after_at: string | null;
+          after_item: string | null;
+          id: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          after_at?: string | null;
+          after_item?: string | null;
+          id?: boolean;
+        };
+        Update: {
+          after_at?: string | null;
+          after_item?: string | null;
+          id?: boolean;
+        };
+        Relationships: [];
       };
       role_actions: {
         Row: {
@@ -17037,7 +17065,16 @@ export type Database = {
       review_request_block_reason: { Args: { p_item: string | null }; Returns: string };
       review_request_dispatch: { Args: { p_limit?: number | null }; Returns: number };
       review_request_email: { Args: { p_order: string | null }; Returns: string };
+      review_request_live: {
+        Args: { p_item: string | null; p_token: string | null };
+        Returns: boolean;
+      };
       review_request_schedule: { Args: { p_item: string | null }; Returns: boolean };
+      review_request_send_failed: {
+        Args: { p_item: string | null; p_outcome: string | null; p_token: string | null };
+        Returns: boolean;
+      };
+      review_request_sweep: { Args: { p_limit?: number | null }; Returns: number };
       review_requests_void: {
         Args: { p_item?: string | null; p_order: string | null };
         Returns: undefined;

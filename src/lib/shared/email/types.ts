@@ -15,6 +15,7 @@ export const EmailTemplate = {
   OrderCancelled: "order_cancelled",
   PaymentReminder: "payment_reminder",
   LatePaymentDecision: "late_payment_decision",
+  ReviewRequest: "review_request",
 } as const;
 export type EmailTemplate = ValueOf<typeof EmailTemplate>;
 

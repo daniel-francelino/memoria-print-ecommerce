@@ -72,6 +72,7 @@ export const QueryKey = {
   OrderReferenceLinks: "order-reference-links",
   OrderReferences: "order-references",
   Orders: "orders",
+  ProductReviews: "product-reviews",
   PaymentExceptions: "payment-exceptions",
   PaymentGatewayEvents: "payment-gateway-events",
   PaymentGatewayIndicator: "payment-gateway-indicator",

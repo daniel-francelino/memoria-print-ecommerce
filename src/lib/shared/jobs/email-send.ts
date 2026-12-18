@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { AccountRoute, accountPath } from "@/lib/shared/content/store-paths";
+import {
+  AccountRoute,
+  REVIEW_TOKEN_PARAM,
+  accountPath,
+  reviewPagePath,
+} from "@/lib/shared/content/store-paths";
 import { DEFAULT_LANGUAGE_CODE, languageFromLocale } from "@/lib/shared/language";
 import {
   renderEmail,
@@ -9,7 +14,7 @@ import {
   WAITLIST_FORGET_PATH,
   type TemplateInput,
 } from "@/lib/shared/email/templates";
-import { buildListUnsubscribeHeaders } from "@/lib/shared/email/headers";
+import { buildListUnsubscribeHeaders, isSafeHeaderValue } from "@/lib/shared/email/headers";
 import {
   buildNewsletterUnsubscribeToken,
   newsletterUnsubscribeSecretOf,
@@ -59,6 +64,9 @@ const recipient = {
   locale: z.string().min(2).max(10),
 };
 const orderCode = z.string().min(1).max(40);
+const REVIEW_PRODUCT_NAME_MAX = 200;
+const REVIEW_IDEMPOTENCY_PREFIX = "review_request:";
+const REVIEW_TOKEN_PATTERN = /^[0-9a-f]{64}$/;
 
 export const emailPayloadSchema = z.discriminatedUnion("template", [
   z.object({
@@ -153,6 +161,14 @@ export const emailPayloadSchema = z.discriminatedUnion("template", [
     currency: z.string().length(3),
     decision: z.nativeEnum(LatePaymentDecision),
   }),
+  z.object({
+    template: z.literal(EmailTemplate.ReviewRequest),
+    ...recipient,
+    productName: z.string().min(1).max(REVIEW_PRODUCT_NAME_MAX).refine(isSafeHeaderValue),
+    token: z.string().regex(REVIEW_TOKEN_PATTERN),
+    subscriberId: z.string().uuid().optional(),
+    orderItemId: z.string().uuid().optional(),
+  }),
 ]);
 export type EmailPayload = z.infer<typeof emailPayloadSchema>;
 
@@ -241,6 +257,20 @@ const inputOf = async (
         currency: payload.currency,
         payUrl: `${siteUrlOf(readEnv)}${accountPath(languageOf(payload.locale), AccountRoute.Orders)}/${encodeURIComponent(payload.orderCode)}`,
       };
+    case EmailTemplate.ReviewRequest: {
+      const reviewUrl = `${siteUrlOf(readEnv)}${reviewPagePath(languageOf(payload.locale))}?${REVIEW_TOKEN_PARAM}=${encodeURIComponent(payload.token)}`;
+      if (!payload.subscriberId) throw new EmailPermanentError("review_unsubscribe_missing");
+      const unsubscribeToken = await buildNewsletterUnsubscribeToken(
+        unsubscribeSecretOf(readEnv),
+        payload.subscriberId,
+      );
+      return {
+        template: payload.template,
+        productName: payload.productName,
+        reviewUrl,
+        unsubscribeUrl: `${siteUrlOf(readEnv)}${NEWSLETTER_UNSUBSCRIBE_PATH}?token=${encodeURIComponent(unsubscribeToken)}`,
+      };
+    }
     case EmailTemplate.AccountSecurityNotice:
     case EmailTemplate.ShippingNotice:
     case EmailTemplate.ProductionNotice:
@@ -259,6 +289,7 @@ export const HTML_TEMPLATES: ReadonlySet<EmailTemplate> = new Set([
   EmailTemplate.SupportReceived,
   EmailTemplate.SupportReply,
   EmailTemplate.PaymentReminder,
+  EmailTemplate.ReviewRequest,
 ]);
 
 const unsubscribeHeadersOf = (unsubscribeUrl: string) =>
@@ -266,7 +297,8 @@ const unsubscribeHeadersOf = (unsubscribeUrl: string) =>
 
 const DEFER_SECONDS = 3600;
 
-const defaultKindOf = (): EmailKind => EmailKind.Transactional;
+const defaultKindOf = (template: EmailTemplate): EmailKind =>
+  template === EmailTemplate.ReviewRequest ? EmailKind.Marketing : EmailKind.Transactional;
 
 const recipientSecretOf = (readEnv: EmailHandlerDeps["readEnv"]) => {
   const secret = emailRecipientSecretOf(readEnv(EMAIL_RECIPIENT_SECRET_ENV), import.meta.env.PROD);
@@ -312,7 +344,18 @@ const deferOrScrub = async (
   await scrub(rpc, job);
 };
 
+const isReviewLive = async (
+  payload: Extract<EmailPayload, { template: typeof EmailTemplate.ReviewRequest }>,
+  rpc: JobRpc,
+) =>
+  Boolean(payload.subscriberId && payload.orderItemId) &&
+  (await rpc(ServiceRpc.ReviewRequestLive, {
+    p_item: payload.orderItemId,
+    p_token: payload.token,
+  })) === true;
+
 const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
+  if (payload.template === EmailTemplate.ReviewRequest) return isReviewLive(payload, rpc);
   if (payload.template === EmailTemplate.PaymentReminder) {
     return (
       (await rpc(ServiceRpc.ShopPaymentReminderLive, { p_checkout: payload.checkoutId })) === true
@@ -335,6 +378,26 @@ const isSendable = async (payload: EmailPayload, rpc: JobRpc, now: number) => {
   return (await rpc(liveRpc, { p_id: payload.codeId })) === true;
 };
 
+const ReviewRelease = { Failed: "failed", Dropped: "dropped", Suppressed: "suppressed" } as const;
+type ReviewRelease = (typeof ReviewRelease)[keyof typeof ReviewRelease];
+
+const releaseReview = async (
+  rpc: JobRpc,
+  payload: EmailPayload | undefined,
+  outcome: ReviewRelease,
+) => {
+  if (payload?.template !== EmailTemplate.ReviewRequest || !payload.orderItemId) return;
+  try {
+    await rpc(ServiceRpc.ReviewRequestSendFailed, {
+      p_item: payload.orderItemId,
+      p_token: payload.token,
+      p_outcome: outcome,
+    });
+  } catch {
+    logError(EMAIL_SCRUB_FAILED_LOG_TAG, EMAIL_SCRUB_FAILED, payload.template);
+  }
+};
+
 type FailContext = {
   rpc: JobRpc;
   job: JobContext;
@@ -343,6 +406,7 @@ type FailContext = {
 };
 
 const failPermanent = async ({ rpc, job, payload }: FailContext) => {
+  await releaseReview(rpc, payload, ReviewRelease.Dropped);
   const scrubbed = await scrubSurfacingFailure(rpc, job, payload?.template);
   throw scrubbed ? new JobPermanentFailure() : new Error(EMAIL_SCRUB_FAILED);
 };
@@ -355,10 +419,16 @@ const failHandler = async (error: unknown, context: FailContext): Promise<void> 
   if (error instanceof EmailNotConfiguredError) return deferOrScrub(rpc, job, payload, now);
   if (error instanceof EmailPermanentError) return failPermanent(context);
   if (job.attempts >= (job.maxAttempts ?? EMAIL_MAX_ATTEMPTS)) {
+    await releaseReview(rpc, payload, ReviewRelease.Failed);
     await scrubSurfacingFailure(rpc, job, payload?.template);
   }
   throw error;
 };
+
+const idempotencyKeyOf = (payload: EmailPayload, jobId: string): string =>
+  payload.template === EmailTemplate.ReviewRequest && payload.orderItemId
+    ? `${REVIEW_IDEMPOTENCY_PREFIX}${payload.orderItemId}`
+    : jobId;
 
 export const createEmailSendHandler = ({
   sender,
@@ -374,17 +444,20 @@ export const createEmailSendHandler = ({
     const headers =
       input.template === EmailTemplate.NewsletterConfirm
         ? unsubscribeHeadersOf(input.unsubscribeUrl)
-        : {};
+        : input.template === EmailTemplate.ReviewRequest && input.unsubscribeUrl
+          ? unsubscribeHeadersOf(input.unsubscribeUrl)
+          : {};
     const kind = kindOf(payload.template);
     const decision = await checkSuppression(rpc, recipientSecretOf(readEnv), payload.to, kind);
     if (decision.suppressed) {
       logError(EMAIL_SUPPRESSED_LOG_TAG, decision.reason, payload.template);
+      await releaseReview(rpc, payload, ReviewRelease.Suppressed);
       return;
     }
     await sender.send(
       {
         to: payload.to,
-        idempotencyKey: job.id,
+        idempotencyKey: idempotencyKeyOf(payload, job.id),
         kind,
         tags: { template: payload.template },
         subject,
@@ -402,6 +475,7 @@ export const createEmailSendHandler = ({
     try {
       payload = emailPayloadSchema.parse(withCurrentOrderKey(job.payload));
       if (await isSendable(payload, rpc, now())) await deliver(payload, job, rpc);
+      else await releaseReview(rpc, payload, ReviewRelease.Dropped);
       await scrub(rpc, job);
     } catch (error) {
       return failHandler(error, { rpc, job, payload, now: now() });

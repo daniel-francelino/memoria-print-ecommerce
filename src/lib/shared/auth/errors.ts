@@ -708,6 +708,7 @@ const messages: Record<string, string> = {
   review_status_invalid: "Estado de avaliação inválido.",
   review_transition_invalid: "Esta avaliação já está neste estado ou foi apagada.",
   review_dispatch_invalid: "O limite do envio de pedidos de avaliação não é válido.",
+  review_sweep_invalid: "O limite da verificação de pedidos de avaliação não é válido.",
   "violates RESTRICT setting of foreign key": "Não é possível excluir: o registro está em uso.",
 };
 

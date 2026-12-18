@@ -34,6 +34,7 @@ import { Route as ApiWebhooksGelatoRouteImport } from './routes/api/webhooks/gel
 import { Route as ApiWebhooksStripeRouteImport } from './routes/api/webhooks/stripe'
 import { Route as siteStoreLangBagRouteImport } from './routes/(site)/_store/$lang/bag'
 import { Route as siteStoreLangCheckoutRouteImport } from './routes/(site)/_store/$lang/checkout'
+import { Route as siteStoreLangReviewRouteImport } from './routes/(site)/_store/$lang/review'
 import { Route as siteStoreLangThanksRouteImport } from './routes/(site)/_store/$lang/thanks'
 import { Route as siteStoreLangTrackRouteImport } from './routes/(site)/_store/$lang/track'
 import { Route as siteStoreNewsletterConfirmRouteImport } from './routes/(site)/_store/newsletter.confirm'
@@ -91,6 +92,7 @@ import { Route as AdminApperpOrdersIndexRouteImport } from './routes/admin/_app/
 import { Route as AdminApperpOrdersOrderIdRouteImport } from './routes/admin/_app/(erp)/orders/$orderId'
 import { Route as AdminApperpOrdersAwaitingRouteImport } from './routes/admin/_app/(erp)/orders/awaiting'
 import { Route as AdminApperpOrdersNewRouteImport } from './routes/admin/_app/(erp)/orders/new'
+import { Route as AdminApperpOrdersReviewsRouteImport } from './routes/admin/_app/(erp)/orders/reviews'
 import { Route as AdminApperpPaymentsIndexRouteImport } from './routes/admin/_app/(erp)/payments/index'
 import { Route as AdminApperpProductsIndexRouteImport } from './routes/admin/_app/(erp)/products/index'
 import { Route as AdminApperpProductsProductIdRouteImport } from './routes/admin/_app/(erp)/products/$productId'
@@ -277,6 +279,11 @@ const siteStoreLangBagRoute = siteStoreLangBagRouteImport.update({
 const siteStoreLangCheckoutRoute = siteStoreLangCheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => siteStoreLangRouteRoute,
+} as any)
+const siteStoreLangReviewRoute = siteStoreLangReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => siteStoreLangRouteRoute,
 } as any)
 const siteStoreLangThanksRoute = siteStoreLangThanksRouteImport.update({
@@ -594,6 +601,12 @@ const AdminApperpOrdersNewRoute = AdminApperpOrdersNewRouteImport.update({
   path: '/orders/new',
   getParentRoute: () => AdminAppRoute,
 } as any)
+const AdminApperpOrdersReviewsRoute =
+  AdminApperpOrdersReviewsRouteImport.update({
+    id: '/(erp)/orders/reviews',
+    path: '/orders/reviews',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpPaymentsIndexRoute =
   AdminApperpPaymentsIndexRouteImport.update({
     id: '/(erp)/payments/',
@@ -972,6 +985,7 @@ export interface FileRoutesByFullPath {
   '/$lang/': typeof siteLangIndexRoute
   '/$lang/bag': typeof siteStoreLangBagRoute
   '/$lang/checkout': typeof siteStoreLangCheckoutRoute
+  '/$lang/review': typeof siteStoreLangReviewRoute
   '/$lang/thanks': typeof siteStoreLangThanksRoute
   '/$lang/track': typeof siteStoreLangTrackRoute
   '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
@@ -1018,6 +1032,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
   '/admin/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/orders/reviews': typeof AdminApperpOrdersReviewsRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/products/new': typeof AdminApperpProductsNewRoute
   '/admin/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
@@ -1114,6 +1129,7 @@ export interface FileRoutesByTo {
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
   '/$lang/bag': typeof siteStoreLangBagRoute
   '/$lang/checkout': typeof siteStoreLangCheckoutRoute
+  '/$lang/review': typeof siteStoreLangReviewRoute
   '/$lang/thanks': typeof siteStoreLangThanksRoute
   '/$lang/track': typeof siteStoreLangTrackRoute
   '/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
@@ -1159,6 +1175,7 @@ export interface FileRoutesByTo {
   '/admin/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
   '/admin/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/orders/reviews': typeof AdminApperpOrdersReviewsRoute
   '/admin/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/products/new': typeof AdminApperpProductsNewRoute
   '/admin/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
@@ -1259,6 +1276,7 @@ export interface FileRoutesById {
   '/(site)/$lang/': typeof siteLangIndexRoute
   '/(site)/_store/$lang/bag': typeof siteStoreLangBagRoute
   '/(site)/_store/$lang/checkout': typeof siteStoreLangCheckoutRoute
+  '/(site)/_store/$lang/review': typeof siteStoreLangReviewRoute
   '/(site)/_store/$lang/thanks': typeof siteStoreLangThanksRoute
   '/(site)/_store/$lang/track': typeof siteStoreLangTrackRoute
   '/(site)/_store/newsletter/confirm': typeof siteStoreNewsletterConfirmRoute
@@ -1305,6 +1323,7 @@ export interface FileRoutesById {
   '/admin/_app/(erp)/orders/$orderId': typeof AdminApperpOrdersOrderIdRoute
   '/admin/_app/(erp)/orders/awaiting': typeof AdminApperpOrdersAwaitingRoute
   '/admin/_app/(erp)/orders/new': typeof AdminApperpOrdersNewRoute
+  '/admin/_app/(erp)/orders/reviews': typeof AdminApperpOrdersReviewsRoute
   '/admin/_app/(erp)/products/$productId': typeof AdminApperpProductsProductIdRoute
   '/admin/_app/(erp)/products/new': typeof AdminApperpProductsNewRoute
   '/admin/_app/(erp)/purchases/$purchaseId': typeof AdminApperpPurchasesPurchaseIdRoute
@@ -1405,6 +1424,7 @@ export interface FileRouteTypes {
     | '/$lang/'
     | '/$lang/bag'
     | '/$lang/checkout'
+    | '/$lang/review'
     | '/$lang/thanks'
     | '/$lang/track'
     | '/newsletter/confirm'
@@ -1451,6 +1471,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/orders/awaiting'
     | '/admin/orders/new'
+    | '/admin/orders/reviews'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/purchases/$purchaseId'
@@ -1547,6 +1568,7 @@ export interface FileRouteTypes {
     | '/api/webhooks/stripe'
     | '/$lang/bag'
     | '/$lang/checkout'
+    | '/$lang/review'
     | '/$lang/thanks'
     | '/$lang/track'
     | '/newsletter/confirm'
@@ -1592,6 +1614,7 @@ export interface FileRouteTypes {
     | '/admin/orders/$orderId'
     | '/admin/orders/awaiting'
     | '/admin/orders/new'
+    | '/admin/orders/reviews'
     | '/admin/products/$productId'
     | '/admin/products/new'
     | '/admin/purchases/$purchaseId'
@@ -1691,6 +1714,7 @@ export interface FileRouteTypes {
     | '/(site)/$lang/'
     | '/(site)/_store/$lang/bag'
     | '/(site)/_store/$lang/checkout'
+    | '/(site)/_store/$lang/review'
     | '/(site)/_store/$lang/thanks'
     | '/(site)/_store/$lang/track'
     | '/(site)/_store/newsletter/confirm'
@@ -1737,6 +1761,7 @@ export interface FileRouteTypes {
     | '/admin/_app/(erp)/orders/$orderId'
     | '/admin/_app/(erp)/orders/awaiting'
     | '/admin/_app/(erp)/orders/new'
+    | '/admin/_app/(erp)/orders/reviews'
     | '/admin/_app/(erp)/products/$productId'
     | '/admin/_app/(erp)/products/new'
     | '/admin/_app/(erp)/purchases/$purchaseId'
@@ -2012,6 +2037,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/$lang/checkout'
       preLoaderRoute: typeof siteStoreLangCheckoutRouteImport
+      parentRoute: typeof siteStoreLangRouteRoute
+    }
+    '/(site)/_store/$lang/review': {
+      id: '/(site)/_store/$lang/review'
+      path: '/review'
+      fullPath: '/$lang/review'
+      preLoaderRoute: typeof siteStoreLangReviewRouteImport
       parentRoute: typeof siteStoreLangRouteRoute
     }
     '/(site)/_store/$lang/thanks': {
@@ -2411,6 +2443,13 @@ declare module '@tanstack/react-router' {
       path: '/orders/new'
       fullPath: '/admin/orders/new'
       preLoaderRoute: typeof AdminApperpOrdersNewRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
+    '/admin/_app/(erp)/orders/reviews': {
+      id: '/admin/_app/(erp)/orders/reviews'
+      path: '/orders/reviews'
+      fullPath: '/admin/orders/reviews'
+      preLoaderRoute: typeof AdminApperpOrdersReviewsRouteImport
       parentRoute: typeof AdminAppRoute
     }
     '/admin/_app/(erp)/payments/': {
@@ -2893,6 +2932,7 @@ const siteStoreLangAccountAuthRouteRouteWithChildren =
 interface siteStoreLangRouteRouteChildren {
   siteStoreLangBagRoute: typeof siteStoreLangBagRoute
   siteStoreLangCheckoutRoute: typeof siteStoreLangCheckoutRoute
+  siteStoreLangReviewRoute: typeof siteStoreLangReviewRoute
   siteStoreLangThanksRoute: typeof siteStoreLangThanksRoute
   siteStoreLangTrackRoute: typeof siteStoreLangTrackRoute
   siteStoreLangAccountAuthRouteRoute: typeof siteStoreLangAccountAuthRouteRouteWithChildren
@@ -2910,6 +2950,7 @@ interface siteStoreLangRouteRouteChildren {
 const siteStoreLangRouteRouteChildren: siteStoreLangRouteRouteChildren = {
   siteStoreLangBagRoute: siteStoreLangBagRoute,
   siteStoreLangCheckoutRoute: siteStoreLangCheckoutRoute,
+  siteStoreLangReviewRoute: siteStoreLangReviewRoute,
   siteStoreLangThanksRoute: siteStoreLangThanksRoute,
   siteStoreLangTrackRoute: siteStoreLangTrackRoute,
   siteStoreLangAccountAuthRouteRoute:
@@ -2984,6 +3025,7 @@ interface AdminAppRouteChildren {
   AdminApperpOrdersOrderIdRoute: typeof AdminApperpOrdersOrderIdRoute
   AdminApperpOrdersAwaitingRoute: typeof AdminApperpOrdersAwaitingRoute
   AdminApperpOrdersNewRoute: typeof AdminApperpOrdersNewRoute
+  AdminApperpOrdersReviewsRoute: typeof AdminApperpOrdersReviewsRoute
   AdminApperpProductsProductIdRoute: typeof AdminApperpProductsProductIdRoute
   AdminApperpProductsNewRoute: typeof AdminApperpProductsNewRoute
   AdminApperpPurchasesPurchaseIdRoute: typeof AdminApperpPurchasesPurchaseIdRoute
@@ -3077,6 +3119,7 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminApperpOrdersOrderIdRoute: AdminApperpOrdersOrderIdRoute,
   AdminApperpOrdersAwaitingRoute: AdminApperpOrdersAwaitingRoute,
   AdminApperpOrdersNewRoute: AdminApperpOrdersNewRoute,
+  AdminApperpOrdersReviewsRoute: AdminApperpOrdersReviewsRoute,
   AdminApperpProductsProductIdRoute: AdminApperpProductsProductIdRoute,
   AdminApperpProductsNewRoute: AdminApperpProductsNewRoute,
   AdminApperpPurchasesPurchaseIdRoute: AdminApperpPurchasesPurchaseIdRoute,

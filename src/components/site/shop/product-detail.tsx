@@ -10,6 +10,7 @@ import {
   ProductDetailsBlock,
 } from "@/components/site/shop/product-blocks";
 import { ProductDescription } from "@/components/site/shop/product-description";
+import { ProductReviews } from "@/components/site/shop/product-reviews";
 import { ProductGallery } from "@/components/site/shop/product-gallery";
 import { QuantityStepper } from "@/components/site/shop/quantity-stepper";
 import { shopStickyTopClass } from "@/components/site/shop/shop-styles";
@@ -128,6 +129,9 @@ export function ProductDetail({
           </div>
         </div>
         {contentBlocks?.details ? <ProductDetailsBlock block={contentBlocks.details} /> : null}
+      </div>
+      <div className="lg:col-span-2">
+        <ProductReviews productId={productId} />
       </div>
     </div>
   );

@@ -41,6 +41,9 @@ const env: Record<string, string> = {
 };
 
 const TOKEN_CLAIM = "claim-1";
+const REVIEW_TOKEN = "ab12".repeat(16);
+const REVIEW_SUBSCRIBER = "33333333-3333-4333-8333-333333333333";
+const REVIEW_ITEM = "44444444-4444-4444-8444-444444444444";
 
 const job = (
   payload: Record<string, unknown> | undefined,
@@ -731,6 +734,16 @@ describe("email.send handler, html allowlist", () => {
       },
       html: true,
     },
+    {
+      template: EmailTemplate.ReviewRequest,
+      payload: {
+        productName: "Serra da Estrela A3",
+        token: REVIEW_TOKEN,
+        subscriberId: REVIEW_SUBSCRIBER,
+        orderItemId: REVIEW_ITEM,
+      },
+      html: true,
+    },
   ];
 
   const run = async (template: EmailTemplate, payload: Record<string, unknown>) => {
@@ -738,7 +751,8 @@ describe("email.send handler, html allowlist", () => {
     const rpc = vi.fn(async (name: string) =>
       name === ServiceRpc.CustomerLoginCodeLive ||
       name === ServiceRpc.ShopTrackingCodeLive ||
-      name === ServiceRpc.ShopPaymentReminderLive
+      name === ServiceRpc.ShopPaymentReminderLive ||
+      name === ServiceRpc.ReviewRequestLive
         ? true
         : undefined,
     );
@@ -764,11 +778,18 @@ describe("email.send handler, html allowlist", () => {
       const expected = [
         ...BASE_KEYS,
         ...(entry.html ? ["html"] : []),
-        ...(entry.template === EmailTemplate.NewsletterConfirm ? ["headers"] : []),
+        ...(entry.template === EmailTemplate.NewsletterConfirm ||
+        entry.template === EmailTemplate.ReviewRequest
+          ? ["headers"]
+          : []),
       ].sort();
       expect(Object.keys(mail ?? {}).sort()).toEqual(expected);
       expect(mail?.text.length).toBeGreaterThan(0);
-      expect(mail?.idempotencyKey).toBe("job-1");
+      expect(mail?.idempotencyKey).toBe(
+        entry.template === EmailTemplate.ReviewRequest
+          ? "review_request:44444444-4444-4444-8444-444444444444"
+          : "job-1",
+      );
       expect(mail?.tags).toEqual({ template: entry.template });
       if (entry.html) expect(mail?.html).toMatch(/^<!doctype html>/i);
       expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
@@ -841,6 +862,114 @@ describe("email.send handler, html allowlist", () => {
     ).rejects.toBeInstanceOf(JobDeferred);
     expect(JSON.stringify(spy.mock.calls)).not.toMatch(/654321|ana@example\.pt/);
     spy.mockRestore();
+  });
+});
+
+describe("email.send handler, review request", () => {
+  const reviewPayload = (extra: Record<string, unknown> = {}) => ({
+    template: EmailTemplate.ReviewRequest,
+    to: "ana@example.pt",
+    locale: "pt-PT",
+    orderCode: "OS-2027-0001",
+    productName: "Serra da Estrela A3",
+    token: REVIEW_TOKEN,
+    subscriberId: REVIEW_SUBSCRIBER,
+    orderItemId: REVIEW_ITEM,
+    ...extra,
+  });
+  const suppressionRpc = (suppressed: boolean, live = true) =>
+    vi.fn(async (name: string, _args?: unknown) =>
+      name === ServiceRpc.EmailSuppressionCheck
+        ? { suppressed, reason: suppressed ? "complaint" : null }
+        : name === ServiceRpc.ReviewRequestLive
+          ? live
+          : undefined,
+    );
+  const handlerOf = (sender = createFakeEmailSender()) => ({
+    sender,
+    handler: createRealEmailSendHandler({ sender, readEnv: (name) => env[name], now: () => NOW }),
+  });
+
+  it("sends the marketing kind with the review link, unsubscribe headers and scrubs the token", async () => {
+    const { sender, handler } = handlerOf();
+    const rpc = suppressionRpc(false);
+    await handler(job(reviewPayload()), rpc);
+    const mail = sender.sent[0];
+    const unsubscribeToken = await buildNewsletterUnsubscribeToken(
+      "test-secret",
+      REVIEW_SUBSCRIBER,
+    );
+    expect(mail?.kind).toBe(EmailKind.Marketing);
+    expect(mail?.text).toContain(`https://shop.example/pt/review?token=${REVIEW_TOKEN}`);
+    expect(mail?.html).toContain(`https://shop.example/pt/review?token=${REVIEW_TOKEN}`);
+    expect(mail?.headers).toEqual({
+      "List-Unsubscribe": `<https://shop.example/newsletter/unsubscribe?token=${unsubscribeToken}>`,
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      ServiceRpc.EmailSuppressionCheck,
+      expect.objectContaining({ p_kind: EmailKind.Marketing }),
+    );
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("uses the language of the locale in the link", async () => {
+    const { sender, handler } = handlerOf();
+    await handler(job(reviewPayload({ locale: "en" })), suppressionRpc(false));
+    expect(sender.sent[0]?.text).toContain(`https://shop.example/en/review?token=${REVIEW_TOKEN}`);
+  });
+
+  it("sends nothing to a suppressed recipient and still scrubs the token", async () => {
+    const { sender, handler } = handlerOf();
+    const rpc = suppressionRpc(true);
+    await expect(handler(job(reviewPayload()), rpc)).resolves.toBeUndefined();
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.JobsScrubPayload, {
+      p_id: "job-1",
+      p_token: TOKEN_CLAIM,
+    });
+  });
+
+  it("sends nothing and releases the token when the request is no longer live", async () => {
+    const { sender, handler } = handlerOf();
+    const rpc = suppressionRpc(false, false);
+    await handler(job(reviewPayload()), rpc);
+    expect(sender.sent).toHaveLength(0);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.ReviewRequestSendFailed, {
+      p_item: REVIEW_ITEM,
+      p_token: REVIEW_TOKEN,
+      p_outcome: "dropped",
+    });
+  });
+
+  it("never sends the marketing e-mail without a subscriber id", async () => {
+    const { sender, handler } = handlerOf();
+    await handler(job(reviewPayload({ subscriberId: undefined })), suppressionRpc(false));
+    expect(sender.sent).toHaveLength(0);
+  });
+
+  it("reports a suppressed recipient so the token is released", async () => {
+    const { handler } = handlerOf();
+    const rpc = suppressionRpc(true);
+    await handler(job(reviewPayload()), rpc);
+    expect(rpc).toHaveBeenCalledWith(ServiceRpc.ReviewRequestSendFailed, {
+      p_item: REVIEW_ITEM,
+      p_token: REVIEW_TOKEN,
+      p_outcome: "suppressed",
+    });
+  });
+
+  it("rejects a malformed token or product name without sending", async () => {
+    const { sender, handler } = handlerOf();
+    await expect(
+      handler(job(reviewPayload({ token: "short" })), suppressionRpc(false)),
+    ).rejects.toThrow();
+    await expect(
+      handler(job(reviewPayload({ productName: "A\nBcc: x" })), suppressionRpc(false)),
+    ).rejects.toThrow();
+    expect(sender.sent).toHaveLength(0);
   });
 });
 

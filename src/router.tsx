@@ -3,6 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { toInternalPath, toPublicPath } from "@/lib/shared/content/store-paths";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { routeTree } from "./routeTree.gen";
+import type { startInstance } from "./start";
 
 const SERVER_RENDERED_QUERIES: ReadonlySet<unknown> = new Set([
   QueryKey.ShopMarkets,
@@ -46,3 +47,11 @@ export const getRouter = () => {
 
   return router;
 };
+
+declare module "@tanstack/react-start" {
+  interface Register {
+    ssr: true;
+    router: Awaited<ReturnType<typeof getRouter>>;
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
+  }
+}

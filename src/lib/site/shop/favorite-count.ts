@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ServiceRpc } from "@/lib/shared/supabase/service.server";
+import { ServiceRpc, type ServiceRpcName } from "@/lib/shared/supabase/service.server";
 
 export const FAVORITE_COUNT_CACHE_SECONDS = 3600;
 export const FAVORITE_COUNT_RATE_LIMIT = 60;
@@ -13,7 +13,7 @@ export const favoriteCountInputSchema = z.strictObject({ productId: z.string().u
 const answerSchema = z.number().int().nonnegative().nullable();
 
 export type FavoriteCountDeps = {
-  rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>;
+  rpc: (name: ServiceRpcName, args: Record<string, unknown>) => Promise<unknown>;
   allowed: (key: string, limit: number, window: string) => Promise<boolean>;
   now: () => number;
 };

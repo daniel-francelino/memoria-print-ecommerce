@@ -21,6 +21,7 @@ import {
   type ShopProduct,
   type SitemapProductSlugs,
 } from "@/lib/site/shop/catalog-types";
+import { readReviewAggregate } from "@/lib/site/shop/review-public.functions";
 import { PRODUCT_REF_MAX } from "@/lib/site/shop/product-ref";
 import { shopTexts } from "@/lib/site/shop/shop-texts";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";
@@ -127,7 +128,14 @@ const productSeo = async (
   }
   const { product, currency } = chosen;
   const slugs = { ...product.slugs, pt: product.slugs.pt ?? product.slug };
-  const jsonLd = buildProductJsonLd({ base, language, currency, product: { ...product, slugs } });
+  const rating = await readReviewAggregate(id);
+  const jsonLd = buildProductJsonLd({
+    base,
+    language,
+    currency,
+    rating,
+    product: { ...product, slugs },
+  });
   return {
     canonical,
     alternates: buildProductAlternates(base, slugs),

@@ -15,6 +15,10 @@ import {
   SHOP_EXPIRE_JOB_KIND,
   SHOP_EXPIRE_STALE_JOB_KIND,
 } from "@/lib/erp/payments/gateway/jobs/shop-expire";
+import {
+  createReviewDispatchHandler,
+  REVIEW_DISPATCH_JOB_KIND,
+} from "@/lib/erp/payments/gateway/jobs/review-dispatch";
 import { reconcileSessions } from "@/lib/erp/payments/gateway/jobs/reconcile";
 import {
   resolveStripeSecretKey,
@@ -188,6 +192,7 @@ export const createGatewayHandlers = (
     signUrl: signPrintUrl,
   }),
   [POD_EVENTS_JOB_KIND]: createPodEventsHandler(readEnv),
+  [REVIEW_DISPATCH_JOB_KIND]: createReviewDispatchHandler(),
   [FX_REFRESH_JOB_KIND]: createFxRefreshHandler(),
   [FX_RECORD_JOB_KIND]: createFxRecordHandler(readEnv, createSettlementReader),
   ...createEmailHandlers({ sender: createEmailSender({ readEnv }), readEnv }),

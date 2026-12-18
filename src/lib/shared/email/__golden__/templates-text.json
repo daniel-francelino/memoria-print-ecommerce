@@ -334,5 +334,17 @@
   "en#27": {
     "subject": "Your order MP-2026-0042 is waiting for payment",
     "text": "Order MP-2026-0042 is saved and waiting for payment. Total: €49.90.\n\nSign in to your account to pay: https://memoriaprint.pt/pt/conta/pedidos/OS-2027-0042\n\nIf you already paid or no longer want the order, ignore this message."
+  },
+  "pt-PT#28": {
+    "subject": "Diga-nos o que achou de Serra da Estrela A3",
+    "text": "A sua compra \"Serra da Estrela A3\" já chegou. Gostávamos de saber a sua opinião sincera.\n\nDemora cerca de 1 minuto: https://memoriaprint.pt/pt/review?token=preview-review\n\nA sua opinião pode ser publicada no site depois de aprovada, só com o seu primeiro nome.\n\nNão quer receber estes e-mails? Cancele aqui: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "pt-BR#28": {
+    "subject": "Conta pra gente o que achou de Serra da Estrela A3",
+    "text": "Sua compra \"Serra da Estrela A3\" já chegou. Queremos saber sua opinião sincera.\n\nLeva cerca de 1 minuto: https://memoriaprint.pt/pt/review?token=preview-review\n\nSua opinião pode ser publicada no site depois de aprovada, só com seu primeiro nome.\n\nNão quer receber estes e-mails? Cancele aqui: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
+  },
+  "en#28": {
+    "subject": "Tell us what you think of Serra da Estrela A3",
+    "text": "Your purchase \"Serra da Estrela A3\" has arrived. We would love your honest opinion.\n\nIt takes about 1 minute: https://memoriaprint.pt/pt/review?token=preview-review\n\nYour review may be published on the site once approved, with your first name only.\n\nDo not want these emails? Unsubscribe here: https://memoriaprint.pt/newsletter/unsubscribe?token=preview-unsubscribe"
   }
 }

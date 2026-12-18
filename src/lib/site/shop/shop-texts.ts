@@ -955,6 +955,52 @@ export interface ShopTexts {
     comparisonCollapse: (title: string) => string;
     comparisonFallbackTitle: string;
   };
+  reviewsList: {
+    heading: string;
+    anonymous: string;
+    starsLabel: (rating: number, max: number) => string;
+    averageLabel: (average: string, count: string) => string;
+    countLabel: (count: string) => string;
+    showMore: string;
+    loadingMore: string;
+    loadMoreFailed: string;
+  };
+  reviewForm: {
+    pageTitle: string;
+    loading: string;
+    invalidTitle: string;
+    invalidLead: string;
+    heading: string;
+    lead: string;
+    productLabel: string;
+    ratingLegend: string;
+    starsLabel: (rating: number, max: number) => string;
+    bodyLabel: string;
+    bodyHint: (max: number) => string;
+    anonymousLabel: string;
+    anonymousHelp: string;
+    anonymousOnly: string;
+    submit: string;
+    submitting: string;
+    ratingRequired: string;
+    bodyRequired: string;
+    failed: string;
+    rateLimited: string;
+    thanksTitle: string;
+    thanksLead: string;
+    deleteLead: string;
+    deleteButton: string;
+    deleteConfirm: string;
+    deleteConfirmYes: string;
+    deleteCancel: string;
+    deleting: string;
+    deleteFailed: string;
+    deletedTitle: string;
+    deletedLead: string;
+    alreadyTitle: string;
+    alreadyLead: string;
+    home: string;
+  };
 }
 
 const pt: ShopTexts = {
@@ -2055,6 +2101,56 @@ const pt: ShopTexts = {
     comparisonCollapse: (title) => `Esconder ${title}`,
     comparisonFallbackTitle: "Comparação",
   },
+  reviewsList: {
+    heading: "Avaliações",
+    anonymous: "Anónimo",
+    starsLabel: (rating, max) => `${rating} de ${max} estrelas`,
+    averageLabel: (average, count) => `${average} de 5, com base em ${count} avaliações`,
+    countLabel: (count) => (count === "1" ? "1 avaliação" : `${count} avaliações`),
+    showMore: "Ver mais avaliações",
+    loadingMore: "A carregar…",
+    loadMoreFailed: "Não foi possível carregar mais avaliações. Tente novamente.",
+  },
+  reviewForm: {
+    pageTitle: "Avalie a sua compra",
+    loading: "A carregar…",
+    invalidTitle: "Esta ligação já não é válida",
+    invalidLead:
+      "A ligação pode ter expirado ou já ter sido utilizada. Se precisar de ajuda, fale connosco.",
+    heading: "Como correu a sua compra?",
+    lead: "A sua opinião ajuda outras pessoas a escolher. Demora menos de um minuto.",
+    productLabel: "Produto",
+    ratingLegend: "A sua classificação",
+    starsLabel: (rating, max) => `${rating} de ${max} estrelas`,
+    bodyLabel: "A sua avaliação",
+    bodyHint: (max) => `Até ${max} caracteres.`,
+    anonymousLabel: "Publicar como anónimo",
+    anonymousHelp:
+      "Se desmarcar, mostramos apenas o seu primeiro nome. Nunca mostramos o apelido nem o e-mail.",
+    anonymousOnly: "A sua avaliação será publicada como anónima.",
+    submit: "Enviar avaliação",
+    submitting: "A enviar…",
+    ratingRequired: "Escolha uma classificação de 1 a 5 estrelas.",
+    bodyRequired: "Escreva a sua avaliação.",
+    failed: "Não foi possível enviar agora. Tente novamente dentro de instantes.",
+    rateLimited: "Demasiadas tentativas. Aguarde um pouco e tente novamente.",
+    thanksTitle: "Obrigado pela sua avaliação",
+    thanksLead:
+      "Recebemo-la e está a aguardar aprovação. Depois de aprovada, aparece na página do produto.",
+    deleteLead: "Mudou de ideias? Pode apagar a sua avaliação.",
+    deleteButton: "Apagar a minha avaliação",
+    deleteConfirm:
+      "Apagar de forma definitiva? Não será possível enviar outra avaliação para este artigo.",
+    deleteConfirmYes: "Sim, apagar",
+    deleteCancel: "Cancelar",
+    deleting: "A apagar…",
+    deleteFailed: "Não foi possível apagar agora. Tente novamente dentro de instantes.",
+    deletedTitle: "Avaliação apagada",
+    deletedLead: "A sua avaliação foi apagada.",
+    alreadyTitle: "Já recebemos a sua avaliação",
+    alreadyLead: "Esta ligação só pode ser utilizada uma vez. Obrigado!",
+    home: "Voltar à loja",
+  },
 };
 
 const en: ShopTexts = {
@@ -3140,6 +3236,55 @@ const en: ShopTexts = {
     comparisonExpand: (title) => `Show ${title}`,
     comparisonCollapse: (title) => `Hide ${title}`,
     comparisonFallbackTitle: "Comparison",
+  },
+  reviewsList: {
+    heading: "Reviews",
+    anonymous: "Anonymous",
+    starsLabel: (rating, max) => `${rating} out of ${max} stars`,
+    averageLabel: (average, count) => `${average} out of 5, based on ${count} reviews`,
+    countLabel: (count) => (count === "1" ? "1 review" : `${count} reviews`),
+    showMore: "Show more reviews",
+    loadingMore: "Loading…",
+    loadMoreFailed: "We could not load more reviews. Please try again.",
+  },
+  reviewForm: {
+    pageTitle: "Review your purchase",
+    loading: "Loading…",
+    invalidTitle: "This link is no longer valid",
+    invalidLead: "The link may have expired or already been used. If you need help, contact us.",
+    heading: "How was your purchase?",
+    lead: "Your opinion helps others choose. It takes less than a minute.",
+    productLabel: "Product",
+    ratingLegend: "Your rating",
+    starsLabel: (rating, max) => `${rating} of ${max} stars`,
+    bodyLabel: "Your review",
+    bodyHint: (max) => `Up to ${max} characters.`,
+    anonymousLabel: "Publish as anonymous",
+    anonymousHelp:
+      "If you turn this off, we show only your first name. We never show your surname or email.",
+    anonymousOnly: "Your review will be published as anonymous.",
+    submit: "Send review",
+    submitting: "Sending…",
+    ratingRequired: "Choose a rating from 1 to 5 stars.",
+    bodyRequired: "Write your review.",
+    failed: "We could not send it right now. Please try again shortly.",
+    rateLimited: "Too many attempts. Please wait a moment and try again.",
+    thanksTitle: "Thank you for your review",
+    thanksLead:
+      "We received it and it is awaiting approval. Once approved, it appears on the product page.",
+    deleteLead: "Changed your mind? You can delete your review.",
+    deleteButton: "Delete my review",
+    deleteConfirm:
+      "Delete it permanently? You will not be able to send another review for this item.",
+    deleteConfirmYes: "Yes, delete",
+    deleteCancel: "Cancel",
+    deleting: "Deleting…",
+    deleteFailed: "We could not delete it right now. Please try again shortly.",
+    deletedTitle: "Review deleted",
+    deletedLead: "Your review has been deleted.",
+    alreadyTitle: "We already received your review",
+    alreadyLead: "This link can only be used once. Thank you!",
+    home: "Back to the shop",
   },
 };
 
@@ -4238,6 +4383,56 @@ const es: ShopTexts = {
     comparisonExpand: (title) => `Mostrar ${title}`,
     comparisonCollapse: (title) => `Ocultar ${title}`,
     comparisonFallbackTitle: "Comparación",
+  },
+  reviewsList: {
+    heading: "Opiniones",
+    anonymous: "Anónimo",
+    starsLabel: (rating, max) => `${rating} de ${max} estrellas`,
+    averageLabel: (average, count) => `${average} de 5, según ${count} opiniones`,
+    countLabel: (count) => (count === "1" ? "1 opinión" : `${count} opiniones`),
+    showMore: "Ver más opiniones",
+    loadingMore: "Cargando…",
+    loadMoreFailed: "No se pudieron cargar más opiniones. Inténtalo de nuevo.",
+  },
+  reviewForm: {
+    pageTitle: "Valora tu compra",
+    loading: "Cargando…",
+    invalidTitle: "Este enlace ya no es válido",
+    invalidLead:
+      "El enlace puede haber caducado o haberse utilizado ya. Si necesitas ayuda, contáctanos.",
+    heading: "¿Qué tal ha ido tu compra?",
+    lead: "Tu opinión ayuda a otras personas a elegir. Lleva menos de un minuto.",
+    productLabel: "Producto",
+    ratingLegend: "Tu valoración",
+    starsLabel: (rating, max) => `${rating} de ${max} estrellas`,
+    bodyLabel: "Tu reseña",
+    bodyHint: (max) => `Hasta ${max} caracteres.`,
+    anonymousLabel: "Publicar como anónimo",
+    anonymousHelp:
+      "Si lo desactivas, mostramos solo tu nombre de pila. Nunca mostramos tu apellido ni tu correo.",
+    anonymousOnly: "Tu reseña se publicará como anónima.",
+    submit: "Enviar reseña",
+    submitting: "Enviando…",
+    ratingRequired: "Elige una valoración de 1 a 5 estrellas.",
+    bodyRequired: "Escribe tu reseña.",
+    failed: "No se ha podido enviar ahora. Inténtalo de nuevo en unos instantes.",
+    rateLimited: "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    thanksTitle: "Gracias por tu reseña",
+    thanksLead:
+      "La hemos recibido y está pendiente de aprobación. Una vez aprobada, aparecerá en la página del producto.",
+    deleteLead: "¿Has cambiado de opinión? Puedes borrar tu reseña.",
+    deleteButton: "Borrar mi reseña",
+    deleteConfirm:
+      "¿Borrarla de forma definitiva? No podrás enviar otra reseña para este artículo.",
+    deleteConfirmYes: "Sí, borrar",
+    deleteCancel: "Cancelar",
+    deleting: "Borrando…",
+    deleteFailed: "No se ha podido borrar ahora. Inténtalo de nuevo en unos instantes.",
+    deletedTitle: "Reseña borrada",
+    deletedLead: "Tu reseña ha sido borrada.",
+    alreadyTitle: "Ya hemos recibido tu reseña",
+    alreadyLead: "Este enlace solo se puede usar una vez. ¡Gracias!",
+    home: "Volver a la tienda",
   },
 };
 

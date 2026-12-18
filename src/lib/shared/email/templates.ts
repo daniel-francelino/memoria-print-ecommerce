@@ -35,6 +35,11 @@ type Copy = {
     amount: string,
     decision: LatePaymentDecision,
   ) => Content;
+  reviewRequest: (
+    productName: string,
+    reviewUrl: string,
+    unsubscribeUrl: string | undefined,
+  ) => Content;
 };
 
 const text = (value: string): Block => ({ type: "paragraph", text: value });
@@ -204,6 +209,20 @@ const COPY: Record<EmailLocale, Copy> = {
         text(`O pedido ${orderCode} ficou guardado, à espera de pagamento. Total: ${amount}.`),
         action("Concluir pagamento", "Entre na sua conta para pagar", payUrl),
         small("Se já pagou ou já não quer o pedido, ignore esta mensagem."),
+      ),
+    }),
+    reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
+      subject: `Diga-nos o que achou de ${productName}`,
+      preheader: "Demora 1 minuto.",
+      blocks: blocks(
+        text(`A sua compra "${productName}" jÃ¡ chegou. GostÃ¡vamos de saber a sua opiniÃ£o sincera.`),
+        action("Deixar a minha opiniÃ£o", "Demora cerca de 1 minuto", reviewUrl),
+        small(
+          "A sua opiniÃ£o pode ser publicada no site depois de aprovada, sÃ³ com o seu primeiro nome.",
+        ),
+        unsubscribeUrl
+          ? small("NÃ£o quer receber estes e-mails? Cancele aqui", unsubscribeUrl)
+          : null,
       ),
     }),
     latePaymentDecision: (orderCode, amount, decision) =>
@@ -383,6 +402,20 @@ const COPY: Record<EmailLocale, Copy> = {
         small("Se você já pagou ou não quer mais o pedido, ignore esta mensagem."),
       ),
     }),
+    reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
+      subject: `Conta pra gente o que achou de ${productName}`,
+      preheader: "Leva 1 minuto.",
+      blocks: blocks(
+        text(`Sua compra "${productName}" jÃ¡ chegou. Queremos saber sua opiniÃ£o sincera.`),
+        action("Deixar minha opiniÃ£o", "Leva cerca de 1 minuto", reviewUrl),
+        small(
+          "Sua opiniÃ£o pode ser publicada no site depois de aprovada, sÃ³ com seu primeiro nome.",
+        ),
+        unsubscribeUrl
+          ? small("NÃ£o quer receber estes e-mails? Cancele aqui", unsubscribeUrl)
+          : null,
+      ),
+    }),
     latePaymentDecision: (orderCode, amount, decision) =>
       decision === LatePaymentDecision.RefundRequested
         ? {
@@ -554,6 +587,16 @@ const COPY: Record<EmailLocale, Copy> = {
         small("If you already paid or no longer want the order, ignore this message."),
       ),
     }),
+    reviewRequest: (productName, reviewUrl, unsubscribeUrl) => ({
+      subject: `Tell us what you think of ${productName}`,
+      preheader: "It takes 1 minute.",
+      blocks: blocks(
+        text(`Your purchase "${productName}" has arrived. We would love your honest opinion.`),
+        action("Leave my review", "It takes about 1 minute", reviewUrl),
+        small("Your review may be published on the site once approved, with your first name only."),
+        unsubscribeUrl ? small("Do not want these emails? Unsubscribe here", unsubscribeUrl) : null,
+      ),
+    }),
     latePaymentDecision: (orderCode, amount, decision) =>
       decision === LatePaymentDecision.RefundRequested
         ? {
@@ -596,6 +639,7 @@ const FOOTER_KINDS: Record<EmailTemplate, EmailFooterKind> = {
   [EmailTemplate.OrderCancelled]: EmailFooterKind.Order,
   [EmailTemplate.PaymentReminder]: EmailFooterKind.Order,
   [EmailTemplate.LatePaymentDecision]: EmailFooterKind.Order,
+  [EmailTemplate.ReviewRequest]: EmailFooterKind.Newsletter,
 };
 
 const PORTUGUESE = "pt";
@@ -683,6 +727,12 @@ export type TemplateInput =
       amountCents: number;
       currency: string;
       decision: LatePaymentDecision;
+    }
+  | {
+      template: typeof EmailTemplate.ReviewRequest;
+      productName: string;
+      reviewUrl: string;
+      unsubscribeUrl?: string | undefined;
     };
 
 const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
@@ -727,6 +777,8 @@ const contentOf = (locale: EmailLocale, input: TemplateInput): Content => {
         formatEmailMoney(input.amountCents, input.currency, locale),
         input.decision,
       );
+    case EmailTemplate.ReviewRequest:
+      return copy.reviewRequest(input.productName, input.reviewUrl, input.unsubscribeUrl);
   }
 };
 
@@ -748,6 +800,8 @@ export const renderEmail = (
       title: subject,
       body: renderBlocksHtml(parts, locale),
       footerKind: FOOTER_KINDS[input.template],
+      unsubscribeUrl:
+        input.template === EmailTemplate.ReviewRequest ? input.unsubscribeUrl : undefined,
       siteUrl: options.siteUrl,
     }),
   };

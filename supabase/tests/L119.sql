@@ -61,9 +61,9 @@ begin
   select token_hash into v_hash from public.review_requests where order_item_id = v_items[1];
   perform pg_temp.ok((select status = 'sent' and octet_length(token_hash) = 32 and token_expires_at > now() + interval '59 days'
                         and token_expires_at <= now() + interval '60 days' from public.review_requests where order_item_id = v_items[1]), 'sent with hash and 60 day expiry');
-  select payload into v_job_payload from public.jobs where kind = 'email.send' and dedupe_key = 'email.send:review_request:' || v_items[1]::text;
+  select payload into v_job_payload from public.jobs where kind = 'email.send' and dedupe_key = 'email.send:review_request:' || v_items[1]::text || ':0';
   perform pg_temp.ok(v_job_payload ->> 'template' = 'review_request' and v_job_payload ->> 'to' = v_email, 'job enqueued');
-  perform pg_temp.ok(sha256(convert_to(v_job_payload ->> 'token', 'utf8')) = v_hash and length(v_job_payload ->> 'token') = 64, 'job carries raw token matching the stored hash');
+  perform pg_temp.ok(public.review_token_hash(v_job_payload ->> 'token') = v_hash and length(v_job_payload ->> 'token') = 64, 'job carries raw token matching the stored hash');
   perform pg_temp.ok(v_job_payload::text not like '%' || encode(v_hash, 'hex') || '%', 'hash not in job');
 
   update public.newsletter_subscribers set status = 'unsubscribed' where email_norm = v_email;

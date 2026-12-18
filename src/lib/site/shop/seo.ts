@@ -1,6 +1,7 @@
 import { EMAIL_ADDRESS } from "@/lib/shared/contact";
 import { escapeXml } from "@/lib/shared/content/sitemap";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
+import { REVIEW_MIN_COUNT_FOR_AVERAGE } from "@/lib/shared/reviews/constants";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
 import type {
   PtProductSlugs,
@@ -66,6 +67,7 @@ export type JsonLdProduct = {
   language: Language;
   currency: string;
   translated?: boolean | undefined;
+  rating?: { ratingValue: number; reviewCount: number } | null | undefined;
   product: {
     name: string;
     slugs: PtProductSlugs;
@@ -223,6 +225,14 @@ export const formatPrice = (cents: number, currency: string): string => {
 
 const OFFER_TERMS = { availability: SCHEMA_IN_STOCK, itemCondition: SCHEMA_NEW_CONDITION };
 
+const aggregateRatingOf = (rating: JsonLdProduct["rating"]): Record<string, unknown> | null => {
+  if (!rating) return null;
+  const { ratingValue, reviewCount } = rating;
+  if (!Number.isInteger(reviewCount) || reviewCount < REVIEW_MIN_COUNT_FOR_AVERAGE) return null;
+  if (!Number.isFinite(ratingValue) || ratingValue < 1 || ratingValue > 5) return null;
+  return { "@type": "AggregateRating", ratingValue, reviewCount };
+};
+
 export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown> | null => {
   const prices = input.product.variants.map((variant) => variant.priceCents);
   if (prices.length === 0) return null;
@@ -253,6 +263,7 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
         };
   const images = (input.product.images ?? []).map((image) => absoluteUrl(input.base, image.url));
   const [onlyVariant] = input.product.variants;
+  const aggregateRating = aggregateRatingOf(input.rating);
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Product",
@@ -263,6 +274,7 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
     ...(input.product.variants.length === 1 && onlyVariant?.sku ? { sku: onlyVariant.sku } : {}),
     brand: { "@type": "Brand", name: BRAND_NAME },
     offers,
+    ...(aggregateRating ? { aggregateRating } : {}),
   };
 };
 
