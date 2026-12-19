@@ -16,7 +16,6 @@ export const BREADCRUMB_GROUP = "Analytics";
 
 export const PERIOD_LABEL = "Período";
 export const PERIOD_NOTE = "Dias UTC inteiros, hoje incluído. O máximo é 13 meses.";
-export const SECTION_LABEL = "Seção";
 export const ABOUT_TITLE = "Sobre estes números";
 export const MORE_NOTICES_LABEL = "Mais avisos sobre estes números";
 export const SCROLL_HINT = "Arraste a tabela para ver mais colunas.";
@@ -28,8 +27,17 @@ export const TAB_SOURCES = "Origens";
 export const TAB_FUNNEL = "Funil";
 export const TAB_ITEMS = "Produtos e coleções";
 export const TAB_CRAWLERS = "Rastreadores";
-export const TAB_COUNTRIES = "Países";
+export const TAB_COUNTRIES = "Países e cidades";
 export const TAB_CLIENT = "Visitantes com consentimento";
+
+export const TRAFFIC_DESCRIPTION = "Visitas à loja ao longo do tempo, separando pessoas de robôs.";
+export const COUNTRIES_DESCRIPTION = "De onde vêm as visitas e o interesse, por país e por cidade.";
+export const SOURCES_DESCRIPTION =
+  "Como as pessoas chegam à loja: busca, redes sociais, links e campanhas.";
+export const FUNNEL_PAGE_DESCRIPTION = "Do primeiro olhar à compra paga, etapa a etapa.";
+export const ITEMS_DESCRIPTION = "Produtos e coleções mais vistos e o que vai para a sacola.";
+export const CRAWLERS_DESCRIPTION = "Robôs de busca e de IA que leem a loja.";
+export const CLIENT_DESCRIPTION = "Eventos de quem aceitou a medição no navegador.";
 
 export const EMPTY = "Sem dados no período.";
 export const RETRY = "Tentar de novo";

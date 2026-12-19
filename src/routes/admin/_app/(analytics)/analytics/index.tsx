@@ -1,12 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AnalyticsPage } from "@/components/analytics/overview/analytics-page";
-import { PAGE_TITLE } from "@/lib/analytics/overview/analytics-texts";
-import { Action } from "@/lib/shared/auth/actions";
-import { requireAction } from "@/lib/shared/auth/guards";
+import { AnalyticsScreen } from "@/components/analytics/overview/analytics-layout";
+import { TrafficTab } from "@/components/analytics/overview/traffic-tab";
+import { useAnalyticsDays } from "@/components/analytics/overview/use-analytics-days";
+import { PAGE_DESCRIPTION, PAGE_TITLE } from "@/lib/analytics/overview/analytics-texts";
 import { adminHead } from "@/lib/shared/auth/head";
 
 export const Route = createFileRoute("/admin/_app/(analytics)/analytics/")({
   head: adminHead(PAGE_TITLE),
-  beforeLoad: ({ context }) => requireAction(context, Action.Shop.View),
-  component: AnalyticsPage,
+  component: Page,
 });
+
+function Page() {
+  const days = useAnalyticsDays();
+  return (
+    <AnalyticsScreen title={PAGE_TITLE} description={PAGE_DESCRIPTION}>
+      <TrafficTab days={days} />
+    </AnalyticsScreen>
+  );
+}
