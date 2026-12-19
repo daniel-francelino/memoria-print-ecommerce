@@ -39,6 +39,7 @@ import {
   COUNTRIES_SERIES_TITLE,
   COUNTRIES_TABLE_TITLE,
   EMPTY,
+  FUNNEL_FIXED_CHIP,
   CITY_VIEW_BUTTON,
   GROUP_LABEL,
   RULES_MIXED,
@@ -61,8 +62,12 @@ import {
   type RankedCountry,
 } from "@/lib/analytics/overview/country-derive";
 import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
+import { getShopFunnel } from "@/lib/analytics/overview/funnel.functions";
+import { funnelRowsOf } from "@/lib/analytics/overview/funnel-types";
 import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
+import { Action, can } from "@/lib/shared/auth/actions";
+import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
 import {
   cellOf,
@@ -70,6 +75,7 @@ import {
   formatDayOf,
   percentOfBps,
 } from "@/components/analytics/overview/format";
+import { CountryGlobeCard } from "./country-globe-card";
 import { CityDrilldown } from "./city-drilldown";
 import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
@@ -210,6 +216,38 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
   );
 }
 
+function GlobeSection({ rows }: { rows: ReturnType<typeof countryRowsOf> }) {
+  const auth = useAuth();
+  const enabled = can(auth, Action.Shop.View);
+  const query = useQuery({
+    queryKey: [QueryKey.ShopFunnel],
+    queryFn: () => getShopFunnel(),
+    enabled,
+  });
+  const ready = query.data?.ok === true;
+  const paidRows = query.data?.ok ? funnelRowsOf(query.data.report.rows) : [];
+  return (
+    <CountryGlobeCard
+      visitRows={rows}
+      paidRows={paidRows}
+      paidNote={FUNNEL_FIXED_CHIP}
+      paidEnabled={enabled}
+      paidStatus={
+        ready ? null : (
+          <ReportBody
+            result={query.data}
+            pending={query.isPending}
+            failed={query.isError}
+            onRetry={() => void query.refetch()}
+          >
+            {() => null}
+          </ReportBody>
+        )
+      }
+    />
+  );
+}
+
 function CountriesContent({ report, days }: { report: TrafficReport; days: number }) {
   const [cityChoice, setCityChoice] = useState<{ country: string; days: number } | null>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
@@ -251,6 +289,7 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
       {report.rule_versions.length > 1 ? (
         <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
       ) : null}
+      <GlobeSection rows={rows} />
       <SectionCard title={COUNTRIES_TABLE_TITLE}>
         <ReportTable
           caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}

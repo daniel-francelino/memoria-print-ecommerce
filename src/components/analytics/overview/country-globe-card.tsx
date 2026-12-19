@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Globe, MapPinOff } from "lucide-react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -53,15 +53,21 @@ function GlobeSkeleton() {
 export function CountryGlobeCard({
   visitRows,
   paidRows,
-  note,
+  paidNote,
+  paidStatus,
+  paidEnabled = true,
   defaultMetric = GlobeMetric.Visits,
 }: {
   visitRows: readonly GlobeVisitRow[];
   paidRows: readonly GlobePaidRow[];
-  note?: string;
+  paidNote?: string;
+  paidStatus?: ReactNode;
+  paidEnabled?: boolean;
   defaultMetric?: GlobeMetric;
 }) {
-  const [metric, setMetric] = useState<GlobeMetric>(defaultMetric);
+  const [chosen, setMetric] = useState<GlobeMetric>(defaultMetric);
+  const metric = paidEnabled ? chosen : GlobeMetric.Visits;
+  const paidBlocked = metric === GlobeMetric.Paid && paidStatus != null;
   const [mounted, setMounted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const markers = useMemo(
@@ -87,15 +93,18 @@ export function CountryGlobeCard({
       onValueChange={changeMetric}
       aria-label={GLOBE_METRIC_LABEL}
     >
-      {METRIC_OPTIONS.map((option) => (
-        <ToggleGroupItem key={option.value} value={option.value} className="px-3">
-          {option.label}
-        </ToggleGroupItem>
-      ))}
+      {METRIC_OPTIONS.filter((option) => paidEnabled || option.value !== GlobeMetric.Paid).map(
+        (option) => (
+          <ToggleGroupItem key={option.value} value={option.value} className="px-3">
+            {option.label}
+          </ToggleGroupItem>
+        ),
+      )}
     </ToggleGroup>
   );
 
   const body = () => {
+    if (paidBlocked) return paidStatus;
     if (unavailable) {
       return (
         <EmptyState
@@ -120,8 +129,8 @@ export function CountryGlobeCard({
     <SectionCard title={GLOBE_TITLE} icon={Globe} actions={toggle}>
       {body()}
       <div className="space-y-1 text-sm text-muted-foreground">
-        {note ? <p>{note}</p> : null}
-        {markers.length > 0 && !unavailable ? (
+        {metric === GlobeMetric.Paid && paidNote ? <p>{paidNote}</p> : null}
+        {markers.length > 0 && !unavailable && !paidBlocked ? (
           <p>
             {globeSummaryOf(markers.length)} {GLOBE_LEGEND}
           </p>

@@ -307,3 +307,16 @@ export const COL_CLIENT_BAG_VIEWS = "Aberturas da sacola";
 export const COL_CLIENT_VIEWS = "Visualizações";
 export const COL_CLIENT_CLICKS_PAGE = "Cliques na página do produto";
 export const COL_CLIENT_CLICKS_CARD = "Cliques no cartão";
+
+export const OVERVIEW_TITLE = "Visão geral";
+export const OVERVIEW_DESCRIPTION =
+  "Resumo de cada análise da loja pública. Só contagens agregadas feitas pelo servidor: sem cookies, sem IP e sem identificar visitantes. Abra uma análise para ver o detalhe.";
+export const OVERVIEW_OPEN = "Ver análise";
+export const overviewOpenLabelOf = (title: string) => `Abrir ${title}`;
+export const OVERVIEW_LOADING = "Carregando";
+export const OVERVIEW_TOP_COUNTRY = "País com mais pessoas";
+export const OVERVIEW_TOP_SOURCE = "Origem principal";
+export const OVERVIEW_TOP_ITEM = "Produto em destaque";
+export const OVERVIEW_TOP_CRAWLED = "Página mais lida por robôs";
+export const OVERVIEW_CLIENT_EVENTS = "Eventos registrados";
+export const overviewItemHintOf = (paid: string, bag: string) => `${paid} pagos, ${bag} na sacola`;
