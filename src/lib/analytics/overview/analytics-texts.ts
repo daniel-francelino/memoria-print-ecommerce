@@ -314,6 +314,7 @@ export const OVERVIEW_DESCRIPTION =
 export const OVERVIEW_OPEN = "Ver análise";
 export const overviewOpenLabelOf = (title: string) => `Abrir ${title}`;
 export const OVERVIEW_LOADING = "Carregando";
+export const REPORT_LOADING = "Carregando análise";
 export const OVERVIEW_TOP_COUNTRY = "País com mais pessoas";
 export const OVERVIEW_TOP_SOURCE = "Origem principal";
 export const OVERVIEW_TOP_ITEM = "Produto em destaque";

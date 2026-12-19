@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Inbox } from "lucide-react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import {
@@ -29,8 +30,10 @@ import { getSourcesReport } from "@/lib/analytics/overview/traffic.functions";
 import type { SourcesReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
+import { InlineEmpty } from "./inline-empty";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { SourcesSkeleton } from "./report-skeletons";
 
 const CLASS_COLUMNS: readonly ReportColumn<SourceClassRow>[] = [
   { header: COL_SOURCE, cell: (row) => SOURCE_LABEL[row.source] },
@@ -55,7 +58,7 @@ function DetailTable({
   return (
     <SectionCard title={title} className="min-w-0">
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{EMPTY}</p>
+        <InlineEmpty text={EMPTY} />
       ) : (
         <ReportTable
           caption={title}
@@ -70,7 +73,7 @@ function DetailTable({
 
 function SourcesContent({ report }: { report: SourcesReport }) {
   const classes = sourceClassRowsOf(report.rows);
-  if (classes.length === 0) return <EmptyState title={EMPTY} />;
+  if (classes.length === 0) return <EmptyState icon={Inbox} title={EMPTY} />;
   return (
     <div className="space-y-4">
       <SectionCard title={SOURCES_CLASS_TITLE}>
@@ -114,6 +117,7 @@ export function SourcesTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<SourcesSkeleton />}
       >
         {(report) => <SourcesContent report={report} />}
       </ReportBody>

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { EyeOff, Inbox } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
@@ -28,9 +29,11 @@ import {
 import { countryLabelOf } from "@/lib/analytics/overview/country-derive";
 import type { CityReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { InlineEmpty } from "./inline-empty";
 import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { TableBlockSkeleton } from "./report-skeletons";
 
 const CELL_TEXT = {
   [CityCellKind.Small]: SMALL_CELL_TEXT,
@@ -48,7 +51,7 @@ const CITY_COLUMNS: readonly ReportColumn<CityDisplayRow>[] = [
 ];
 
 function CityContent({ report, title }: { report: CityReport; title: string }) {
-  if (!report.enabled) return <p className="text-sm text-muted-foreground">{CITY_DISABLED}</p>;
+  if (!report.enabled) return <InlineEmpty icon={EyeOff} text={CITY_DISABLED} />;
   const view = cityViewOf(report.rows);
   const empty = view.rows.length === 0 && view.other === null;
   return (
@@ -56,7 +59,7 @@ function CityContent({ report, title }: { report: CityReport; title: string }) {
       <p className="text-xs text-muted-foreground">{citySinceOf(report.cities_since)}</p>
       <p className="text-xs text-muted-foreground">{CITY_ESTIMATE_NOTICE}</p>
       {empty ? (
-        <p className="text-sm text-muted-foreground">{CITY_EMPTY}</p>
+        <InlineEmpty icon={Inbox} text={CITY_EMPTY} />
       ) : (
         <ReportTable
           caption={`${title} (${rulesLabelOf(report.rule_versions)})`}
@@ -108,6 +111,7 @@ export function CityDrilldown({
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<TableBlockSkeleton rows={5} columns={4} />}
       >
         {(report) => <CityContent report={report} title={title} />}
       </ReportBody>

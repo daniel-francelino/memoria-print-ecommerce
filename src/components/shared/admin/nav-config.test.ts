@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { Action } from "@/lib/shared/auth/actions";
 import {
+  TAB_CLIENT,
+  TAB_COUNTRIES,
+  TAB_CRAWLERS,
+  TAB_FUNNEL,
+  TAB_ITEMS,
+  TAB_SOURCES,
+  TAB_TRAFFIC,
+} from "@/lib/analytics/overview/analytics-texts";
+import {
+  analyticsNavigation,
   inAnalyticsSpace,
+  isActive,
   inSiteSpace,
   navigation,
   visibleNavigation,
@@ -10,6 +21,7 @@ import {
 
 const ANALYTICS_PATH = "/admin/analytics";
 const OVERVIEW_TITLE = "Visão geral";
+const CONSENT_NAV_TITLE = "Com consentimento";
 const ANALYTICS_TITLES = [
   OVERVIEW_TITLE,
   "Tráfego",
@@ -56,5 +68,50 @@ describe("visibleNavigation", () => {
     const targets = navigation.flatMap((section) => flatten(section.items)).map((item) => item.to);
     expect(targets).not.toContain(ANALYTICS_PATH);
     expect(targets.filter((target) => target?.startsWith(ANALYTICS_PATH))).toEqual([]);
+  });
+});
+
+describe("analytics navigation", () => {
+  const items = analyticsNavigation.flatMap((section) => flatten(section.items));
+
+  it("gates every item with shop.view", () => {
+    for (const item of items) expect(item.action).toBe(Action.Shop.View);
+  });
+
+  it("targets only analytics paths without duplicates", () => {
+    const targets = items.map((item) => item.to);
+    for (const target of targets) expect(target?.startsWith(ANALYTICS_PATH)).toBe(true);
+    expect(new Set(targets).size).toBe(targets.length);
+  });
+
+  it("marks only the overview as exact", () => {
+    expect(items.filter((item) => item.exact).map((item) => item.title)).toEqual([OVERVIEW_TITLE]);
+  });
+
+  it("activates only the matching item on a child route", () => {
+    const active = (path: string) =>
+      items.filter((item) => isActive(item, path)).map((item) => item.title);
+    expect(active(`${ANALYTICS_PATH}/traffic`)).toEqual([TAB_TRAFFIC]);
+    expect(active(`${ANALYTICS_PATH}/funnel`)).toEqual([TAB_FUNNEL]);
+    expect(active(ANALYTICS_PATH)).toEqual([OVERVIEW_TITLE]);
+  });
+
+  it("keeps sidebar labels equal to the page titles", () => {
+    const titles = items.map((item) => item.title);
+    for (const title of [
+      TAB_TRAFFIC,
+      TAB_COUNTRIES,
+      TAB_SOURCES,
+      TAB_FUNNEL,
+      TAB_ITEMS,
+      TAB_CRAWLERS,
+    ]) {
+      expect(titles).toContain(title);
+    }
+  });
+
+  it("documents the known consent label mismatch between sidebar and page title", () => {
+    expect(TAB_CLIENT).not.toBe(CONSENT_NAV_TITLE);
+    expect(items.map((item) => item.title)).toContain(CONSENT_NAV_TITLE);
   });
 });

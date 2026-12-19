@@ -33,8 +33,10 @@ import type { ClientEventsReport } from "@/lib/analytics/overview/client-types";
 import { getItemsReport } from "@/lib/analytics/overview/traffic.functions";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { formatDayOf } from "./format";
+import { InlineEmpty } from "./inline-empty";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { ClientEventsSkeleton } from "./report-skeletons";
 
 const textOf = (cell: ClientCell) =>
   cell.kind === ClientCellKind.Small ? SMALL_CELL_TEXT : String(cell.value);
@@ -70,7 +72,7 @@ const COLLECTION_COLUMNS: readonly ReportColumn<CollectionEntry>[] = [
 const DAYS_MAX_HEIGHT = "max-h-96";
 
 function DaysTable({ view }: { view: ClientEventsView }) {
-  if (view.days.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (view.days.length === 0) return <InlineEmpty text={EMPTY} />;
   return (
     <ReportTable
       caption={CLIENT_DAYS_TITLE}
@@ -83,7 +85,7 @@ function DaysTable({ view }: { view: ClientEventsView }) {
 }
 
 function ProductsTable({ view }: { view: ClientEventsView }) {
-  if (view.products.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (view.products.length === 0) return <InlineEmpty text={EMPTY} />;
   return (
     <ReportTable
       caption={CLIENT_PRODUCTS_TITLE}
@@ -95,8 +97,7 @@ function ProductsTable({ view }: { view: ClientEventsView }) {
 }
 
 function CollectionsTable({ view }: { view: ClientEventsView }) {
-  if (view.collections.length === 0)
-    return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (view.collections.length === 0) return <InlineEmpty text={EMPTY} />;
   return (
     <ReportTable
       caption={CLIENT_COLLECTIONS_TITLE}
@@ -158,6 +159,7 @@ export function ClientEventsTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<ClientEventsSkeleton />}
       >
         {(report) => (
           <ClientContent report={report} products={products} collections={collections} />

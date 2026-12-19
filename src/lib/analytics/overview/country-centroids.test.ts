@@ -7,6 +7,19 @@ import {
   centroidOf,
 } from "@/lib/analytics/overview/country-centroids";
 
+const HEMISPHERE = {
+  North: 1,
+  South: -1,
+  East: 1,
+  West: -1,
+} as const;
+const KNOWN_HEMISPHERES: Record<string, readonly [number, number]> = {
+  BR: [HEMISPHERE.South, HEMISPHERE.West],
+  PT: [HEMISPHERE.North, HEMISPHERE.West],
+  JP: [HEMISPHERE.North, HEMISPHERE.East],
+  AU: [HEMISPHERE.South, HEMISPHERE.East],
+  US: [HEMISPHERE.North, HEMISPHERE.West],
+};
 const MAX_LAT = 90;
 const MAX_LNG = 180;
 
@@ -31,5 +44,13 @@ describe("country centroids", () => {
     expect(centroidOf("XX")).toBeUndefined();
     expect(centroidOf("ZZ")).toBeUndefined();
     expect(centroidOf("constructor")).toBeUndefined();
+  });
+
+  it("places known countries in the right hemispheres", () => {
+    for (const [code, [latSign, lngSign]] of Object.entries(KNOWN_HEMISPHERES)) {
+      const centroid = centroidOf(code);
+      expect(Math.sign(centroid?.[CENTROID_LAT_INDEX] ?? 0), code).toBe(latSign);
+      expect(Math.sign(centroid?.[CENTROID_LNG_INDEX] ?? 0), code).toBe(lngSign);
+    }
   });
 });

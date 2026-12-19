@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { FileX, EyeOff } from "lucide-react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
 import {
@@ -32,8 +33,10 @@ import { getItemsReport, getTrafficReport } from "@/lib/analytics/overview/traff
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf } from "@/components/analytics/overview/format";
+import { InlineEmpty } from "./inline-empty";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { CrawlersSkeleton, TableBlockSkeleton } from "./report-skeletons";
 
 const actorColumns = <R extends { byActor: ActorCounts; total: number }>(): ReportColumn<R>[] => [
   ...BOT_ACTORS.map((actor) => ({
@@ -59,7 +62,7 @@ const ITEM_COLUMNS: readonly ReportColumn<BotItemRow>[] = [
 ];
 
 function ByKind({ rows }: { rows: CrawlerRow[] }) {
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (rows.length === 0) return <InlineEmpty text={EMPTY} />;
   return (
     <ReportTable
       caption={CRAWLERS_KIND_TITLE}
@@ -81,11 +84,12 @@ function ItemsPart({ days }: { days: number }) {
       pending={query.isPending}
       failed={query.isError}
       onRetry={() => void query.refetch()}
+      skeleton={<TableBlockSkeleton rows={4} columns={6} />}
     >
       {(report) => {
         const rows = botItemRowsOf(report, REMOVED_ITEM);
         if (rows.length === 0) {
-          return <p className="text-sm text-muted-foreground">{CRAWLERS_ITEMS_EMPTY}</p>;
+          return <InlineEmpty text={CRAWLERS_ITEMS_EMPTY} />;
         }
         return (
           <ReportTable
@@ -114,6 +118,7 @@ export function CrawlersTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<CrawlersSkeleton />}
       >
         {(report) => (
           <div className="space-y-4">
@@ -121,10 +126,12 @@ export function CrawlersTab({ days }: { days: number }) {
               <div className="mb-4">
                 <KpiRow>
                   <KpiItem
+                    icon={FileX}
                     label={CRAWLERS_NOT_FOUND}
                     value={cellOf(botHitsOf(report.rows, RenderKind.NotFound))}
                   />
                   <KpiItem
+                    icon={EyeOff}
                     label={CRAWLERS_NOINDEX}
                     value={cellOf(botHitsOf(report.rows, RenderKind.Noindex))}
                   />

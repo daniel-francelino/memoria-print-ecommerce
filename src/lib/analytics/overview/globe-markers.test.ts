@@ -100,4 +100,51 @@ describe("globeMarkersOf", () => {
     expect(markers).toHaveLength(1);
     expect(markers[0]?.value).toBe(6);
   });
+
+  it("masks a sum that stays below the threshold and keeps one that reaches it", () => {
+    const below = globeMarkersOf(
+      [visit("PT", 2), visit("PT", SMALL_CELL_LIMIT - 3)],
+      [],
+      GlobeMetric.Visits,
+    );
+    expect(below).toEqual([]);
+    const reached = globeMarkersOf(
+      [visit("PT", 2), visit("PT", SMALL_CELL_LIMIT - 2)],
+      [],
+      GlobeMetric.Visits,
+    );
+    expect(reached.map((m) => m.value)).toEqual([SMALL_CELL_LIMIT]);
+  });
+
+  it("clamps tiny shares to the minimum size", () => {
+    const markers = globeMarkersOf(
+      [visit("PT", 1_000_000), visit("BR", SMALL_CELL_LIMIT)],
+      [],
+      GlobeMetric.Visits,
+    );
+    expect(markers.find((m) => m.code === "BR")?.size).toBe(MARKER_SIZE_MIN);
+  });
+
+  it("ignores non finite and negative values", () => {
+    const markers = globeMarkersOf(
+      [visit("PT", Number.NaN), visit("BR", -10), visit("ES", Number.POSITIVE_INFINITY)],
+      [],
+      GlobeMetric.Visits,
+    );
+    expect(markers).toEqual([]);
+  });
+
+  it("keeps visits and paid independent for the same country", () => {
+    const visits = [visit("PT", 100)];
+    const sales = [paid("PT", 7)];
+    expect(globeMarkersOf(visits, sales, GlobeMetric.Visits)[0]?.value).toBe(100);
+    expect(globeMarkersOf(visits, sales, GlobeMetric.Paid)[0]?.value).toBe(7);
+  });
+
+  it("is deterministic regardless of input order", () => {
+    const rows = [visit("BR", 10), visit("PT", 20), visit("AR", 10)];
+    const forward = globeMarkersOf(rows, [], GlobeMetric.Visits);
+    const backward = globeMarkersOf([...rows].reverse(), [], GlobeMetric.Visits);
+    expect(backward).toEqual(forward);
+  });
 });

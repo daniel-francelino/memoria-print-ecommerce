@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Inbox } from "lucide-react";
 import { useRef, useState } from "react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -77,9 +78,11 @@ import {
 } from "@/components/analytics/overview/format";
 import { CountryGlobeCard } from "./country-globe-card";
 import { CityDrilldown } from "./city-drilldown";
+import { InlineEmpty } from "./inline-empty";
 import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { CountriesSkeleton, TableBlockSkeleton } from "./report-skeletons";
 
 const BAG_COUNTRY_KEY = "bag-country";
 const FILTER_ID = "analytics-country-filter";
@@ -139,7 +142,7 @@ function RankedTable({
     <SectionCard title={title} className="min-w-0">
       <p className="mb-3 text-xs text-muted-foreground">{note}</p>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
+        <InlineEmpty text={empty} />
       ) : (
         <ReportTable caption={caption} columns={columns} rows={ranked} rowKey={(row) => row.code} />
       )}
@@ -169,7 +172,7 @@ function SeriesCard({ report }: { report: TrafficReport }) {
         </Select>
       </div>
       {days.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{EMPTY}</p>
+        <InlineEmpty text={EMPTY} />
       ) : (
         <ReportTable
           caption={COUNTRIES_SERIES_TITLE}
@@ -196,11 +199,12 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<TableBlockSkeleton rows={4} columns={4} />}
       >
         {(bag) => {
           const rows = interestRowsOf(report.rows, bag.rows);
           if (rows.length === 0) {
-            return <p className="text-sm text-muted-foreground">{COUNTRIES_INTEREST_EMPTY}</p>;
+            return <InlineEmpty text={COUNTRIES_INTEREST_EMPTY} />;
           }
           return (
             <ReportTable
@@ -253,7 +257,7 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
   const triggers = useRef(new Map<string, HTMLButtonElement>());
   const cityCountry = cityChoice?.days === days ? cityChoice.country : null;
   const rows = countryRowsOf(report.rows);
-  if (rows.length === 0) return <EmptyState title={EMPTY} />;
+  if (rows.length === 0) return <EmptyState icon={Inbox} title={EMPTY} />;
   const closeCity = () => {
     setCityChoice(null);
     if (cityCountry !== null) triggers.current.get(cityCountry)?.focus();
@@ -340,6 +344,7 @@ export function CountriesTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<CountriesSkeleton />}
       >
         {(report) => <CountriesContent report={report} days={days} />}
       </ReportBody>
