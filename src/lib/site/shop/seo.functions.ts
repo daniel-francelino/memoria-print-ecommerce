@@ -166,7 +166,10 @@ const productSeo = async (
     description: composeSeoDescription(
       product.description,
       `${product.name}. ${texts.product.seoDescriptionSuffix}`,
+      null,
+      texts.product.seoPosterLead,
     ),
+    titleDescriptor: texts.product.seoPosterDescriptor,
     jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
     noindex: isProductNoindex(language, slugs, translated),
     image: firstImageUrl(base, product.images),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX, SEO_TITLE_SUFFIX } from "@/lib/shared/seo-limits";
 import { buildShopHead, type ShopSeo } from "@/lib/site/shop/seo";
+import { shopTexts } from "@/lib/site/shop/shop-texts";
 import {
   SEO_ELLIPSIS,
   clampAtWord,
@@ -191,5 +192,40 @@ describe("buildShopHead lengths per language", () => {
     const head = buildShopHead(undefined, { title: word(90), description: word(400) });
     expect(length(head.meta[0]?.["title"] ?? "")).toBeLessThanOrEqual(SEO_TITLE_MAX);
     expect(length(content(head, "description") ?? "")).toBeLessThanOrEqual(SEO_DESCRIPTION_MAX);
+  });
+});
+
+describe("poster descriptor", () => {
+  const SAMPLE = "Praia Azul";
+
+  it("builds the title as name, descriptor and suffix per language", () => {
+    expect(composeSeoTitle(SAMPLE, null, shopTexts.pt.product.seoPosterDescriptor)).toBe(
+      "Praia Azul: póster | Memoria Print",
+    );
+    expect(composeSeoTitle(SAMPLE, null, shopTexts.en.product.seoPosterDescriptor)).toBe(
+      "Praia Azul: poster | Memoria Print",
+    );
+    expect(composeSeoTitle(SAMPLE, null, shopTexts.es.product.seoPosterDescriptor)).toBe(
+      "Praia Azul: póster | Memoria Print",
+    );
+  });
+
+  it("shrinks the name, never the descriptor or suffix", () => {
+    const title = composeSeoTitle(word(200), null, "póster") ?? "";
+    expect(title.endsWith(`${SEO_ELLIPSIS}: póster${SEO_TITLE_SUFFIX}`)).toBe(true);
+    expect(length(title)).toBeLessThanOrEqual(SEO_TITLE_MAX);
+  });
+
+  it("prefixes the description with the lead and keeps the limit", () => {
+    expect(composeSeoDescription("Uma praia.", null, null, "Póster")).toBe("Póster: Uma praia.");
+    const result = composeSeoDescription(word(400), null, null, "Póster") ?? "";
+    expect(result.startsWith("Póster: ")).toBe(true);
+    expect(length(result)).toBeLessThanOrEqual(SEO_DESCRIPTION_MAX);
+  });
+
+  it("applies the lead to the fallback", () => {
+    expect(composeSeoDescription("", "Praia. Print.", null, "Poster")).toBe(
+      "Poster: Praia. Print.",
+    );
   });
 });

@@ -8,8 +8,10 @@ import {
   countryLabelOf,
   countryRowsOf,
   groupOfActor,
+  hasKnownCountryOf,
   interestRowsOf,
   robotCountriesOf,
+  storeBagPer100Of,
   topPeopleCountriesOf,
 } from "@/lib/analytics/overview/country-derive";
 import {
@@ -71,16 +73,16 @@ describe("topPeopleCountriesOf", () => {
     expect(topPeopleCountriesOf([])).toEqual([]);
   });
 
-  it("applies the minimum volume, excludes buckets and computes shares of all people", () => {
+  it("applies the geo minimum, excludes buckets and computes shares of all people", () => {
     const rows = [
       row("PT", "likely_human", 60),
-      row("BR", "likely_human", 19),
+      row("BR", "likely_human", 1),
       row("XX", "likely_human", 100),
       row("FR", "likely_human", 20),
     ];
     const result = topPeopleCountriesOf(rows);
-    expect(result.map((entry) => entry.code)).toEqual(["PT", "FR"]);
-    expect(result[0]?.shareBps).toBe(Math.round((60 * 10_000) / 199));
+    expect(result.map((entry) => entry.code)).toEqual(["PT", "FR", "BR"]);
+    expect(result[0]?.shareBps).toBe(Math.round((60 * 10_000) / 181));
   });
 
   it("limits to ten", () => {
@@ -145,7 +147,7 @@ describe("interestRowsOf", () => {
     row("XX", "likely_human", 100),
   ];
 
-  it("shows only countries with enough people and an unmasked bag count", () => {
+  it("shows only countries with enough people and keeps small bag counts", () => {
     const bag = [
       { country_code: "PT", total: 20 },
       { country_code: "BR", total: 8 },
@@ -156,6 +158,7 @@ describe("interestRowsOf", () => {
     const result = interestRowsOf(rows, bag);
     expect(result.map((entry) => [entry.code, entry.per100])).toEqual([
       ["BR", 20],
+      ["FR", 12],
       ["PT", 10],
     ]);
   });
@@ -206,5 +209,27 @@ describe("country schemas", () => {
     });
     expect(ok.success).toBe(true);
     expect(bagCountryReportSchema.safeParse({ rows: [] }).success).toBe(false);
+  });
+});
+
+describe("storeBagPer100Of", () => {
+  it("is null without people", () => {
+    expect(storeBagPer100Of([], [])).toBeNull();
+  });
+
+  it("averages bag additions per 100 person renders", () => {
+    const rows = [row("PT", "likely_human", 150), row("ES", "likely_human", 50)];
+    const bag = [
+      { country_code: "PT", total: 1 },
+      { country_code: "ES", total: 2 },
+    ];
+    expect(storeBagPer100Of(rows, bag)).toBe(1.5);
+  });
+});
+
+describe("hasKnownCountryOf", () => {
+  it("ignores buckets", () => {
+    expect(hasKnownCountryOf(countryRowsOf([row("XX", "likely_human", 9)]))).toBe(false);
+    expect(hasKnownCountryOf(countryRowsOf([row("PT", "likely_human", 1)]))).toBe(true);
   });
 });

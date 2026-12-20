@@ -245,6 +245,7 @@ export const inAnalyticsSpace = (pathname: string) =>
 
 export const analyticsNavigation: NavSection[] = [
   {
+    label: "Loja",
     items: [
       {
         title: "Visão geral",
@@ -254,15 +255,15 @@ export const analyticsNavigation: NavSection[] = [
         action: Action.Shop.View,
       },
       {
-        title: "Tráfego",
-        icon: Activity,
-        to: "/admin/analytics/traffic",
+        title: "Funil",
+        icon: Funnel,
+        to: "/admin/analytics/funnel",
         action: Action.Shop.View,
       },
       {
-        title: "Países e cidades",
-        icon: Globe,
-        to: "/admin/analytics/countries",
+        title: "Tráfego",
+        icon: Activity,
+        to: "/admin/analytics/traffic",
         action: Action.Shop.View,
       },
       {
@@ -272,9 +273,9 @@ export const analyticsNavigation: NavSection[] = [
         action: Action.Shop.View,
       },
       {
-        title: "Funil",
-        icon: Funnel,
-        to: "/admin/analytics/funnel",
+        title: "Países e cidades",
+        icon: Globe,
+        to: "/admin/analytics/countries",
         action: Action.Shop.View,
       },
       {
@@ -283,12 +284,22 @@ export const analyticsNavigation: NavSection[] = [
         to: "/admin/analytics/items",
         action: Action.Shop.View,
       },
+    ],
+  },
+  {
+    label: "Diagnóstico",
+    items: [
       {
         title: "Rastreadores",
         icon: Bot,
         to: "/admin/analytics/crawlers",
         action: Action.Shop.View,
       },
+    ],
+  },
+  {
+    label: "Privacidade",
+    items: [
       {
         title: "Visitantes",
         icon: ShieldCheck,

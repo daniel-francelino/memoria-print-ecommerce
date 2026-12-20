@@ -66,9 +66,13 @@ Card "Mapa" at the top of Países e cidades, above the table.
 - Client only: `React.lazy` plus render after mount, skeleton while loading.
 - Data, no new query: visits per country from `getTrafficReport` (people group); purchases per country from the funnel (`paid` per country). Needs a static ISO-code to centroid table.
 - Toggle "Visitas / Compras"; marker size proportional to the value, one colour per metric. Robots and AI excluded by default.
-- Privacy: small-cell masking (`SMALL_CELL_LIMIT`) still applies; masked countries are not plotted.
+- Privacy: geographic views (countries, cities, globe markers, both metrics) use `GEO_MIN_CELL = 1`: every place with at least 1 visit is shown with its real count. `SMALL_CELL_LIMIT = 5` masking still applies to every other view.
 - Accessibility: the globe is decorative; the country table stays next to it as the text alternative. Auto-rotation stops with `prefers-reduced-motion`. Marker colours must pass contrast on both themes.
 - Cities are out of the first version: no coordinates are stored and city is an IP estimate with legal caveats (`city-dimension-*` audits).
+
+## 4b. Map views (WP-G)
+
+The country card has a view toggle: **Blocos** (default; tile map, one keyboard-focusable tile per country, brand ramp areia-escura to terracota-escura, text name and value on each tile) and **Globo** (the lazy `cobe` globe). Layout table: `tile-map-layout.ts`; countries without a tile are listed in text. If the globe cannot draw, the card falls back to tiles. Minimum is 1 occurrence (`GEO_MIN_CELL`). "Compras" stays fixed at 30 days. City bars and the city table need migration `20270225000100`; before it is applied, small cities show only in the table.
 
 ## Steps
 

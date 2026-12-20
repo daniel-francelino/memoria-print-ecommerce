@@ -26,16 +26,25 @@ export const clampAtWord = (text: string | null | undefined, max: number): strin
 const titlePageTail = (pageLabel: string | null | undefined): string =>
   pageLabel ? `, ${normalizeSeoText(pageLabel)}` : "";
 
+const TITLE_DESCRIPTOR_SEPARATOR = ": ";
+const LEAD_SEPARATOR = ": ";
+
+const titleDescriptorTail = (descriptor: string | null | undefined): string => {
+  const normalized = normalizeSeoText(descriptor);
+  return normalized ? `${TITLE_DESCRIPTOR_SEPARATOR}${normalized}` : "";
+};
+
 const descriptionPageTail = (pageLabel: string | null | undefined): string =>
   pageLabel ? ` (${normalizeSeoText(pageLabel)})` : "";
 
 export const composeSeoTitle = (
   name: string | null | undefined,
   pageLabel?: string | null,
+  descriptor?: string | null,
 ): string | null => {
   const normalized = normalizeSeoText(name);
   if (!normalized) return null;
-  const tail = titlePageTail(pageLabel);
+  const tail = `${titlePageTail(pageLabel)}${titleDescriptorTail(descriptor)}`;
   const budget = SEO_TITLE_MAX - symbolsOf(SEO_TITLE_SUFFIX).length - symbolsOf(tail).length;
   const part = clampAtWord(normalized, budget);
   return part ? `${part}${tail}${SEO_TITLE_SUFFIX}` : null;
@@ -47,11 +56,14 @@ export const composeSeoDescription = (
   text: string | null | undefined,
   fallback?: string | null,
   pageLabel?: string | null,
+  lead?: string | null,
 ): string | null => {
   const tail = descriptionPageTail(pageLabel);
-  const max = SEO_DESCRIPTION_MAX - symbolsOf(tail).length;
+  const normalizedLead = normalizeSeoText(lead);
+  const head = normalizedLead ? `${normalizedLead}${LEAD_SEPARATOR}` : "";
+  const max = SEO_DESCRIPTION_MAX - symbolsOf(tail).length - symbolsOf(head).length;
   const primary = clampAtWord(text, max);
-  if (primary) return `${primary}${tail}`;
+  if (primary) return `${head}${primary}${tail}`;
   const secondary = clampAtWord(fallback, max);
-  return secondary ? `${secondary}${tail}` : null;
+  return secondary ? `${head}${secondary}${tail}` : null;
 };

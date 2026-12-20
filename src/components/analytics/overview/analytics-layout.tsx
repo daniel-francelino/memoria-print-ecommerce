@@ -1,16 +1,12 @@
 import { Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/shared/ui/collapsible";
+import { Collapsible, CollapsibleContent } from "@/components/shared/ui/collapsible";
 import { Label } from "@/components/shared/ui/label";
 import {
   Select,
@@ -38,12 +34,48 @@ import { getRenderStatus } from "@/lib/analytics/overview/traffic.functions";
 import { parsePeriodSearch } from "@/lib/analytics/overview/period-search";
 import { ANALYTICS_PERIOD_DAYS } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
+import {
+  NOTICE_DISMISS,
+  NOTICE_DISMISS_LABEL,
+  NOTICE_LEARN_MORE,
+} from "@/lib/analytics/overview/shell-texts";
+import { LOWER_BOUND_DISMISS_KEY, useSessionDismiss } from "./session-dismiss";
 import { useAnalyticsDays, useSetAnalyticsDays } from "./use-analytics-days";
 
 const PERIOD_ID = "analytics-period";
 const ABOUT_ID = "analytics-about";
 
-function Notices() {
+function LowerBoundNotice({ onLearnMore }: { onLearnMore: () => void }) {
+  const [dismissed, dismiss] = useSessionDismiss(LOWER_BOUND_DISMISS_KEY);
+  if (dismissed) return null;
+  return (
+    <AlertBanner
+      variant="info"
+      role="note"
+      title={NOTICE_LOWER_BOUND_TITLE}
+      action={
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" className="min-h-11" onClick={onLearnMore}>
+            {NOTICE_LEARN_MORE}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-11"
+            aria-label={NOTICE_DISMISS_LABEL}
+            onClick={dismiss}
+          >
+            {NOTICE_DISMISS}
+          </Button>
+        </div>
+      }
+    >
+      {NOTICE_LOWER_BOUND_TEXT}
+    </AlertBanner>
+  );
+}
+
+function Notices({ onLearnMore }: { onLearnMore: () => void }) {
   const query = useQuery({
     queryKey: [QueryKey.ShopRenderStatus],
     queryFn: () => getRenderStatus(),
@@ -58,9 +90,7 @@ function Notices() {
           {NOTICE_OFF_TEXT}
         </AlertBanner>
       ) : null}
-      <AlertBanner variant="info" role="note" title={NOTICE_LOWER_BOUND_TITLE}>
-        {NOTICE_LOWER_BOUND_TEXT}
-      </AlertBanner>
+      <LowerBoundNotice onLearnMore={onLearnMore} />
     </div>
   );
 }
@@ -69,8 +99,10 @@ function PeriodSelect() {
   const days = useAnalyticsDays();
   const setDays = useSetAnalyticsDays();
   return (
-    <div className="min-w-0 flex-1 space-y-1.5 sm:max-w-xs">
-      <Label htmlFor={PERIOD_ID}>{PERIOD_LABEL}</Label>
+    <div className="w-full min-w-0 sm:w-56">
+      <Label htmlFor={PERIOD_ID} className="sr-only">
+        {PERIOD_LABEL}
+      </Label>
       <Select
         value={String(days)}
         onValueChange={(value) => void setDays(parsePeriodSearch({ days: value }).days)}
@@ -109,24 +141,32 @@ export function AnalyticsScreen({
   showPeriod?: boolean;
   children: ReactNode;
 }) {
+  const [aboutOpen, setAboutOpen] = useState(false);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={title}
         description={description}
         breadcrumbs={[{ label: BREADCRUMB_GROUP }, { label: title }]}
-      />
-      <Collapsible className="space-y-3">
-        <div className="flex flex-wrap items-end gap-3">
-          {showPeriod ? <PeriodSelect /> : null}
-          <CollapsibleTrigger asChild>
-            <Button type="button" variant="outline" aria-controls={ABOUT_ID}>
+        actions={
+          <>
+            {showPeriod ? <PeriodSelect /> : null}
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              aria-expanded={aboutOpen}
+              aria-controls={ABOUT_ID}
+              onClick={() => setAboutOpen((open) => !open)}
+            >
               {ABOUT_TITLE}
-              <ChevronDown aria-hidden />
+              <ChevronDown aria-hidden className={aboutOpen ? "rotate-180" : undefined} />
             </Button>
-          </CollapsibleTrigger>
-        </div>
-        {showPeriod ? <p className="text-xs text-muted-foreground">{PERIOD_NOTE}</p> : null}
+          </>
+        }
+      />
+      {showPeriod ? <p className="text-xs text-muted-foreground">{PERIOD_NOTE}</p> : null}
+      <Collapsible open={aboutOpen} onOpenChange={setAboutOpen}>
         <CollapsibleContent id={ABOUT_ID} forceMount className="data-[state=closed]:hidden">
           <SectionCard title={UNKNOWN_TITLE}>
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
@@ -138,7 +178,7 @@ export function AnalyticsScreen({
           </SectionCard>
         </CollapsibleContent>
       </Collapsible>
-      <Notices />
+      <Notices onLearnMore={() => setAboutOpen(true)} />
       {children}
     </div>
   );

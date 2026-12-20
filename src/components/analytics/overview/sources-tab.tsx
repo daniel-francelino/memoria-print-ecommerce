@@ -1,19 +1,20 @@
+import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Inbox } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Globe, Megaphone } from "lucide-react";
+import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { EmptyState } from "@/components/shared/admin/empty-state";
+import { Button } from "@/components/shared/ui/button";
 import {
   COL_HOST,
   COL_HUMAN,
   COL_SHARE,
   COL_SOURCE,
   COL_UTM,
-  EMPTY,
   RULES_MIXED,
   SOURCES_CLASS_TITLE,
   SOURCES_HOST_TITLE,
   SOURCES_LIMIT_NOTE,
-  SOURCES_NOTE,
   SOURCES_UTM_TITLE,
   SOURCE_LABEL,
   UTM_JOINER,
@@ -26,29 +27,98 @@ import {
   type SourceClassRow,
   type SourceDetailRow,
 } from "@/lib/analytics/overview/derive";
+import {
+  SOURCES_CLASS_BARS_EMPTY,
+  SOURCES_CLASS_DATA_TITLE,
+  SOURCES_DIRECT_BODY,
+  SOURCES_DIRECT_LINK,
+  SOURCES_DIRECT_TITLE,
+  SOURCES_EMPTY_BODY,
+  SOURCES_EMPTY_LINK,
+  SOURCES_EMPTY_TITLE,
+  SOURCES_HOST_EMPTY_BODY,
+  SOURCES_HOST_EMPTY_TITLE,
+  SOURCES_SCOPE_NOTE,
+  SOURCES_SHARE_HIDDEN_NOTE,
+  SOURCES_UTM_EMPTY_BODY,
+  SOURCES_UTM_EMPTY_TITLE,
+  sourcesDirectTotalText,
+} from "@/lib/analytics/overview/sources-texts";
 import { getSourcesReport } from "@/lib/analytics/overview/traffic.functions";
-import type { SourcesReport } from "@/lib/analytics/overview/traffic-types";
+import type { AnalyticsPeriodDays, SourcesReport } from "@/lib/analytics/overview/traffic-types";
+import { ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
-import { InlineEmpty } from "./inline-empty";
+import { cellOf } from "@/components/analytics/overview/format";
+import { CollapsibleData } from "./collapsible-data";
+import { RatioBars } from "./ratio-bars";
 import { ReportBody } from "./report-body";
+import { ReportEmpty } from "./report-empty";
 import { ReportTable, type ReportColumn } from "./report-table";
-import { SourcesSkeleton } from "./report-skeletons";
+import { classBarItemsOf, classShareHiddenOf, directBannerOf, shareTextOf } from "./sources-logic";
+import { SourcesSkeleton } from "./sources-skeleton";
+import { useTrackingOff } from "./use-tracking-off";
 
-const CLASS_COLUMNS: readonly ReportColumn<SourceClassRow>[] = [
-  { header: COL_SOURCE, cell: (row) => SOURCE_LABEL[row.source] },
-  { header: COL_HUMAN, end: true, cell: (row) => cellOf(row.total) },
-  { header: COL_SHARE, end: true, cell: (row) => percentOfBps(row.shareBps) },
-];
+function DirectBanner({ rows, days }: { rows: SourceClassRow[]; days: AnalyticsPeriodDays }) {
+  const banner = directBannerOf(rows);
+  if (!banner) return null;
+  return (
+    <AlertBanner
+      variant="warning"
+      title={SOURCES_DIRECT_TITLE}
+      role="note"
+      action={
+        <Button asChild variant="outline" size="sm">
+          <Link to="/admin/analytics/traffic" search={{ days }}>
+            {SOURCES_DIRECT_LINK}
+          </Link>
+        </Button>
+      }
+    >
+      {SOURCES_DIRECT_BODY}
+      {banner.totalText ? ` ${sourcesDirectTotalText(banner.totalText)}` : ""}
+    </AlertBanner>
+  );
+}
+
+function ClassCard({ rows }: { rows: SourceClassRow[] }) {
+  const columns: readonly ReportColumn<SourceClassRow>[] = [
+    { header: COL_SOURCE, cell: (row) => SOURCE_LABEL[row.source] },
+    { header: COL_HUMAN, end: true, cell: (row) => cellOf(row.total) },
+    { header: COL_SHARE, end: true, cell: (row) => shareTextOf(row, rows) },
+  ];
+  return (
+    <SectionCard title={SOURCES_CLASS_TITLE}>
+      <p className="text-sm text-muted-foreground">{SOURCES_SCOPE_NOTE}</p>
+      <RatioBars
+        items={classBarItemsOf(rows, (row) => SOURCE_LABEL[row.source])}
+        emptyText={SOURCES_CLASS_BARS_EMPTY}
+      />
+      <CollapsibleData title={SOURCES_CLASS_DATA_TITLE} rows={rows.length}>
+        <ReportTable
+          caption={SOURCES_CLASS_TITLE}
+          columns={columns}
+          rows={rows}
+          rowKey={(row) => row.source}
+        />
+      </CollapsibleData>
+      {classShareHiddenOf(rows) ? (
+        <p className="text-xs text-muted-foreground">{SOURCES_SHARE_HIDDEN_NOTE}</p>
+      ) : null}
+      <p className="text-xs text-muted-foreground">{SOURCES_LIMIT_NOTE}</p>
+    </SectionCard>
+  );
+}
 
 function DetailTable({
   title,
   firstColumn,
   rows,
+  empty,
 }: {
   title: string;
   firstColumn: string;
   rows: SourceDetailRow[];
+  empty: ReactNode;
 }) {
   const columns: readonly ReportColumn<SourceDetailRow>[] = [
     { header: firstColumn, cell: (row) => row.label },
@@ -58,7 +128,7 @@ function DetailTable({
   return (
     <SectionCard title={title} className="min-w-0">
       {rows.length === 0 ? (
-        <InlineEmpty text={EMPTY} />
+        empty
       ) : (
         <ReportTable
           caption={title}
@@ -71,56 +141,81 @@ function DetailTable({
   );
 }
 
-function SourcesContent({ report }: { report: SourcesReport }) {
+function SourcesEmpty({ days }: { days: AnalyticsPeriodDays }) {
+  const trackingOff = useTrackingOff();
+  if (trackingOff) return <ReportEmpty cause={ReportEmptyCause.TrackingOff} />;
+  return (
+    <ReportEmpty
+      title={SOURCES_EMPTY_TITLE}
+      description={SOURCES_EMPTY_BODY}
+      action={
+        <Button asChild variant="outline" size="sm">
+          <Link to="/admin/analytics/traffic" search={{ days }}>
+            {SOURCES_EMPTY_LINK}
+          </Link>
+        </Button>
+      }
+    />
+  );
+}
+
+function SourcesContent({ report, days }: { report: SourcesReport; days: AnalyticsPeriodDays }) {
   const classes = sourceClassRowsOf(report.rows);
-  if (classes.length === 0) return <EmptyState icon={Inbox} title={EMPTY} />;
+  if (classes.length === 0) return <SourcesEmpty days={days} />;
   return (
     <div className="space-y-4">
-      <SectionCard title={SOURCES_CLASS_TITLE}>
-        <ReportTable
-          caption={SOURCES_CLASS_TITLE}
-          columns={CLASS_COLUMNS}
-          rows={classes}
-          rowKey={(row) => row.source}
-        />
-        <p className="text-xs text-muted-foreground">{SOURCES_LIMIT_NOTE}</p>
-        {report.rule_versions.length > 1 ? (
-          <p className="mt-3 text-xs text-muted-foreground">{RULES_MIXED}</p>
-        ) : null}
-      </SectionCard>
+      <DirectBanner rows={classes} days={days} />
+      <ClassCard rows={classes} />
+      {report.rule_versions.length > 1 ? (
+        <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <DetailTable
           title={SOURCES_HOST_TITLE}
           firstColumn={COL_HOST}
           rows={sourceHostRowsOf(report.rows)}
+          empty={
+            <ReportEmpty
+              variant="compact"
+              icon={Globe}
+              title={SOURCES_HOST_EMPTY_TITLE}
+              description={SOURCES_HOST_EMPTY_BODY}
+            />
+          }
         />
         <DetailTable
           title={SOURCES_UTM_TITLE}
           firstColumn={COL_UTM}
           rows={sourceUtmRowsOf(report.rows, UTM_JOINER, UTM_NONE)}
+          empty={
+            <ReportEmpty
+              variant="compact"
+              icon={Megaphone}
+              title={SOURCES_UTM_EMPTY_TITLE}
+              description={SOURCES_UTM_EMPTY_BODY}
+            />
+          }
         />
       </div>
     </div>
   );
 }
 
-export function SourcesTab({ days }: { days: number }) {
+export function SourcesTab({ days }: { days: AnalyticsPeriodDays }) {
   const query = useQuery({
     queryKey: [QueryKey.ShopSources, days],
     queryFn: () => getSourcesReport({ data: { days } }),
   });
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{SOURCES_NOTE}</p>
-      <ReportBody
-        result={query.data}
-        pending={query.isPending}
-        failed={query.isError}
-        onRetry={() => void query.refetch()}
-        skeleton={<SourcesSkeleton />}
-      >
-        {(report) => <SourcesContent report={report} />}
-      </ReportBody>
-    </div>
+    <ReportBody
+      result={query.data}
+      pending={query.isPending}
+      failed={query.isError}
+      fetching={query.isFetching}
+      onRetry={() => void query.refetch()}
+      skeleton={<SourcesSkeleton />}
+    >
+      {(report) => <SourcesContent report={report} days={days} />}
+    </ReportBody>
   );
 }

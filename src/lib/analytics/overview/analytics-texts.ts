@@ -5,9 +5,10 @@ import {
   RenderSource,
 } from "@/lib/shared/analytics/render-constants";
 import { CountryBucket, TOP_COUNTRIES_LIMIT, VisitorGroup } from "./country-constants";
-import { SMALL_CELL_LIMIT, SMALL_CELL_TEXT, NO_VALUE } from "@/lib/analytics/overview/cells";
+import { GEO_MIN_CELL, SMALL_CELL_LIMIT, SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
 import { ItemFlag, ItemStep, MIN_HUMAN_RENDERS } from "./derive";
 import { FUNNEL_DAYS } from "./funnel-types";
+import { STATE_ERROR_DESCRIPTION, STATE_RETRY } from "./states-texts";
 
 export const PAGE_TITLE = "Análise da loja";
 export const PAGE_DESCRIPTION =
@@ -39,9 +40,9 @@ export const ITEMS_DESCRIPTION = "Produtos e coleções mais vistos e o que vai 
 export const CRAWLERS_DESCRIPTION = "Robôs de busca e de IA que leem a loja.";
 export const CLIENT_DESCRIPTION = "Eventos de quem aceitou a medição no navegador.";
 
-export const EMPTY = "Sem dados no período.";
-export const RETRY = "Tentar de novo";
-export const LOAD_ERROR_FALLBACK = "Não foi possível carregar os dados.";
+export const EMPTY = "Sem dados neste período.";
+export const RETRY = STATE_RETRY;
+export const LOAD_ERROR_FALLBACK = STATE_ERROR_DESCRIPTION;
 export const TOTAL_LABEL = "Total";
 export const REMOVED_ITEM = "Item removido";
 export const UTM_JOINER = " / ";
@@ -216,7 +217,7 @@ export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
 };
 
 export const COUNTRIES_TITLE = "Países dos visitantes";
-export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}".`;
+export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
 export const COUNTRIES_NOTICES: readonly string[] = [
   `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
   "Os números são renderizações de páginas, não pessoas: uma pessoa com cinco páginas conta cinco.",
@@ -268,8 +269,7 @@ export const CITY_ESTIMATE_NOTICE =
   "A cidade é uma estimativa pelo IP e costuma errar em celulares e VPN.";
 export const CITY_NOTICES: readonly string[] = [
   "Os números são renderizações de páginas, não pessoas.",
-  `Valores abaixo de ${SMALL_CELL_LIMIT} não são exibidos: as cidades pequenas são reunidas em "${CITY_OTHER_LABEL}" e a célula escondida aparece como "${NO_VALUE}", para não revelar visitas isoladas.`,
-  "O total de uma linha só aparece quando nenhuma célula dela está mascarada.",
+  `Toda cidade com pelo menos ${GEO_MIN_CELL} visita aparece. "${CITY_OTHER_LABEL}" reúne só as cidades além do limite diário de cidades por país.`,
 ];
 export const CITY_NOTICES_MORE: readonly string[] = [
   "A cidade de um robô é a do datacenter dele, não a do público.",

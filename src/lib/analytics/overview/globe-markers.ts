@@ -1,4 +1,4 @@
-import { isSmallCell } from "@/lib/analytics/overview/cells";
+import { isGeoSmallCell } from "@/lib/analytics/overview/cells";
 import {
   CENTROID_LAT_INDEX,
   CENTROID_LNG_INDEX,
@@ -25,7 +25,7 @@ export type GlobeMarker = {
   value: number;
 };
 
-type Entry = { code: string; value: number };
+type Entry = CountryTotal;
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -38,21 +38,37 @@ const entriesOf = (
     ? visitRows.map((row) => ({ code: row.code, value: row.person }))
     : paidRows.map((row) => ({ code: row.countryCode, value: row.paid }));
 
+export type CountryTotal = { code: string; value: number };
+
+export const visibleCountryTotalsOf = (
+  visitRows: readonly GlobeVisitRow[],
+  paidRows: readonly GlobePaidRow[],
+  metric: GlobeMetric,
+  isKnown: (code: string) => boolean,
+): CountryTotal[] => {
+  const totals = new Map<string, number>();
+  for (const entry of entriesOf(visitRows, paidRows, metric)) {
+    if (isCountryBucket(entry.code)) continue;
+    if (!isKnown(entry.code)) continue;
+    totals.set(entry.code, (totals.get(entry.code) ?? 0) + entry.value);
+  }
+  return [...totals.entries()]
+    .filter(([, value]) => Number.isFinite(value) && value > 0 && !isGeoSmallCell(value))
+    .map(([code, value]) => ({ code, value }))
+    .sort((a, b) => b.value - a.value || a.code.localeCompare(b.code));
+};
+
 export const globeMarkersOf = (
   visitRows: readonly GlobeVisitRow[],
   paidRows: readonly GlobePaidRow[],
   metric: GlobeMetric,
 ): GlobeMarker[] => {
-  const totals = new Map<string, number>();
-  for (const entry of entriesOf(visitRows, paidRows, metric)) {
-    if (isCountryBucket(entry.code)) continue;
-    if (centroidOf(entry.code) === undefined) continue;
-    totals.set(entry.code, (totals.get(entry.code) ?? 0) + entry.value);
-  }
-  const visible = [...totals.entries()]
-    .filter(([, value]) => Number.isFinite(value) && value > 0 && !isSmallCell(value))
-    .map(([code, value]) => ({ code, value }))
-    .sort((a, b) => b.value - a.value || a.code.localeCompare(b.code));
+  const visible = visibleCountryTotalsOf(
+    visitRows,
+    paidRows,
+    metric,
+    (code) => centroidOf(code) !== undefined,
+  );
   const max = visible.reduce((highest, entry) => Math.max(highest, entry.value), 0);
   return visible.flatMap((entry) => {
     const centroid = centroidOf(entry.code);

@@ -46,6 +46,7 @@ export type ShopSeo = {
   ogType: OgType | null;
   language: Language | null;
   pageLabel?: string | null | undefined;
+  titleDescriptor?: string | null | undefined;
 };
 export type ShopHead = {
   meta: Record<string, string>[];
@@ -496,7 +497,9 @@ export const buildShopHead = (
   seo: ShopSeo | undefined,
   fallback: { title: string; description: string },
 ): ShopHead => {
-  const title = composeSeoTitle(seo?.title, seo?.pageLabel) ?? clampSeoTitle(fallback.title);
+  const title =
+    composeSeoTitle(seo?.title, seo?.pageLabel, seo?.titleDescriptor) ??
+    clampSeoTitle(fallback.title);
   const description = composeSeoDescription(seo?.description, fallback.description) ?? "";
   const noindex = !seo || seo.noindex;
   return {

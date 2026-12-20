@@ -1,6 +1,6 @@
 import { CityColumn, RenderCityBucket } from "@/lib/shared/analytics/render-constants";
 import { CITY_OTHER_LABEL, CITY_UNKNOWN_LABEL } from "./analytics-texts";
-import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
+import { GEO_MIN_CELL } from "@/lib/analytics/overview/cells";
 import type { CityRow } from "./traffic-types";
 
 export const CityCellKind = {
@@ -36,7 +36,7 @@ const valueCell = (value: number): CityCell => ({ kind: CityCellKind.Value, valu
 const SMALL: CityCell = { kind: CityCellKind.Small };
 const HIDDEN: CityCell = { kind: CityCellKind.Hidden };
 
-const isMasked = (value: number) => value > 0 && value < SMALL_CELL_LIMIT;
+const isMasked = (value: number) => value > 0 && value < GEO_MIN_CELL;
 
 const foldColumn = (entries: readonly Entry[], withheld: ReadonlySet<string>): ColumnFold => {
   const cells = new Map<string, CityCell>();
@@ -64,7 +64,7 @@ const foldColumn = (entries: readonly Entry[], withheld: ReadonlySet<string>): C
 const totalCellOf = (person: CityCell, bots: CityCell, truth: number): CityCell => {
   const masked = person.kind !== CityCellKind.Value || bots.kind !== CityCellKind.Value;
   if (!masked) return valueCell(truth);
-  return truth < SMALL_CELL_LIMIT ? SMALL : HIDDEN;
+  return truth < GEO_MIN_CELL ? SMALL : HIDDEN;
 };
 
 const labelOf = (key: string) => (key === RenderCityBucket.Unknown ? CITY_UNKNOWN_LABEL : key);

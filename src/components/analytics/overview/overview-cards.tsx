@@ -3,11 +3,9 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
-import {
-  FUNNEL_FIXED_CHIP,
-  OVERVIEW_OPEN,
-  overviewOpenLabelOf,
-} from "@/lib/analytics/overview/analytics-texts";
+import { cn } from "@/lib/shared/utils";
+import { FUNNEL_FIXED_CHIP, overviewOpenLabelOf } from "@/lib/analytics/overview/analytics-texts";
+import { OVERVIEW_OPEN_ARROW } from "@/lib/analytics/overview/overview-texts";
 import type { AnalyticsPeriodDays } from "@/lib/analytics/overview/traffic-types";
 
 export type ScreenPath =
@@ -21,7 +19,7 @@ export type ScreenPath =
 
 export function FixedPeriodChip() {
   return (
-    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium">
+    <span className="w-fit rounded-full border border-border px-2 py-0.5 text-xs font-medium">
       {FUNNEL_FIXED_CHIP}
     </span>
   );
@@ -34,6 +32,7 @@ export function OverviewCard({
   to,
   days,
   fixedPeriod = false,
+  wide = false,
   children,
 }: {
   title: string;
@@ -42,17 +41,18 @@ export function OverviewCard({
   to: ScreenPath;
   days: AnalyticsPeriodDays;
   fixedPeriod?: boolean;
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <SectionCard
       title={title}
       icon={icon}
-      className="flex flex-col"
+      className={cn("flex flex-col", wide && "lg:col-span-2")}
       actions={
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="ghost" size="sm" className="min-h-11">
           <Link to={to} search={{ days }} aria-label={overviewOpenLabelOf(title)}>
-            {OVERVIEW_OPEN}
+            {OVERVIEW_OPEN_ARROW}
           </Link>
         </Button>
       }
