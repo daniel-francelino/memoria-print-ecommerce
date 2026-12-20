@@ -1,4 +1,4 @@
-import { RenderKind, RenderSource } from "@/lib/shared/analytics/render-constants";
+import { RenderActor, RenderKind, RenderSource } from "@/lib/shared/analytics/render-constants";
 
 export const OverviewColor = {
   Human: "var(--azul)",
@@ -19,6 +19,14 @@ export const SOURCE_COLOR: Record<RenderSource, string> = {
   [RenderSource.Messaging]: OverviewColor.Neutral,
   [RenderSource.Paid]: OverviewColor.Danger,
   [RenderSource.Internal]: OverviewColor.Track,
+};
+
+export const ACTOR_COLOR: Record<RenderActor, string> = {
+  [RenderActor.LikelyHuman]: OverviewColor.Human,
+  [RenderActor.SearchBot]: OverviewColor.Human,
+  [RenderActor.AiCrawler]: OverviewColor.Good,
+  [RenderActor.AiUserFetch]: OverviewColor.Accent,
+  [RenderActor.AutomatedUnknown]: OverviewColor.Neutral,
 };
 
 export const KIND_COLOR: Record<RenderKind, string> = {
