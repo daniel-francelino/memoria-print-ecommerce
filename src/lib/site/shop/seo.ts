@@ -61,6 +61,7 @@ export type JsonLdBreadcrumb = {
   language: Language;
   labels: BreadcrumbLabels;
   collection?: { name: string; slug: string } | undefined;
+  product?: { name: string; slug: string } | undefined;
 };
 export type JsonLdProduct = {
   base: string;
@@ -384,6 +385,14 @@ export const buildBreadcrumbJsonLd = (input: JsonLdBreadcrumb): Record<string, u
               language: input.language,
               collectionSlug: input.collection.slug,
             }),
+          },
+        ]
+      : []),
+    ...(input.product
+      ? [
+          {
+            name: input.product.name,
+            url: shopUrl(base, { language: input.language, productSlug: input.product.slug }),
           },
         ]
       : []),

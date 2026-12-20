@@ -28,12 +28,10 @@ const overlayClass =
 export function ProductCard({
   item,
   currency,
-  country,
   marketId,
 }: {
   item: CatalogItem;
   currency: string;
-  country: string;
   marketId: string;
 }) {
   const texts = useShopTexts();
@@ -94,7 +92,6 @@ export function ProductCard({
         <Link
           to="/$lang/product/$productId"
           params={{ lang, productId: item.slug }}
-          search={{ country }}
           aria-label={item.name}
           className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -121,7 +118,6 @@ export function ProductCard({
           <Link
             to="/$lang/product/$productId"
             params={{ lang, productId: item.slug }}
-            search={{ country }}
             aria-label={texts.card.chooseOptionsFor(item.name)}
             className={overlayClass}
           >
@@ -134,7 +130,6 @@ export function ProductCard({
           <Link
             to="/$lang/product/$productId"
             params={{ lang, productId: item.slug }}
-            search={{ country }}
             className="rounded-sm hover:text-terracota-escura focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {item.name}

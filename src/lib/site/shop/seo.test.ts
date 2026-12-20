@@ -385,6 +385,43 @@ describe("buildBreadcrumbJsonLd", () => {
       item: `${BASE}/en/collection/praia`,
     });
   });
+
+  it("ends a product trail with the canonical product url", () => {
+    const product = { name: "Mar", slug: "mar" };
+    const data = buildBreadcrumbJsonLd({
+      base: BASE,
+      language: "en",
+      labels,
+      collection: { name: "Praia", slug: "praia" },
+      product,
+    });
+    expect(data["itemListElement"]).toEqual([
+      { "@type": "ListItem", position: 1, name: "Início", item: `${BASE}/en` },
+      { "@type": "ListItem", position: 2, name: "Coleções", item: `${BASE}/en/collection` },
+      { "@type": "ListItem", position: 3, name: "Praia", item: `${BASE}/en/collection/praia` },
+      {
+        "@type": "ListItem",
+        position: 4,
+        name: "Mar",
+        item: shopUrl(BASE, { language: "en", productSlug: "mar" }),
+      },
+    ]);
+  });
+
+  it("omits the collection level for a product without collection", () => {
+    const data = buildBreadcrumbJsonLd({
+      base: BASE,
+      language: "pt",
+      labels,
+      product: { name: "Mar", slug: "mar" },
+    });
+    const items = data["itemListElement"] as { position: number; name: string }[];
+    expect(items.map((item) => [item.position, item.name])).toEqual([
+      [1, "Início"],
+      [2, "Coleções"],
+      [3, "Mar"],
+    ]);
+  });
 });
 
 describe("buildOrganizationJsonLd", () => {

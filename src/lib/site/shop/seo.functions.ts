@@ -110,6 +110,22 @@ const loadOwner = async (
 
 const isOwner = (lookup: OwnerLookup): lookup is Owner => typeof lookup !== "string";
 
+const productCollection = async (
+  marketId: string,
+  productId: string,
+): Promise<{ name: string; slug: string } | undefined> => {
+  try {
+    const result = await getShopListing({ data: { marketId } });
+    if (!result.ok) return undefined;
+    const { collections, items } = result.listing;
+    const collectionId = items.find((item) => item.productId === productId)?.collectionId;
+    const collection = collectionId ? collections.find((item) => item.id === collectionId) : null;
+    return collection ? { name: collection.name, slug: collection.slug } : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 const productSeo = async (
   base: string,
   markets: PublicMarket[],
@@ -129,13 +145,22 @@ const productSeo = async (
   const { product, currency } = chosen;
   const slugs = { ...product.slugs, pt: product.slugs.pt ?? product.slug };
   const rating = await readReviewAggregate(id);
-  const jsonLd = buildProductJsonLd({
+  const productDocument = buildProductJsonLd({
     base,
     language,
     currency,
     rating,
     product: { ...product, slugs },
   });
+  const nav = shopTexts[language].nav;
+  const breadcrumb = buildBreadcrumbJsonLd({
+    base,
+    language,
+    labels: { home: nav.home, collections: nav.collections },
+    collection: await productCollection(chosen.market.id, id),
+    product: { name: product.name, slug },
+  });
+  const jsonLd = productDocument ? [productDocument, breadcrumb] : null;
   return {
     canonical,
     alternates: buildProductAlternates(base, slugs),

@@ -136,12 +136,10 @@ function SearchField({ value, onCommit }: { value: string; onCommit: (query: str
 function CardOf({
   entry,
   currency,
-  country,
   marketId,
 }: {
   entry: CatalogEntry;
   currency: string;
-  country: string;
   marketId: string;
 }) {
   const { site } = useRender();
@@ -163,7 +161,6 @@ function CardOf({
         image: entry.image,
       }}
       currency={currency}
-      country={country}
       marketId={marketId}
     />
   );
@@ -176,13 +173,11 @@ function CatalogResults({
   entries,
   resetKey,
   currency,
-  country,
   marketId,
 }: {
   entries: CatalogEntry[];
   resetKey: string;
   currency: string;
-  country: string;
   marketId: string;
 }) {
   const texts = useShopTexts();
@@ -222,7 +217,7 @@ function CatalogResults({
       <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
         {visible.map((entry) => (
           <li key={entry.id}>
-            <CardOf entry={entry} currency={currency} country={country} marketId={marketId} />
+            <CardOf entry={entry} currency={currency} marketId={marketId} />
           </li>
         ))}
       </ul>
@@ -392,7 +387,6 @@ export function CatalogView({
               entries={refined}
               resetKey={resetKey}
               currency={open.currency}
-              country={open.country}
               marketId={open.marketId}
             />
           )}

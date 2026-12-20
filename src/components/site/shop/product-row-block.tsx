@@ -57,12 +57,7 @@ export function ProductRowBlock({
       <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.id}>
-            <ProductCard
-              item={item}
-              currency={open.currency}
-              country={open.country}
-              marketId={open.marketId}
-            />
+            <ProductCard item={item} currency={open.currency} marketId={open.marketId} />
           </li>
         ))}
       </ul>
