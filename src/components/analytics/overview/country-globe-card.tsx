@@ -1,9 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Globe, MapPinOff } from "lucide-react";
+import { Map as MapIcon, MapPinOff } from "lucide-react";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { ToggleGroup, ToggleGroupItem } from "@/components/shared/ui/toggle-group";
 import {
-  MAP_LEGEND_NOTE,
   MAP_SELECT_HINT,
   MAP_SUBTITLE_PAID,
   MAP_SUBTITLE_VISITS,
@@ -37,6 +35,7 @@ import {
 } from "@/lib/analytics/overview/map-view";
 import { TileMapBodySkeleton } from "./countries-skeleton";
 import { CountryTileMap, MapEmpty } from "./country-tile-map";
+import { CardHeading, SegmentedControl } from "./overview-parts";
 import { ReportEmpty } from "./report-empty";
 
 const GlobeCanvas = lazy(() => import("./globe-canvas"));
@@ -73,6 +72,7 @@ export function CountryGlobeCard({
   defaultMetric = GlobeMetric.Visits,
   defaultView = MapView.Tiles,
   onSelectCountry,
+  onVerify,
 }: {
   visitRows: readonly GlobeVisitRow[];
   paidRows: readonly GlobePaidRow[];
@@ -82,6 +82,7 @@ export function CountryGlobeCard({
   defaultMetric?: GlobeMetric;
   defaultView?: MapView;
   onSelectCountry?: (code: string) => void;
+  onVerify?: () => void;
 }) {
   const [chosen, setMetric] = useState<GlobeMetric>(defaultMetric);
   const [chosenView, setView] = useState<MapView>(defaultView);
@@ -101,44 +102,27 @@ export function CountryGlobeCard({
   }, []);
 
   const metricToggle = (
-    <ToggleGroup
-      type="single"
-      variant="outline"
-      size="sm"
+    <SegmentedControl
+      tabs
+      label={GLOBE_METRIC_LABEL}
+      options={METRIC_OPTIONS.filter((option) => paidEnabled || option.value !== GlobeMetric.Paid)}
       value={metric}
-      onValueChange={(value) => setMetric(nextMetric(value, chosen))}
-      aria-label={GLOBE_METRIC_LABEL}
-    >
-      {METRIC_OPTIONS.filter((option) => paidEnabled || option.value !== GlobeMetric.Paid).map(
-        (option) => (
-          <ToggleGroupItem key={option.value} value={option.value} className="min-h-11 px-3">
-            {option.label}
-          </ToggleGroupItem>
-        ),
-      )}
-    </ToggleGroup>
+      onChange={(value) => setMetric(nextMetric(value, chosen))}
+    />
   );
 
   const viewToggle = (
-    <ToggleGroup
-      type="single"
-      variant="outline"
-      size="sm"
+    <SegmentedControl
+      label={MAP_VIEW_LABEL}
+      options={VIEW_OPTIONS}
       value={view}
-      onValueChange={(value) => setView(nextMapView(value, chosenView))}
-      aria-label={MAP_VIEW_LABEL}
-    >
-      {VIEW_OPTIONS.map((option) => (
-        <ToggleGroupItem key={option.value} value={option.value} className="min-h-11 px-3">
-          {option.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+      onChange={(value) => setView(nextMapView(value, chosenView))}
+    />
   );
 
   const globeBody = () => {
     if (markers.length === 0) {
-      return <MapEmpty metric={metric} noGeo={visitRows.length > 0} />;
+      return <MapEmpty metric={metric} noGeo={visitRows.length > 0} onVerify={onVerify} />;
     }
     if (!mounted) return <GlobeSkeleton />;
     return (
@@ -157,22 +141,18 @@ export function CountryGlobeCard({
         paidRows={paidRows}
         metric={metric}
         onSelect={metric === GlobeMetric.Visits ? onSelectCountry : undefined}
+        onVerify={onVerify}
       />
     );
   };
 
   return (
-    <SectionCard
-      title={MAP_TITLE}
-      icon={Globe}
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          {viewToggle}
-          {metricToggle}
-        </div>
-      }
-    >
-      <p className="text-sm text-muted-foreground">{SUBTITLE[metric]}</p>
+    <SectionCard padding="lg" className="min-w-0 flex-[1_1_520px]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CardHeading icon={MapIcon} title={MAP_TITLE} description={SUBTITLE[metric]} />
+        {metricToggle}
+      </div>
+      <div className="mt-3">{viewToggle}</div>
       {unavailable ? (
         <ReportEmpty
           variant="compact"
@@ -181,16 +161,18 @@ export function CountryGlobeCard({
           description={GLOBE_UNAVAILABLE_TEXT}
         />
       ) : null}
-      {body()}
-      <div className="space-y-1 text-sm text-muted-foreground">
+      <div className="mt-4">{body()}</div>
+      <div className="mt-3 space-y-1 text-sm text-muted-foreground">
         {metric === GlobeMetric.Paid && paidNote ? <p>{paidNote}</p> : null}
         {view === MapView.Globe && markers.length > 0 && !paidBlocked ? (
           <p>
             {globeSummaryOf(markers.length)} {GLOBE_LEGEND}
           </p>
         ) : null}
-        <p>{MAP_LEGEND_NOTE}</p>
-        {view === MapView.Tiles && onSelectCountry && metric === GlobeMetric.Visits ? (
+        {markers.length > 0 &&
+        view === MapView.Tiles &&
+        onSelectCountry &&
+        metric === GlobeMetric.Visits ? (
           <p>{MAP_SELECT_HINT}</p>
         ) : null}
       </div>

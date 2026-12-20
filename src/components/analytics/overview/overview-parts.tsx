@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { ChevronDown, TriangleAlert, type LucideIcon } from "lucide-react";
+import { ChevronDown, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { overviewOpenLabelOf } from "@/lib/analytics/overview/analytics-texts";
 import { BASIS_POINTS, NO_VALUE } from "@/lib/analytics/overview/cells";
@@ -430,15 +430,17 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   label,
+  tabs = false,
 }: {
   options: readonly SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  tabs?: boolean;
 }) {
   return (
     <div
-      role="group"
+      role={tabs ? "tablist" : "group"}
       aria-label={label}
       className="inline-flex gap-1 rounded-xl bg-areia-escura p-1"
     >
@@ -448,7 +450,7 @@ export function SegmentedControl<T extends string>({
           <button
             key={option.value}
             type="button"
-            aria-pressed={active}
+            {...(tabs ? { role: "tab", "aria-selected": active } : { "aria-pressed": active })}
             onClick={() => onChange(option.value)}
             className={cn(
               "h-9 min-w-11 rounded-[9px] px-3.5 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -513,12 +515,14 @@ export function DataAccordionCard({
   title,
   countLabel,
   className,
+  compact = false,
   children,
 }: {
   icon: LucideIcon;
   title: string;
   countLabel: string;
   className?: string;
+  compact?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -532,7 +536,12 @@ export function DataAccordionCard({
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 w-full items-center justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <span className="inline-flex items-center gap-3 font-display text-[22px] font-medium text-foreground">
+        <span
+          className={cn(
+            "inline-flex items-center gap-3 font-display font-medium text-foreground",
+            compact ? "text-xl" : "text-[22px]",
+          )}
+        >
           <span
             aria-hidden="true"
             className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-areia-escura text-primary"
@@ -556,5 +565,42 @@ export function DataAccordionCard({
         {open ? children : null}
       </div>
     </SectionCard>
+  );
+}
+
+export const StripTone = { Info: "info", Warning: "warning" } as const;
+export type StripTone = (typeof StripTone)[keyof typeof StripTone];
+
+const STRIP_STYLE: Record<StripTone, { box: string; icon: string }> = {
+  [StripTone.Info]: { box: "border-azul/35 bg-azul/10", icon: "text-azul" },
+  [StripTone.Warning]: { box: "border-amarelo/50 bg-amarelo/20", icon: "text-argila" },
+};
+
+export const STRIP_LINK_CLASS =
+  "inline-flex min-h-11 items-center text-sm font-medium text-primary no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export function NoticeStrip({
+  tone,
+  children,
+  action,
+}: {
+  tone: StripTone;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  const style = STRIP_STYLE[tone];
+  const Icon = tone === StripTone.Info ? Info : TriangleAlert;
+  return (
+    <div
+      role="note"
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-2.5",
+        style.box,
+      )}
+    >
+      <Icon className={cn("size-5 shrink-0", style.icon)} aria-hidden="true" />
+      <p className="min-w-0 flex-[1_1_320px] text-sm text-foreground">{children}</p>
+      {action}
+    </div>
   );
 }

@@ -192,8 +192,11 @@ export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
   [CountryBucket.Missing]: "Sem dado",
 };
 
-export const COUNTRIES_NOTE = `País estimado pelo IP, informado pela hospedagem; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
+export const COUNTRIES_PRIVACY_NOTICE = `País estimado pelo IP, informado pela hospedagem; o IP não é guardado. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
+export const COUNTRIES_VERIFY_NOTICE =
+  "Como verificar: o país só aparece se a hospedagem enviar o cabeçalho de país da visita ao servidor. Sem ele, as visitas chegam como “Sem dado”.";
 export const COUNTRIES_NOTICES: readonly string[] = [
+  COUNTRIES_PRIVACY_NOTICE,
   `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
   "Os números são renderizações de páginas, não pessoas: uma pessoa com cinco páginas conta cinco.",
   "O país de um pedido é o país do endereço de entrega (mercado), não de onde veio a visita. Não há conversão por país do visitante.",

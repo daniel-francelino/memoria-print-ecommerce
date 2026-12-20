@@ -36,7 +36,12 @@ export function ReportTable<R>({
       {scrollHint ? (
         <p className="mb-2 text-xs text-muted-foreground md:hidden">{SCROLL_HINT}</p>
       ) : null}
-      <div className={cn("relative w-full overflow-auto", maxHeight)}>
+      <div
+        className={cn(
+          "relative w-full overflow-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
+          maxHeight,
+        )}
+      >
         <table className="w-full min-w-max caption-bottom text-sm">
           <TableCaption className="sr-only">{caption}</TableCaption>
           <TableHeader>
@@ -58,7 +63,7 @@ export function ReportTable<R>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={rowKey(row)}>
+              <TableRow key={rowKey(row)} className="h-11">
                 {columns.map((column, index) => {
                   const sticky = index === 0 ? "sticky left-0 z-0 bg-card" : undefined;
                   return index === 0 ? (

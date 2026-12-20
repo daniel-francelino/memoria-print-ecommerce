@@ -10,12 +10,14 @@ export function GeoBars({
   empty,
   reference = null,
   referenceLabel = "",
+  color,
 }: {
   items: readonly GeoBarInput[];
   label: string;
   empty: StateCopy;
   reference?: number | null;
   referenceLabel?: string;
+  color?: string;
 }) {
   const bars = useMemo(() => geoBarsOf(items, reference), [items, reference]);
   if (bars.rows.length === 0)
@@ -30,14 +32,25 @@ export function GeoBars({
           <span className="truncate" title={row.label}>
             {row.label}
           </span>
-          <span aria-hidden="true" className="relative h-3 rounded-sm bg-areia-escura/60">
+          <span
+            aria-hidden="true"
+            className={
+              color
+                ? "relative h-3.5 rounded-full bg-areia-escura"
+                : "relative h-3 rounded-sm bg-areia-escura/60"
+            }
+          >
             <span
-              className="block h-full rounded-sm border"
-              style={{
-                ...patternCssOf(seriesStyleOf(0)),
-                borderColor: CHART_OUTLINE,
-                width: `${row.widthPercent}%`,
-              }}
+              className={color ? "block h-full rounded-full" : "block h-full rounded-sm border"}
+              style={
+                color
+                  ? { backgroundColor: color, width: `${row.widthPercent}%` }
+                  : {
+                      ...patternCssOf(seriesStyleOf(0)),
+                      borderColor: CHART_OUTLINE,
+                      width: `${row.widthPercent}%`,
+                    }
+              }
             />
             {bars.referencePercent !== null ? (
               <span

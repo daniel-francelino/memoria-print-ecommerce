@@ -1,7 +1,7 @@
 import { GEO_MIN_CELL } from "./cells";
 import { MIN_HUMAN_RENDERS } from "./derive";
 
-export const MAP_TITLE = "Mapa-múndi";
+export const MAP_TITLE = "Mapa";
 export const MAP_SUBTITLE_VISITS = "Renderizações de pessoas prováveis, um bloco por país.";
 export const MAP_SUBTITLE_PAID = "Compras pagas, um bloco por país.";
 export const MAP_VIEW_LABEL = "Tipo de mapa";
@@ -12,6 +12,10 @@ export const MAP_LEGEND_LOW = "Menos";
 export const MAP_LEGEND_HIGH = "Mais";
 export const MAP_LEGEND_NOTE = `Todo país com pelo menos ${GEO_MIN_CELL} ocorrência aparece com o valor real.`;
 export const MAP_UNPLACED_TITLE = "Também com ocorrências";
+export const MAP_EMPTY_ART_TITLE = "O mapa aparece quando o país chegar";
+export const MAP_EMPTY_ART_BODY =
+  "Todo país com ocorrência aparece no mapa, com o valor real. Hoje as visitas chegam como “Sem dado”.";
+export const MAP_VERIFY_BUTTON = "Ver como verificar";
 export const MAP_SELECT_HINT = "Selecione um país para ver as cidades.";
 
 export const mapTileLabelOf = (name: string, value: number) =>
@@ -22,9 +26,19 @@ export const mapTilesSummaryOf = (count: number, topName: string | null, topValu
     ? `${count === 1 ? "1 país" : `${count} países`} no mapa. Maior: ${topName}, ${topValue}.`
     : "Nenhum país no mapa.";
 
-export const COUNTRIES_NO_GEO_TITLE = "Ainda não há país identificado";
-export const COUNTRIES_NO_GEO_BODY =
-  "Hoje todas as visitas chegam como “Sem dado”. Vale conferir se a hospedagem está enviando o país da visita.";
+export const COUNTRIES_STRIP_TITLE = "Nenhuma visita chegou com país.";
+export const countriesNoGeoBodyOf = (total: string) =>
+  `Todas as ${total} renderizações aparecem como “Sem dado”: a hospedagem não está enviando o país ao servidor.`;
+export const COUNTRIES_NO_GEO_LINK = "Ver como verificar →";
+export const countriesTableSubtitleOf = (rules: string) =>
+  `${rules.charAt(0).toUpperCase()}${rules.slice(1)}. Renderizações de páginas, não pessoas.`;
+export const COUNTRIES_RANKINGS_TITLE = "Rankings por país";
+export const countriesRankingsCountOf = (panels: number, empty: number) =>
+  empty === panels ? `${panels} painéis vazios` : `${panels} painéis`;
+export const countriesSeriesCountOf = (scope: string, rows: number) =>
+  `${scope} · ${rows} ${rows === 1 ? "linha" : "linhas"}`;
+export const countriesNoticesCountOf = (count: number) =>
+  `${count} ${count === 1 ? "aviso" : "avisos"}`;
 export const COUNTRIES_TABLE_TOGGLE = "Tráfego por país e tipo de visitante";
 export const COUNTRIES_BARS_PEOPLE_LABEL = "Pessoas prováveis por país";
 export const COUNTRIES_BARS_ROBOTS_LABEL = "Robôs por país";
