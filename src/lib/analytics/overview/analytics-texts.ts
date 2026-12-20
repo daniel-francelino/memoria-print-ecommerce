@@ -138,7 +138,7 @@ export const COL_FLAGS = "Avisos";
 export const BOT_SHARE_LABEL = "Parcela de robôs";
 
 export const SOURCES_CLASS_TITLE = "Por tipo de origem";
-export const SOURCES_HOST_TITLE = "Sites de origem listados";
+export const SOURCES_HOST_TITLE = "Sites de origem";
 export const SOURCES_UTM_TITLE = "UTM permitidos";
 export const SOURCES_LIMIT_NOTE =
   "Este relatório mostra a participação nas visitas. A conversão por origem não existe: ligar uma venda à origem exigiria identificar o visitante, o que precisa de consentimento.";

@@ -330,11 +330,17 @@ export function ColorBars({
   limit,
   emptyText,
   labelWidth = "8rem",
+  valueWidth = "3.5rem",
+  textByKey,
+  hideMaskedFill = false,
 }: {
   items: readonly ColoredItem[];
   limit?: number;
   emptyText: string;
   labelWidth?: string;
+  valueWidth?: string;
+  textByKey?: ReadonlyMap<string, string>;
+  hideMaskedFill?: boolean;
 }) {
   const rows = useMemo(() => rankedRowsOf(items, limit), [items, limit]);
   const colorOf = useMemo(() => new Map(items.map((item) => [item.key, item.color])), [items]);
@@ -345,17 +351,19 @@ export function ColorBars({
         <li
           key={row.key}
           className="grid min-h-9 items-center gap-3 text-[13px]"
-          style={{ gridTemplateColumns: `minmax(0, ${labelWidth}) 1fr 3.5rem` }}
+          style={{ gridTemplateColumns: `minmax(0, ${labelWidth}) 1fr ${valueWidth}` }}
         >
           <span className="leading-tight text-foreground">{row.label}</span>
           <span aria-hidden="true" className="relative block h-3.5 rounded-full bg-areia-escura">
             <BarFill
               color={colorOf.get(row.key) ?? OverviewColor.Neutral}
               widthPercent={row.widthPercent}
-              show={row.masked || row.widthPercent > 0}
+              show={(row.masked && !hideMaskedFill) || row.widthPercent > 0}
             />
           </span>
-          <span className="text-right font-semibold tabular-nums text-foreground">{row.text}</span>
+          <span className="text-right font-semibold tabular-nums text-foreground">
+            {row.masked ? row.text : (textByKey?.get(row.key) ?? row.text)}
+          </span>
         </li>
       ))}
     </ol>
