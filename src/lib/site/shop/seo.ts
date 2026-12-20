@@ -16,7 +16,7 @@ const SEO_LANGUAGE = "pt";
 export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";
 export const ROBOTS_NOINDEX_FOLLOW = "noindex,follow";
-export const TRANSLATED_PRODUCT_CONTENT_READY = false;
+export const PRODUCT_LANGUAGE_READY: Record<Language, boolean> = { pt: true, en: true, es: true };
 const SEARCH_TERM_PLACEHOLDER = "search_term_string";
 const SCHEMA_CONTEXT = "https://schema.org";
 const DEFAULT_FRACTION_DIGITS = 2;
@@ -55,7 +55,6 @@ export type ShopSeoInput = {
   markets: PublicMarket[];
   productsByMarket: Record<string, SitemapProductSlugs[]>;
   collectionSlugs: string[];
-  translated?: boolean | undefined;
 };
 export type BreadcrumbLabels = { home: string; collections: string };
 export type JsonLdBreadcrumb = {
@@ -69,7 +68,7 @@ export type JsonLdProduct = {
   base: string;
   language: Language;
   currency: string;
-  translated?: boolean | undefined;
+  url?: string | undefined;
   rating?: { ratingValue: number; reviewCount: number } | null | undefined;
   product: {
     name: string;
@@ -120,43 +119,52 @@ export const productSlugOf = (slugs: PtProductSlugs, language: Language): string
 export const productUrl = (base: string, slugs: PtProductSlugs, language: Language): string =>
   shopUrl(base, { language, productSlug: productSlugOf(slugs, language) });
 
-export const productSeoLanguage = (language: Language, translated: boolean): Language =>
-  translated ? language : SEO_LANGUAGE;
-
-export const productIndexableLanguages = (slugs: PtProductSlugs, translated: boolean): Language[] =>
+export const productIndexableLanguages = (
+  slugs: PtProductSlugs,
+  translated: readonly Language[],
+  ready: Record<Language, boolean> = PRODUCT_LANGUAGE_READY,
+): Language[] =>
   SUPPORTED_LANGUAGES.filter(
-    (language) => language === SEO_LANGUAGE || (translated && Boolean(slugs[language])),
+    (language) =>
+      language === SEO_LANGUAGE ||
+      (ready[language] && Boolean(slugs[language]) && translated.includes(language)),
   );
+
+export const productLinkLanguage = (
+  language: Language,
+  slugs: PtProductSlugs,
+  translated: readonly Language[],
+  ready: Record<Language, boolean> = PRODUCT_LANGUAGE_READY,
+): Language =>
+  productIndexableLanguages(slugs, translated, ready).includes(language) ? language : SEO_LANGUAGE;
 
 export const isProductNoindex = (
   language: Language,
-  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
-): boolean => !translated && language !== SEO_LANGUAGE;
+  slugs: PtProductSlugs,
+  translated: readonly Language[],
+  ready: Record<Language, boolean> = PRODUCT_LANGUAGE_READY,
+): boolean => !productIndexableLanguages(slugs, translated, ready).includes(language);
 
 export const buildProductAlternates = (
   base: string,
   slugs: PtProductSlugs,
-  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
+  translated: readonly Language[],
+  ready: Record<Language, boolean> = PRODUCT_LANGUAGE_READY,
 ): HreflangLink[] =>
   withXDefault(
-    productIndexableLanguages(slugs, translated).map((language) => ({
+    productIndexableLanguages(slugs, translated, ready).map((language) => ({
       hreflang: language,
       href: productUrl(base, slugs, language),
     })),
   );
 
-export const minimalProductSeo = (
-  base: string,
-  language: Language,
-  slug: string,
-  translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
-): ShopSeo => ({
+export const minimalProductSeo = (base: string, language: Language, slug: string): ShopSeo => ({
   canonical: shopUrl(base, { language, productSlug: slug }),
   alternates: [],
   title: null,
   description: null,
   jsonLd: null,
-  noindex: isProductNoindex(language, translated),
+  noindex: language !== SEO_LANGUAGE,
   image: null,
   ogType: OgType.Product,
   language,
@@ -223,11 +231,7 @@ export const buildProductJsonLd = (input: JsonLdProduct): Record<string, unknown
   if (prices.length === 0) return null;
   const low = Math.min(...prices);
   const high = Math.max(...prices);
-  const url = productUrl(
-    input.base,
-    input.product.slugs,
-    productSeoLanguage(input.language, input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY),
-  );
+  const url = input.url ?? productUrl(input.base, input.product.slugs, input.language);
   const offers =
     low === high
       ? {
@@ -267,8 +271,7 @@ export type JsonLdOrganization = { name: string; url: string; sameAs: string[] }
 export type JsonLdItemList = {
   base: string;
   language?: Language | undefined;
-  translated?: boolean | undefined;
-  items: { slugs: PtProductSlugs; name: string }[];
+  items: { slugs: PtProductSlugs; name: string; translated?: readonly Language[] | undefined }[];
 };
 
 export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<string, unknown> => ({
@@ -344,10 +347,7 @@ export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unkno
       url: productUrl(
         input.base,
         item.slugs,
-        productSeoLanguage(
-          input.language ?? SEO_LANGUAGE,
-          input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY,
-        ),
+        productLinkLanguage(input.language ?? SEO_LANGUAGE, item.slugs, item.translated ?? []),
       ),
     })),
   };
@@ -422,8 +422,7 @@ export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
       entries.push(sitemapEntry(shopUrl(input.base, { language, collectionSlug }), links));
     }
   }
-  const translated = input.translated ?? TRANSLATED_PRODUCT_CONTENT_READY;
-  const products = new Map<string, PtProductSlugs>();
+  const products = new Map<string, SitemapProductSlugs>();
   for (const market of input.markets) {
     for (const slugs of input.productsByMarket[market.id] ?? []) {
       if (slugs.sellable === false) continue;
@@ -431,6 +430,7 @@ export const buildShopSitemapEntries = (input: ShopSeoInput): string[] => {
     }
   }
   for (const slugs of products.values()) {
+    const translated = slugs.translated ?? [];
     const links = buildProductAlternates(input.base, slugs, translated);
     for (const language of productIndexableLanguages(slugs, translated)) {
       entries.push(sitemapEntry(productUrl(input.base, slugs, language), links));

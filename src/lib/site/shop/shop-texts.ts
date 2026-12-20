@@ -225,6 +225,7 @@ export interface ShopTexts {
   product: {
     title: string;
     description: string;
+    seoDescriptionSuffix: string;
     back: string;
     leadTime: (days: number) => string;
     variantLegend: string;
@@ -1177,6 +1178,7 @@ const pt: ShopTexts = {
   product: {
     title: "Print | Memoria Print",
     description: "Escolha o formato e leve este print para a sua sacola.",
+    seoDescriptionSuffix: "Print autoral da Memoria Print. Escolha o formato e leve para casa.",
     back: "Voltar aos prints",
     leadTime: (days) => `Produzido por encomenda, em cerca de ${days} dias.`,
     variantLegend: "Escolha o formato",
@@ -2336,6 +2338,7 @@ const en: ShopTexts = {
   product: {
     title: "Print | Memoria Print",
     description: "Choose the size and add this print to your bag.",
+    seoDescriptionSuffix: "Original print by Memoria Print. Choose the size and take it home.",
     back: "Back to prints",
     leadTime: (days) => `Made to order, in about ${days} days.`,
     variantLegend: "Choose the size",
@@ -3482,6 +3485,7 @@ const es: ShopTexts = {
   product: {
     title: "Print | Memoria Print",
     description: "Elige el formato y lleva este print a tu cesta.",
+    seoDescriptionSuffix: "Print de autor de Memoria Print. Elige el formato y llévalo a casa.",
     back: "Volver a los prints",
     leadTime: (days) => `Fabricado bajo pedido, en unos ${days} días.`,
     variantLegend: "Elige el formato",

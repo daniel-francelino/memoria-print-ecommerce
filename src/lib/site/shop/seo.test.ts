@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { EMAIL_ADDRESS } from "@/lib/shared/contact";
+import type { Language } from "@/lib/shared/content/types";
 import type { PublicMarket } from "@/lib/site/shop/catalog-types";
 import {
   JSON_LD_TYPE,
   LOGO_PATH,
   ROBOTS_NOINDEX_FOLLOW,
-  TRANSLATED_PRODUCT_CONTENT_READY,
+  PRODUCT_LANGUAGE_READY,
   X_DEFAULT,
   absoluteUrl,
   buildBreadcrumbJsonLd,
@@ -25,6 +26,8 @@ import {
   mergeSitemapEntries,
   minimalProductSeo,
   pickProductOwner,
+  productIndexableLanguages,
+  productLinkLanguage,
   productSlugOf,
   productUrl,
   serializeJsonLd,
@@ -38,6 +41,8 @@ const PT_ID = "11111111-1111-4111-8111-111111111111";
 const BR_ID = "22222222-2222-4222-8222-222222222222";
 const SLUGS = { pt: "praia-azul", en: "blue-beach", es: "playa-azul" };
 const PARTIAL = { pt: "praia-azul", en: "blue-beach" };
+const ALL: Language[] = ["pt", "en", "es"];
+const READY_PT_ONLY = { pt: true, en: false, es: false };
 
 const market = (overrides: Partial<PublicMarket>): PublicMarket => ({
   id: PT_ID,
@@ -84,7 +89,7 @@ describe("product slugs", () => {
   });
 
   it("lists each locale with its own slug and x-default to en when content is translated", () => {
-    expect(buildProductAlternates(BASE, SLUGS, true)).toEqual([
+    expect(buildProductAlternates(BASE, SLUGS, ALL)).toEqual([
       { hreflang: "pt", href: `${BASE}/pt/print/praia-azul` },
       { hreflang: "en", href: `${BASE}/en/print/blue-beach` },
       { hreflang: "es", href: `${BASE}/es/print/playa-azul` },
@@ -92,49 +97,63 @@ describe("product slugs", () => {
     ]);
   });
 
-  it("omits locales without their own slug when translated", () => {
-    const links = buildProductAlternates(BASE, PARTIAL, true);
+  it("omits locales without their own slug", () => {
+    const links = buildProductAlternates(BASE, PARTIAL, ALL);
     expect(links.map((link) => link.hreflang)).toEqual(["pt", "en", X_DEFAULT]);
   });
 
-  it("keeps x-default on pt when en is not emitted (translated content not ready)", () => {
-    expect(buildProductAlternates(BASE, SLUGS, false)).toEqual([
+  it("omits locales without translated content even when the slug exists", () => {
+    const links = buildProductAlternates(BASE, SLUGS, ["en"]);
+    expect(links.map((link) => link.hreflang)).toEqual(["pt", "en", X_DEFAULT]);
+    expect(productIndexableLanguages(SLUGS, [])).toEqual(["pt"]);
+  });
+
+  it("keeps x-default on pt when en is not emitted", () => {
+    expect(buildProductAlternates(BASE, SLUGS, [])).toEqual([
       { hreflang: "pt", href: `${BASE}/pt/print/praia-azul` },
       { hreflang: X_DEFAULT, href: `${BASE}/pt/print/praia-azul` },
     ]);
+    expect(buildProductAlternates(BASE, SLUGS, ALL, READY_PT_ONLY)).toEqual(
+      buildProductAlternates(BASE, SLUGS, []),
+    );
   });
 
-  it("falls back to pt for x-default when en has no slug", () => {
-    const links = buildProductAlternates(BASE, { pt: "praia-azul", es: "playa-azul" }, true);
+  it("falls back to pt for x-default when en is not indexable", () => {
+    const links = buildProductAlternates(BASE, { pt: "praia-azul", es: "playa-azul" }, ALL);
     expect(links.find((link) => link.hreflang === X_DEFAULT)?.href).toBe(
       `${BASE}/pt/print/praia-azul`,
     );
   });
 
-  it("ships with translated content marked as not ready", () => {
-    expect(TRANSLATED_PRODUCT_CONTENT_READY).toBe(false);
-    expect(buildProductAlternates(BASE, SLUGS)).toEqual(buildProductAlternates(BASE, SLUGS, false));
+  it("ships with en and es ready", () => {
+    expect(PRODUCT_LANGUAGE_READY).toEqual({ pt: true, en: true, es: true });
   });
 
-  it("marks en and es noindex only while translated content is not ready", () => {
-    expect(isProductNoindex("pt", false)).toBe(false);
-    expect(isProductNoindex("en", false)).toBe(true);
-    expect(isProductNoindex("es", false)).toBe(true);
-    expect(isProductNoindex("en", true)).toBe(false);
+  it("marks a language noindex per product when slug or translation is missing", () => {
+    expect(isProductNoindex("pt", SLUGS, [])).toBe(false);
+    expect(isProductNoindex("en", SLUGS, ALL)).toBe(false);
+    expect(isProductNoindex("es", SLUGS, ALL)).toBe(false);
+    expect(isProductNoindex("es", PARTIAL, ALL)).toBe(true);
+    expect(isProductNoindex("en", SLUGS, ["es"])).toBe(true);
+    expect(isProductNoindex("es", SLUGS, ["es"])).toBe(false);
+    expect(isProductNoindex("en", SLUGS, ALL, READY_PT_ONLY)).toBe(true);
+  });
+
+  it("links to pt when a language is not indexable for the product", () => {
+    expect(productLinkLanguage("en", SLUGS, ALL)).toBe("en");
+    expect(productLinkLanguage("es", PARTIAL, ALL)).toBe("pt");
+    expect(productLinkLanguage("en", SLUGS, [])).toBe("pt");
   });
 
   it("builds a minimal self-canonical seo for a fallback page", () => {
-    expect(minimalProductSeo(BASE, "pt", "praia-azul", false)).toMatchObject({
+    expect(minimalProductSeo(BASE, "pt", "praia-azul")).toMatchObject({
       canonical: `${BASE}/pt/print/praia-azul`,
       noindex: false,
       jsonLd: null,
     });
-    expect(minimalProductSeo(BASE, "en", "praia-azul", false)).toMatchObject({
+    expect(minimalProductSeo(BASE, "en", "praia-azul")).toMatchObject({
       canonical: `${BASE}/en/print/praia-azul`,
       noindex: true,
-    });
-    expect(minimalProductSeo(BASE, "en", "praia-azul", true).noindex).toBe(false);
-    expect(minimalProductSeo(BASE, "en", "praia-azul", true)).toMatchObject({
       image: null,
       ogType: "product",
       language: "en",
@@ -147,8 +166,7 @@ describe("buildItemListJsonLd", () => {
     const data = buildItemListJsonLd({
       base: BASE,
       language: "en",
-      translated: true,
-      items: [{ slugs: PARTIAL, name: "Print" }],
+      items: [{ slugs: PARTIAL, name: "Print", translated: ALL }],
     });
     expect(data?.["itemListElement"]).toEqual([
       { "@type": "ListItem", position: 1, name: "Print", url: `${BASE}/en/print/blue-beach` },
@@ -156,12 +174,11 @@ describe("buildItemListJsonLd", () => {
     expect(buildItemListJsonLd({ base: BASE, items: [] })).toBeNull();
   });
 
-  it("uses pt urls for other languages while translated content is not ready", () => {
+  it("uses pt urls for a product without translated content", () => {
     const data = buildItemListJsonLd({
       base: BASE,
       language: "en",
-      translated: false,
-      items: [{ slugs: PARTIAL, name: "Print" }],
+      items: [{ slugs: PARTIAL, name: "Print", translated: [] }],
     });
     expect(JSON.stringify(data)).toContain(`${BASE}/pt/print/praia-azul`);
     expect(JSON.stringify(data)).not.toContain("/en/");
@@ -252,23 +269,14 @@ describe("buildProductJsonLd", () => {
     expect(data?.["sku"]).toBe("A");
   });
 
-  it("uses the requested locale slug for the url when translated", () => {
-    const base = { base: BASE, currency: "EUR", product, translated: true };
+  it("uses the own-language url, matching the canonical", () => {
+    const base = { base: BASE, currency: "EUR", product };
     const en = buildProductJsonLd({ ...base, language: "en" });
     expect(en?.["url"]).toBe(`${BASE}/en/print/blue-beach`);
-    const es = buildProductJsonLd({ ...base, language: "es" });
-    expect(es?.["url"]).toBe(`${BASE}/es/print/praia-azul`);
-  });
-
-  it("uses the pt url for other languages while translated content is not ready", () => {
-    const en = buildProductJsonLd({
-      base: BASE,
-      language: "en",
-      currency: "EUR",
-      product,
-      translated: false,
-    });
-    expect(en?.["url"]).toBe(`${BASE}/pt/print/praia-azul`);
+    expect(en?.["offers"]).toMatchObject({ url: `${BASE}/en/print/blue-beach` });
+    const es = buildProductJsonLd({ ...base, language: "es", url: `${BASE}/es/print/playa-azul` });
+    expect(es?.["url"]).toBe(`${BASE}/es/print/playa-azul`);
+    expect(es?.["offers"]).toMatchObject({ url: `${BASE}/es/print/playa-azul` });
   });
 
   it("builds an AggregateOffer for several prices and respects zero-decimal currencies", () => {
@@ -496,15 +504,14 @@ describe("buildCollectionPageJsonLd", () => {
     expect(data["mainEntity"]).not.toHaveProperty("@context");
   });
 
-  it("lists items with positions and pt urls while translated content is not ready", () => {
+  it("lists items with positions and pt urls for untranslated products", () => {
     const data = buildCollectionPageJsonLd({
       base: BASE,
       language: "en",
-      translated: false,
       name: "Beach",
       items: [
-        { slugs: SLUGS, name: "A" },
-        { slugs: { pt: "dois" }, name: "B" },
+        { slugs: SLUGS, name: "A", translated: [] },
+        { slugs: { pt: "dois" }, name: "B", translated: ALL },
       ],
     });
     expect(data["mainEntity"]).toEqual({
@@ -730,21 +737,48 @@ describe("sitemap", () => {
     base: BASE,
     markets: [pt],
     productsByMarket: {
-      [PT_ID]: [PARTIAL, { pt: "esgotado", sellable: false }, { pt: "vendavel", sellable: true }],
+      [PT_ID]: [
+        { ...PARTIAL, translated: ALL },
+        { pt: "esgotado", sellable: false },
+        { pt: "vendavel", sellable: true },
+        { ...SLUGS, pt: "sem-traducao", translated: [] },
+        { ...SLUGS, pt: "so-es", en: "only-es", translated: ["es"] as Language[] },
+      ],
       [BR_ID]: [{ pt: "outro-print" }],
     },
     collectionSlugs: ["praia", "praia"],
   };
-  const entries = buildShopSitemapEntries({ ...input, translated: true });
+  const entries = buildShopSitemapEntries(input);
 
-  it("emits only pt product urls while translated content is not ready", () => {
-    const text = buildShopSitemapEntries({ ...input, translated: false }).join("\n");
+  it("emits en and es urls only for products translated and slugged in that language", () => {
+    const text = entries.join("\n");
     expect(text).toContain(`<loc>${BASE}/pt/print/praia-azul</loc>`);
-    expect(text).not.toContain("/en/print/");
-    expect(text).not.toContain("/es/print/");
-    expect(text).not.toContain(`hreflang="en" href="${BASE}/en/print/`);
-    expect(text).toContain(`hreflang="x-default" href="${BASE}/pt/print/praia-azul"`);
-    expect(buildShopSitemapEntries(input).join("\n")).toBe(text);
+    expect(text).toContain(`<loc>${BASE}/en/print/blue-beach</loc>`);
+    expect(text).not.toContain("/es/print/praia-azul");
+    expect(text).not.toContain("/en/print/praia-azul");
+    expect(text).toContain(`<loc>${BASE}/pt/print/sem-traducao</loc>`);
+    expect(text).not.toContain("/en/print/sem-traducao");
+    expect(text).not.toContain("/es/print/sem-traducao");
+    expect(text).toContain(`<loc>${BASE}/es/print/playa-azul</loc>`);
+    expect(text).not.toContain("/en/print/only-es");
+  });
+
+  it("keeps sitemap alternates identical to the head alternates", () => {
+    const text = entries.join("\n");
+    const links = buildProductAlternates(BASE, { ...SLUGS, pt: "so-es", en: "only-es" }, ["es"]);
+    for (const link of links) {
+      expect(text).toContain(`hreflang="${link.hreflang}" href="${link.href}"`);
+    }
+  });
+
+  it("lists en and es for a fully translated product with x-default on en", () => {
+    const only = buildShopSitemapEntries({
+      ...input,
+      productsByMarket: { [PT_ID]: [{ ...SLUGS, translated: ALL }] },
+    }).join("\n");
+    expect(only).toContain(`<loc>${BASE}/es/print/playa-azul</loc>`);
+    expect(only).toContain(`hreflang="x-default" href="${BASE}/en/print/blue-beach"`);
+    expect(only).toContain(`hreflang="es" href="${BASE}/es/print/playa-azul"`);
   });
 
   it("skips products flagged as not sellable and keeps those without the flag", () => {
@@ -763,10 +797,7 @@ describe("sitemap", () => {
     expect(text).toContain(`hreflang="en" href="${BASE}/en/collection/praia"`);
     expect(text.split(`<loc>${BASE}/pt/colecao/praia</loc>`)).toHaveLength(2);
     expect(text).toContain(`<loc>${BASE}/pt/print/praia-azul</loc>`);
-    expect(text).toContain(`<loc>${BASE}/en/print/blue-beach</loc>`);
-    expect(text).not.toContain(`/es/print/`);
     expect(text).toContain(`hreflang="en" href="${BASE}/en/print/blue-beach"`);
-    expect(text).toContain(`hreflang="x-default" href="${BASE}/en/print/blue-beach"`);
     expect(text).not.toContain("country=");
     expect(text).not.toContain("outro-print");
   });

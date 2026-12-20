@@ -1,6 +1,11 @@
 import { serializeDescription } from "@/lib/shared/content/product-description";
-import { descriptionOf, descriptionPlainText } from "@/lib/site/shop/product-description";
-import type { PublishedSite } from "@/lib/shared/content/types";
+import {
+  descriptionOf,
+  descriptionPlainText,
+  translatedLanguagesOf,
+} from "@/lib/site/shop/product-description";
+import { DEFAULT_LANGUAGE_CODE } from "@/lib/shared/language";
+import type { Language, PublishedSite } from "@/lib/shared/content/types";
 import type { Cart } from "@/lib/site/shop/cart-types";
 import { contentBlocksFor } from "@/lib/site/shop/block-join";
 import { CatalogStatus } from "@/lib/site/shop/catalog-types";
@@ -16,6 +21,9 @@ import type {
 
 export type ShowcaseSite = Pick<PublishedSite, "media" | "showcase">;
 type PublishedProduct = PublishedSite["showcase"]["products"][number];
+
+const localizedName = (product: PublishedProduct | undefined, language: Language): string | null =>
+  language === DEFAULT_LANGUAGE_CODE ? null : product?.title[language].trim() || null;
 
 const publishedProductsById = (site: ShowcaseSite): Map<string, PublishedProduct> =>
   new Map(site.showcase.products.map((product) => [product.id, product]));
@@ -66,6 +74,7 @@ export const withProductImages = (
   detail: ShopProduct,
   site: ShowcaseSite | null,
   productId: string,
+  language: Language = DEFAULT_LANGUAGE_CODE,
 ): ShopProduct => {
   if (!site) return detail;
   if (!detail.product) return { ...detail, showcase: showcaseOf(site, detail.status, productId) };
@@ -77,7 +86,11 @@ export const withProductImages = (
     ...detail,
     product: {
       ...detail.product,
-      description: descriptionPlainText(richDescription),
+      name: localizedName(published, language) ?? detail.product.name,
+      translatedLanguages: published
+        ? translatedLanguagesOf(published.title, published.description)
+        : [],
+      description: descriptionPlainText(richDescription, language),
       richDescription: serializeDescription(richDescription),
       images: image ? [image] : [],
       ...(contentBlocks ? { contentBlocks } : {}),

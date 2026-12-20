@@ -62,8 +62,6 @@ const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const CATALOG_SLUG_MAX = 120;
 const FIRST_BATCH = 1;
 const FEATURED_SEARCH: CatalogSearch = {};
-const PRODUCT_DESCRIPTION_SUFFIX =
-  "Print autoral da Memoria Print. Escolha o formato e leve para casa.";
 
 const resolvedProductSchema = z.object({
   id: z.string().uuid(),
@@ -139,15 +137,18 @@ const productSeo = async (
   }
   const { product, currency } = chosen;
   const slugs = { ...product.slugs, pt: product.slugs.pt ?? product.slug };
+  const translated = product.translatedLanguages ?? [];
   const rating = await readReviewAggregate(id);
   const productDocument = buildProductJsonLd({
     base,
     language,
     currency,
+    url: canonical,
     rating,
     product: { ...product, slugs },
   });
-  const nav = shopTexts[language].nav;
+  const texts = shopTexts[language];
+  const nav = texts.nav;
   const breadcrumb = buildBreadcrumbJsonLd({
     base,
     language,
@@ -158,14 +159,14 @@ const productSeo = async (
   const jsonLd = productDocument ? [productDocument, breadcrumb] : null;
   return {
     canonical,
-    alternates: buildProductAlternates(base, slugs),
+    alternates: buildProductAlternates(base, slugs, translated),
     title: normalizeSeoText(product.name) || null,
     description: composeSeoDescription(
       product.description,
-      `${product.name}. ${PRODUCT_DESCRIPTION_SUFFIX}`,
+      `${product.name}. ${texts.product.seoDescriptionSuffix}`,
     ),
     jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
-    noindex: isProductNoindex(language),
+    noindex: isProductNoindex(language, slugs, translated),
     image: firstImageUrl(base, product.images),
     ogType: OgType.Product,
     language,
@@ -221,7 +222,9 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
     const slugs = await slugsOf(market.id);
     const listedItems = visible.flatMap((entry) => {
       const entrySlugs = entry.buyable ? slugs[entry.id] : undefined;
-      return entrySlugs ? [{ slugs: entrySlugs, name: entry.name }] : [];
+      return entrySlugs
+        ? [{ slugs: entrySlugs, name: entry.name, translated: entrySlugs.translated }]
+        : [];
     });
     const nav = shopTexts[language].nav;
     const breadcrumb = buildBreadcrumbJsonLd({
@@ -317,7 +320,15 @@ const homeItemList = async (base: string): Promise<Record<string, unknown> | nul
     .slice(0, HOME_ITEM_LIST_MAX)
     .flatMap((item) => {
       const itemSlugs = slugs[item.productId];
-      return itemSlugs ? [{ slugs: itemSlugs, name: item.title[SEO_NAME_LANGUAGE] }] : [];
+      return itemSlugs
+        ? [
+            {
+              slugs: itemSlugs,
+              name: item.title[SEO_NAME_LANGUAGE],
+              translated: itemSlugs.translated,
+            },
+          ]
+        : [];
     });
   return buildItemListJsonLd({ base, items });
 };

@@ -28,6 +28,7 @@ import { readCached } from "@/lib/site/public/published-read";
 import { gateCatalogPage, gateShopProduct } from "@/lib/site/shop/previous-price";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
+import { translatedLanguagesOf } from "@/lib/site/shop/product-description";
 import { buildListing, withCatalogImages, withProductImages } from "@/lib/site/shop/showcase-join";
 
 export const UNAVAILABLE_MESSAGE = "Indisponível de momento. Tente novamente mais tarde.";
@@ -150,6 +151,7 @@ export const getShopProduct = createServerFn({ method: "GET" })
                 gateShopProduct(parsed.value),
                 await publishedSite(),
                 data.productId,
+                data.locale,
               ),
             }
           : parsed;
@@ -175,14 +177,19 @@ export const getShopProductSlugs = createServerFn({ method: "GET" })
           sellable.set(row.product_id, (sellable.get(row.product_id) ?? true) && row.sellable);
         }
       }
+      const published = new Map(
+        ((await publishedSite())?.showcase.products ?? []).map((product) => [product.id, product]),
+      );
       const products: Record<string, SitemapProductSlugs> = {};
       for (const [id, slugs] of grouped) {
         if (!slugs.pt) continue;
         const flag = sellable.get(id);
+        const item = published.get(id);
+        const translated = item ? translatedLanguagesOf(item.title, item.description) : [];
         products[id] =
           flag === undefined
-            ? { ...slugs, pt: slugs.pt }
-            : { ...slugs, pt: slugs.pt, sellable: flag };
+            ? { ...slugs, pt: slugs.pt, translated }
+            : { ...slugs, pt: slugs.pt, sellable: flag, translated };
       }
       return { ok: true, products };
     }),
