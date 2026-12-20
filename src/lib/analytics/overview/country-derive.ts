@@ -141,12 +141,22 @@ export const storeBagPer100Of = (
 export const hasKnownCountryOf = (rows: readonly CountryRow[]): boolean =>
   rows.some((row) => !isCountryBucket(row.code) && row.total > 0);
 
-export const countryLabelOf = (code: string): string => {
-  if (isCountryBucket(code)) return COUNTRY_BUCKET_LABEL[code];
+const displayNameOf = (code: string): string | null => {
   try {
     const name = new Intl.DisplayNames([COUNTRY_LOCALE], { type: COUNTRY_DISPLAY_TYPE }).of(code);
-    return name && name !== code ? `${name} (${code})` : code;
+    return name && name !== code ? name : null;
   } catch {
-    return code;
+    return null;
   }
+};
+
+export const countryNameOf = (code: string): string => {
+  if (isCountryBucket(code)) return COUNTRY_BUCKET_LABEL[code];
+  return displayNameOf(code) ?? code;
+};
+
+export const countryLabelOf = (code: string): string => {
+  if (isCountryBucket(code)) return COUNTRY_BUCKET_LABEL[code];
+  const name = displayNameOf(code);
+  return name ? `${name} (${code})` : code;
 };

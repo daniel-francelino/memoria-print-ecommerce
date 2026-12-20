@@ -10,7 +10,8 @@ export const funnelRateHintOf = (numerator: number, denominator: number) =>
 export const FUNNEL_CHART_NOTE =
   "Cada barra é uma etapa; a queda entre etapas aparece em terracota.";
 export const FUNNEL_CHART_ALL_MARKETS = "todos os mercados";
-export const funnelChartTitleOf = (market: string) => `Funil da loja · ${market}`;
+export const FUNNEL_CHART_TITLE_PREFIX = "Funil da loja · ";
+export const funnelChartTitleOf = (market: string) => `${FUNNEL_CHART_TITLE_PREFIX}${market}`;
 
 export const FUNNEL_STEP_VIEWS = "Visualizações";
 export const FUNNEL_STEP_VIEWS_NOTE = "não medidas sem consentimento";

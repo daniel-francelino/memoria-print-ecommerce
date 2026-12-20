@@ -31,6 +31,40 @@ const DONUT_RADIUS = (DONUT_SIZE - DONUT_STROKE) / 2;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 const MIN_FILL_PX = 6;
 
+export function CardHeading({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  description?: string | undefined;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span
+        aria-hidden="true"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-areia-escura text-primary"
+      >
+        <Icon className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <h2
+          className={cn(
+            "font-display text-[22px] leading-tight font-medium text-foreground",
+            description ? "" : "pt-1",
+          )}
+        >
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function OverviewCard({
   title,
   description,
@@ -50,22 +84,7 @@ export function OverviewCard({
 }) {
   return (
     <SectionCard padding="lg" className={cn("flex flex-col", className)}>
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-areia-escura text-primary"
-        >
-          <Icon className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-display text-[22px] leading-tight font-medium text-foreground">
-            {title}
-          </h2>
-          {description ? (
-            <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-      </div>
+      <CardHeading icon={Icon} title={title} description={description} />
       <div className="mt-5">{children}</div>
       <div className="mt-auto pt-2 text-right">
         <Link
