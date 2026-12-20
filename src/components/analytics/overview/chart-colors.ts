@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-export type ChartPattern = "solid" | "stripes" | "dots";
+export type ChartPattern = "solid" | "stripes" | "dots" | "grid";
 
 export type ChartSeriesStyle = {
   color: string;
@@ -14,6 +14,7 @@ export const CHART_SERIES: readonly ChartSeriesStyle[] = [
   { color: "var(--terracota)", pattern: "solid" },
   { color: "var(--cacto)", pattern: "stripes" },
   { color: "var(--areia-escura)", pattern: "dots" },
+  { color: "var(--terracota-escura)", pattern: "grid" },
 ];
 
 export const seriesStyleOf = (index: number): ChartSeriesStyle =>
@@ -34,6 +35,13 @@ export const patternCssOf = (style: ChartSeriesStyle): CSSProperties => {
     return {
       backgroundColor: style.color,
       backgroundImage: `radial-gradient(${CHART_OUTLINE} 1px, transparent 1.5px)`,
+      backgroundSize: `${DOT_SIZE}px ${DOT_SIZE}px`,
+    };
+  }
+  if (style.pattern === "grid") {
+    return {
+      backgroundColor: style.color,
+      backgroundImage: `linear-gradient(${CHART_BACKDROP} 1px, transparent 1px), linear-gradient(90deg, ${CHART_BACKDROP} 1px, transparent 1px)`,
       backgroundSize: `${DOT_SIZE}px ${DOT_SIZE}px`,
     };
   }

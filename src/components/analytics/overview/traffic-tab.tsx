@@ -63,7 +63,7 @@ import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf, decimalOf, formatDayOf } from "@/components/analytics/overview/format";
-import { fillMissingDays, type StackMode, type StackSeries } from "./chart-data";
+import { fillMissingDays, maskedTotalText, type StackMode, type StackSeries } from "./chart-data";
 import { CollapsibleData } from "./collapsible-data";
 import { DayBarsChart } from "./day-bars-chart";
 import { RatioBars } from "./ratio-bars";
@@ -91,7 +91,11 @@ const DAY_COLUMNS: readonly ReportColumn<DayTableRow>[] = [
   { header: COL_DAY, cell: (row) => formatDayOf(row.day) },
   { header: COL_HUMAN, end: true, cell: (row) => cellOf(row.human) },
   { header: COL_BOTS, end: true, cell: (row) => cellOf(row.bots) },
-  { header: COL_TOTAL, end: true, cell: (row) => cellOf(row.total) },
+  {
+    header: COL_TOTAL,
+    end: true,
+    cell: (row) => maskedTotalText([row.human, row.bots], row.total),
+  },
   { header: COL_BOT_SHARE, end: true, cell: (row) => shareTextOf(row.bots, row.total) },
 ];
 
@@ -271,7 +275,7 @@ function TrafficContent({ report, trackingOff }: { report: TrafficReport; tracki
         <KpiItem
           icon={Activity}
           label={TOTAL_RENDERS_LABEL}
-          value={cellOf(summary.total)}
+          value={maskedTotalText([summary.human, summary.bots], summary.total)}
           hint={TRAFFIC_KPI_HINT_TOTAL}
         />
         <KpiItem

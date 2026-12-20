@@ -36,3 +36,4 @@ export const toolbarShowAllLabel = (total: number) => `${TOOLBAR_SHOW_ALL} (${to
 export const HIDDEN_COLUMN_SHOW = "Mostrar";
 export const hiddenColumnNotice = (header: string) =>
   `Coluna ${header} oculta: 0 em todos os itens.`;
+export const hiddenColumnShowLabel = (header: string) => ` coluna ${header}`;

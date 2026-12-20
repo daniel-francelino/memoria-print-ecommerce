@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   dayChartLabelOf,
   fillMissingDays,
+  maskedTotalText,
   rankedRowsOf,
   segmentsOf,
   stackRowsOf,
@@ -114,5 +115,43 @@ describe("segmentsOf", () => {
       { key: "b", label: "B", value: 25 },
     ]);
     expect(rows[0]?.shareText).toBe("75.0%");
+  });
+});
+
+describe("maskedTotalText", () => {
+  it("hides the total when any part is small so the part cannot be recovered", () => {
+    const humans = 40;
+    const bots = 3;
+    expect(maskedTotalText([humans, bots], humans + bots)).toBe("—");
+  });
+
+  it("hides the total when the total is small", () => {
+    expect(maskedTotalText([0, 0], 3)).toBe("—");
+  });
+
+  it("shows the total when every part is zero or large", () => {
+    expect(maskedTotalText([40, 0], 40)).toBe("40");
+    expect(maskedTotalText([40, 12], 52)).toBe("52");
+  });
+});
+
+describe("segmentsOf visible sum", () => {
+  it("fills the bar with visible segments so the gap never equals a masked amount", () => {
+    const rows = segmentsOf([
+      { key: "a", label: "A", value: 60 },
+      { key: "b", label: "B", value: 40 },
+      { key: "c", label: "C", value: 3 },
+    ]);
+    const filled = rows.reduce((sum, row) => sum + row.widthPercent, 0);
+    expect(filled).toBeCloseTo(100);
+    expect(rows[2]?.widthPercent).toBe(0);
+  });
+
+  it("draws nothing when every segment is masked", () => {
+    const rows = segmentsOf([
+      { key: "a", label: "A", value: 2 },
+      { key: "b", label: "B", value: 4 },
+    ]);
+    expect(rows.every((row) => row.widthPercent === 0)).toBe(true);
   });
 });

@@ -9,15 +9,15 @@ export const notFoundAlertTitle = (
   counts: { notFound: string; humans: string; percent: string } | null,
 ) =>
   counts
-    ? `${counts.notFound} de ${counts.humans} humanos (${counts.percent}) ca�ram em p�ginas 404`
-    : "Quase todos os humanos ca�ram em p�ginas 404";
+    ? `${counts.notFound} de ${counts.humans} humanos (${counts.percent}) caíram em páginas 404`
+    : "Quase todos os humanos caíram em páginas 404";
 export const TRAFFIC_ALERT_NOT_FOUND_TEXT =
   "Isso distorce todas as outras métricas de humanos. Vale conferir links quebrados (sitemap, Instagram, e-mails) ou robôs com agente de navegador.";
 
 export const botDayAlertTitle = (day: string, percent: string | null) =>
   percent
-    ? `Em ${day}, ${percent} das renderiza��es foram de rob�s`
-    : `Em ${day}, quase todas as renderiza��es foram de rob�s`;
+    ? `Em ${day}, ${percent} das renderizações foram de robôs`
+    : `Em ${day}, quase todas as renderizações foram de robôs`;
 export const TRAFFIC_ALERT_BOT_DAY_TEXT =
   "Um pico de robôs não indica problema por si só, mas vale lembrar dele ao ler os números de humanos desse dia.";
 

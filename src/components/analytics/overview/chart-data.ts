@@ -150,6 +150,9 @@ export const rankedLabelOf = (rows: readonly RankedRow[]) => {
   return rankedChartSummary(rows.length, top ? `${top.label}, ${top.text}` : null);
 };
 
+export const maskedTotalText = (parts: readonly number[], total: number) =>
+  parts.some(isSmallCell) || isSmallCell(total) ? NO_VALUE : cellOf(total);
+
 export type SegmentInput = { key: string; label: string; value: number };
 
 export type SegmentRow = {
@@ -163,6 +166,10 @@ export type SegmentRow = {
 
 export const segmentsOf = (items: readonly SegmentInput[]): SegmentRow[] => {
   const total = items.reduce((sum, item) => sum + item.value, 0);
+  const visibleTotal = items.reduce(
+    (sum, item) => (isSmallCell(item.value) ? sum : sum + item.value),
+    0,
+  );
   const anySmall = items.some((item) => isSmallCell(item.value));
   return items.map((item) => {
     const masked = isSmallCell(item.value);
@@ -171,7 +178,7 @@ export const segmentsOf = (items: readonly SegmentInput[]): SegmentRow[] => {
       key: item.key,
       label: item.label,
       masked,
-      widthPercent: masked || total === 0 ? 0 : (item.value / total) * PERCENT_SCALE,
+      widthPercent: masked || visibleTotal === 0 ? 0 : (item.value / visibleTotal) * PERCENT_SCALE,
       text: cellOf(item.value),
       shareText: hideShare ? null : percentOfBps(Math.round((item.value / total) * BASIS_POINTS)),
     };

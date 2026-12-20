@@ -1,5 +1,9 @@
 import { Button } from "@/components/shared/ui/button";
-import { HIDDEN_COLUMN_SHOW, hiddenColumnNotice } from "@/lib/analytics/overview/chart-texts";
+import {
+  HIDDEN_COLUMN_SHOW,
+  hiddenColumnNotice,
+  hiddenColumnShowLabel,
+} from "@/lib/analytics/overview/chart-texts";
 
 export function HiddenColumns({
   headers,
@@ -21,7 +25,7 @@ export function HiddenColumns({
             onClick={() => onShow(item.key)}
           >
             {HIDDEN_COLUMN_SHOW}
-            <span className="sr-only"> coluna {item.header}</span>
+            <span className="sr-only">{hiddenColumnShowLabel(item.header)}</span>
           </Button>
         </p>
       ))}

@@ -1,16 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  Activity,
-  Bot,
-  Funnel,
-  Globe,
-  Link2,
-  Package,
-  ShieldCheck,
-  type LucideIcon,
-} from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { Activity, Bot, Funnel, Globe, Link2, ShieldCheck } from "lucide-react";
+import { useMemo } from "react";
 import { cellOf } from "@/components/analytics/overview/format";
 import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
@@ -23,27 +14,18 @@ import {
   COL_STARTED,
   FUNNEL_FIXED_CHIP,
   LOAD_ERROR_FALLBACK,
-  REMOVED_ITEM,
   SOURCE_LABEL,
   TAB_CLIENT,
   TAB_COUNTRIES,
   TAB_CRAWLERS,
   TAB_FUNNEL,
-  TAB_ITEMS,
   TAB_SOURCES,
   TAB_TRAFFIC,
-  overviewItemHintOf,
   rulesLabelOf,
 } from "@/lib/analytics/overview/analytics-texts";
 import { NO_VALUE } from "@/lib/analytics/overview/cells";
 import { getClientEventsReport } from "@/lib/analytics/overview/client-events.functions";
-import {
-  dayRowsOf,
-  itemsViewOf,
-  rankingsOf,
-  sourceClassRowsOf,
-  trafficSummaryOf,
-} from "@/lib/analytics/overview/derive";
+import { dayRowsOf, sourceClassRowsOf, trafficSummaryOf } from "@/lib/analytics/overview/derive";
 import { countryRowsOf, hasKnownCountryOf } from "@/lib/analytics/overview/country-derive";
 import { getShopFunnel } from "@/lib/analytics/overview/funnel.functions";
 import { funnelRowsOf, funnelTotalOf } from "@/lib/analytics/overview/funnel-types";
@@ -68,10 +50,6 @@ import {
   OVERVIEW_FUNNEL_DESCRIPTION,
   OVERVIEW_FUNNEL_EMPTY_BODY,
   OVERVIEW_FUNNEL_EMPTY_TITLE,
-  OVERVIEW_ITEMS_DESCRIPTION,
-  OVERVIEW_ITEMS_EMPTY,
-  OVERVIEW_ITEMS_EMPTY_BODY,
-  OVERVIEW_ITEMS_TOP_LABEL,
   OVERVIEW_KPI_HUMANS_HINT,
   OVERVIEW_LOADING,
   OVERVIEW_SECTIONS_LABEL,
@@ -85,26 +63,19 @@ import {
   overviewConsentLineOf,
   overviewCrawlersTotalOf,
 } from "@/lib/analytics/overview/overview-texts";
-import {
-  EMPTY_COPY,
-  ReportEmptyCause,
-  type StateCopy,
-} from "@/lib/analytics/overview/states-texts";
+import { EMPTY_COPY, ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
 import { TRAFFIC_SERIES_BOTS, TRAFFIC_SERIES_HUMANS } from "@/lib/analytics/overview/traffic-texts";
-import {
-  getItemsReport,
-  getSourcesReport,
-  getTrafficReport,
-} from "@/lib/analytics/overview/traffic.functions";
+import { getSourcesReport, getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import type { AnalyticsPeriodDays, TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
 import type { Failure } from "@/lib/shared/server-utils";
 import { fillMissingDays, type StackSeries } from "./chart-data";
-import { CHART_OUTLINE, patternCssOf, seriesStyleOf } from "./chart-colors";
 import { DayBarsChart } from "./day-bars-chart";
+import { CardBody, type Loaded } from "./overview-card-body";
 import { OverviewCard } from "./overview-cards";
+import { ItemsCard } from "./overview-items-card";
 import {
   botShareKpiOf,
   crawlerBotTotalOf,
@@ -115,20 +86,15 @@ import {
   paidHintOf,
   topCountryLinesOf,
 } from "./overview-logic";
-import { progressTextOf, rankingProgressOf } from "./items-logic";
 import {
   OverviewConsentSkeleton,
   OverviewCountriesSkeleton,
   OverviewCrawlersSkeleton,
   OverviewFunnelSkeleton,
-  OverviewItemsSkeleton,
   OverviewSourcesSkeleton,
   OverviewTrafficSkeleton,
 } from "./overview-skeleton";
 import { RatioBars } from "./ratio-bars";
-import { ReportBody } from "./report-body";
-import { ReportEmpty } from "./report-empty";
-import { useTrackingOff } from "./use-tracking-off";
 import { StackedBar } from "./stacked-bar";
 import { classBarItemsOf, directBannerOf } from "./sources-logic";
 import { eventsTotalOf, eventsTotalTextOf } from "./consent-logic";
@@ -141,18 +107,10 @@ const SERIES: readonly StackSeries[] = [
   { key: BOTS_KEY, label: TRAFFIC_SERIES_BOTS },
 ];
 
-type Loaded<T> = { ok: true; report: T };
-
 const useTraffic = (days: AnalyticsPeriodDays) =>
   useQuery({
     queryKey: [QueryKey.ShopTraffic, days],
     queryFn: () => getTrafficReport({ data: { days } }),
-  });
-
-const useItems = (days: AnalyticsPeriodDays) =>
-  useQuery({
-    queryKey: [QueryKey.ShopItems, days],
-    queryFn: () => getItemsReport({ data: { days } }),
   });
 
 const useSources = (days: AnalyticsPeriodDays) =>
@@ -167,65 +125,6 @@ const useFunnel = (enabled: boolean) =>
     queryFn: () => getShopFunnel(),
     enabled,
   });
-
-function CardEmpty({
-  icon,
-  copy,
-  offAware,
-}: {
-  icon: LucideIcon;
-  copy: StateCopy;
-  offAware: boolean;
-}) {
-  const trackingOff = useTrackingOff();
-  if (offAware && trackingOff) {
-    return <ReportEmpty variant="compact" cause={ReportEmptyCause.TrackingOff} />;
-  }
-  return (
-    <ReportEmpty variant="compact" icon={icon} title={copy.title} description={copy.description} />
-  );
-}
-
-function CardBody<T>({
-  query,
-  isEmpty,
-  emptyCopy,
-  icon,
-  skeleton,
-  offAware = true,
-  children,
-}: {
-  query: UseQueryResult<Loaded<T> | Failure>;
-  isEmpty: (report: T) => boolean;
-  emptyCopy: StateCopy | ((report: T) => StateCopy);
-  icon: LucideIcon;
-  skeleton: ReactNode;
-  offAware?: boolean;
-  children: (report: T) => ReactNode;
-}) {
-  return (
-    <ReportBody
-      result={query.data}
-      pending={query.isPending}
-      failed={query.isError}
-      fetching={query.isFetching}
-      onRetry={() => void query.refetch()}
-      skeleton={skeleton}
-    >
-      {(report) =>
-        isEmpty(report) ? (
-          <CardEmpty
-            icon={icon}
-            copy={typeof emptyCopy === "function" ? emptyCopy(report) : emptyCopy}
-            offAware={offAware}
-          />
-        ) : (
-          children(report)
-        )
-      }
-    </ReportBody>
-  );
-}
 
 function kpiState<T>(query: UseQueryResult<Loaded<T> | Failure>) {
   if (query.isPending) return { hint: OVERVIEW_LOADING, report: null };
@@ -520,85 +419,6 @@ function CountriesCard({ days }: { days: AnalyticsPeriodDays }) {
             ))}
           </ol>
         )}
-      </CardBody>
-    </OverviewCard>
-  );
-}
-
-function TopProgress({ rows }: { rows: Parameters<typeof rankingProgressOf>[0] }) {
-  const progress = rankingProgressOf(rows);
-  const text = progressTextOf(progress);
-  return (
-    <div className="w-full max-w-xs">
-      <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
-        <span>{OVERVIEW_ITEMS_TOP_LABEL}</span>
-        <span className="font-semibold text-foreground">{text}</span>
-      </div>
-      {progress.masked ? null : (
-        <div
-          role="progressbar"
-          aria-label={OVERVIEW_ITEMS_TOP_LABEL}
-          aria-valuemin={0}
-          aria-valuemax={progress.max}
-          aria-valuenow={progress.value}
-          aria-valuetext={text}
-          className="h-2 overflow-hidden rounded bg-areia-escura/60"
-        >
-          <div
-            className="h-full rounded border"
-            style={{
-              ...patternCssOf(seriesStyleOf(0)),
-              borderColor: CHART_OUTLINE,
-              width: `${(progress.value / progress.max) * 100}%`,
-              borderWidth: progress.value === 0 ? 0 : undefined,
-            }}
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ItemsCard({ days }: { days: AnalyticsPeriodDays }) {
-  const query = useItems(days);
-  return (
-    <OverviewCard
-      title={TAB_ITEMS}
-      description={OVERVIEW_ITEMS_DESCRIPTION}
-      icon={Package}
-      to="/admin/analytics/items"
-      days={days}
-    >
-      <CardBody
-        query={query}
-        icon={Package}
-        emptyCopy={{ title: OVERVIEW_ITEMS_EMPTY, description: OVERVIEW_ITEMS_EMPTY_BODY }}
-        skeleton={<OverviewItemsSkeleton title={TAB_ITEMS} />}
-        isEmpty={() => false}
-      >
-        {(report) => {
-          const products = itemsViewOf(report, REMOVED_ITEM).products;
-          const top = rankingsOf(products).works[0];
-          if (top) {
-            return (
-              <div className="space-y-1">
-                <p className="font-medium">{top.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {overviewItemHintOf(cellOf(top.paid), cellOf(top.addToBag))}
-                </p>
-              </div>
-            );
-          }
-          return (
-            <ReportEmpty
-              variant="compact"
-              icon={Package}
-              title={OVERVIEW_ITEMS_EMPTY}
-              description={OVERVIEW_ITEMS_EMPTY_BODY}
-              action={<TopProgress rows={products} />}
-            />
-          );
-        }}
       </CardBody>
     </OverviewCard>
   );

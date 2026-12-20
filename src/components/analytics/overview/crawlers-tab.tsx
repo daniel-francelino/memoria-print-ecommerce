@@ -60,6 +60,7 @@ import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf } from "@/components/analytics/overview/format";
+import { maskedTotalText } from "./chart-data";
 import { CollapsibleData } from "./collapsible-data";
 import { HiddenColumns } from "./hidden-columns";
 import { CrawlersSkeleton } from "./crawlers-skeleton";
@@ -84,13 +85,19 @@ const ALERT_COPY: Record<CrawlerAlertKind, { title: string; body: string }> = {
   },
 };
 
+const actorTotalText = (row: { byActor: ActorCounts; total: number }) =>
+  maskedTotalText(
+    BOT_ACTORS.map((actor) => row.byActor[actor]),
+    row.total,
+  );
+
 const actorColumns = <R extends { byActor: ActorCounts; total: number }>(): ReportColumn<R>[] => [
   ...BOT_ACTORS.map((actor) => ({
     header: ACTOR_LABEL[actor],
     end: true,
     cell: (row: R) => cellOf(row.byActor[actor]),
   })),
-  { header: COL_TOTAL, end: true, cell: (row: R) => cellOf(row.total) },
+  { header: COL_TOTAL, end: true, cell: (row: R) => actorTotalText(row) },
 ];
 
 const KIND_COLUMNS: readonly ReportColumn<CrawlerRow>[] = [
@@ -105,7 +112,18 @@ const ITEM_TOOLBAR_COLUMNS: readonly ToolbarColumn<BotItemRow>[] = BOT_ACTORS.ma
   valueOf: (row: BotItemRow) => row.byActor[actor],
 }));
 
-function Alerts({ rows }: { rows: ReturnType<typeof crawlerAlertsOf> }) {
+const alertCountOf = (kind: CrawlerAlertKind, hits: number, kindRows: readonly CrawlerRow[]) => {
+  const row = kindRows.find((entry) => entry.kind === kind);
+  return row ? actorTotalText(row) : cellOf(hits);
+};
+
+function Alerts({
+  rows,
+  kindRows,
+}: {
+  rows: ReturnType<typeof crawlerAlertsOf>;
+  kindRows: readonly CrawlerRow[];
+}) {
   if (rows.length === 0) return null;
   return (
     <section aria-label={CRAWLERS_ALERTS_LABEL} className="space-y-3">
@@ -113,7 +131,10 @@ function Alerts({ rows }: { rows: ReturnType<typeof crawlerAlertsOf> }) {
         <AlertBanner
           key={alert.kind}
           variant="warning"
-          title={crawlersAlertTitle(cellOf(alert.hits), ALERT_COPY[alert.kind].title)}
+          title={crawlersAlertTitle(
+            alertCountOf(alert.kind, alert.hits, kindRows),
+            ALERT_COPY[alert.kind].title,
+          )}
         >
           <p>{ALERT_COPY[alert.kind].body}</p>
           {alert.kind === RenderKind.Noindex ? (
@@ -147,7 +168,7 @@ function ByKind({ rows }: { rows: CrawlerRow[] }) {
           <li key={row.kind} className="space-y-1">
             <p className="flex items-baseline justify-between gap-3 text-sm font-medium">
               <span>{KIND_LABEL[row.kind]}</span>
-              <span className="font-mono tabular-nums">{cellOf(row.total)}</span>
+              <span className="font-mono tabular-nums">{actorTotalText(row)}</span>
             </p>
             <StackedBar items={actorSegmentsOf(row)} emptyText={CRAWLERS_KIND_EMPTY_TITLE} />
           </li>
@@ -191,7 +212,7 @@ function ItemsTable({ rows }: { rows: BotItemRow[] }) {
       end: true,
       cell: (row: BotItemRow) => cellOf(row.byActor[actor]),
     })),
-    { header: COL_TOTAL, end: true, cell: (row: BotItemRow) => cellOf(row.total) },
+    { header: COL_TOTAL, end: true, cell: (row: BotItemRow) => actorTotalText(row) },
   ];
   const reveal = (key: string) => setRevealed((current) => new Set([...current, key]));
   return (
@@ -303,7 +324,7 @@ export function CrawlersTab({ days }: { days: number }) {
       >
         {(report) => (
           <div className="space-y-4">
-            <Alerts rows={crawlerAlertsOf(report.rows)} />
+            <Alerts rows={crawlerAlertsOf(report.rows)} kindRows={crawlerRowsOf(report.rows)} />
             <SectionCard title={CRAWLERS_KIND_TITLE}>
               <ByKind rows={crawlerRowsOf(report.rows)} />
             </SectionCard>
