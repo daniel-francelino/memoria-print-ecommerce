@@ -1,6 +1,6 @@
 # Refactor: Analytics (`/admin/analytics`)
 
-Audience: developer implementing; `design-review` verifying. Status: proposta. Scope: layout, hierarchy, states, a11y only. No change to queries, server functions, derive logic, SQL or gates.
+Audience: developer implementing; `design-review` verifying. Status: done (superseded by per-analysis routes; the tab strip and section select were removed, see `analytics-screens-and-globe.md`). Scope: layout, hierarchy, states, a11y only. No change to queries, server functions, derive logic, SQL or gates.
 
 ## Current state (evidence)
 

@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Activity,
   BarChart3,
+  Bot,
   Blocks,
   CalendarDays,
   Boxes,
@@ -246,9 +248,51 @@ export const analyticsNavigation: NavSection[] = [
     items: [
       {
         title: "Visão geral",
-        icon: Funnel,
+        icon: LayoutDashboard,
         to: "/admin/analytics",
         exact: true,
+        action: Action.Shop.View,
+      },
+      {
+        title: "Tráfego",
+        icon: Activity,
+        to: "/admin/analytics/traffic",
+        action: Action.Shop.View,
+      },
+      {
+        title: "Países e cidades",
+        icon: Globe,
+        to: "/admin/analytics/countries",
+        action: Action.Shop.View,
+      },
+      {
+        title: "Origens",
+        icon: Link2,
+        to: "/admin/analytics/sources",
+        action: Action.Shop.View,
+      },
+      {
+        title: "Funil",
+        icon: Funnel,
+        to: "/admin/analytics/funnel",
+        action: Action.Shop.View,
+      },
+      {
+        title: "Produtos e coleções",
+        icon: Package,
+        to: "/admin/analytics/items",
+        action: Action.Shop.View,
+      },
+      {
+        title: "Rastreadores",
+        icon: Bot,
+        to: "/admin/analytics/crawlers",
+        action: Action.Shop.View,
+      },
+      {
+        title: "Visitantes",
+        icon: ShieldCheck,
+        to: "/admin/analytics/consent",
         action: Action.Shop.View,
       },
     ],

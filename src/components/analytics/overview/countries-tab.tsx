@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Inbox } from "lucide-react";
 import { useRef, useState } from "react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -39,6 +40,7 @@ import {
   COUNTRIES_SERIES_TITLE,
   COUNTRIES_TABLE_TITLE,
   EMPTY,
+  FUNNEL_FIXED_CHIP,
   CITY_VIEW_BUTTON,
   GROUP_LABEL,
   RULES_MIXED,
@@ -61,8 +63,12 @@ import {
   type RankedCountry,
 } from "@/lib/analytics/overview/country-derive";
 import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
+import { getShopFunnel } from "@/lib/analytics/overview/funnel.functions";
+import { funnelRowsOf } from "@/lib/analytics/overview/funnel-types";
 import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
+import { Action, can } from "@/lib/shared/auth/actions";
+import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
 import {
   cellOf,
@@ -70,10 +76,13 @@ import {
   formatDayOf,
   percentOfBps,
 } from "@/components/analytics/overview/format";
+import { CountryGlobeCard } from "./country-globe-card";
 import { CityDrilldown } from "./city-drilldown";
+import { InlineEmpty } from "./inline-empty";
 import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { CountriesSkeleton, TableBlockSkeleton } from "./report-skeletons";
 
 const BAG_COUNTRY_KEY = "bag-country";
 const FILTER_ID = "analytics-country-filter";
@@ -133,7 +142,7 @@ function RankedTable({
     <SectionCard title={title} className="min-w-0">
       <p className="mb-3 text-xs text-muted-foreground">{note}</p>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{empty}</p>
+        <InlineEmpty text={empty} />
       ) : (
         <ReportTable caption={caption} columns={columns} rows={ranked} rowKey={(row) => row.code} />
       )}
@@ -163,7 +172,7 @@ function SeriesCard({ report }: { report: TrafficReport }) {
         </Select>
       </div>
       {days.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{EMPTY}</p>
+        <InlineEmpty text={EMPTY} />
       ) : (
         <ReportTable
           caption={COUNTRIES_SERIES_TITLE}
@@ -190,11 +199,12 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<TableBlockSkeleton rows={4} columns={4} />}
       >
         {(bag) => {
           const rows = interestRowsOf(report.rows, bag.rows);
           if (rows.length === 0) {
-            return <p className="text-sm text-muted-foreground">{COUNTRIES_INTEREST_EMPTY}</p>;
+            return <InlineEmpty text={COUNTRIES_INTEREST_EMPTY} />;
           }
           return (
             <ReportTable
@@ -210,12 +220,44 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
   );
 }
 
+function GlobeSection({ rows }: { rows: ReturnType<typeof countryRowsOf> }) {
+  const auth = useAuth();
+  const enabled = can(auth, Action.Shop.View);
+  const query = useQuery({
+    queryKey: [QueryKey.ShopFunnel],
+    queryFn: () => getShopFunnel(),
+    enabled,
+  });
+  const ready = query.data?.ok === true;
+  const paidRows = query.data?.ok ? funnelRowsOf(query.data.report.rows) : [];
+  return (
+    <CountryGlobeCard
+      visitRows={rows}
+      paidRows={paidRows}
+      paidNote={FUNNEL_FIXED_CHIP}
+      paidEnabled={enabled}
+      paidStatus={
+        ready ? null : (
+          <ReportBody
+            result={query.data}
+            pending={query.isPending}
+            failed={query.isError}
+            onRetry={() => void query.refetch()}
+          >
+            {() => null}
+          </ReportBody>
+        )
+      }
+    />
+  );
+}
+
 function CountriesContent({ report, days }: { report: TrafficReport; days: number }) {
   const [cityChoice, setCityChoice] = useState<{ country: string; days: number } | null>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
   const cityCountry = cityChoice?.days === days ? cityChoice.country : null;
   const rows = countryRowsOf(report.rows);
-  if (rows.length === 0) return <EmptyState title={EMPTY} />;
+  if (rows.length === 0) return <EmptyState icon={Inbox} title={EMPTY} />;
   const closeCity = () => {
     setCityChoice(null);
     if (cityCountry !== null) triggers.current.get(cityCountry)?.focus();
@@ -251,6 +293,7 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
       {report.rule_versions.length > 1 ? (
         <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
       ) : null}
+      <GlobeSection rows={rows} />
       <SectionCard title={COUNTRIES_TABLE_TITLE}>
         <ReportTable
           caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
@@ -301,6 +344,7 @@ export function CountriesTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<CountriesSkeleton />}
       >
         {(report) => <CountriesContent report={report} days={days} />}
       </ReportBody>

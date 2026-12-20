@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Funnel } from "lucide-react";
+import { CircleCheck, CircleOff, CreditCard, Funnel, ShoppingBag } from "lucide-react";
 import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
 import { ReportTable, type ReportColumn } from "@/components/analytics/overview/report-table";
 import { AlertBanner } from "@/components/shared/admin/alert-banner";
@@ -45,7 +45,9 @@ import {
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
+import { InlineEmpty } from "./inline-empty";
 import { ReportBody } from "./report-body";
+import { FunnelSkeleton } from "./report-skeletons";
 
 type Line = { key: string; label: string; row: FunnelRow };
 
@@ -133,14 +135,18 @@ function FunnelContent({ report }: { report: FunnelReport }) {
           {funnelCountersSinceOf(report.counters_since)}
         </p>
         {rows.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{EMPTY}</p>
+          <InlineEmpty text={EMPTY} />
         ) : (
           <>
             <KpiRow>
-              <KpiItem label={COL_BAG} value={String(totals.addToBag)} />
-              <KpiItem label={COL_STARTED} value={String(totals.checkoutBegin)} />
-              <KpiItem label={COL_PAID} value={String(totals.paid)} />
-              <KpiItem label={FUNNEL_COL_ABANDONED} value={String(abandonedOf(totals))} />
+              <KpiItem icon={ShoppingBag} label={COL_BAG} value={String(totals.addToBag)} />
+              <KpiItem icon={CreditCard} label={COL_STARTED} value={String(totals.checkoutBegin)} />
+              <KpiItem icon={CircleCheck} label={COL_PAID} value={String(totals.paid)} />
+              <KpiItem
+                icon={CircleOff}
+                label={FUNNEL_COL_ABANDONED}
+                value={String(abandonedOf(totals))}
+              />
             </KpiRow>
             {rows.some(paidExceedsStartedOf) ? (
               <AlertBanner variant="error">{FUNNEL_QUALITY_FLAG}</AlertBanner>
@@ -175,6 +181,7 @@ export function ShopFunnelPanel() {
       pending={query.isPending}
       failed={query.isError}
       onRetry={() => void query.refetch()}
+      skeleton={<FunnelSkeleton />}
     >
       {(report) => <FunnelContent report={report} />}
     </ReportBody>

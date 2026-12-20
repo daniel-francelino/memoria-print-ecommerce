@@ -40,8 +40,10 @@ import { getItemsReport } from "@/lib/analytics/overview/traffic.functions";
 import type { ItemsReport } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf, percentOfBps } from "@/components/analytics/overview/format";
+import { InlineEmpty } from "./inline-empty";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { ItemsSkeleton } from "./report-skeletons";
 
 function Flags({ item }: { item: ItemRow }) {
   if (item.flags.length === 0) return <>{NO_VALUE}</>;
@@ -78,7 +80,7 @@ const COLLECTION_COLUMNS: readonly ReportColumn<ItemRow>[] = [
 ];
 
 function ProductsTable({ rows }: { rows: ItemRow[] }) {
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (rows.length === 0) return <InlineEmpty text={EMPTY} />;
   return (
     <ReportTable
       caption={PRODUCTS_TITLE}
@@ -91,7 +93,7 @@ function ProductsTable({ rows }: { rows: ItemRow[] }) {
 }
 
 function CollectionsTable({ rows }: { rows: ItemRow[] }) {
-  if (rows.length === 0) return <p className="text-sm text-muted-foreground">{EMPTY}</p>;
+  if (rows.length === 0) return <InlineEmpty text={EMPTY} />;
   return (
     <ReportTable
       caption={COLLECTIONS_TITLE}
@@ -126,7 +128,7 @@ function Ranking({
     <SectionCard title={title} className="min-w-0">
       <p className="mb-3 text-xs text-muted-foreground">{note}</p>
       {!hasEligible || rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{hasEligible ? EMPTY : RANKING_EMPTY}</p>
+        <InlineEmpty text={hasEligible ? EMPTY : RANKING_EMPTY} />
       ) : (
         <ol className="space-y-3 text-sm">
           {rows.map((item) => (
@@ -195,6 +197,7 @@ export function ItemsTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<ItemsSkeleton />}
       >
         {(report) => <ItemsContent report={report} />}
       </ReportBody>

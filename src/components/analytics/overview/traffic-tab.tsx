@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Activity, Bot, Inbox, Percent, User } from "lucide-react";
 import { EmptyState } from "@/components/shared/admin/empty-state";
 import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
 import { SectionCard } from "@/components/shared/admin/section-card";
@@ -31,8 +32,10 @@ import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { cellOf, formatDayOf, percentOfBps } from "@/components/analytics/overview/format";
+import { InlineEmpty } from "./inline-empty";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
+import { TrafficSkeleton } from "./report-skeletons";
 
 const isKind = (value: string): value is RenderKind =>
   Object.values<string>(RenderKind).includes(value);
@@ -68,7 +71,7 @@ function Group({
   return (
     <SectionCard title={title}>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{EMPTY}</p>
+        <InlineEmpty text={EMPTY} />
       ) : (
         <ReportTable
           caption={caption}
@@ -85,15 +88,20 @@ function Group({
 function TrafficContent({ report }: { report: TrafficReport }) {
   const summary = trafficSummaryOf(report.rows);
   const label = rulesLabelOf(report.rule_versions);
-  if (summary.total === 0) return <EmptyState title={EMPTY} />;
+  if (summary.total === 0) return <EmptyState icon={Inbox} title={EMPTY} />;
   return (
     <div className="space-y-4">
       <SectionCard title={TRAFFIC_SPLIT_TITLE}>
         <KpiRow>
-          <KpiItem label={TOTAL_RENDERS_LABEL} value={cellOf(summary.total)} />
-          <KpiItem label={COL_HUMAN} value={cellOf(summary.human)} />
-          <KpiItem label={COL_BOTS} value={cellOf(summary.bots)} />
-          <KpiItem label={BOT_SHARE_LABEL} value={percentOfBps(summary.botShareBps)} hint={label} />
+          <KpiItem icon={Activity} label={TOTAL_RENDERS_LABEL} value={cellOf(summary.total)} />
+          <KpiItem icon={User} label={COL_HUMAN} value={cellOf(summary.human)} />
+          <KpiItem icon={Bot} label={COL_BOTS} value={cellOf(summary.bots)} />
+          <KpiItem
+            icon={Percent}
+            label={BOT_SHARE_LABEL}
+            value={percentOfBps(summary.botShareBps)}
+            hint={label}
+          />
         </KpiRow>
         {report.rule_versions.length > 1 ? (
           <p className="mt-3 text-xs text-muted-foreground">{RULES_MIXED}</p>
@@ -133,6 +141,7 @@ export function TrafficTab({ days }: { days: number }) {
         pending={query.isPending}
         failed={query.isError}
         onRetry={() => void query.refetch()}
+        skeleton={<TrafficSkeleton />}
       >
         {(report) => <TrafficContent report={report} />}
       </ReportBody>

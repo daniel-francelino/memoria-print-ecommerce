@@ -41,6 +41,7 @@ import { Route as siteStoreLangTrackRouteImport } from './routes/(site)/_store/$
 import { Route as siteStoreNewsletterConfirmRouteImport } from './routes/(site)/_store/newsletter.confirm'
 import { Route as siteStoreNewsletterUnsubscribeRouteImport } from './routes/(site)/_store/newsletter.unsubscribe'
 import { Route as siteAccountGoogleCallbackRouteImport } from './routes/(site)/account/google/callback'
+import { Route as AdminAppanalyticsAnalyticsRouteRouteImport } from './routes/admin/_app/(analytics)/analytics/route'
 import { Route as AdminApperpIndexRouteImport } from './routes/admin/_app/(erp)/index'
 import { Route as AdminApperpCalendarRouteImport } from './routes/admin/_app/(erp)/calendar'
 import { Route as AdminAppsharedDesignRouteImport } from './routes/admin/_app/(shared)/design'
@@ -59,6 +60,13 @@ import { Route as siteStoreLangProductProductIdRouteImport } from './routes/(sit
 import { Route as siteStoreShopWaitlistConfirmRouteImport } from './routes/(site)/_store/shop.waitlist.confirm'
 import { Route as siteStoreShopWaitlistForgetRouteImport } from './routes/(site)/_store/shop.waitlist.forget'
 import { Route as AdminAppanalyticsAnalyticsIndexRouteImport } from './routes/admin/_app/(analytics)/analytics/index'
+import { Route as AdminAppanalyticsAnalyticsConsentRouteImport } from './routes/admin/_app/(analytics)/analytics/consent'
+import { Route as AdminAppanalyticsAnalyticsCountriesRouteImport } from './routes/admin/_app/(analytics)/analytics/countries'
+import { Route as AdminAppanalyticsAnalyticsCrawlersRouteImport } from './routes/admin/_app/(analytics)/analytics/crawlers'
+import { Route as AdminAppanalyticsAnalyticsFunnelRouteImport } from './routes/admin/_app/(analytics)/analytics/funnel'
+import { Route as AdminAppanalyticsAnalyticsItemsRouteImport } from './routes/admin/_app/(analytics)/analytics/items'
+import { Route as AdminAppanalyticsAnalyticsSourcesRouteImport } from './routes/admin/_app/(analytics)/analytics/sources'
+import { Route as AdminAppanalyticsAnalyticsTrafficRouteImport } from './routes/admin/_app/(analytics)/analytics/traffic'
 import { Route as AdminAppcmsSiteIndexRouteImport } from './routes/admin/_app/(cms)/site/index'
 import { Route as AdminAppcmsSiteFairsRouteImport } from './routes/admin/_app/(cms)/site/fairs'
 import { Route as AdminAppcmsSiteLibraryRouteImport } from './routes/admin/_app/(cms)/site/library'
@@ -320,6 +328,12 @@ const siteAccountGoogleCallbackRoute =
     path: '/account/google/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AdminAppanalyticsAnalyticsRouteRoute =
+  AdminAppanalyticsAnalyticsRouteRouteImport.update({
+    id: '/(analytics)/analytics',
+    path: '/analytics',
+    getParentRoute: () => AdminAppRoute,
+  } as any)
 const AdminApperpIndexRoute = AdminApperpIndexRouteImport.update({
   id: '/(erp)/',
   path: '/',
@@ -417,9 +431,51 @@ const siteStoreShopWaitlistForgetRoute =
   } as any)
 const AdminAppanalyticsAnalyticsIndexRoute =
   AdminAppanalyticsAnalyticsIndexRouteImport.update({
-    id: '/(analytics)/analytics/',
-    path: '/analytics/',
-    getParentRoute: () => AdminAppRoute,
+    id: '/',
+    path: '/',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsConsentRoute =
+  AdminAppanalyticsAnalyticsConsentRouteImport.update({
+    id: '/consent',
+    path: '/consent',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsCountriesRoute =
+  AdminAppanalyticsAnalyticsCountriesRouteImport.update({
+    id: '/countries',
+    path: '/countries',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsCrawlersRoute =
+  AdminAppanalyticsAnalyticsCrawlersRouteImport.update({
+    id: '/crawlers',
+    path: '/crawlers',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsFunnelRoute =
+  AdminAppanalyticsAnalyticsFunnelRouteImport.update({
+    id: '/funnel',
+    path: '/funnel',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsItemsRoute =
+  AdminAppanalyticsAnalyticsItemsRouteImport.update({
+    id: '/items',
+    path: '/items',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsSourcesRoute =
+  AdminAppanalyticsAnalyticsSourcesRouteImport.update({
+    id: '/sources',
+    path: '/sources',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
+  } as any)
+const AdminAppanalyticsAnalyticsTrafficRoute =
+  AdminAppanalyticsAnalyticsTrafficRouteImport.update({
+    id: '/traffic',
+    path: '/traffic',
+    getParentRoute: () => AdminAppanalyticsAnalyticsRouteRoute,
   } as any)
 const AdminAppcmsSiteIndexRoute = AdminAppcmsSiteIndexRouteImport.update({
   id: '/(cms)/site/',
@@ -990,6 +1046,7 @@ export interface FileRoutesByFullPath {
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
   '/$lang/': typeof siteLangIndexRoute
+  '/admin/analytics': typeof AdminAppanalyticsAnalyticsRouteRouteWithChildren
   '/$lang/bag': typeof siteStoreLangBagRoute
   '/$lang/checkout': typeof siteStoreLangCheckoutRoute
   '/$lang/review': typeof siteStoreLangReviewRoute
@@ -1014,6 +1071,13 @@ export interface FileRoutesByFullPath {
   '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
   '/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
   '/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
+  '/admin/analytics/consent': typeof AdminAppanalyticsAnalyticsConsentRoute
+  '/admin/analytics/countries': typeof AdminAppanalyticsAnalyticsCountriesRoute
+  '/admin/analytics/crawlers': typeof AdminAppanalyticsAnalyticsCrawlersRoute
+  '/admin/analytics/funnel': typeof AdminAppanalyticsAnalyticsFunnelRoute
+  '/admin/analytics/items': typeof AdminAppanalyticsAnalyticsItemsRoute
+  '/admin/analytics/sources': typeof AdminAppanalyticsAnalyticsSourcesRoute
+  '/admin/analytics/traffic': typeof AdminAppanalyticsAnalyticsTrafficRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1158,6 +1222,13 @@ export interface FileRoutesByTo {
   '/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
   '/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
   '/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
+  '/admin/analytics/consent': typeof AdminAppanalyticsAnalyticsConsentRoute
+  '/admin/analytics/countries': typeof AdminAppanalyticsAnalyticsCountriesRoute
+  '/admin/analytics/crawlers': typeof AdminAppanalyticsAnalyticsCrawlersRoute
+  '/admin/analytics/funnel': typeof AdminAppanalyticsAnalyticsFunnelRoute
+  '/admin/analytics/items': typeof AdminAppanalyticsAnalyticsItemsRoute
+  '/admin/analytics/sources': typeof AdminAppanalyticsAnalyticsSourcesRoute
+  '/admin/analytics/traffic': typeof AdminAppanalyticsAnalyticsTrafficRoute
   '/admin/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1283,6 +1354,7 @@ export interface FileRoutesById {
   '/api/webhooks/gelato': typeof ApiWebhooksGelatoRoute
   '/api/webhooks/stripe': typeof ApiWebhooksStripeRoute
   '/(site)/$lang/': typeof siteLangIndexRoute
+  '/admin/_app/(analytics)/analytics': typeof AdminAppanalyticsAnalyticsRouteRouteWithChildren
   '/(site)/_store/$lang/bag': typeof siteStoreLangBagRoute
   '/(site)/_store/$lang/checkout': typeof siteStoreLangCheckoutRoute
   '/(site)/_store/$lang/review': typeof siteStoreLangReviewRoute
@@ -1307,6 +1379,13 @@ export interface FileRoutesById {
   '/(site)/_store/$lang/product/$productId': typeof siteStoreLangProductProductIdRoute
   '/(site)/_store/shop/waitlist/confirm': typeof siteStoreShopWaitlistConfirmRoute
   '/(site)/_store/shop/waitlist/forget': typeof siteStoreShopWaitlistForgetRoute
+  '/admin/_app/(analytics)/analytics/consent': typeof AdminAppanalyticsAnalyticsConsentRoute
+  '/admin/_app/(analytics)/analytics/countries': typeof AdminAppanalyticsAnalyticsCountriesRoute
+  '/admin/_app/(analytics)/analytics/crawlers': typeof AdminAppanalyticsAnalyticsCrawlersRoute
+  '/admin/_app/(analytics)/analytics/funnel': typeof AdminAppanalyticsAnalyticsFunnelRoute
+  '/admin/_app/(analytics)/analytics/items': typeof AdminAppanalyticsAnalyticsItemsRoute
+  '/admin/_app/(analytics)/analytics/sources': typeof AdminAppanalyticsAnalyticsSourcesRoute
+  '/admin/_app/(analytics)/analytics/traffic': typeof AdminAppanalyticsAnalyticsTrafficRoute
   '/admin/_app/(cms)/site/fairs': typeof AdminAppcmsSiteFairsRoute
   '/admin/_app/(cms)/site/library': typeof AdminAppcmsSiteLibraryRoute
   '/admin/_app/(cms)/site/media': typeof AdminAppcmsSiteMediaRoute
@@ -1432,6 +1511,7 @@ export interface FileRouteTypes {
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
     | '/$lang/'
+    | '/admin/analytics'
     | '/$lang/bag'
     | '/$lang/checkout'
     | '/$lang/review'
@@ -1456,6 +1536,13 @@ export interface FileRouteTypes {
     | '/$lang/product/$productId'
     | '/shop/waitlist/confirm'
     | '/shop/waitlist/forget'
+    | '/admin/analytics/consent'
+    | '/admin/analytics/countries'
+    | '/admin/analytics/crawlers'
+    | '/admin/analytics/funnel'
+    | '/admin/analytics/items'
+    | '/admin/analytics/sources'
+    | '/admin/analytics/traffic'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1600,6 +1687,13 @@ export interface FileRouteTypes {
     | '/$lang/product/$productId'
     | '/shop/waitlist/confirm'
     | '/shop/waitlist/forget'
+    | '/admin/analytics/consent'
+    | '/admin/analytics/countries'
+    | '/admin/analytics/crawlers'
+    | '/admin/analytics/funnel'
+    | '/admin/analytics/items'
+    | '/admin/analytics/sources'
+    | '/admin/analytics/traffic'
     | '/admin/site/fairs'
     | '/admin/site/library'
     | '/admin/site/media'
@@ -1724,6 +1818,7 @@ export interface FileRouteTypes {
     | '/api/webhooks/gelato'
     | '/api/webhooks/stripe'
     | '/(site)/$lang/'
+    | '/admin/_app/(analytics)/analytics'
     | '/(site)/_store/$lang/bag'
     | '/(site)/_store/$lang/checkout'
     | '/(site)/_store/$lang/review'
@@ -1748,6 +1843,13 @@ export interface FileRouteTypes {
     | '/(site)/_store/$lang/product/$productId'
     | '/(site)/_store/shop/waitlist/confirm'
     | '/(site)/_store/shop/waitlist/forget'
+    | '/admin/_app/(analytics)/analytics/consent'
+    | '/admin/_app/(analytics)/analytics/countries'
+    | '/admin/_app/(analytics)/analytics/crawlers'
+    | '/admin/_app/(analytics)/analytics/funnel'
+    | '/admin/_app/(analytics)/analytics/items'
+    | '/admin/_app/(analytics)/analytics/sources'
+    | '/admin/_app/(analytics)/analytics/traffic'
     | '/admin/_app/(cms)/site/fairs'
     | '/admin/_app/(cms)/site/library'
     | '/admin/_app/(cms)/site/media'
@@ -2101,6 +2203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof siteAccountGoogleCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/_app/(analytics)/analytics': {
+      id: '/admin/_app/(analytics)/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsRouteRouteImport
+      parentRoute: typeof AdminAppRoute
+    }
     '/admin/_app/(erp)/': {
       id: '/admin/_app/(erp)/'
       path: '/'
@@ -2222,10 +2331,59 @@ declare module '@tanstack/react-router' {
     }
     '/admin/_app/(analytics)/analytics/': {
       id: '/admin/_app/(analytics)/analytics/'
-      path: '/analytics'
+      path: '/'
       fullPath: '/admin/analytics/'
       preLoaderRoute: typeof AdminAppanalyticsAnalyticsIndexRouteImport
-      parentRoute: typeof AdminAppRoute
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/consent': {
+      id: '/admin/_app/(analytics)/analytics/consent'
+      path: '/consent'
+      fullPath: '/admin/analytics/consent'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsConsentRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/countries': {
+      id: '/admin/_app/(analytics)/analytics/countries'
+      path: '/countries'
+      fullPath: '/admin/analytics/countries'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsCountriesRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/crawlers': {
+      id: '/admin/_app/(analytics)/analytics/crawlers'
+      path: '/crawlers'
+      fullPath: '/admin/analytics/crawlers'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsCrawlersRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/funnel': {
+      id: '/admin/_app/(analytics)/analytics/funnel'
+      path: '/funnel'
+      fullPath: '/admin/analytics/funnel'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsFunnelRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/items': {
+      id: '/admin/_app/(analytics)/analytics/items'
+      path: '/items'
+      fullPath: '/admin/analytics/items'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsItemsRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/sources': {
+      id: '/admin/_app/(analytics)/analytics/sources'
+      path: '/sources'
+      fullPath: '/admin/analytics/sources'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsSourcesRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
+    }
+    '/admin/_app/(analytics)/analytics/traffic': {
+      id: '/admin/_app/(analytics)/analytics/traffic'
+      path: '/traffic'
+      fullPath: '/admin/analytics/traffic'
+      preLoaderRoute: typeof AdminAppanalyticsAnalyticsTrafficRouteImport
+      parentRoute: typeof AdminAppanalyticsAnalyticsRouteRoute
     }
     '/admin/_app/(cms)/site/': {
       id: '/admin/_app/(cms)/site/'
@@ -3011,7 +3169,42 @@ const siteStoreRouteRouteWithChildren = siteStoreRouteRoute._addFileChildren(
   siteStoreRouteRouteChildren,
 )
 
+interface AdminAppanalyticsAnalyticsRouteRouteChildren {
+  AdminAppanalyticsAnalyticsConsentRoute: typeof AdminAppanalyticsAnalyticsConsentRoute
+  AdminAppanalyticsAnalyticsCountriesRoute: typeof AdminAppanalyticsAnalyticsCountriesRoute
+  AdminAppanalyticsAnalyticsCrawlersRoute: typeof AdminAppanalyticsAnalyticsCrawlersRoute
+  AdminAppanalyticsAnalyticsFunnelRoute: typeof AdminAppanalyticsAnalyticsFunnelRoute
+  AdminAppanalyticsAnalyticsItemsRoute: typeof AdminAppanalyticsAnalyticsItemsRoute
+  AdminAppanalyticsAnalyticsSourcesRoute: typeof AdminAppanalyticsAnalyticsSourcesRoute
+  AdminAppanalyticsAnalyticsTrafficRoute: typeof AdminAppanalyticsAnalyticsTrafficRoute
+  AdminAppanalyticsAnalyticsIndexRoute: typeof AdminAppanalyticsAnalyticsIndexRoute
+}
+
+const AdminAppanalyticsAnalyticsRouteRouteChildren: AdminAppanalyticsAnalyticsRouteRouteChildren =
+  {
+    AdminAppanalyticsAnalyticsConsentRoute:
+      AdminAppanalyticsAnalyticsConsentRoute,
+    AdminAppanalyticsAnalyticsCountriesRoute:
+      AdminAppanalyticsAnalyticsCountriesRoute,
+    AdminAppanalyticsAnalyticsCrawlersRoute:
+      AdminAppanalyticsAnalyticsCrawlersRoute,
+    AdminAppanalyticsAnalyticsFunnelRoute:
+      AdminAppanalyticsAnalyticsFunnelRoute,
+    AdminAppanalyticsAnalyticsItemsRoute: AdminAppanalyticsAnalyticsItemsRoute,
+    AdminAppanalyticsAnalyticsSourcesRoute:
+      AdminAppanalyticsAnalyticsSourcesRoute,
+    AdminAppanalyticsAnalyticsTrafficRoute:
+      AdminAppanalyticsAnalyticsTrafficRoute,
+    AdminAppanalyticsAnalyticsIndexRoute: AdminAppanalyticsAnalyticsIndexRoute,
+  }
+
+const AdminAppanalyticsAnalyticsRouteRouteWithChildren =
+  AdminAppanalyticsAnalyticsRouteRoute._addFileChildren(
+    AdminAppanalyticsAnalyticsRouteRouteChildren,
+  )
+
 interface AdminAppRouteChildren {
+  AdminAppanalyticsAnalyticsRouteRoute: typeof AdminAppanalyticsAnalyticsRouteRouteWithChildren
   AdminApperpCalendarRoute: typeof AdminApperpCalendarRoute
   AdminAppsharedDesignRoute: typeof AdminAppsharedDesignRoute
   AdminAppsharedForbiddenRoute: typeof AdminAppsharedForbiddenRoute
@@ -3067,7 +3260,6 @@ interface AdminAppRouteChildren {
   AdminAppsharedMediaAssetIdRoute: typeof AdminAppsharedMediaAssetIdRoute
   AdminAppsharedMediaOrdersRoute: typeof AdminAppsharedMediaOrdersRoute
   AdminAppsharedMediaSharesRoute: typeof AdminAppsharedMediaSharesRoute
-  AdminAppanalyticsAnalyticsIndexRoute: typeof AdminAppanalyticsAnalyticsIndexRoute
   AdminAppcmsSiteIndexRoute: typeof AdminAppcmsSiteIndexRoute
   AdminApperpCategoriesIndexRoute: typeof AdminApperpCategoriesIndexRoute
   AdminApperpCollectionsIndexRoute: typeof AdminApperpCollectionsIndexRoute
@@ -3105,6 +3297,8 @@ interface AdminAppRouteChildren {
 }
 
 const AdminAppRouteChildren: AdminAppRouteChildren = {
+  AdminAppanalyticsAnalyticsRouteRoute:
+    AdminAppanalyticsAnalyticsRouteRouteWithChildren,
   AdminApperpCalendarRoute: AdminApperpCalendarRoute,
   AdminAppsharedDesignRoute: AdminAppsharedDesignRoute,
   AdminAppsharedForbiddenRoute: AdminAppsharedForbiddenRoute,
@@ -3161,7 +3355,6 @@ const AdminAppRouteChildren: AdminAppRouteChildren = {
   AdminAppsharedMediaAssetIdRoute: AdminAppsharedMediaAssetIdRoute,
   AdminAppsharedMediaOrdersRoute: AdminAppsharedMediaOrdersRoute,
   AdminAppsharedMediaSharesRoute: AdminAppsharedMediaSharesRoute,
-  AdminAppanalyticsAnalyticsIndexRoute: AdminAppanalyticsAnalyticsIndexRoute,
   AdminAppcmsSiteIndexRoute: AdminAppcmsSiteIndexRoute,
   AdminApperpCategoriesIndexRoute: AdminApperpCategoriesIndexRoute,
   AdminApperpCollectionsIndexRoute: AdminApperpCollectionsIndexRoute,
