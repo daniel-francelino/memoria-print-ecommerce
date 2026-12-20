@@ -1,10 +1,14 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { LucideIcon } from "lucide-react";
+import { PowerOff, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { ReportEmptyCause, type StateCopy } from "@/lib/analytics/overview/states-texts";
+import {
+  EMPTY_COPY,
+  ReportEmptyCause,
+  type StateCopy,
+} from "@/lib/analytics/overview/states-texts";
 import type { Failure } from "@/lib/shared/server-utils";
 import { ReportBody } from "./report-body";
-import { ReportEmpty } from "./report-empty";
+import { OverviewEmpty } from "./overview-parts";
 import { useTrackingOff } from "./use-tracking-off";
 
 export type Loaded<T> = { ok: true; report: T };
@@ -13,18 +17,19 @@ function CardEmpty({
   icon,
   copy,
   offAware,
+  art,
 }: {
   icon: LucideIcon;
   copy: StateCopy;
   offAware: boolean;
+  art?: ReactNode;
 }) {
   const trackingOff = useTrackingOff();
   if (offAware && trackingOff) {
-    return <ReportEmpty variant="compact" cause={ReportEmptyCause.TrackingOff} />;
+    const off = EMPTY_COPY[ReportEmptyCause.TrackingOff];
+    return <OverviewEmpty icon={PowerOff} title={off.title} description={off.description} />;
   }
-  return (
-    <ReportEmpty variant="compact" icon={icon} title={copy.title} description={copy.description} />
-  );
+  return <OverviewEmpty icon={icon} title={copy.title} description={copy.description} art={art} />;
 }
 
 export function CardBody<T>({
@@ -34,6 +39,7 @@ export function CardBody<T>({
   icon,
   skeleton,
   offAware = true,
+  emptyArt,
   children,
 }: {
   query: UseQueryResult<Loaded<T> | Failure>;
@@ -42,6 +48,7 @@ export function CardBody<T>({
   icon: LucideIcon;
   skeleton: ReactNode;
   offAware?: boolean;
+  emptyArt?: ReactNode;
   children: (report: T) => ReactNode;
 }) {
   return (
@@ -59,6 +66,7 @@ export function CardBody<T>({
             icon={icon}
             copy={typeof emptyCopy === "function" ? emptyCopy(report) : emptyCopy}
             offAware={offAware}
+            art={emptyArt}
           />
         ) : (
           children(report)

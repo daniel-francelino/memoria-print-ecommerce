@@ -5,7 +5,7 @@ import {
   type RenderEvent,
 } from "@/lib/shared/analytics/render-classify";
 import { ISO_COUNTRY_CODES } from "@/lib/shared/analytics/country-codes";
-import { cityOfRequest } from "@/lib/shared/analytics/render-city";
+import { cityOfRequest, countryFromCf } from "@/lib/shared/analytics/render-city";
 import { RENDER_COUNTRY_HEADER, RenderKind } from "@/lib/shared/analytics/render-constants";
 import { countSafely, type AnalyticsRpc } from "@/lib/shared/jobs/analytics-count";
 import { runInBackground } from "@/lib/shared/jobs/background.server";
@@ -104,7 +104,7 @@ export const recordRender = (
       url: request.url,
       userAgent: request.headers.get(HeaderName.UserAgent),
       referer: request.headers.get(HeaderName.Referer),
-      country: request.headers.get(HeaderName.Country),
+      country: request.headers.get(HeaderName.Country) ?? countryFromCf(request),
       city: cityOfRequest(request),
       status: response.status,
     });

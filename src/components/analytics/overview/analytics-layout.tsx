@@ -1,6 +1,6 @@
 import { Outlet } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Info, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { PageHeader } from "@/components/shared/admin/page-header";
@@ -19,7 +19,8 @@ import {
   ABOUT_TITLE,
   BREADCRUMB_GROUP,
   ESTIMATE_LABEL,
-  NOTICE_LOWER_BOUND_TEXT,
+  NOTICE_LOWER_BOUND_LEAD,
+  NOTICE_LOWER_BOUND_TAIL,
   NOTICE_LOWER_BOUND_TITLE,
   NOTICE_OFF_TEXT,
   NOTICE_OFF_TITLE,
@@ -34,11 +35,7 @@ import { getRenderStatus } from "@/lib/analytics/overview/traffic.functions";
 import { parsePeriodSearch } from "@/lib/analytics/overview/period-search";
 import { ANALYTICS_PERIOD_DAYS } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import {
-  NOTICE_DISMISS,
-  NOTICE_DISMISS_LABEL,
-  NOTICE_LEARN_MORE,
-} from "@/lib/analytics/overview/shell-texts";
+import { NOTICE_DISMISS_LABEL, NOTICE_LEARN_MORE } from "@/lib/analytics/overview/shell-texts";
 import { LOWER_BOUND_DISMISS_KEY, useSessionDismiss } from "./session-dismiss";
 import { useAnalyticsDays, useSetAnalyticsDays } from "./use-analytics-days";
 
@@ -49,29 +46,34 @@ function LowerBoundNotice({ onLearnMore }: { onLearnMore: () => void }) {
   const [dismissed, dismiss] = useSessionDismiss(LOWER_BOUND_DISMISS_KEY);
   if (dismissed) return null;
   return (
-    <AlertBanner
-      variant="info"
+    <div
       role="note"
-      title={NOTICE_LOWER_BOUND_TITLE}
-      action={
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" className="min-h-11" onClick={onLearnMore}>
-            {NOTICE_LEARN_MORE}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            className="min-h-11"
-            aria-label={NOTICE_DISMISS_LABEL}
-            onClick={dismiss}
-          >
-            {NOTICE_DISMISS}
-          </Button>
-        </div>
-      }
+      className="flex min-h-12 items-center gap-3 rounded-xl border border-amarelo/50 bg-amarelo/20 pr-1 pl-4 text-sm text-foreground"
     >
-      {NOTICE_LOWER_BOUND_TEXT}
-    </AlertBanner>
+      <Info className="size-[18px] shrink-0" aria-hidden="true" />
+      <p className="flex-1 py-2">
+        {NOTICE_LOWER_BOUND_LEAD}{" "}
+        <strong className="font-semibold">{NOTICE_LOWER_BOUND_TITLE}</strong>
+        {NOTICE_LOWER_BOUND_TAIL}{" "}
+        <button
+          type="button"
+          onClick={onLearnMore}
+          className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
+        >
+          {NOTICE_LEARN_MORE}
+        </button>
+      </p>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="size-11 shrink-0"
+        aria-label={NOTICE_DISMISS_LABEL}
+        onClick={dismiss}
+      >
+        <X aria-hidden="true" />
+      </Button>
+    </div>
   );
 }
 

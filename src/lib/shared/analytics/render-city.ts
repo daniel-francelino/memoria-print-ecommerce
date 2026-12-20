@@ -12,10 +12,20 @@ export const classifyCity = (raw: unknown): string => {
   return ALLOWED_CITY.test(value) ? value : RenderCityBucket.Unknown;
 };
 
-const cityFromCf = (request: Request): unknown => {
+const cfObjectOf = (request: Request): object | null => {
   const cf: unknown = Reflect.get(request, "cf");
-  if (typeof cf !== "object" || cf === null) return undefined;
-  return Reflect.get(cf, "city");
+  return typeof cf === "object" && cf !== null ? cf : null;
+};
+
+const cityFromCf = (request: Request): unknown => {
+  const cf = cfObjectOf(request);
+  return cf === null ? undefined : Reflect.get(cf, "city");
+};
+
+export const countryFromCf = (request: Request): string | null => {
+  const cf = cfObjectOf(request);
+  const country = cf === null ? undefined : Reflect.get(cf, "country");
+  return typeof country === "string" ? country : null;
 };
 
 export const cityOfRequest = (request: Request): string => {

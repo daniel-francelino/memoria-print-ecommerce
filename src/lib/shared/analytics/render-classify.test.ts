@@ -190,6 +190,54 @@ describe("source classes", () => {
     });
   });
 
+  it.each([
+    ["https://www.google.fr/", "search", "google.com"],
+    ["https://www.google.co.uk/", "search", "google.com"],
+    ["https://www.pinterest.fr/pin/1", "social", "pinterest.com"],
+    ["https://br.pinterest.com/pin/1", "social", "pinterest.com"],
+    ["https://pin.it/abc", "social", "pin.it"],
+    ["https://l.instagram.com/?u=x", "social", "instagram.com"],
+    ["https://lnkd.in/x", "social", "lnkd.in"],
+    ["https://search.brave.com/", "search", "search.brave.com"],
+  ])("wider hosts: %s", (referer, expectedSource, expectedHost) => {
+    expect(source(referer)).toMatchObject({ source: expectedSource, refHost: expectedHost });
+  });
+
+  it("does not treat lookalike google or pinterest hosts as search or social", () => {
+    expect(source("https://google.evil.test/").source).toBe("referral");
+    expect(source("https://notpinterest.com/").source).toBe("referral");
+  });
+
+  it("maps utm_source=chatgpt.com to the chatgpt value and ai_assistant", () => {
+    expect(source(null, "?utm_source=chatgpt.com")).toMatchObject({
+      source: "ai_assistant",
+      utmSource: "chatgpt",
+    });
+  });
+
+  it("utm social source or medium without referer is social", () => {
+    expect(source(null, "?utm_source=instagram").source).toBe("social");
+    expect(source(null, "?utm_source=ig").utmSource).toBe("instagram");
+    expect(source(null, "?utm_medium=social").source).toBe("social");
+    expect(source(null, "?utm_source=google").source).toBe("search");
+  });
+
+  it.each([
+    ["Mozilla/5.0 (iPhone) AppleWebKit/605 Instagram 300.0 (iPhone14,2)", "instagram.com"],
+    ["Mozilla/5.0 (Linux; Android 13) [FB_IAB/FB4A;FBAV/450.0]", "facebook.com"],
+    ["Mozilla/5.0 (iPhone) musical_ly_32.0", "tiktok.com"],
+  ])("in-app browser without referer is social: %s", (userAgent, host) => {
+    expect(render({ referer: null, userAgent })).toMatchObject({ source: "social", refHost: host });
+  });
+
+  it("in-app agent does not override a real referer", () => {
+    const event = render({
+      referer: "https://www.google.com/",
+      userAgent: "Mozilla/5.0 Instagram 300.0",
+    });
+    expect(event).toMatchObject({ source: "search", refHost: "google.com" });
+  });
+
   it("bots never keep a host", () => {
     const event = render({
       userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1)",

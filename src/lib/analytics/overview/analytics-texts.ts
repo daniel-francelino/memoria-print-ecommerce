@@ -49,8 +49,9 @@ export const NOTICE_OFF_TITLE = "Contagem de renderizações desligada";
 export const NOTICE_OFF_TEXT =
   "A opção analytics_render_enabled está desligada: a loja não grava novas renderizações. Tráfego, origens, produtos e rastreadores só mostram o que foi gravado antes. Adições à sacola e funil continuam funcionando.";
 export const NOTICE_LOWER_BOUND_TITLE = "Limite inferior";
-export const NOTICE_LOWER_BOUND_TEXT =
-  "Se a loja for servida por cache (CDN), as visitas atendidas pelo cache não chegam ao servidor e não são contadas. Até a verificação do cache, trate as contagens de renderizações como limite inferior, nunca como total.";
+export const NOTICE_LOWER_BOUND_LEAD = "Contagens são um";
+export const NOTICE_LOWER_BOUND_TAIL =
+  ": visitas servidas pela cache (CDN) não chegam ao servidor.";
 export const NOTICE_STATUS_ERROR = "Não foi possível verificar se a contagem está ligada.";
 
 export const ESTIMATE_LABEL = `estimativa, regras v${RENDER_RULE_VERSION}`;

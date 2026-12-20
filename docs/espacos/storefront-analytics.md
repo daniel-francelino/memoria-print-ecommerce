@@ -539,7 +539,7 @@ Views (ERP, pt-BR):
 
 | ID | Criterion |
 |---|---|
-| C1 | Country comes from `cf-ipcountry` only. Static test: no `cf-connecting-ip`, geo object, city header or market read in the country path (extends P7) |
+| C1 | Country comes from the `cf-ipcountry` header; only when the header is absent, from `request.cf.country` (same Cloudflare datum). Static test: no `cf-connecting-ip`, other geo field, city header or market read in the country path (extends P7) |
 | C2 | Fixtures: `PT`, `BR`, `XX`, `T1`, `ZZ`, missing header, `pt`, `PTT`, `P1`, empty. Expected: ISO kept, buckets kept, rest `ZZ` |
 | C3 | SQL: check rejects other values; no city, region or IP column; insert with country and non-null product or collection is rejected |
 | C4 | Sum of country rows equals total renders per group; zod accepts `ZZ` and `T1`; cells below 5 show "< 5" |
