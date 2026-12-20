@@ -46,7 +46,8 @@ import { useTrackingOff } from "./use-tracking-off";
 import { ReportBody } from "./report-body";
 import { ReportTable } from "./report-table";
 import { CountriesSkeleton, TileMapBodySkeleton } from "./countries-skeleton";
-import { NoticesCard, RankingsCard, SeriesCard, groupColumnsOf } from "./countries-panels";
+import { groupColumnsOf } from "./countries-columns";
+import { NoticesCard, RankingsCard, SeriesCard } from "./countries-panels";
 
 const CITY_PANEL_ID = "analytics-city-drilldown";
 function GlobeSection({

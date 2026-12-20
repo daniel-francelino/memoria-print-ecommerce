@@ -136,11 +136,13 @@ export function AnalyticsScreen({
   title,
   description,
   showPeriod = true,
+  aboutExtra = [],
   children,
 }: {
   title: string;
   description: string;
   showPeriod?: boolean;
+  aboutExtra?: readonly string[];
   children: ReactNode;
 }) {
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -172,7 +174,7 @@ export function AnalyticsScreen({
         <CollapsibleContent id={ABOUT_ID} forceMount className="data-[state=closed]:hidden">
           <SectionCard title={UNKNOWN_TITLE}>
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-              {UNKNOWN_ITEMS.map((item) => (
+              {[...UNKNOWN_ITEMS, ...aboutExtra].map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>

@@ -134,7 +134,7 @@ export const COL_STARTED = "Checkout iniciado";
 export const COL_PAID = "Pago";
 export const COL_BAG_RATE = "Sacola / visualizações";
 export const COL_EXIT = "Saída principal";
-export const COL_FLAGS = "Avisos";
+export const COL_FLAGS = "Aviso";
 export const BOT_SHARE_LABEL = "Parcela de robôs";
 
 export const SOURCES_CLASS_TITLE = "Por tipo de origem";

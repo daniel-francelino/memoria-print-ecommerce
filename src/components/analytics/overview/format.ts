@@ -30,6 +30,11 @@ export const formatDayOf = (day: string) => {
     : day;
 };
 
+export const fullDateOf = (day: string) => {
+  const [year, month, date] = day.split(DAY_SEPARATOR);
+  return year && month && date ? [date, month, year].join(DAY_DISPLAY_SEPARATOR) : day;
+};
+
 export const decimalOf = (value: number) => value.toLocaleString(NUMBER_LOCALE);
 
 export const ptDecimalOf = (text: string) => text.replace(".", ",");
