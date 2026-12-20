@@ -34,6 +34,8 @@ const FIELD_LABELS: Record<SeoField, string> = {
 export const SEO_WARNING_TEXTS = {
   empty: (field: SeoField) =>
     `O ${FIELD_LABELS[field]} está vazio: será usado o ${FIELD_LABELS[field]} geral do site.`,
+  emptyDefaults: (field: SeoField) =>
+    `O ${FIELD_LABELS[field]} geral do site está vazio: as páginas sem ${FIELD_LABELS[field]} próprio ficarão sem ${FIELD_LABELS[field]}.`,
   tooLong: (field: SeoField, language: string, length: number) =>
     `O ${FIELD_LABELS[field]} em ${language} tem ${length} caracteres e pode ser cortado nos buscadores (máximo recomendado: ${SEO_FIELD_LIMITS[field]}).`,
   duplicate: (field: SeoField, language: string, names: string[]) =>
@@ -68,6 +70,7 @@ export function checkPageSeo(
   page: SeoPageValues,
   pages: SeoPageValues[],
   languages: Language[],
+  isDefaults = false,
 ): SeoWarning[] {
   const warnings: SeoWarning[] = [];
   const fields: SeoField[] = ["title", "description"];
@@ -77,7 +80,14 @@ export function checkPageSeo(
       const label = LANGUAGE_LABELS[language];
       const kind = seoLengthKind(text, field);
       if (kind === "empty" && language === "pt") {
-        warnings.push({ field, language, kind, message: SEO_WARNING_TEXTS.empty(field) });
+        warnings.push({
+          field,
+          language,
+          kind,
+          message: isDefaults
+            ? SEO_WARNING_TEXTS.emptyDefaults(field)
+            : SEO_WARNING_TEXTS.empty(field),
+        });
       }
       if (kind === "empty") continue;
       if (kind === "too-long") {

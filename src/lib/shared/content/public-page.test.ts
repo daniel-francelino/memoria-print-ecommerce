@@ -86,6 +86,19 @@ describe("resolvePublicPath redirects", () => {
     });
   });
 
+  it("keeps the 302 for the unprefixed root whatever the visitor language", () => {
+    for (const lang of ["pt", "en", "es"] as const) {
+      const result = resolvePublicPath(site(), "/", lang);
+      expect(result).toMatchObject({ status: "redirect", code: 302 });
+    }
+  });
+
+  it("keeps the 302 for the home when the language is not in the url", () => {
+    const moved = page("home", SystemKey.Home, { pt: "/inicio", en: "/home", es: "/inicio-es" });
+    const result = resolvePublicPath(site([], false, { pages: [moved] }), "/", "en");
+    expect(result).toMatchObject({ status: "redirect", code: 302 });
+  });
+
   it("moves the legacy catalog path with a 301", () => {
     expect(resolvePublicPath(site(), "/catalog", "en")).toEqual({
       status: "redirect",
@@ -281,11 +294,11 @@ describe("resolvePublicPath system pages", () => {
     });
   });
 
-  it("redirects the language root to the localized home", () => {
-    expect(resolvePublicPath(site([], true, { pages: [INICIO, ABOUT] }), "/en")).toEqual({
+  it("redirects the language root to the localized home with a 301", () => {
+    expect(resolvePublicPath(site([], true, { pages: [INICIO, ABOUT] }), "/en", "pt")).toEqual({
       status: "redirect",
       to: "/en/start",
-      code: 302,
+      code: 301,
     });
   });
 

@@ -5,6 +5,7 @@ import {
   CatalogSort,
   hasMoreEntries,
   refineEntries,
+  remainingEntries,
   sortEntries,
   type CatalogEntry,
 } from "@/lib/site/shop/catalog-search";
@@ -58,6 +59,11 @@ describe("batches", () => {
     expect(batchEntries(many, 1)).toHaveLength(CATALOG_BATCH_SIZE);
     expect(batchEntries(many, 2)).toHaveLength(CATALOG_BATCH_SIZE * 2);
     expect(batchEntries(many, 9)).toHaveLength(many.length);
+  });
+
+  it("returns the entries not yet revealed", () => {
+    expect(remainingEntries(many, 1)).toEqual(many.slice(CATALOG_BATCH_SIZE));
+    expect(remainingEntries(many, 9)).toEqual([]);
   });
 
   it("reports whether more remain", () => {

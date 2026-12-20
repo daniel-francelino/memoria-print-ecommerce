@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { PackageX } from "lucide-react";
 import { useEffect, useId } from "react";
+import { altOf } from "@/components/site/shop/image-source";
 import { ProductDescription } from "@/components/site/shop/product-description";
 import { useShopLanguage, useShopTexts } from "@/components/site/shop/use-shop-texts";
 import { ZoomableImage } from "@/components/site/shop/zoomable-image";
@@ -28,7 +29,7 @@ export function UnavailableProduct({ showcase }: { showcase: ProductShowcase }) 
         <ZoomableImage image={image} name={name}>
           <img
             src={image.url}
-            alt={image.alt[language] || image.alt.pt || name}
+            alt={altOf(image, language, name)}
             width={image.width}
             height={image.height}
             className="aspect-[4/5] w-full rounded-md border border-borda bg-areia-clara object-cover"

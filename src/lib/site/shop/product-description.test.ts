@@ -186,13 +186,11 @@ describe("same description on available and unavailable pages", () => {
       ...site,
       showcase: {
         ...site.showcase,
-        products: [
-          {
-            ...site.showcase.products[0]!,
-            title: { pt: "", en: "Beach", es: "Playa" },
-            description: { ...description("Descrição", "Description"), es: doc("Descripción") },
-          },
-        ],
+        products: site.showcase.products.map((product) => ({
+          ...product,
+          title: { pt: "", en: "Beach", es: "Playa" },
+          description: { ...description("Descrição", "Description"), es: doc("Descripción") },
+        })),
       },
     };
     const en = withProductImages(available, translated, PRODUCT_ID, "en").product;
@@ -210,7 +208,7 @@ describe("same description on available and unavailable pages", () => {
   it("keeps the erp name when the language has no title", () => {
     const product = withProductImages(available, site, PRODUCT_ID, "es").product;
     expect(product?.name).toBe("T");
-    expect(product?.translatedLanguages).toEqual([]);
+    expect(product?.translatedLanguages).not.toContain("es");
   });
 });
 

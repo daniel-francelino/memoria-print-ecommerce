@@ -317,7 +317,7 @@ function PageEditor() {
               page={page}
               pages={result.structure.pages}
               active={active}
-              siteUrl={settings.settings.contacts.value.siteUrl}
+              siteUrl={settings.siteBase}
               defaults={settings.settings.seo_defaults.value}
               canEdit={canEdit}
             />

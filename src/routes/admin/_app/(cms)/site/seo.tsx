@@ -49,7 +49,7 @@ function SiteSeoPage() {
           key={result.settings.seo_defaults.version}
           record={result.settings.seo_defaults}
           active={result.settings.languages.value.active}
-          siteUrl={result.settings.contacts.value.siteUrl}
+          siteUrl={result.siteBase}
           canEdit={can(auth, Action.Site.Settings)}
         />
       )}
@@ -77,6 +77,7 @@ function SeoForm({
     { id: "defaults", name: "", title: form.value.title, description: form.value.description },
     [],
     active,
+    true,
   );
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">

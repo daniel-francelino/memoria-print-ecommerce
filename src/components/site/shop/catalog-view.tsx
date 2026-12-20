@@ -23,6 +23,7 @@ import {
   CatalogSort,
   hasMoreEntries,
   refineEntries,
+  remainingEntries,
   type CatalogEntry,
   type CatalogSearch,
   type CatalogSearchPatch,
@@ -166,6 +167,26 @@ function CardOf({
   );
 }
 
+function HiddenEntryLinks({ entries }: { entries: CatalogEntry[] }) {
+  const { site } = useRender();
+  const lang = useShopLanguage();
+  return (
+    <ul hidden>
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <Link
+            to="/$lang/product/$productId"
+            params={{ lang, productId: productRefFor(site.links.productSlugs, entry.id, lang) }}
+            tabIndex={-1}
+          >
+            {entry.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const canAutoLoad = (): boolean =>
   typeof IntersectionObserver !== "undefined" && !window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
@@ -224,6 +245,7 @@ function CatalogResults({
       <p aria-live="polite" className="sr-only">
         {batches > FIRST_BATCH ? texts.catalog.showing(visible.length, entries.length) : ""}
       </p>
+      {more ? <HiddenEntryLinks entries={remainingEntries(entries, batches)} /> : null}
       {more ? (
         <div ref={sentinel} className="flex flex-col items-center gap-3">
           <p className="text-sm text-tinta-suave">

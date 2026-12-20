@@ -110,5 +110,8 @@ export const refineEntries = (entries: CatalogEntry[], search: CatalogSearch): C
 export const batchEntries = (entries: CatalogEntry[], batches: number): CatalogEntry[] =>
   entries.slice(0, batches * CATALOG_BATCH_SIZE);
 
+export const remainingEntries = (entries: CatalogEntry[], batches: number): CatalogEntry[] =>
+  entries.slice(batches * CATALOG_BATCH_SIZE);
+
 export const hasMoreEntries = (entries: CatalogEntry[], batches: number): boolean =>
   entries.length > batches * CATALOG_BATCH_SIZE;

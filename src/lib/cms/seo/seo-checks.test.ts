@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   SEO_DESCRIPTION_MAX,
   SEO_TITLE_MAX,
+  SEO_WARNING_TEXTS,
   checkPageSeo,
   findSeoDuplicates,
   seoLengthKind,
@@ -64,6 +65,15 @@ describe("checkPageSeo", () => {
       ["title", "pt", "empty"],
       ["description", "pt", "empty"],
     ]);
+  });
+
+  it("uses the site-defaults wording when the general value is empty", () => {
+    const warnings = checkPageSeo(page("a"), [], ["pt"], true);
+    expect(warnings.map((w) => w.message)).toEqual([
+      SEO_WARNING_TEXTS.emptyDefaults("title"),
+      SEO_WARNING_TEXTS.emptyDefaults("description"),
+    ]);
+    expect(SEO_WARNING_TEXTS.emptyDefaults("title")).not.toContain("será usado");
   });
 
   it("warns about long values and duplicates", () => {
