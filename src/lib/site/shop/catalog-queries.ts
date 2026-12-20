@@ -3,7 +3,11 @@ import type { ComponentType } from "@/lib/shared/content/blocks";
 import { DEFAULT_LANGUAGE_CODE, type Language } from "@/lib/shared/language";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { CATALOG_DEFAULT_LIMIT, type ListingRequest } from "@/lib/site/shop/catalog-types";
+import {
+  CATALOG_DEFAULT_LIMIT,
+  type ListingRequest,
+  type ShopListing,
+} from "@/lib/site/shop/catalog-types";
 import {
   getShopCatalog,
   getShopCurrencies,
@@ -155,13 +159,13 @@ export const prefetchStorefrontBlocks = async (
 export const prefetchOpenListing = async (
   queryClient: QueryClient,
   request: Omit<ListingRequest, "marketId">,
-): Promise<void> => {
+): Promise<ShopListing | null> => {
   try {
     const market = defaultOpenMarket(await queryClient.ensureQueryData(shopMarketsQuery));
-    if (market) {
-      await queryClient.ensureQueryData(shopListingQuery({ ...request, marketId: market.id }));
-    }
+    if (!market) return null;
+    return await queryClient.ensureQueryData(shopListingQuery({ ...request, marketId: market.id }));
   } catch (error) {
     logError("catalog listing prefetch failed", errorLabel(error));
+    return null;
   }
 };

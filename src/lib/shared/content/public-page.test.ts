@@ -99,11 +99,11 @@ describe("resolvePublicPath redirects", () => {
     expect(result).toMatchObject({ status: "redirect", code: 302 });
   });
 
-  it("moves the legacy catalog path with a 301", () => {
+  it("moves the legacy catalog path with a 302 since the target depends on the visitor language", () => {
     expect(resolvePublicPath(site(), "/catalog", "en")).toEqual({
       status: "redirect",
       to: "/en/collection",
-      code: 301,
+      code: 302,
     });
   });
 
@@ -312,7 +312,7 @@ describe("resolvePublicPath system pages", () => {
     expect(resolvePublicPath(site([], false), "/catalog")).toEqual({
       status: "redirect",
       to: "/colecao",
-      code: 301,
+      code: 302,
     });
   });
 });

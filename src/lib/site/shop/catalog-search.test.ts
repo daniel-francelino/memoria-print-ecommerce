@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  batchEntries,
-  CATALOG_BATCH_SIZE,
+  buildCatalogSearch,
+  parseCatalogSearch,
   CatalogSort,
-  hasMoreEntries,
   refineEntries,
-  remainingEntries,
   sortEntries,
   type CatalogEntry,
 } from "@/lib/site/shop/catalog-search";
@@ -50,24 +48,22 @@ describe("refineEntries", () => {
   });
 });
 
-describe("batches", () => {
-  const many = Array.from({ length: CATALOG_BATCH_SIZE * 2 + 1 }, (_, index) =>
-    entry(`p${index}`, 100),
-  );
-
-  it("reveals one batch at a time", () => {
-    expect(batchEntries(many, 1)).toHaveLength(CATALOG_BATCH_SIZE);
-    expect(batchEntries(many, 2)).toHaveLength(CATALOG_BATCH_SIZE * 2);
-    expect(batchEntries(many, 9)).toHaveLength(many.length);
+describe("page in search", () => {
+  it("keeps valid pages and marks bad ones invalid", () => {
+    expect(parseCatalogSearch({ page: "2" }).page).toBe(2);
+    expect(parseCatalogSearch({ page: 3 }).page).toBe(3);
+    expect(parseCatalogSearch({}).page).toBeUndefined();
+    expect(parseCatalogSearch({ page: "abc" }).page).toBe(0);
+    expect(parseCatalogSearch({ page: -1 }).page).toBe(0);
   });
 
-  it("returns the entries not yet revealed", () => {
-    expect(remainingEntries(many, 1)).toEqual(many.slice(CATALOG_BATCH_SIZE));
-    expect(remainingEntries(many, 9)).toEqual([]);
+  it("accepts the old country param without keeping it", () => {
+    expect(parseCatalogSearch({ country: "PT", page: 2 })).toEqual({ page: 2 });
   });
 
-  it("reports whether more remain", () => {
-    expect(hasMoreEntries(many, 1)).toBe(true);
-    expect(hasMoreEntries(many, 3)).toBe(false);
+  it("drops page when filters change", () => {
+    expect(buildCatalogSearch({ ...parseCatalogSearch({ page: 3 }), q: "mar" })).toEqual({
+      q: "mar",
+    });
   });
 });

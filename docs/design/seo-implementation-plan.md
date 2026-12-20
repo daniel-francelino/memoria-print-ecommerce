@@ -147,7 +147,7 @@ None of the packages below touches the critical e-commerce zones in CLAUDE.md §
 - Objective: 301 for the store-root redirect.
 - Files: `src/lib/shared/content/public-page.ts:190` (`/` → `/<lang>` uses 302), `:123` (302 for unprefixed page paths).
 - Approach: change to 301 only for paths that will not change language again. Check the redirect loop: `/` → `/pt` must remain stable for visitor languages.
-- Acceptance: `curl -I` on `/` shows 301 to `/pt` (after deploy, verified by owner).
+- Acceptance (corrected after implementation): `/` and unprefixed page paths stay 302, because the target depends on the visitor's language and a 301 would be cached and pin other visitors. Only the home redirect for `/<lang>` (language from the URL prefix) is 301. Open: the legacy `/catalog` 301 has a target that can depend on the visitor language when the language is not in the URL (same pinning risk; consider 302 in that case).
 - Depends on: none.
 
 ### WP-07 One source for the site base URL (M, medium risk)
@@ -260,6 +260,7 @@ None of the packages below touches the critical e-commerce zones in CLAUDE.md §
 
 - D1 apex host. D2 single source `SITE_URL`. D3 keep the Porto slug `recortes-do-porto` (WP-15 dropped; title and H1 only). D4 "poster" in copy, `/print/` URLs stay. D6 drop `?country=` from links (done, WP-04).
 - D7 launch en/es product pages one language at a time. D8 x-default = en (differs from the recommended pt-PT: WP-17 must align shop and CMS to en). D9 sold out: noindex; deleted: 404/410. D10 allow all AI crawlers. D11 separator ` | Memoria Print` everywhere. D12 tagline "Arte mural nascida de memórias". D14 pt-PT only for now.
+- Later decisions: en and es product pages launch together (replaces D7 "one at a time"; data checked read-only: all 70 published listings have en/es title, description and slug). Sold-out pages with empty `title.pt` show the art code until the owner fills the Portuguese title in the CMS (no migration). Pagination: `docs/design/seo-pagination-spec.md` (36 per page, 301 to last page when out of range, numbered links, refined results paginated but noindex).
 - Still open: D5 (product slugs, later), D13 (shipping and returns texts, owner content).
 
 ## Status

@@ -195,7 +195,7 @@ export function resolvePublicPath(
       return {
         status: "redirect",
         to: publicHref(pathIn(catalog, lang), lang, languages),
-        code: 301,
+        code: language ? 301 : 302,
       };
     }
   }

@@ -9,8 +9,9 @@ import {
 } from "@/lib/shared/language";
 import { errorLabel, logError } from "@/lib/shared/logger";
 import { getSiteBase } from "@/lib/shared/site-url.server";
+import { PAGE_FIRST, pageCount, pageSlice } from "@/lib/site/shop/catalog-pagination";
 import {
-  batchEntries,
+  CATALOG_PAGE_SIZE,
   catalogEntryOf,
   refineEntries,
   type CatalogSearch,
@@ -24,6 +25,7 @@ import {
 import { readReviewAggregate } from "@/lib/site/shop/review-public.functions";
 import { PRODUCT_REF_MAX } from "@/lib/site/shop/product-ref";
 import { composeSeoDescription, normalizeSeoText } from "@/lib/site/shop/seo-text";
+import { SEO_TITLE_SUFFIX } from "@/lib/shared/seo-limits";
 import { shopTexts } from "@/lib/site/shop/shop-texts";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 import {
@@ -37,7 +39,8 @@ import {
   collectionCoverUrl,
   firstImageUrl,
   buildBreadcrumbJsonLd,
-  buildCatalogAlternates,
+  catalogPageLinks,
+  resolveSeoPage,
   buildCollectionPageJsonLd,
   buildProductAlternates,
   BRAND_NAME,
@@ -60,7 +63,6 @@ const SEO_NAME_LANGUAGE = "pt";
 const SITEMAP_MAX_PRODUCTS = 5000;
 const COUNTRY_PATTERN = /^[A-Z]{2}$/;
 const CATALOG_SLUG_MAX = 120;
-const FIRST_BATCH = 1;
 const FEATURED_SEARCH: CatalogSearch = {};
 
 const resolvedProductSchema = z.object({
@@ -199,14 +201,23 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       ),
       slug: z.string().min(1).max(CATALOG_SLUG_MAX).optional(),
       refined: z.boolean(),
+      page: z.number().int().nonnegative().optional(),
     }),
   )
   .handler(async ({ data }): Promise<CatalogSeo> => {
     const { language, slug, refined } = data;
     const base = getSiteBase();
-    const canonical = shopUrl(base, { language, collectionSlug: slug });
-    const alternates = buildCatalogAlternates(base, slug);
-    const unlisted = { ...blank(canonical, true, language), alternates, collectionMissing: false };
+    const requested = catalogPageLinks(
+      base,
+      language,
+      slug,
+      resolveSeoPage(data.page, refined, Number.POSITIVE_INFINITY),
+    );
+    const unlisted = {
+      ...blank(requested.canonical, true, language),
+      alternates: requested.alternates,
+      collectionMissing: false,
+    };
     const marketsResult = await getShopMarkets();
     const market = marketsResult.ok ? defaultOpenMarket(marketsResult.markets) : null;
     if (!market) return unlisted;
@@ -218,15 +229,29 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
     const entries = items
       .filter((item) => !collection || item.collectionId === collection.id)
       .map((item) => catalogEntryOf(item, language));
-    const visible = batchEntries(refineEntries(entries, FEATURED_SEARCH), FIRST_BATCH);
+    const ordered = refineEntries(entries, FEATURED_SEARCH);
+    const page = resolveSeoPage(data.page, refined, pageCount(ordered.length, CATALOG_PAGE_SIZE));
+    const pagedPage = page > PAGE_FIRST ? page : undefined;
+    const { canonical, alternates } = catalogPageLinks(base, language, slug, page);
+    const visible = pageSlice(ordered, page, CATALOG_PAGE_SIZE);
+    const firstPosition = (page - PAGE_FIRST) * CATALOG_PAGE_SIZE;
     const slugs = await slugsOf(market.id);
-    const listedItems = visible.flatMap((entry) => {
+    const listedItems = visible.flatMap((entry, index) => {
       const entrySlugs = entry.buyable ? slugs[entry.id] : undefined;
       return entrySlugs
-        ? [{ slugs: entrySlugs, name: entry.name, translated: entrySlugs.translated }]
+        ? [
+            {
+              slugs: entrySlugs,
+              name: entry.name,
+              translated: entrySlugs.translated,
+              position: firstPosition + index + 1,
+            },
+          ]
         : [];
     });
-    const nav = shopTexts[language].nav;
+    const texts = shopTexts[language];
+    const nav = texts.nav;
+    const pageLabel = pagedPage ? texts.catalog.pageLabel(pagedPage) : null;
     const breadcrumb = buildBreadcrumbJsonLd({
       base,
       language,
@@ -239,16 +264,21 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
       collectionSlug: collection?.slug,
       name: collection?.name ?? nav.collections,
       items: listedItems,
+      page: pagedPage,
     });
     const documents = catalogJsonLdDocuments(refined, breadcrumb, collectionPage);
     const description = collection
       ? collection.description[language].trim() || collection.description.pt.trim()
       : "";
+    const indexName = normalizeSeoText(texts.index.title.replace(SEO_TITLE_SUFFIX, ""));
     return {
       canonical,
       alternates,
-      title: normalizeSeoText(collection?.name) || null,
-      description: composeSeoDescription(description),
+      title: normalizeSeoText(collection?.name) || (pagedPage ? indexName : null) || null,
+      description: pagedPage
+        ? composeSeoDescription(description, texts.index.description, pageLabel)
+        : composeSeoDescription(description),
+      pageLabel,
       jsonLd: documents.length > 0 ? serializeJsonLd(documents) : null,
       noindex: refined,
       image: collectionCoverUrl(base, items, collection?.id),

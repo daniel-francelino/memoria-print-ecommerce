@@ -401,8 +401,10 @@ export interface ShopTexts {
     emptyLead: string;
     unavailable: string;
     unavailableAction: (name: string) => string;
-    showMore: string;
-    showing: (shown: number, total: number) => string;
+    paginationLabel: string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: (page: number) => string;
   };
   cart: {
     title: string;
@@ -1356,8 +1358,10 @@ const pt: ShopTexts = {
     emptyLead: "Ainda não há prints para mostrar. Volte daqui a pouco.",
     unavailable: "Indisponível",
     unavailableAction: (name) => `${name}: indisponível de momento`,
-    showMore: "Mostrar mais prints",
-    showing: (shown, total) => `A mostrar ${shown} de ${total}`,
+    paginationLabel: "Paginação",
+    previousPage: "Anterior",
+    nextPage: "Seguinte",
+    pageLabel: (page) => `página ${page}`,
   },
   cart: {
     title: "Sacola | Memoria Print",
@@ -2517,8 +2521,10 @@ const en: ShopTexts = {
     emptyLead: "There are no prints to show yet. Please check back soon.",
     unavailable: "Unavailable",
     unavailableAction: (name) => `${name}: not available right now`,
-    showMore: "Show more prints",
-    showing: (shown, total) => `Showing ${shown} of ${total}`,
+    paginationLabel: "Pagination",
+    previousPage: "Previous",
+    nextPage: "Next",
+    pageLabel: (page) => `page ${page}`,
   },
   cart: {
     title: "Bag | Memoria Print",
@@ -3665,8 +3671,10 @@ const es: ShopTexts = {
     emptyLead: "Todavía no hay prints para mostrar. Vuelve en un rato.",
     unavailable: "No disponible",
     unavailableAction: (name) => `${name}: no disponible por ahora`,
-    showMore: "Mostrar más prints",
-    showing: (shown, total) => `Mostrando ${shown} de ${total}`,
+    paginationLabel: "Paginación",
+    previousPage: "Anterior",
+    nextPage: "Siguiente",
+    pageLabel: (page) => `página ${page}`,
   },
   cart: {
     title: "Cesta | Memoria Print",

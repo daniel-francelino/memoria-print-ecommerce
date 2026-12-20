@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PublishedSite } from "@/lib/shared/content/types";
-import { emptyRich } from "@/lib/shared/content/product-description";
-import type { CatalogItem } from "@/lib/site/shop/catalog-types";
+import { emptyRich, type RichDoc } from "@/lib/shared/content/richtext";
+import { catalogItemSchema, type CatalogItem } from "@/lib/site/shop/catalog-types";
 import { buildListing, displayTitleOf, sitemapProductsOf } from "./showcase-join";
 
 const ID = "22222222-2222-4222-8222-222222222222";
@@ -30,16 +30,16 @@ const siteOf = (...products: Product[]) => ({
   showcase: { collections: [], products },
 });
 
-const offer = (name: string): CatalogItem => ({
-  id: ID,
-  name,
-  slug: "praia-azul",
-  slugs: { pt: "praia-azul" },
-  fromPriceCents: 100,
-  previousPriceCents: null,
-  variantCount: 1,
-  image: null,
-});
+const offer = (name: string): CatalogItem =>
+  catalogItemSchema.parse({
+    id: ID,
+    name,
+    slug: "praia-azul",
+    slugs: { pt: "praia-azul" },
+    fromPriceCents: 100,
+    variantCount: 1,
+    image: null,
+  });
 
 describe("displayTitleOf", () => {
   it("prefers the own title, then the erp name, then pt, then the art code", () => {
@@ -77,7 +77,7 @@ describe("sitemapProductsOf", () => {
     [OTHER_ID, { pt: "outro" }],
   ]);
   const sellable = new Map([[OTHER_ID, false]]);
-  const doc = (text: string) => ({
+  const doc = (text: string): RichDoc => ({
     type: "doc",
     content: [{ type: "paragraph", content: [{ type: "text", text }] }],
   });

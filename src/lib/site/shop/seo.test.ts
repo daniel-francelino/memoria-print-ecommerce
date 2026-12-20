@@ -71,9 +71,8 @@ describe("catalog alternates", () => {
 describe("shopUrl", () => {
   it("builds canonical urls", () => {
     expect(shopUrl(`${BASE}/`, {})).toBe(`${BASE}/pt/colecao`);
-    expect(shopUrl(BASE, { country: "PT" })).toBe(`${BASE}/pt/colecao?country=PT`);
-    expect(shopUrl(BASE, { country: "PT", page: 2 })).toBe(`${BASE}/pt/colecao?country=PT&page=2`);
-    expect(shopUrl(BASE, { country: "PT", page: 1 })).toBe(`${BASE}/pt/colecao?country=PT`);
+    expect(shopUrl(BASE, { page: 2 })).toBe(`${BASE}/pt/colecao?page=2`);
+    expect(shopUrl(BASE, { page: 1 })).toBe(`${BASE}/pt/colecao`);
     expect(shopUrl(BASE, { productSlug: "praia-azul" })).toBe(`${BASE}/pt/print/praia-azul`);
     expect(shopUrl(BASE, { language: "en", productSlug: "blue-beach" })).toBe(
       `${BASE}/en/print/blue-beach`,

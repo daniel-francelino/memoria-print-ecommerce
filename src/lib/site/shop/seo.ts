@@ -4,6 +4,7 @@ import { X_DEFAULT, withXDefault, type HreflangLink } from "@/lib/shared/hreflan
 import { resolveBaseUrl } from "@/lib/shared/site-url";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 import { REVIEW_MIN_COUNT_FOR_AVERAGE } from "@/lib/shared/reviews/constants";
+import { PAGE_FIRST } from "@/lib/site/shop/catalog-pagination";
 import { clampSeoTitle, composeSeoDescription, composeSeoTitle } from "@/lib/site/shop/seo-text";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
 import type {
@@ -44,6 +45,7 @@ export type ShopSeo = {
   image: string | null;
   ogType: OgType | null;
   language: Language | null;
+  pageLabel?: string | null | undefined;
 };
 export type ShopHead = {
   meta: Record<string, string>[];
@@ -83,7 +85,6 @@ export const shopUrl = (
   base: string,
   options: {
     productSlug?: string | undefined;
-    country?: string | null | undefined;
     page?: number | undefined;
     language?: Language | undefined;
     collectionSlug?: string | undefined;
@@ -96,7 +97,6 @@ export const shopUrl = (
       ? collectionPath(language, encodeURIComponent(options.collectionSlug))
       : collectionIndexPath(language);
   const params = new URLSearchParams();
-  if (options.country) params.set("country", options.country);
   if (options.page && options.page > 1) params.set("page", String(options.page));
   const query = params.size > 0 ? `?${params.toString()}` : "";
   return `${base.replace(/\/+$/, "")}${path}${query}`;
@@ -105,13 +105,33 @@ export const shopUrl = (
 export const buildCatalogAlternates = (
   base: string,
   collectionSlug: string | undefined,
+  page?: number | undefined,
 ): HreflangLink[] =>
   withXDefault(
     SUPPORTED_LANGUAGES.map((language) => ({
       hreflang: language,
-      href: shopUrl(base, { language, collectionSlug }),
+      href: shopUrl(base, { language, collectionSlug, page }),
     })),
   );
+
+export const resolveSeoPage = (
+  requested: number | undefined,
+  refined: boolean,
+  last: number,
+): number => (refined ? PAGE_FIRST : Math.min(Math.max(PAGE_FIRST, requested ?? PAGE_FIRST), last));
+
+export const catalogPageLinks = (
+  base: string,
+  language: Language,
+  collectionSlug: string | undefined,
+  page: number,
+): { canonical: string; alternates: HreflangLink[] } => {
+  const pageParam = page > PAGE_FIRST ? page : undefined;
+  return {
+    canonical: shopUrl(base, { language, collectionSlug, page: pageParam }),
+    alternates: buildCatalogAlternates(base, collectionSlug, pageParam),
+  };
+};
 
 export const productSlugOf = (slugs: PtProductSlugs, language: Language): string =>
   slugs[language] ?? slugs.pt;
@@ -275,7 +295,12 @@ export type JsonLdOrganization = { name: string; url: string; sameAs: string[] }
 export type JsonLdItemList = {
   base: string;
   language?: Language | undefined;
-  items: { slugs: PtProductSlugs; name: string; translated?: readonly Language[] | undefined }[];
+  items: {
+    slugs: PtProductSlugs;
+    name: string;
+    translated?: readonly Language[] | undefined;
+    position?: number | undefined;
+  }[];
 };
 
 export const buildOrganizationJsonLd = (input: JsonLdOrganization): Record<string, unknown> => ({
@@ -297,6 +322,7 @@ export type JsonLdCollectionPage = JsonLdItemList & {
   name: string;
   language: Language;
   collectionSlug?: string | undefined;
+  page?: number | undefined;
 };
 
 export const buildCollectionPageJsonLd = (input: JsonLdCollectionPage): Record<string, unknown> => {
@@ -305,7 +331,11 @@ export const buildCollectionPageJsonLd = (input: JsonLdCollectionPage): Record<s
     "@context": SCHEMA_CONTEXT,
     "@type": "CollectionPage",
     name: input.name,
-    url: shopUrl(input.base, { language: input.language, collectionSlug: input.collectionSlug }),
+    url: shopUrl(input.base, {
+      language: input.language,
+      collectionSlug: input.collectionSlug,
+      page: input.page,
+    }),
     ...(list
       ? { mainEntity: { "@type": "ItemList", itemListElement: list["itemListElement"] } }
       : {}),
@@ -346,7 +376,7 @@ export const buildItemListJsonLd = (input: JsonLdItemList): Record<string, unkno
     "@type": "ItemList",
     itemListElement: input.items.map((item, index) => ({
       "@type": "ListItem",
-      position: index + 1,
+      position: item.position ?? index + 1,
       name: item.name,
       url: productUrl(
         input.base,
@@ -466,7 +496,7 @@ export const buildShopHead = (
   seo: ShopSeo | undefined,
   fallback: { title: string; description: string },
 ): ShopHead => {
-  const title = composeSeoTitle(seo?.title) ?? clampSeoTitle(fallback.title);
+  const title = composeSeoTitle(seo?.title, seo?.pageLabel) ?? clampSeoTitle(fallback.title);
   const description = composeSeoDescription(seo?.description, fallback.description) ?? "";
   const noindex = !seo || seo.noindex;
   return {

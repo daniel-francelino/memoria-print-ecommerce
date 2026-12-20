@@ -23,12 +23,22 @@ export const clampAtWord = (text: string | null | undefined, max: number): strin
   return trimmed ? `${trimmed}${SEO_ELLIPSIS}` : "";
 };
 
-export const composeSeoTitle = (name: string | null | undefined): string | null => {
+const titlePageTail = (pageLabel: string | null | undefined): string =>
+  pageLabel ? `, ${normalizeSeoText(pageLabel)}` : "";
+
+const descriptionPageTail = (pageLabel: string | null | undefined): string =>
+  pageLabel ? ` (${normalizeSeoText(pageLabel)})` : "";
+
+export const composeSeoTitle = (
+  name: string | null | undefined,
+  pageLabel?: string | null,
+): string | null => {
   const normalized = normalizeSeoText(name);
   if (!normalized) return null;
-  const budget = SEO_TITLE_MAX - symbolsOf(SEO_TITLE_SUFFIX).length;
+  const tail = titlePageTail(pageLabel);
+  const budget = SEO_TITLE_MAX - symbolsOf(SEO_TITLE_SUFFIX).length - symbolsOf(tail).length;
   const part = clampAtWord(normalized, budget);
-  return part ? `${part}${SEO_TITLE_SUFFIX}` : null;
+  return part ? `${part}${tail}${SEO_TITLE_SUFFIX}` : null;
 };
 
 export const clampSeoTitle = (title: string): string => clampAtWord(title, SEO_TITLE_MAX);
@@ -36,8 +46,12 @@ export const clampSeoTitle = (title: string): string => clampAtWord(title, SEO_T
 export const composeSeoDescription = (
   text: string | null | undefined,
   fallback?: string | null,
+  pageLabel?: string | null,
 ): string | null => {
-  const primary = clampAtWord(text, SEO_DESCRIPTION_MAX);
-  if (primary) return primary;
-  return clampAtWord(fallback, SEO_DESCRIPTION_MAX) || null;
+  const tail = descriptionPageTail(pageLabel);
+  const max = SEO_DESCRIPTION_MAX - symbolsOf(tail).length;
+  const primary = clampAtWord(text, max);
+  if (primary) return `${primary}${tail}`;
+  const secondary = clampAtWord(fallback, max);
+  return secondary ? `${secondary}${tail}` : null;
 };
