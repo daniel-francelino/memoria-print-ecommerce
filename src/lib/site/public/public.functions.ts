@@ -172,7 +172,8 @@ export const getPublishedSitemap = createServerFn({ method: "GET" }).handler(
   async (): Promise<SeoFile> => {
     const read = await readCached();
     if (read.kind !== "ok") return { kind: read.kind };
-    const shopEntries = await getShopSitemapEntries();
+    const shopEntries = await getShopSitemapEntries().catch(() => null);
+    if (!shopEntries) return { kind: "error" };
     return {
       kind: "ok",
       body: mergeSitemapEntries(buildSitemap(read.site, getSiteBase()), shopEntries),

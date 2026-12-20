@@ -5,7 +5,12 @@ import {
   translatedLanguagesOf,
 } from "@/lib/site/shop/product-description";
 import { DEFAULT_LANGUAGE_CODE } from "@/lib/shared/language";
-import type { Language, PublishedSite } from "@/lib/shared/content/types";
+import {
+  SUPPORTED_LANGUAGES,
+  type Language,
+  type PublishedSite,
+  type Translatable,
+} from "@/lib/shared/content/types";
 import type { Cart } from "@/lib/site/shop/cart-types";
 import { contentBlocksFor } from "@/lib/site/shop/block-join";
 import { CatalogStatus } from "@/lib/site/shop/catalog-types";
@@ -14,9 +19,11 @@ import type {
   CatalogPage,
   ListingRequest,
   ProductShowcase,
+  ProductSlugs,
   ShopImage,
   ShopListing,
   ShopProduct,
+  SitemapProductSlugs,
 } from "@/lib/site/shop/catalog-types";
 
 export type ShowcaseSite = Pick<PublishedSite, "media" | "showcase">;
@@ -24,6 +31,24 @@ type PublishedProduct = PublishedSite["showcase"]["products"][number];
 
 const localizedName = (product: PublishedProduct | undefined, language: Language): string | null =>
   language === DEFAULT_LANGUAGE_CODE ? null : product?.title[language].trim() || null;
+
+const firstFilled = (...values: (string | null | undefined)[]): string =>
+  values.map((value) => value?.trim() ?? "").find((value) => value.length > 0) ?? "";
+
+export const displayTitleOf = (
+  product: PublishedProduct,
+  erpName: string | null | undefined,
+): Translatable => {
+  const base = firstFilled(product.title.pt, erpName, product.artCode);
+  return Object.fromEntries(
+    SUPPORTED_LANGUAGES.map((language) => [
+      language,
+      language === DEFAULT_LANGUAGE_CODE
+        ? base
+        : firstFilled(product.title[language], erpName, base),
+    ]),
+  ) as Translatable;
+};
 
 const publishedProductsById = (site: ShowcaseSite): Map<string, PublishedProduct> =>
   new Map(site.showcase.products.map((product) => [product.id, product]));
@@ -62,7 +87,7 @@ const showcaseOf = (
   const collection = site.showcase.collections.find((item) => item.id === product.collectionId);
   return {
     id: product.id,
-    title: product.title,
+    title: displayTitleOf(product, null),
     text: product.text,
     description: serializeDescription(descriptionOf(product.description)),
     image: imageOf(site, product),
@@ -98,6 +123,26 @@ export const withProductImages = (
   };
 };
 
+export const sitemapProductsOf = (
+  grouped: ReadonlyMap<string, ProductSlugs>,
+  sellable: ReadonlyMap<string, boolean>,
+  site: ShowcaseSite,
+): Record<string, SitemapProductSlugs> => {
+  const published = publishedProductsById(site);
+  const products: Record<string, SitemapProductSlugs> = {};
+  for (const [id, slugs] of grouped) {
+    if (!slugs.pt) continue;
+    const flag = sellable.get(id);
+    const item = published.get(id);
+    const translated = item ? translatedLanguagesOf(item.title, item.description) : [];
+    products[id] =
+      flag === undefined
+        ? { ...slugs, pt: slugs.pt, translated }
+        : { ...slugs, pt: slugs.pt, sellable: flag, translated };
+  }
+  return products;
+};
+
 const byEditorialOrder = (left: PublishedProduct, right: PublishedProduct) =>
   left.sortOrder - right.sortOrder || left.artCode.localeCompare(right.artCode);
 
@@ -121,7 +166,7 @@ export const buildListing = (
       return {
         productId: product.id,
         collectionId: product.collectionId,
-        title: product.title,
+        title: displayTitleOf(product, offer?.name),
         text: product.text,
         featured: product.featured,
         sortOrder: product.sortOrder,

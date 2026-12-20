@@ -139,6 +139,17 @@ describe("product slugs", () => {
     expect(isProductNoindex("en", SLUGS, ALL, READY_PT_ONLY)).toBe(true);
   });
 
+  it("treats unknown translation state differently from none", () => {
+    expect(isProductNoindex("en", SLUGS, undefined)).toBe(false);
+    expect(isProductNoindex("es", SLUGS, undefined)).toBe(false);
+    expect(isProductNoindex("en", SLUGS, [])).toBe(true);
+    expect(buildProductAlternates(BASE, SLUGS, undefined)).toEqual([]);
+    expect(buildProductAlternates(BASE, SLUGS, []).map((link) => link.hreflang)).toEqual([
+      "pt",
+      X_DEFAULT,
+    ]);
+  });
+
   it("links to pt when a language is not indexable for the product", () => {
     expect(productLinkLanguage("en", SLUGS, ALL)).toBe("en");
     expect(productLinkLanguage("es", PARTIAL, ALL)).toBe("pt");
@@ -153,7 +164,8 @@ describe("product slugs", () => {
     });
     expect(minimalProductSeo(BASE, "en", "praia-azul")).toMatchObject({
       canonical: `${BASE}/en/print/praia-azul`,
-      noindex: true,
+      noindex: false,
+      alternates: [],
       image: null,
       ogType: "product",
       language: "en",

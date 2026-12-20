@@ -137,7 +137,7 @@ const productSeo = async (
   }
   const { product, currency } = chosen;
   const slugs = { ...product.slugs, pt: product.slugs.pt ?? product.slug };
-  const translated = product.translatedLanguages ?? [];
+  const translated = product.translatedLanguages;
   const rating = await readReviewAggregate(id);
   const productDocument = buildProductJsonLd({
     base,
@@ -263,6 +263,14 @@ const slugsOf = async (marketId: string): Promise<Record<string, SitemapProductS
   return result.ok ? result.products : {};
 };
 
+const SITEMAP_UNAVAILABLE = "shop sitemap source unavailable";
+
+const requiredSlugsOf = async (marketId: string): Promise<Record<string, SitemapProductSlugs>> => {
+  const result = await getShopProductSlugs({ data: { marketId } });
+  if (!result.ok) throw new Error(SITEMAP_UNAVAILABLE);
+  return result.products;
+};
+
 const marketCollectionSlugs = async (markets: PublicMarket[]): Promise<string[]> => {
   const market = defaultOpenMarket(markets);
   if (!market) return [];
@@ -277,10 +285,10 @@ const marketCollectionSlugs = async (markets: PublicMarket[]): Promise<string[]>
 export const getShopSitemapEntries = async (): Promise<string[]> => {
   try {
     const marketsResult = await getShopMarkets();
-    if (!marketsResult.ok) return [];
+    if (!marketsResult.ok) throw new Error(SITEMAP_UNAVAILABLE);
     const markets = marketsResult.markets;
     const [lists, collectionSlugs] = await Promise.all([
-      Promise.all(markets.map((market) => slugsOf(market.id))),
+      Promise.all(markets.map((market) => requiredSlugsOf(market.id))),
       marketCollectionSlugs(markets),
     ]);
     const productsByMarket = Object.fromEntries(
@@ -302,7 +310,7 @@ export const getShopSitemapEntries = async (): Promise<string[]> => {
     });
   } catch (error) {
     logError("shop sitemap failed", errorLabel(error));
-    return [];
+    throw error;
   }
 };
 

@@ -205,10 +205,15 @@ describe("same description on available and unavailable pages", () => {
     expect(pt?.description).toBe("Descrição");
   });
 
+  it("leaves translatedLanguages unknown without a published site", () => {
+    const product = withProductImages(available, null, PRODUCT_ID, "en").product;
+    expect(product?.translatedLanguages).toBeUndefined();
+  });
+
   it("keeps the erp name when the language has no title", () => {
     const product = withProductImages(available, site, PRODUCT_ID, "es").product;
     expect(product?.name).toBe("T");
-    expect(product?.translatedLanguages).not.toContain("es");
+    expect(product?.translatedLanguages).toEqual(["pt"]);
   });
 });
 
@@ -220,5 +225,14 @@ describe("translatedLanguagesOf", () => {
       [],
     );
     expect(translatedLanguagesOf(title, undefined)).toEqual([]);
+  });
+
+  it("counts a whitespace-only title or description as empty", () => {
+    const filled = description("Olá", "Hello");
+    expect(translatedLanguagesOf({ pt: "T", en: "   ", es: "" }, filled)).toEqual(["pt"]);
+    expect(translatedLanguagesOf({ pt: "T", en: "Beach", es: "" }, filled)).toEqual(["pt", "en"]);
+    expect(
+      translatedLanguagesOf({ pt: "T", en: "Beach", es: "" }, description("Olá", " \n ")),
+    ).toEqual(["pt"]);
   });
 });

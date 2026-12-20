@@ -141,22 +141,26 @@ export const productLinkLanguage = (
 export const isProductNoindex = (
   language: Language,
   slugs: PtProductSlugs,
-  translated: readonly Language[],
+  translated: readonly Language[] | undefined,
   ready: Record<Language, boolean> = PRODUCT_LANGUAGE_READY,
-): boolean => !productIndexableLanguages(slugs, translated, ready).includes(language);
+): boolean =>
+  translated !== undefined &&
+  !productIndexableLanguages(slugs, translated, ready).includes(language);
 
 export const buildProductAlternates = (
   base: string,
   slugs: PtProductSlugs,
-  translated: readonly Language[],
+  translated: readonly Language[] | undefined,
   ready: Record<Language, boolean> = PRODUCT_LANGUAGE_READY,
 ): HreflangLink[] =>
-  withXDefault(
-    productIndexableLanguages(slugs, translated, ready).map((language) => ({
-      hreflang: language,
-      href: productUrl(base, slugs, language),
-    })),
-  );
+  translated === undefined
+    ? []
+    : withXDefault(
+        productIndexableLanguages(slugs, translated, ready).map((language) => ({
+          hreflang: language,
+          href: productUrl(base, slugs, language),
+        })),
+      );
 
 export const minimalProductSeo = (base: string, language: Language, slug: string): ShopSeo => ({
   canonical: shopUrl(base, { language, productSlug: slug }),
@@ -164,7 +168,7 @@ export const minimalProductSeo = (base: string, language: Language, slug: string
   title: null,
   description: null,
   jsonLd: null,
-  noindex: language !== SEO_LANGUAGE,
+  noindex: false,
   image: null,
   ogType: OgType.Product,
   language,
