@@ -9,7 +9,7 @@ import {
   TOP_COUNTRIES_LIMIT,
   VisitorGroup,
 } from "./country-constants";
-import { isSmallCell } from "@/lib/analytics/overview/cells";
+import { GEO_MIN_CELL, isGeoSmallCell } from "@/lib/analytics/overview/cells";
 import { MIN_HUMAN_RENDERS, ratioBps, sumOf } from "./derive";
 import type { BagCountryRow, TrafficRow } from "./traffic-types";
 
@@ -72,7 +72,7 @@ export const topPeopleCountriesOf = (rows: readonly TrafficRow[]): RankedCountry
   rankedOf(
     countryRowsOf(rows),
     (row) => row.person,
-    (row) => row.person >= MIN_HUMAN_RENDERS && !isCountryBucket(row.code),
+    (row) => row.person >= GEO_MIN_CELL && !isCountryBucket(row.code),
     TOP_COUNTRIES_LIMIT,
   );
 
@@ -117,7 +117,7 @@ export const interestRowsOf = (
     .map((row) => ({ code: row.code, person: row.person, bag: bagByCountry.get(row.code) ?? 0 }))
     .filter(
       (row) =>
-        row.person >= MIN_HUMAN_RENDERS && !isCountryBucket(row.code) && !isSmallCell(row.bag),
+        row.person >= MIN_HUMAN_RENDERS && !isCountryBucket(row.code) && !isGeoSmallCell(row.bag),
     )
     .map((row) => ({
       ...row,
@@ -127,6 +127,19 @@ export const interestRowsOf = (
     }))
     .sort((a, b) => b.per100 - a.per100 || b.person - a.person || a.code.localeCompare(b.code));
 };
+
+export const storeBagPer100Of = (
+  rows: readonly TrafficRow[],
+  bag: readonly BagCountryRow[],
+): number | null => {
+  const person = countryRowsOf(rows).reduce((sum, row) => sum + row.person, 0);
+  if (person === 0) return null;
+  const bagTotal = bag.reduce((sum, entry) => sum + entry.total, 0);
+  return Math.round((bagTotal * PER_100 * PER_100_DIGITS_FACTOR) / person) / PER_100_DIGITS_FACTOR;
+};
+
+export const hasKnownCountryOf = (rows: readonly CountryRow[]): boolean =>
+  rows.some((row) => !isCountryBucket(row.code) && row.total > 0);
 
 export const countryLabelOf = (code: string): string => {
   if (isCountryBucket(code)) return COUNTRY_BUCKET_LABEL[code];

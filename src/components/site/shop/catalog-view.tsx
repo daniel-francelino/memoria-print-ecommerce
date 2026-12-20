@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useViewEvent } from "@/components/site/consent/use-client-event";
 import { ClientEvent } from "@/lib/shared/consent/consent-constants";
+import { CatalogPagination } from "@/components/site/shop/catalog-pagination";
 import { CatalogSkeleton } from "@/components/site/shop/catalog-skeleton";
 import { ProductCard } from "@/components/site/shop/product-card";
 import { ShopError } from "@/components/site/shop/shop-states";
@@ -17,11 +18,17 @@ import { useRender } from "@/hooks/site/render/use-render";
 import { productRefFor } from "@/lib/shared/content/link";
 import { cn } from "@/lib/shared/utils";
 import {
-  batchEntries,
+  decidePage,
+  PageDecisionKind,
+  pageCount,
+  pageSearch,
+  pageSlice,
+} from "@/lib/site/shop/catalog-pagination";
+import {
   buildCatalogSearch,
+  CATALOG_PAGE_SIZE,
   catalogEntryOf,
   CatalogSort,
-  hasMoreEntries,
   refineEntries,
   type CatalogEntry,
   type CatalogSearch,
@@ -30,9 +37,6 @@ import {
 import { CATALOG_SEARCH_MAX } from "@/lib/site/shop/catalog-types";
 
 const SEARCH_DEBOUNCE_MS = 300;
-const FIRST_BATCH = 1;
-const SENTINEL_MARGIN = "800px 0px";
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 const chipClass =
   "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -136,12 +140,10 @@ function SearchField({ value, onCommit }: { value: string; onCommit: (query: str
 function CardOf({
   entry,
   currency,
-  country,
   marketId,
 }: {
   entry: CatalogEntry;
   currency: string;
-  country: string;
   marketId: string;
 }) {
   const { site } = useRender();
@@ -163,83 +165,48 @@ function CardOf({
         image: entry.image,
       }}
       currency={currency}
-      country={country}
       marketId={marketId}
     />
   );
 }
 
-const canAutoLoad = (): boolean =>
-  typeof IntersectionObserver !== "undefined" && !window.matchMedia(REDUCED_MOTION_QUERY).matches;
+function PageClamp({
+  target,
+  onClamp,
+}: {
+  target: number | null;
+  onClamp: (page: number) => void;
+}) {
+  const latest = useRef(onClamp);
+
+  useEffect(() => {
+    latest.current = onClamp;
+  });
+
+  useEffect(() => {
+    if (target !== null) latest.current(target);
+  }, [target]);
+
+  return null;
+}
 
 function CatalogResults({
   entries,
-  resetKey,
   currency,
-  country,
   marketId,
 }: {
   entries: CatalogEntry[];
-  resetKey: string;
   currency: string;
-  country: string;
   marketId: string;
 }) {
-  const texts = useShopTexts();
-  const [reveal, setReveal] = useState({ key: resetKey, batches: FIRST_BATCH });
-  const [auto, setAuto] = useState(false);
-  const sentinel = useRef<HTMLDivElement | null>(null);
-  const batches = reveal.key === resetKey ? reveal.batches : FIRST_BATCH;
-  const more = hasMoreEntries(entries, batches);
-  const visible = batchEntries(entries, batches);
-
-  const showMore = useCallback(() => {
-    setReveal((current) => ({
-      key: resetKey,
-      batches: (current.key === resetKey ? current.batches : FIRST_BATCH) + 1,
-    }));
-  }, [resetKey]);
-
-  useEffect(() => {
-    setAuto(canAutoLoad());
-  }, []);
-
-  useEffect(() => {
-    const node = sentinel.current;
-    if (!auto || !more || !node) return;
-    const observer = new IntersectionObserver(
-      (observed) => {
-        if (observed.some((item) => item.isIntersecting)) showMore();
-      },
-      { rootMargin: SENTINEL_MARGIN },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [auto, more, batches, showMore]);
-
   return (
-    <>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-        {visible.map((entry) => (
-          <li key={entry.id}>
-            <CardOf entry={entry} currency={currency} country={country} marketId={marketId} />
-          </li>
-        ))}
-      </ul>
-      <p aria-live="polite" className="sr-only">
-        {batches > FIRST_BATCH ? texts.catalog.showing(visible.length, entries.length) : ""}
-      </p>
-      {more ? (
-        <div ref={sentinel} className="flex flex-col items-center gap-3">
-          <p className="text-sm text-tinta-suave">
-            {texts.catalog.showing(visible.length, entries.length)}
-          </p>
-          <button type="button" onClick={showMore} className={cn(chipClass, chipIdleClass)}>
-            {texts.catalog.showMore}
-          </button>
-        </div>
-      ) : null}
-    </>
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <CardOf entry={entry} currency={currency} marketId={marketId} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -289,7 +256,10 @@ export function CatalogView({
     .filter((item) => !collection || item.collectionId === collection.id)
     .map((item) => catalogEntryOf(item, language));
   const refined = refineEntries(scoped, search);
-  const resetKey = JSON.stringify([slug, search.q, search.sort, search.available]);
+  const last = pageCount(refined.length, CATALOG_PAGE_SIZE);
+  const decision = decidePage(search.page, last);
+  const clampTarget = decision.kind === PageDecisionKind.Redirect ? decision.page : null;
+  const visible = pageSlice(refined, decision.page, CATALOG_PAGE_SIZE);
   const hasRefinement = Boolean(search.q || search.available);
   const description = collection
     ? collection.description[language].trim() || collection.description.pt.trim()
@@ -371,6 +341,7 @@ export function CatalogView({
             </label>
             <p role="status" className="text-sm text-tinta-suave sm:text-right">
               {texts.card.results(refined.length)}
+              {last > 1 ? `, ${texts.catalog.pageLabel(decision.page)}` : ""}
             </p>
           </div>
           {refined.length === 0 ? (
@@ -388,13 +359,19 @@ export function CatalogView({
               ) : null}
             </div>
           ) : (
-            <CatalogResults
-              entries={refined}
-              resetKey={resetKey}
-              currency={open.currency}
-              country={open.country}
-              marketId={open.marketId}
-            />
+            <>
+              <PageClamp
+                target={clampTarget}
+                onClamp={(page) => onSearchChange(pageSearch(buildCatalogSearch(search), page))}
+              />
+              <CatalogResults entries={visible} currency={open.currency} marketId={open.marketId} />
+              <CatalogPagination
+                slug={slug}
+                search={buildCatalogSearch(search)}
+                current={decision.page}
+                last={last}
+              />
+            </>
           )}
         </>
       )}

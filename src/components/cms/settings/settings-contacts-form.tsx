@@ -74,18 +74,18 @@ export function ContactsForm({
         <div className="sm:col-span-2">
           <TextField
             id="siteUrl"
-            label="Endereço do site"
+            label="Endereço do site (somente referência)"
             required
             tip={{
               label: "Sobre o endereço do site",
               content:
-                "Usado nos endereços canônicos e nos compartilhamentos (ex.: https://memoriaprint.pt).",
+                "Apenas informativo. Os endereços canônicos, o sitemap, o robots.txt e o llms.txt usam a variável de ambiente SITE_URL do servidor.",
             }}
             value={form.value.siteUrl}
             onValueChange={(siteUrl) => form.update({ siteUrl: siteUrl.trim() })}
             maxLength={200}
             error={form.errors["siteUrl"]}
-            disabled={disabled}
+            disabled
           />
         </div>
       </div>

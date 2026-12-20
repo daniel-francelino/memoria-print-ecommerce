@@ -61,8 +61,7 @@ export function ShopBreadcrumbs() {
         collection.prints.some((print) => isRef(print.id)),
       );
       const print = owner?.prints.find((item) => isRef(item.id));
-      const name =
-        print?.title[language] ?? (unavailable?.title[language] || unavailable?.title.pt);
+      const name = print?.title[language] || unavailable?.title[language] || unavailable?.title.pt;
       const parent = owner
         ? { name: owner.name, slug: owner.slug }
         : (unavailable?.collection ?? null);

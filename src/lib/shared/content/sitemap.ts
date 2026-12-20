@@ -1,3 +1,4 @@
+import { withXDefault } from "@/lib/shared/hreflang";
 import { blockImages } from "./blocks";
 import type { Language, PublishedPage, PublishedSite } from "./types";
 
@@ -11,15 +12,14 @@ export const escapeXml = (text: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
 
-const baseOf = (site: PublishedSite) => site.settings.contacts.siteUrl.replace(/\/+$/, "");
+const TRAILING_SLASHES = /\/+$/;
 
-export function buildSitemap(site: PublishedSite): string {
-  const base = baseOf(site);
+export function buildSitemap(site: PublishedSite, siteBase: string): string {
+  const base = siteBase.replace(TRAILING_SLASHES, "");
   const lastmod = site.publishedAt.slice(0, 10);
   const imageUrl = (versionId: string | undefined) =>
     versionId ? site.media[versionId]?.large : undefined;
   const languages: Language[] = site.settings.languages.inUrl ? site.settings.languages.active : [];
-  const defaultLanguage = site.settings.languages.fallback;
 
   const showcaseImages = [
     ...site.showcase.collections.map((collection) => imageUrl(collection.cover?.versionId)),
@@ -46,11 +46,15 @@ export function buildSitemap(site: PublishedSite): string {
       `    <lastmod>${lastmod}</lastmod>`,
       ...(lang
         ? [
-            ...languages.map(
-              (other) =>
-                `    <xhtml:link rel="alternate" hreflang="${other}" href="${escapeXml(at(other, pathIn(page, other)))}"/>`,
+            ...withXDefault(
+              languages.map((other) => ({
+                hreflang: other,
+                href: at(other, pathIn(page, other)),
+              })),
+            ).map(
+              (link) =>
+                `    <xhtml:link rel="alternate" hreflang="${link.hreflang}" href="${escapeXml(link.href)}"/>`,
             ),
-            `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(at(defaultLanguage, pathIn(page, defaultLanguage)))}"/>`,
           ]
         : []),
       ...unique.map(
@@ -73,7 +77,7 @@ export function buildSitemap(site: PublishedSite): string {
   ].join("\n");
 }
 
-export function buildRobots(site: PublishedSite): string {
+export function buildRobots(siteBase: string): string {
   return [
     "User-agent: *",
     "Allow: /",
@@ -81,7 +85,7 @@ export function buildRobots(site: PublishedSite): string {
     "Disallow: /s/",
     "Disallow: /o/",
     "",
-    `Sitemap: ${baseOf(site)}/sitemap.xml`,
+    `Sitemap: ${siteBase.replace(TRAILING_SLASHES, "")}/sitemap.xml`,
     "",
   ].join("\n");
 }

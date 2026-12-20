@@ -396,6 +396,26 @@ describe("shop city hardening migration", () => {
   });
 });
 
+const geoMinimumSql = stripComments(
+  readFileSync("supabase/migrations/20270225000100_shop_city_report_geo_minimum.sql", "utf8"),
+);
+
+describe("shop city report geo minimum migration", () => {
+  it("returns every city cell with at least one visit and keeps the guards", () => {
+    expect(geoMinimumSql.match(/has_action\('shop\.view'\)/g)).toHaveLength(1);
+    expect(geoMinimumSql).toContain(`p_to - p_from + 1 < ${CITY_MIN_WINDOW_DAYS}`);
+    expect(geoMinimumSql).toContain("where r.total >= 1");
+    expect(geoMinimumSql).not.toContain("between 1 and");
+    expect(geoMinimumSql).not.toContain("null::bigint");
+    expect(geoMinimumSql).toContain(
+      "grant execute on function public.shop_city_report(date, date, text) to authenticated;",
+    );
+    expect(geoMinimumSql).toContain(
+      "revoke all on function public.shop_city_report(date, date, text) from public, anon, service_role;",
+    );
+  });
+});
+
 describe("account gate counters migration", () => {
   const gateSql = readFileSync(
     "supabase/migrations/20270212000400_account_gate_counters.sql",

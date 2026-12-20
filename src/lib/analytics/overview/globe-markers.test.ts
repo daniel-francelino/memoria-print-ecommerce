@@ -32,7 +32,7 @@ describe("globeMarkersOf", () => {
     expect(globeMarkersOf(visits, sales, GlobeMetric.Paid).map((m) => m.code)).toEqual(["BR"]);
   });
 
-  it("drops small cells and zero for both metrics", () => {
+  it("keeps small counts and drops zero for both metrics", () => {
     const small = SMALL_CELL_LIMIT - 1;
     expect(
       globeMarkersOf(
@@ -40,14 +40,14 @@ describe("globeMarkersOf", () => {
         [],
         GlobeMetric.Visits,
       ).map((m) => m.code),
-    ).toEqual(["ES"]);
+    ).toEqual(["ES", "PT"]);
     expect(
       globeMarkersOf(
         [],
         [paid("PT", small), paid("BR", 0), paid("ES", SMALL_CELL_LIMIT)],
         GlobeMetric.Paid,
       ).map((m) => m.code),
-    ).toEqual(["ES"]);
+    ).toEqual(["ES", "PT"]);
   });
 
   it("drops country buckets", () => {
@@ -101,19 +101,14 @@ describe("globeMarkersOf", () => {
     expect(markers[0]?.value).toBe(6);
   });
 
-  it("masks a sum that stays below the threshold and keeps one that reaches it", () => {
-    const below = globeMarkersOf(
-      [visit("PT", 2), visit("PT", SMALL_CELL_LIMIT - 3)],
-      [],
-      GlobeMetric.Visits,
-    );
-    expect(below).toEqual([]);
-    const reached = globeMarkersOf(
-      [visit("PT", 2), visit("PT", SMALL_CELL_LIMIT - 2)],
-      [],
-      GlobeMetric.Visits,
-    );
-    expect(reached.map((m) => m.value)).toEqual([SMALL_CELL_LIMIT]);
+  it("shows a country with a single visit and sums repeated rows", () => {
+    expect(globeMarkersOf([visit("PT", 1)], [], GlobeMetric.Visits).map((m) => m.value)).toEqual([
+      1,
+    ]);
+    expect(
+      globeMarkersOf([visit("PT", 2), visit("PT", 2)], [], GlobeMetric.Visits).map((m) => m.value),
+    ).toEqual([4]);
+    expect(globeMarkersOf([], [paid("PT", 1)], GlobeMetric.Paid).map((m) => m.value)).toEqual([1]);
   });
 
   it("clamps tiny shares to the minimum size", () => {

@@ -7,7 +7,6 @@ import type { ListingRequest, ShopListing } from "@/lib/site/shop/catalog-types"
 export type OpenListing = {
   listing: ShopListing;
   marketId: string;
-  country: string;
   currency: string;
 };
 
@@ -46,7 +45,6 @@ export const useOpenListingState = (
     open: {
       listing: query.data,
       marketId: market.id,
-      country: market.countryCode,
       currency: query.data.currency ?? market.currency,
     },
     pending: false,

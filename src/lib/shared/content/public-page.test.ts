@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanPath, resolvePublicPath } from "@/lib/shared/content/public-page";
+import { buildHead, cleanPath, resolvePublicPath } from "@/lib/shared/content/public-page";
 import {
   SystemKey,
   type Language,
@@ -7,6 +7,7 @@ import {
   type PublishedSite,
 } from "@/lib/shared/content/types";
 
+const BASE = "https://example.test";
 const text = (value: string) => ({ pt: value, en: value, es: value });
 
 const page = (
@@ -46,7 +47,7 @@ const site = (
   media: {},
   redirects,
   settings: {
-    contacts: { whatsapp: "", email: "", siteUrl: "https://example.test" },
+    contacts: { whatsapp: "", email: "", siteUrl: "https://stale.example" },
     social: { instagram: "", pinterest: "", tiktok: "" },
     languages: { active, fallback: "pt", inUrl },
     seo_defaults: { title: text(""), description: text(""), ogImage: null },
@@ -85,11 +86,24 @@ describe("resolvePublicPath redirects", () => {
     });
   });
 
-  it("moves the legacy catalog path with a 301", () => {
+  it("keeps the 302 for the unprefixed root whatever the visitor language", () => {
+    for (const lang of ["pt", "en", "es"] as const) {
+      const result = resolvePublicPath(site(), "/", lang);
+      expect(result).toMatchObject({ status: "redirect", code: 302 });
+    }
+  });
+
+  it("keeps the 302 for the home when the language is not in the url", () => {
+    const moved = page("home", SystemKey.Home, { pt: "/inicio", en: "/home", es: "/inicio-es" });
+    const result = resolvePublicPath(site([], false, { pages: [moved] }), "/", "en");
+    expect(result).toMatchObject({ status: "redirect", code: 302 });
+  });
+
+  it("moves the legacy catalog path with a 302 since the target depends on the visitor language", () => {
     expect(resolvePublicPath(site(), "/catalog", "en")).toEqual({
       status: "redirect",
       to: "/en/collection",
-      code: 301,
+      code: 302,
     });
   });
 
@@ -136,7 +150,7 @@ describe("resolvePublicPath pages", () => {
   const ALL = ["pt", "en", "es"];
 
   it("resolves a prefixed page with language, alternates and head", () => {
-    const result = resolvePublicPath(site(), "/pt/sobre", "en");
+    const result = resolvePublicPath(site(), "/pt/sobre", "en", BASE);
     expect(result).toMatchObject({
       status: "page",
       language: "pt",
@@ -156,26 +170,47 @@ describe("resolvePublicPath pages", () => {
   });
 
   it("resolves a page in another language", () => {
-    expect(resolvePublicPath(site(), "/en/about")).toMatchObject({
+    expect(resolvePublicPath(site(), "/en/about", null, BASE)).toMatchObject({
       status: "page",
       language: "en",
       head: { canonical: "https://example.test/en/about" },
     });
   });
 
-  it("adds hreflang alternates and x-default from the fallback language", () => {
-    const result = resolvePublicPath(site(), "/en/about");
+  it("adds hreflang alternates and x-default to the English alternate", () => {
+    const result = resolvePublicPath(site(), "/en/about", null, BASE);
     if (result.status !== "page") throw new Error("expected a page");
     expect(result.head.alternates).toEqual([
       { hreflang: "pt", href: "https://example.test/pt/sobre" },
       { hreflang: "en", href: "https://example.test/en/about" },
       { hreflang: "es", href: "https://example.test/es/acerca" },
+      { hreflang: "x-default", href: "https://example.test/en/about" },
+    ]);
+  });
+
+  it("points x-default to the first emitted alternate when en is not active", () => {
+    const result = resolvePublicPath(
+      site([], true, { active: ["pt", "es"] }),
+      "/pt/sobre",
+      null,
+      BASE,
+    );
+    if (result.status !== "page") throw new Error("expected a page");
+    expect(result.head.alternates).toEqual([
+      { hreflang: "pt", href: "https://example.test/pt/sobre" },
+      { hreflang: "es", href: "https://example.test/es/acerca" },
       { hreflang: "x-default", href: "https://example.test/pt/sobre" },
     ]);
   });
 
+  it("uses the given base for the canonical and ignores contacts.siteUrl", () => {
+    const result = resolvePublicPath(site(), "/pt/sobre", null, "https://base.test/");
+    if (result.status !== "page") throw new Error("expected a page");
+    expect(result.head.canonical).toBe("https://base.test/pt/sobre");
+  });
+
   it("resolves a page without language when the language is not in the url", () => {
-    const result = resolvePublicPath(site([], false), "/sobre");
+    const result = resolvePublicPath(site([], false), "/sobre", null, BASE);
     expect(result).toMatchObject({
       status: "page",
       language: null,
@@ -185,7 +220,7 @@ describe("resolvePublicPath pages", () => {
   });
 
   it("matches any language path when the language is not in the url", () => {
-    expect(resolvePublicPath(site([], false), "/about")).toMatchObject({
+    expect(resolvePublicPath(site([], false), "/about", null, BASE)).toMatchObject({
       status: "page",
       language: null,
     });
@@ -259,11 +294,11 @@ describe("resolvePublicPath system pages", () => {
     });
   });
 
-  it("redirects the language root to the localized home", () => {
-    expect(resolvePublicPath(site([], true, { pages: [INICIO, ABOUT] }), "/en")).toEqual({
+  it("redirects the language root to the localized home with a 301", () => {
+    expect(resolvePublicPath(site([], true, { pages: [INICIO, ABOUT] }), "/en", "pt")).toEqual({
       status: "redirect",
       to: "/en/start",
-      code: 302,
+      code: 301,
     });
   });
 
@@ -277,7 +312,42 @@ describe("resolvePublicPath system pages", () => {
     expect(resolvePublicPath(site([], false), "/catalog")).toEqual({
       status: "redirect",
       to: "/colecao",
-      code: 301,
+      code: 302,
     });
+  });
+});
+
+describe("buildHead title", () => {
+  const titled = (seoTitle: string, name: string, defaultTitle = ""): string => {
+    const base = site();
+    const withDefaults: PublishedSite = {
+      ...base,
+      settings: {
+        ...base.settings,
+        seo_defaults: { ...base.settings.seo_defaults, title: text(defaultTitle) },
+      },
+    };
+    const target: PublishedPage = {
+      ...ABOUT,
+      title: text(name),
+      seo: { title: text(seoTitle) },
+    };
+    return buildHead(withDefaults, target, "pt", null, BASE).title;
+  };
+
+  it("appends the page name with the pipe suffix", () => {
+    expect(titled("", "Sobre")).toBe("Sobre | Memoria Print");
+  });
+
+  it("keeps the own title without a suffix", () => {
+    expect(titled("Titulo proprio", "Sobre")).toBe("Titulo proprio");
+  });
+
+  it("uses the default title when there is no name", () => {
+    expect(titled("", "", "Padrao")).toBe("Padrao");
+  });
+
+  it("never uses the middle dot separator", () => {
+    expect(titled("", "Sobre")).not.toContain("\u00b7");
   });
 });

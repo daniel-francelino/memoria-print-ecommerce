@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
 import type { ProductSlugs } from "@/lib/shared/content/link";
-import type { JsonValue } from "@/lib/shared/content/types";
+import type { JsonValue, Language } from "@/lib/shared/content/types";
 import { DEFAULT_LANGUAGE_CODE, SUPPORTED_LANGUAGES } from "@/lib/shared/language";
 
 export const CATALOG_DEFAULT_LIMIT = 24;
@@ -59,7 +59,10 @@ const localeSchema = z.enum(SUPPORTED_LANGUAGES).default(DEFAULT_LANGUAGE_CODE);
 export const productSlugsSchema = z.record(z.enum(SUPPORTED_LANGUAGES), z.string());
 export type { ProductSlugs };
 export type PtProductSlugs = ProductSlugs & { pt: string };
-export type SitemapProductSlugs = PtProductSlugs & { sellable?: boolean | undefined };
+export type SitemapProductSlugs = PtProductSlugs & {
+  sellable?: boolean | undefined;
+  translated?: Language[] | undefined;
+};
 
 export const productSlugRowsSchema = z.array(
   z.object({
@@ -171,6 +174,7 @@ export const shopProductSchema = z.object({
       slugs: productSlugsSchema,
       description: z.string().nullable(),
       richDescription: richDescriptionSchema.optional(),
+      translatedLanguages: z.array(z.enum(SUPPORTED_LANGUAGES)).optional(),
       images: z.array(shopImageSchema).default([]),
       contentBlocks: shopContentBlocksSchema.optional(),
       variants: z.array(productVariantSchema).min(1),

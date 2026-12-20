@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { Inbox } from "lucide-react";
+import { Globe, Inbox } from "lucide-react";
 import { useRef, useState } from "react";
-import { EmptyState } from "@/components/shared/admin/empty-state";
+import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
 import { Label } from "@/components/shared/ui/label";
@@ -25,13 +25,11 @@ import {
   COL_TOTAL,
   COUNTRIES_FILTER_ALL,
   COUNTRIES_FILTER_LABEL,
-  COUNTRIES_INTEREST_EMPTY,
   COUNTRIES_INTEREST_NOTE,
   COUNTRIES_INTEREST_TITLE,
   COUNTRIES_NOTE,
   COUNTRIES_NOTICES,
   COUNTRIES_NOTICES_MORE,
-  COUNTRIES_PEOPLE_EMPTY,
   COUNTRIES_PEOPLE_NOTE,
   COUNTRIES_PEOPLE_TITLE,
   COUNTRIES_ROBOTS_CAPTION,
@@ -39,7 +37,6 @@ import {
   COUNTRIES_ROBOTS_TITLE,
   COUNTRIES_SERIES_TITLE,
   COUNTRIES_TABLE_TITLE,
-  EMPTY,
   FUNNEL_FIXED_CHIP,
   CITY_VIEW_BUTTON,
   GROUP_LABEL,
@@ -47,6 +44,25 @@ import {
   cityViewLabelOf,
   rulesLabelOf,
 } from "@/lib/analytics/overview/analytics-texts";
+import {
+  COUNTRIES_BARS_PEOPLE_LABEL,
+  COUNTRIES_BARS_ROBOTS_LABEL,
+  COUNTRIES_EMPTY_BODY,
+  COUNTRIES_EMPTY_TITLE,
+  COUNTRIES_INTEREST_EMPTY_BODY,
+  COUNTRIES_INTEREST_EMPTY_TITLE,
+  COUNTRIES_NO_GEO_BODY,
+  COUNTRIES_NO_GEO_TITLE,
+  COUNTRIES_PEOPLE_EMPTY_BODY,
+  COUNTRIES_PEOPLE_EMPTY_TITLE,
+  COUNTRIES_ROBOTS_EMPTY_BODY,
+  COUNTRIES_ROBOTS_EMPTY_TITLE,
+  COUNTRIES_SERIES_EMPTY_BODY,
+  COUNTRIES_SERIES_EMPTY_TITLE,
+  COUNTRIES_TABLE_TOGGLE,
+  INTEREST_BARS_LABEL,
+  interestAverageOf,
+} from "@/lib/analytics/overview/countries-texts";
 import { getBagCountryReport } from "@/lib/analytics/overview/bag-country.functions";
 import { ALL_COUNTRIES_VALUE, VisitorGroup } from "@/lib/analytics/overview/country-constants";
 import {
@@ -54,35 +70,41 @@ import {
   countryDaySeriesOf,
   countryLabelOf,
   countryRowsOf,
+  hasKnownCountryOf,
   interestRowsOf,
   isCountryBucket,
   robotCountriesOf,
+  storeBagPer100Of,
   topPeopleCountriesOf,
   type GroupCounts,
   type InterestRow,
   type RankedCountry,
 } from "@/lib/analytics/overview/country-derive";
-import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
+import { GEO_MIN_CELL } from "@/lib/analytics/overview/cells";
 import { getShopFunnel } from "@/lib/analytics/overview/funnel.functions";
 import { funnelRowsOf } from "@/lib/analytics/overview/funnel-types";
 import { getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
+import { ReportEmptyCause, type StateCopy } from "@/lib/analytics/overview/states-texts";
 import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { Action, can } from "@/lib/shared/auth/actions";
 import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
 import {
-  cellOf,
+  geoCellOf,
   decimalOf,
   formatDayOf,
   percentOfBps,
 } from "@/components/analytics/overview/format";
+import { CollapsibleData } from "./collapsible-data";
 import { CountryGlobeCard } from "./country-globe-card";
+import { GeoBars } from "./geo-bars";
 import { CityDrilldown } from "./city-drilldown";
-import { InlineEmpty } from "./inline-empty";
+import { ReportEmpty } from "./report-empty";
+import { useTrackingOff } from "./use-tracking-off";
 import { NoticeDisclosure, NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
-import { CountriesSkeleton, TableBlockSkeleton } from "./report-skeletons";
+import { CountriesSkeleton, InterestBodySkeleton, TileMapBodySkeleton } from "./countries-skeleton";
 
 const BAG_COUNTRY_KEY = "bag-country";
 const FILTER_ID = "analytics-country-filter";
@@ -92,10 +114,10 @@ const groupColumnsOf = <R extends GroupCounts>(
   extra?: ReportColumn<R>,
 ): readonly ReportColumn<R>[] => [
   first,
-  { header: GROUP_LABEL[VisitorGroup.Person], end: true, cell: (row) => cellOf(row.person) },
-  { header: GROUP_LABEL[VisitorGroup.Robot], end: true, cell: (row) => cellOf(row.robot) },
-  { header: GROUP_LABEL[VisitorGroup.AiOnRequest], end: true, cell: (row) => cellOf(row.ai) },
-  { header: COL_TOTAL, end: true, cell: (row) => cellOf(row.total) },
+  { header: GROUP_LABEL[VisitorGroup.Person], end: true, cell: (row) => geoCellOf(row.person) },
+  { header: GROUP_LABEL[VisitorGroup.Robot], end: true, cell: (row) => geoCellOf(row.robot) },
+  { header: GROUP_LABEL[VisitorGroup.AiOnRequest], end: true, cell: (row) => geoCellOf(row.ai) },
+  { header: COL_TOTAL, end: true, cell: (row) => geoCellOf(row.total) },
   ...(extra ? [extra] : []),
 ];
 
@@ -108,8 +130,8 @@ const SERIES_COLUMNS = groupColumnsOf<DayCounts>({
 
 const INTEREST_COLUMNS: readonly ReportColumn<InterestRow>[] = [
   { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
-  { header: COL_PERSON_RENDERS, end: true, cell: (row) => cellOf(row.person) },
-  { header: COL_BAG_COUNT, end: true, cell: (row) => cellOf(row.bag) },
+  { header: COL_PERSON_RENDERS, end: true, cell: (row) => geoCellOf(row.person) },
+  { header: COL_BAG_COUNT, end: true, cell: (row) => geoCellOf(row.bag) },
   { header: COL_BAG_PER_100, end: true, cell: (row) => decimalOf(row.per100) },
 ];
 
@@ -123,28 +145,54 @@ function RankedTable({
   rows,
   empty,
   rendersColumn,
+  barsLabel,
 }: {
   title: string;
   note: string;
   caption: string;
   rows: RankedCountry[];
-  empty: string;
+  empty: StateCopy;
   rendersColumn: string;
+  barsLabel: string;
 }) {
   const ranked = rows.map((row, index) => ({ ...row, rank: index + 1 }));
   const columns: readonly ReportColumn<(typeof ranked)[number]>[] = [
     { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
     { header: COL_RANK, cell: (row) => row.rank },
-    { header: rendersColumn, end: true, cell: (row) => cellOf(row.renders) },
+    { header: rendersColumn, end: true, cell: (row) => geoCellOf(row.renders) },
     { header: COL_SHARE, end: true, cell: (row) => percentOfBps(row.shareBps) },
   ];
   return (
     <SectionCard title={title} className="min-w-0">
       <p className="mb-3 text-xs text-muted-foreground">{note}</p>
       {rows.length === 0 ? (
-        <InlineEmpty text={empty} />
+        <ReportEmpty
+          variant="compact"
+          icon={Globe}
+          title={empty.title}
+          description={empty.description}
+        />
       ) : (
-        <ReportTable caption={caption} columns={columns} rows={ranked} rowKey={(row) => row.code} />
+        <div className="space-y-2">
+          <GeoBars
+            label={barsLabel}
+            empty={empty}
+            items={rows.map((row) => ({
+              key: row.code,
+              label: countryLabelOf(row.code),
+              value: row.renders,
+              text: geoCellOf(row.renders),
+            }))}
+          />
+          <CollapsibleData title={caption} rows={rows.length}>
+            <ReportTable
+              caption={caption}
+              columns={columns}
+              rows={ranked}
+              rowKey={(row) => row.code}
+            />
+          </CollapsibleData>
+        </div>
       )}
     </SectionCard>
   );
@@ -172,7 +220,15 @@ function SeriesCard({ report }: { report: TrafficReport }) {
         </Select>
       </div>
       {days.length === 0 ? (
-        <InlineEmpty text={EMPTY} />
+        country === ALL_COUNTRIES_VALUE ? (
+          <ReportEmpty
+            variant="compact"
+            title={COUNTRIES_SERIES_EMPTY_TITLE}
+            description={COUNTRIES_SERIES_EMPTY_BODY}
+          />
+        ) : (
+          <ReportEmpty variant="compact" cause={ReportEmptyCause.Filtered} />
+        )
       ) : (
         <ReportTable
           caption={COUNTRIES_SERIES_TITLE}
@@ -198,21 +254,54 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
         result={query.data}
         pending={query.isPending}
         failed={query.isError}
+        fetching={query.isFetching}
         onRetry={() => void query.refetch()}
-        skeleton={<TableBlockSkeleton rows={4} columns={4} />}
+        skeleton={<InterestBodySkeleton />}
       >
         {(bag) => {
           const rows = interestRowsOf(report.rows, bag.rows);
           if (rows.length === 0) {
-            return <InlineEmpty text={COUNTRIES_INTEREST_EMPTY} />;
+            return (
+              <ReportEmpty
+                variant="compact"
+                icon={Globe}
+                title={COUNTRIES_INTEREST_EMPTY_TITLE}
+                description={COUNTRIES_INTEREST_EMPTY_BODY}
+              />
+            );
           }
+          const average = storeBagPer100Of(report.rows, bag.rows);
           return (
-            <ReportTable
-              caption={COUNTRIES_INTEREST_TITLE}
-              columns={INTEREST_COLUMNS}
-              rows={rows}
-              rowKey={(row) => row.code}
-            />
+            <div className="space-y-2">
+              <GeoBars
+                label={INTEREST_BARS_LABEL}
+                empty={{
+                  title: COUNTRIES_INTEREST_EMPTY_TITLE,
+                  description: COUNTRIES_INTEREST_EMPTY_BODY,
+                }}
+                reference={average}
+                referenceLabel={average === null ? "" : interestAverageOf(decimalOf(average))}
+                items={rows.map((row) => ({
+                  key: row.code,
+                  label: countryLabelOf(row.code),
+                  value: row.per100,
+                  text: decimalOf(row.per100),
+                }))}
+              />
+              {average === null ? null : (
+                <p className="text-xs text-muted-foreground">
+                  {interestAverageOf(decimalOf(average))}
+                </p>
+              )}
+              <CollapsibleData title={COUNTRIES_INTEREST_TITLE} rows={rows.length}>
+                <ReportTable
+                  caption={COUNTRIES_INTEREST_TITLE}
+                  columns={INTEREST_COLUMNS}
+                  rows={rows}
+                  rowKey={(row) => row.code}
+                />
+              </CollapsibleData>
+            </div>
           );
         }}
       </ReportBody>
@@ -220,7 +309,13 @@ function InterestCard({ report, days }: { report: TrafficReport; days: number })
   );
 }
 
-function GlobeSection({ rows }: { rows: ReturnType<typeof countryRowsOf> }) {
+function GlobeSection({
+  rows,
+  onSelect,
+}: {
+  rows: ReturnType<typeof countryRowsOf>;
+  onSelect: (code: string) => void;
+}) {
   const auth = useAuth();
   const enabled = can(auth, Action.Shop.View);
   const query = useQuery({
@@ -236,13 +331,16 @@ function GlobeSection({ rows }: { rows: ReturnType<typeof countryRowsOf> }) {
       paidRows={paidRows}
       paidNote={FUNNEL_FIXED_CHIP}
       paidEnabled={enabled}
+      onSelectCountry={onSelect}
       paidStatus={
         ready ? null : (
           <ReportBody
             result={query.data}
             pending={query.isPending}
             failed={query.isError}
+            fetching={query.isFetching}
             onRetry={() => void query.refetch()}
+            skeleton={<TileMapBodySkeleton />}
           >
             {() => null}
           </ReportBody>
@@ -252,12 +350,20 @@ function GlobeSection({ rows }: { rows: ReturnType<typeof countryRowsOf> }) {
   );
 }
 
+function CountriesEmpty() {
+  const trackingOff = useTrackingOff();
+  if (trackingOff) return <ReportEmpty cause={ReportEmptyCause.TrackingOff} icon={Globe} />;
+  return (
+    <ReportEmpty icon={Inbox} title={COUNTRIES_EMPTY_TITLE} description={COUNTRIES_EMPTY_BODY} />
+  );
+}
+
 function CountriesContent({ report, days }: { report: TrafficReport; days: number }) {
   const [cityChoice, setCityChoice] = useState<{ country: string; days: number } | null>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
   const cityCountry = cityChoice?.days === days ? cityChoice.country : null;
   const rows = countryRowsOf(report.rows);
-  if (rows.length === 0) return <EmptyState icon={Inbox} title={EMPTY} />;
+  if (rows.length === 0) return <CountriesEmpty />;
   const closeCity = () => {
     setCityChoice(null);
     if (cityCountry !== null) triggers.current.get(cityCountry)?.focus();
@@ -267,7 +373,7 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
     {
       header: COL_CITIES,
       cell: (row) =>
-        !isCountryBucket(row.code) && row.person >= SMALL_CELL_LIMIT ? (
+        !isCountryBucket(row.code) && row.person >= GEO_MIN_CELL ? (
           <Button
             ref={(node) => {
               if (node) triggers.current.set(row.code, node);
@@ -288,19 +394,34 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
         ) : null,
     },
   );
+  const known = hasKnownCountryOf(rows);
+  const table = (
+    <ReportTable
+      caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
+      columns={columns}
+      rows={rows}
+      rowKey={(row) => row.code}
+    />
+  );
   return (
     <div className="space-y-4">
       {report.rule_versions.length > 1 ? (
         <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
       ) : null}
-      <GlobeSection rows={rows} />
+      {known ? null : (
+        <AlertBanner variant="info" title={COUNTRIES_NO_GEO_TITLE}>
+          {COUNTRIES_NO_GEO_BODY}
+        </AlertBanner>
+      )}
+      <GlobeSection rows={rows} onSelect={(code) => setCityChoice({ country: code, days })} />
       <SectionCard title={COUNTRIES_TABLE_TITLE}>
-        <ReportTable
-          caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
-          columns={columns}
-          rows={rows}
-          rowKey={(row) => row.code}
-        />
+        {known ? (
+          table
+        ) : (
+          <CollapsibleData title={COUNTRIES_TABLE_TOGGLE} rows={rows.length}>
+            {table}
+          </CollapsibleData>
+        )}
         <NoticeList notices={COUNTRIES_NOTICES} />
         <NoticeDisclosure notices={COUNTRIES_NOTICES_MORE} />
       </SectionCard>
@@ -313,16 +434,18 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
           note={COUNTRIES_PEOPLE_NOTE}
           caption={COUNTRIES_PEOPLE_TITLE}
           rows={topPeopleCountriesOf(report.rows)}
-          empty={COUNTRIES_PEOPLE_EMPTY}
+          empty={{ title: COUNTRIES_PEOPLE_EMPTY_TITLE, description: COUNTRIES_PEOPLE_EMPTY_BODY }}
           rendersColumn={COL_PERSON_RENDERS}
+          barsLabel={COUNTRIES_BARS_PEOPLE_LABEL}
         />
         <RankedTable
           title={COUNTRIES_ROBOTS_TITLE}
           note={COUNTRIES_ROBOTS_NOTE}
           caption={COUNTRIES_ROBOTS_CAPTION}
           rows={robotCountriesOf(report.rows)}
-          empty={EMPTY}
+          empty={{ title: COUNTRIES_ROBOTS_EMPTY_TITLE, description: COUNTRIES_ROBOTS_EMPTY_BODY }}
           rendersColumn={COL_ROBOT_RENDERS}
+          barsLabel={COUNTRIES_BARS_ROBOTS_LABEL}
         />
       </div>
       <InterestCard report={report} days={days} />
@@ -343,6 +466,7 @@ export function CountriesTab({ days }: { days: number }) {
         result={query.data}
         pending={query.isPending}
         failed={query.isError}
+        fetching={query.isFetching}
         onRetry={() => void query.refetch()}
         skeleton={<CountriesSkeleton />}
       >

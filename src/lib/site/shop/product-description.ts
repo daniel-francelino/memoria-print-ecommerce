@@ -57,11 +57,29 @@ export const descriptionDoc = (
   return isDocEmpty(clean) ? null : clean;
 };
 
-export const descriptionPlainText = (value: RichTranslatable | null | undefined): string | null => {
-  const doc = descriptionDoc(value, SEO_LANGUAGE);
+export const descriptionPlainText = (
+  value: RichTranslatable | null | undefined,
+  language: Language = SEO_LANGUAGE,
+): string | null => {
+  const doc = descriptionDoc(value, language);
   if (!doc) return null;
   const text = docText(doc).replace(WHITESPACE, " ").trim();
   return text || null;
+};
+
+const hasOwnText = (value: RichTranslatable, language: Language): boolean => {
+  const own = value[language];
+  return !isDocEmpty(own) && docText(own).replace(WHITESPACE, " ").trim().length > 0;
+};
+
+export const translatedLanguagesOf = (
+  title: Record<Language, string>,
+  description: Partial<Record<Language, RichDoc>> | null | undefined,
+): Language[] => {
+  const rich = descriptionOf(description);
+  return SUPPORTED_LANGUAGES.filter(
+    (language) => title[language].trim().length > 0 && hasOwnText(rich, language),
+  );
 };
 
 export const descriptionLinkResolver =

@@ -2,6 +2,8 @@ import {
   BASIS_POINTS,
   NO_VALUE,
   SMALL_CELL_TEXT,
+  GEO_SMALL_CELL_TEXT,
+  isGeoSmallCell,
   isSmallCell,
 } from "@/lib/analytics/overview/cells";
 
@@ -12,6 +14,9 @@ export const percentOfBps = (bps: number | null) =>
   bps === null ? NO_VALUE : `${(bps / PERCENT_FACTOR).toFixed(PERCENT_DIGITS)}%`;
 
 export const cellOf = (value: number) => (isSmallCell(value) ? SMALL_CELL_TEXT : String(value));
+
+export const geoCellOf = (value: number) =>
+  isGeoSmallCell(value) ? GEO_SMALL_CELL_TEXT : String(value);
 
 const DAY_SEPARATOR = "-";
 const DAY_DISPLAY_SEPARATOR = "/";

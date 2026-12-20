@@ -13,6 +13,7 @@ import {
   descriptionLinkResolver,
   descriptionOf,
   descriptionPlainText,
+  translatedLanguagesOf,
 } from "./product-description";
 import { withProductImages } from "./showcase-join";
 
@@ -178,5 +179,60 @@ describe("same description on available and unavailable pages", () => {
     const two = withProductImages(unavailable, site, PRODUCT_ID);
     expect(one.product?.richDescription).toEqual(two.showcase?.description);
     expect(one.product?.description).toBe("Descrição");
+  });
+
+  it("localizes name, description and translated languages for the requested language", () => {
+    const translated = {
+      ...site,
+      showcase: {
+        ...site.showcase,
+        products: site.showcase.products.map((product) => ({
+          ...product,
+          title: { pt: "", en: "Beach", es: "Playa" },
+          description: { ...description("Descrição", "Description"), es: doc("Descripción") },
+        })),
+      },
+    };
+    const en = withProductImages(available, translated, PRODUCT_ID, "en").product;
+    expect(en?.name).toBe("Beach");
+    expect(en?.description).toBe("Description");
+    expect(en?.translatedLanguages).toEqual(["en", "es"]);
+    const es = withProductImages(available, translated, PRODUCT_ID, "es").product;
+    expect(es?.name).toBe("Playa");
+    expect(es?.description).toBe("Descripción");
+    const pt = withProductImages(available, translated, PRODUCT_ID).product;
+    expect(pt?.name).toBe("T");
+    expect(pt?.description).toBe("Descrição");
+  });
+
+  it("leaves translatedLanguages unknown without a published site", () => {
+    const product = withProductImages(available, null, PRODUCT_ID, "en").product;
+    expect(product?.translatedLanguages).toBeUndefined();
+  });
+
+  it("keeps the erp name when the language has no title", () => {
+    const product = withProductImages(available, site, PRODUCT_ID, "es").product;
+    expect(product?.name).toBe("T");
+    expect(product?.translatedLanguages).toEqual(["pt"]);
+  });
+});
+
+describe("translatedLanguagesOf", () => {
+  it("requires both a title and a description in the language", () => {
+    const title = { pt: "", en: "Beach", es: "Playa" };
+    expect(translatedLanguagesOf(title, description("Olá", "Hello"))).toEqual(["en"]);
+    expect(translatedLanguagesOf({ pt: "", en: "", es: "" }, description("Olá", "Hello"))).toEqual(
+      [],
+    );
+    expect(translatedLanguagesOf(title, undefined)).toEqual([]);
+  });
+
+  it("counts a whitespace-only title or description as empty", () => {
+    const filled = description("Olá", "Hello");
+    expect(translatedLanguagesOf({ pt: "T", en: "   ", es: "" }, filled)).toEqual(["pt"]);
+    expect(translatedLanguagesOf({ pt: "T", en: "Beach", es: "" }, filled)).toEqual(["pt", "en"]);
+    expect(
+      translatedLanguagesOf({ pt: "T", en: "Beach", es: "" }, description("Olá", " \n ")),
+    ).toEqual(["pt"]);
   });
 });

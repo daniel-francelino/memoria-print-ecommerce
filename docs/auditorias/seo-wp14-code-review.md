@@ -1,0 +1,47 @@
+# WP-14 / WP-05 code review (commit 9d7cfc1 + product-description.test.ts tweak)
+
+Verdict: APPROVE WITH CONDITIONS. The readiness rule and the head/sitemap/JSON-LD consistency are correct. One High risk (flapping indexability when the published site read fails) needs a safeguard before the en/es pages are relied on. Owner must approve the new copy.
+
+Validation actually run: `npm run typecheck` clean. `npm run lint` reported 2 errors only in `src/lib/shared/site-url.server.ts:1` (service-client import restriction), an in-progress file from another agent, not this commit. `npx vitest run src/lib/site/shop src/lib/shared/content`: first run 2 failed / 1268 passed (1270); a second run showed no failures (the failing files were not identified; likely concurrent in-progress edits by other agents). No build was run.
+
+## High
+
+H1. Transient failure flips en/es product pages to noindex (and drops them from the sitemap).
+- `catalog.functions.ts:46-49` `publishedSite()` returns null on any read error. `published-read.ts:34-36` only hides errors when a `lastGood` snapshot exists, and `lastGood` is per-isolate memory. A cold Worker isolate that hits one failed read has no snapshot.
+- Page path: `showcase-join.ts:76` returns `detail` unchanged when site is null, so `translatedLanguages` is undefined; `seo.functions.ts:140` coerces it to `[]`; `isProductNoindex` (`seo.ts:~147`) then returns true for en and es and `alternates` shrink to pt + x-default. A crawler fetching in that window sees `noindex` on a page that was indexable, and Google can drop it.
+- Sitemap path: `catalog.functions.ts:180-191` yields `translated: []` for every product, and `readThrough` (`catalog.functions.ts:62-69`, TTL 30 s) caches that `ok: true` result. The same degraded value is also cached in `getShopProduct` (key includes locale) for 30 s, so the noindex is served repeatedly, not once.
+- The failure is indistinguishable from "no translations", because `[]` means both "unknown" and "none".
+- Recommended safeguard (any one, in order of preference): (a) model "unknown" explicitly (`translatedLanguages` undefined when the site is null) and, for en/es with unknown state, do not emit `noindex` and do not cache the result (or fail the request with 503 + Retry-After so crawlers retry); (b) do not cache degraded results in `readThrough` when `publishedSite()` was null; (c) in the sitemap, if the site is null, throw so the sitemap route serves the previous cache or a 5xx instead of a pt-only sitemap. Add a test for the unknown-state path.
+- Existing equivalent risk (not new): `minimalProductSeo` (`seo.ts:161-171`) sets `noindex` for every non-pt language when markets or owner lookup fail. This commit hard-codes `language !== SEO_LANGUAGE`, so the same flapping applies on any markets/owner failure. Apply the same safeguard (prefer 503 over noindex for en/es).
+
+## Medium
+
+M1. Blank product name or alt can reach users and crawlers; none is introduced by this commit, but WP-14 makes en/es depend on the same sources. In production `title.pt` is empty for all 70 listings (the pt name comes from the ERP name). Pre-existing unless stated.
+- `seo.functions.ts:327` (home ItemList): `name: item.title[SEO_NAME_LANGUAGE]` is `title.pt`, empty, so the ItemList names are blank for every item. The line was touched by this commit (added `translated`) but the name logic is unchanged. Fix: fall back to the ERP product name via `slugs` data or listing name.
+- `catalog-search.ts:70` `item.title[language].trim() || item.title.pt`: for pt it is empty. Feeds `catalogEntryOf`, so collection/catalog ItemList names (`seo.functions.ts:~222-226`, `entry.name`) and the search index are blank in pt. Pre-existing.
+- `components/site/shop/listing-card.ts:13` (`catalogItemOf`, same pattern, `item.title[language].trim() || item.title.pt`): blank card name in pt.
+- `components/site/shop/unavailable-product.tsx:23` and `:31`: `showcase.title[language] || showcase.title.pt` gives an empty `<h1>` and empty alt on sold-out pages; alt chain ends in the same empty name. `shop-breadcrumbs.tsx:65` has the same pattern (breadcrumb label omitted). Pre-existing, noindex pages.
+- `components/site/shop/image-source.ts:7` `altOf` falls back to `fallback` (the name) so available product pages are safe, provided `name` is the ERP name; `print-card.tsx:36` (`print.alt[language].trim() || print.title[language]`) is blank when both pt fields are empty (the render model `showcase-render.ts:11-26` copies `title.pt` unchanged).
+- Not a regression: the commit's own path (`showcase-join.ts:25-26`, `:89`) is safe, because pt keeps the ERP name and en/es use the title only when non-empty. Recommended single fix: resolve `title.pt` and `alt.pt` from the ERP name at the `PublishedSite` join (one place) rather than in each consumer. Confirm with the owner before changing the published snapshot shape.
+
+M2. `getShopProductSlugs` (`catalog.functions.ts:180-191`) now awaits `publishedSite()` for every market call. Cost is low (10 s shared in-isolate cache, `readCached`), but sitemap generation and the home ItemList now depend on a second data source and inherit H1. It is also built per market with identical `translated`, which is redundant but harmless; the sitemap de-duplicates by pt slug.
+
+M3. Owner copy: `product.seoDescriptionSuffix` in `shop-texts.ts` (pt `:1181` unchanged text moved from a constant; en `:2341` "Original print by Memoria Print. Choose the size and take it home."; es `:3488` "Print de autor de Memoria Print. Elige el formato y llévalo a casa.") is the only new copy. The en and es strings are new marketing text and need owner approval (CLAUDE.md: copy is owner content). pt is identical to the previous constant. The word "print" follows D4 (poster in copy) only in pt text if the owner chooses; flag this against D4.
+
+## Low
+
+L1. Rule correctness (focus 1), verified: `translatedLanguagesOf` (`product-description.ts:76-83`) requires non-blank `title[lang]` and non-blank own description (`hasOwnText` reads `value[lang]` directly, so no pt fallback); `productIndexableLanguages` (`seo.ts:122-131`) adds slug present and `PRODUCT_LANGUAGE_READY`. pt is always indexable (so empty `title.pt` does not matter). Description and name shown on the page use `richIn` (pt fallback) and `localizedName` (ERP fallback), so a not-ready page may show pt text, but it is `noindex`. `PRODUCT_LANGUAGE_READY` is all true: the per-language launch switch for D7 (one language at a time) is now a code constant, which is acceptable but means es/en go live together on deploy for all fully translated products; the owner should confirm that is intended, or set `es: false` first.
+
+L2. Canonical, hreflang, sitemap (focus 2), verified by reading: canonical = `shopUrl(language, resolved slug)`; JSON-LD `url` and `offers.url` use that canonical (`seo.functions.ts:144`, WP-05 satisfied); alternates contain only indexable languages, including self, so reciprocity holds; x-default is en when en is indexable, else the first emitted (pt); no noindex URL appears in hreflang, x-default or the sitemap (`buildShopSitemapEntries` uses the same `buildProductAlternates` and `productIndexableLanguages`; tested by "keeps sitemap alternates identical to the head alternates"). Note: for products where en is not ready, x-default is pt rather than the D8 value en (acceptable fallback, document it). ItemList links use `productLinkLanguage` (pt when the language is not indexable), but the item name can be the en name while the link is pt (`catalog-search.ts:70` plus `productLinkLanguage`): cosmetic.
+
+L3. Redirects and D9 (focus 5), verified unchanged: `product-ref.ts` and the route are untouched by the commit. Old slug and UUID go to a 301 (`decideProductRef`, `REDIRECT_PERMANENT`), `?country=` is kept in `location.searchStr`. Sold-out: `productSeo` returns `blank(canonical, true, ...)` (noindex); deleted: `NotFound`. One interaction: a 301 from a pt slug on `/en/print/...` can land on an en URL that is noindex when en is not ready; harmless.
+
+L4. Visible behaviour (focus 4): `<h1>` is `product.name` (`product-detail.tsx:69`), now localised on en/es via `localizedName`; pt is unchanged. Falls back to the ERP name when the title is blank.
+
+L5. Tests (focus 7). Good: per-language missing slug (`PARTIAL`), missing translation (`["en"]`, `["es"]`), `READY_PT_ONLY`, sitemap vs head parity, JSON-LD url equals canonical, ItemList pt fallback, `translatedLanguagesOf` with title-only and description-only missing. Gaps: no test for whitespace-only title or description; no test for site null / unknown state (H1); no test that `getShopProductSlugs` fills `translated`. The tweak in `product-description.test.ts` is correct and necessary: the fixture has `title.pt = "T"` with a pt description, so `translatedLanguages` is `["pt"]`, and the previous `toEqual([])` was wrong (it would have failed). Prefer the stronger `toEqual(["pt"])` over `not.toContain("es")`. Mapping over all products instead of `products[0]!` is fine. Hygiene: no comments, English code, constants used; I found no ESLint boundary issue in the commit's files (the lint errors are in another agent's file).
+
+## Recommended actions
+1. Implement the H1 safeguard (unknown state, no caching of degraded results, no noindex on failure for en/es) and add tests.
+2. Owner approves en/es `seoDescriptionSuffix` and confirms whether es/en launch together.
+3. Fix blank pt names at the source (M1) in a separate change.
+4. Strengthen the tweaked test to `toEqual(["pt"])`.

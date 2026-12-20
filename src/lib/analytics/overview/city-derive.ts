@@ -1,20 +1,15 @@
 import { CityColumn, RenderCityBucket } from "@/lib/shared/analytics/render-constants";
 import { CITY_OTHER_LABEL, CITY_UNKNOWN_LABEL } from "./analytics-texts";
-import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
 import type { CityRow } from "./traffic-types";
 
 export const CityCellKind = {
   Value: "value",
-  Small: "small",
   Hidden: "hidden",
 } as const;
 export type CityCellKind = (typeof CityCellKind)[keyof typeof CityCellKind];
 
 export type CityCell =
-  | { kind: typeof CityCellKind.Value; value: number }
-  | {
-      kind: typeof CityCellKind.Small | typeof CityCellKind.Hidden;
-    };
+  { kind: typeof CityCellKind.Value; value: number } | { kind: typeof CityCellKind.Hidden };
 
 export type CityDisplayRow = {
   key: string;
@@ -33,45 +28,30 @@ type Entry = { key: string; value: number };
 type ColumnFold = { cells: Map<string, CityCell>; folded: number };
 
 const valueCell = (value: number): CityCell => ({ kind: CityCellKind.Value, value });
-const SMALL: CityCell = { kind: CityCellKind.Small };
 const HIDDEN: CityCell = { kind: CityCellKind.Hidden };
-
-const isMasked = (value: number) => value > 0 && value < SMALL_CELL_LIMIT;
 
 const foldColumn = (entries: readonly Entry[], withheld: ReadonlySet<string>): ColumnFold => {
   const cells = new Map<string, CityCell>();
   for (const key of withheld) cells.set(key, HIDDEN);
   let folded = 0;
-  const visible: Entry[] = [];
   for (const entry of entries) {
     if (entry.key === RenderCityBucket.Other) {
       folded += entry.value;
-    } else if (isMasked(entry.value)) {
-      cells.set(entry.key, SMALL);
-      folded += entry.value;
     } else {
       cells.set(entry.key, valueCell(entry.value));
-      visible.push(entry);
     }
   }
-  const smallest = isMasked(folded)
-    ? [...visible].sort((a, b) => a.value - b.value || a.key.localeCompare(b.key))[0]
-    : undefined;
-  if (smallest) cells.set(smallest.key, HIDDEN);
-  return { cells, folded: folded + (smallest?.value ?? 0) };
+  return { cells, folded };
 };
 
-const totalCellOf = (person: CityCell, bots: CityCell, truth: number): CityCell => {
-  const masked = person.kind !== CityCellKind.Value || bots.kind !== CityCellKind.Value;
-  if (!masked) return valueCell(truth);
-  return truth < SMALL_CELL_LIMIT ? SMALL : HIDDEN;
-};
+const totalCellOf = (person: CityCell, bots: CityCell, truth: number): CityCell =>
+  person.kind === CityCellKind.Value && bots.kind === CityCellKind.Value
+    ? valueCell(truth)
+    : HIDDEN;
 
 const labelOf = (key: string) => (key === RenderCityBucket.Unknown ? CITY_UNKNOWN_LABEL : key);
 
 const shownOf = (cell: CityCell) => (cell.kind === CityCellKind.Value ? cell.value : 0);
-
-const valueOrSmall = (value: number): CityCell => (isMasked(value) ? SMALL : valueCell(value));
 
 export const cityViewOf = (rows: readonly CityRow[]): CityView => {
   const entries: Record<CityColumn, Map<string, number>> = {
@@ -129,8 +109,8 @@ export const cityViewOf = (rows: readonly CityRow[]): CityView => {
       a.key.localeCompare(b.key),
   );
 
-  const otherPerson = valueOrSmall(person.folded);
-  const otherBots = valueOrSmall(bots.folded);
+  const otherPerson = valueCell(person.folded);
+  const otherBots = valueCell(bots.folded);
   const otherTruth = person.folded + bots.folded;
   const other: CityDisplayRow | null =
     otherTruth === 0

@@ -27,6 +27,7 @@ import {
   type SiteSettingsRecords,
 } from "@/lib/shared/content/types";
 import { Action } from "@/lib/shared/auth/actions";
+import { getSiteBase } from "@/lib/shared/site-url.server";
 
 const num = (value: unknown) => Number(value ?? 0);
 
@@ -200,7 +201,7 @@ export const getSiteOverview = createServerFn({ method: "GET" }).handler(
 );
 
 export const getSiteSettings = createServerFn({ method: "GET" }).handler(
-  async (): Promise<Result<{ settings: SiteSettingsRecords }>> => {
+  async (): Promise<Result<{ settings: SiteSettingsRecords; siteBase: string }>> => {
     const caller = await requireActionServer(Action.Site.View);
     if (!caller) return denied;
 
@@ -209,7 +210,7 @@ export const getSiteSettings = createServerFn({ method: "GET" }).handler(
     if (SETTING_KEYS.some((key) => !result.records[key])) {
       return invalid("As configurações do site não estão completas na base de dados.");
     }
-    return { ok: true, settings: result.records };
+    return { ok: true, settings: result.records, siteBase: getSiteBase() };
   },
 );
 

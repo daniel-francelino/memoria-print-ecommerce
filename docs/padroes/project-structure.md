@@ -13,7 +13,7 @@ O projeto tem quatro espaços e hoje as pastas misturam todos. Por exemplo, `src
 | `erp` | Gestão (ERP): catálogo, encomendas, vendas, compras, stock, clientes, custos, relatórios… | Equipe, no backoffice | `/admin/...` (tudo o que não é PDV, Site nem Analytics) |
 | `pdv` | Ponto de venda | Equipe, na banca ou na loja | `/admin/pos/...` |
 | `cms` | Espaço **Site** do backoffice: páginas, menus, cabeçalhos e rodapés, vitrine, pedidos de personalizado, publicação | Equipe | `/admin/site/...` |
-| `analytics` | Espaço **Analytics** do backoffice: análises da loja (tráfego, países, origens, funil, produtos, robôs, eventos do cliente) | Equipe | `/admin/analytics` |
+| `analytics` | Espaço **Analytics** do backoffice: análises da loja (tráfego, países, origens, funil, produtos, robôs, eventos do cliente) | Equipe | `/admin/analytics` e `/admin/analytics/*` |
 | `site` | **Site público**: o que o visitante vê, desenhado a partir da versão publicada | Visitantes | `/`, `/catalog`, `/<página>`, `/sitemap.xml`… |
 | `shared` | O que é usado por **mais de um** espaço | Todos | — |
 

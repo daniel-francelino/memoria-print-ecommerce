@@ -28,7 +28,12 @@ import { readCached } from "@/lib/site/public/published-read";
 import { gateCatalogPage, gateShopProduct } from "@/lib/site/shop/previous-price";
 import { hashIp } from "@/lib/site/shop/ip-hash";
 import { allowed } from "@/lib/site/shop/rate-limit";
-import { buildListing, withCatalogImages, withProductImages } from "@/lib/site/shop/showcase-join";
+import {
+  buildListing,
+  sitemapProductsOf,
+  withCatalogImages,
+  withProductImages,
+} from "@/lib/site/shop/showcase-join";
 
 export const UNAVAILABLE_MESSAGE = "Indisponível de momento. Tente novamente mais tarde.";
 const CACHE_TTL_MS = 30_000;
@@ -57,12 +62,13 @@ const withinLimit = async (): Promise<boolean> => {
 const readThrough = async <R extends { ok: boolean }>(
   key: string,
   load: () => Promise<R>,
+  cacheable: () => boolean = () => true,
 ): Promise<R | typeof tooMany> => {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value as R;
   if (!(await withinLimit())) return tooMany;
   const value = await load();
-  if (!value.ok) return value;
+  if (!value.ok || !cacheable()) return value;
   if (cache.size >= CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
   cache.set(key, { at: Date.now(), value });
   return value;
@@ -125,8 +131,9 @@ export const getShopCatalog = createServerFn({ method: "GET" })
 
 export const getShopProduct = createServerFn({ method: "GET" })
   .validator(productRequestSchema)
-  .handler(({ data }): Promise<Result<{ detail: ShopProduct }>> =>
-    readThrough(
+  .handler(({ data }): Promise<Result<{ detail: ShopProduct }>> => {
+    let degraded = false;
+    return readThrough(
       JSON.stringify([
         "product",
         data.marketId,
@@ -143,19 +150,22 @@ export const getShopProduct = createServerFn({ method: "GET" })
         });
         if (error) return fail(error, UNAVAILABLE_MESSAGE);
         const parsed = parseOutput(shopProductSchema, raw, UNAVAILABLE_MESSAGE);
-        return parsed.ok
-          ? {
-              ok: true,
-              detail: withProductImages(
-                gateShopProduct(parsed.value),
-                await publishedSite(),
-                data.productId,
-              ),
-            }
-          : parsed;
+        if (!parsed.ok) return parsed;
+        const site = await publishedSite();
+        degraded = site === null;
+        return {
+          ok: true,
+          detail: withProductImages(
+            gateShopProduct(parsed.value),
+            site,
+            data.productId,
+            data.locale,
+          ),
+        };
       },
-    ),
-  );
+      () => !degraded,
+    );
+  });
 
 export const getShopProductSlugs = createServerFn({ method: "GET" })
   .validator(productSlugsRequestSchema)
@@ -175,16 +185,9 @@ export const getShopProductSlugs = createServerFn({ method: "GET" })
           sellable.set(row.product_id, (sellable.get(row.product_id) ?? true) && row.sellable);
         }
       }
-      const products: Record<string, SitemapProductSlugs> = {};
-      for (const [id, slugs] of grouped) {
-        if (!slugs.pt) continue;
-        const flag = sellable.get(id);
-        products[id] =
-          flag === undefined
-            ? { ...slugs, pt: slugs.pt }
-            : { ...slugs, pt: slugs.pt, sellable: flag };
-      }
-      return { ok: true, products };
+      const site = await publishedSite();
+      if (!site) return fail({ message: UNAVAILABLE_MESSAGE }, UNAVAILABLE_MESSAGE);
+      return { ok: true, products: sitemapProductsOf(grouped, sellable, site) };
     }),
   );
 

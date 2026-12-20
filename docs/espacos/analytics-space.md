@@ -124,3 +124,8 @@ Decisions fixed by the owner: tile «Analytics», URL `/admin/analytics`, `Actio
 - `analytics-zone.test.ts` silently stops scanning if paths are not updated (it reads files by path): confirm it still fails on a seeded violation.
 - Route id change: any `routeId.startsWith("/admin/_app/(erp)/analytics")` or `Route.id` reference must be searched (none found now).
 - Amarelo contrast is unverified.
+
+### Geographic minimum
+- Geographic views (countries, cities, globe markers for visits and purchases) use `GEO_MIN_CELL = 1` (`src/lib/analytics/overview/cells.ts`): every country and city with at least 1 visit shows its real count. Owner decision: the business is just starting.
+- `SMALL_CELL_LIMIT = 5` masking is unchanged for every other view (Traffic, Sources, Funnel, Products, Crawlers, Visitors, chart primitives).
+- Server side: migration `20270225000100_shop_city_report_geo_minimum.sql` replaces `shop_city_report` so cells below 5 are no longer folded or nulled. Not applied to any remote database yet.

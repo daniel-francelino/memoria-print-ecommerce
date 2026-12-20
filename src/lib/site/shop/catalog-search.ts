@@ -1,14 +1,15 @@
 import { z } from "zod";
 import type { ValueOf } from "@/lib/shared/enums";
 import type { Language } from "@/lib/shared/content/types";
+import { parsePageParam } from "@/lib/site/shop/catalog-pagination";
 import {
-  CATALOG_DEFAULT_LIMIT,
   CATALOG_SEARCH_MAX,
   type ListingItem,
   type ShopImage,
+  type ShopListing,
 } from "@/lib/site/shop/catalog-types";
 
-export const CATALOG_BATCH_SIZE = CATALOG_DEFAULT_LIMIT;
+export const CATALOG_PAGE_SIZE = 36;
 
 export const CatalogSort = {
   Featured: "featured",
@@ -31,6 +32,7 @@ export const catalogSearchSchema = z.object({
   q: z.preprocess(queryOf, z.string().optional()),
   sort: z.nativeEnum(CatalogSort).optional().catch(undefined),
   available: z.preprocess(isOn, z.literal(true).optional()),
+  page: z.preprocess(parsePageParam, z.number().int().nonnegative().optional()),
 });
 export type CatalogSearch = z.output<typeof catalogSearchSchema>;
 
@@ -107,8 +109,9 @@ export const refineEntries = (entries: CatalogEntry[], search: CatalogSearch): C
   return sortEntries(matched, search.sort ?? CatalogSort.Featured);
 };
 
-export const batchEntries = (entries: CatalogEntry[], batches: number): CatalogEntry[] =>
-  entries.slice(0, batches * CATALOG_BATCH_SIZE);
-
-export const hasMoreEntries = (entries: CatalogEntry[], batches: number): boolean =>
-  entries.length > batches * CATALOG_BATCH_SIZE;
+export const scopeItemCount = (listing: ShopListing, slug: string | null): number | null => {
+  if (!slug) return listing.items.length;
+  const collection = listing.collections.find((item) => item.slug === slug);
+  if (!collection) return null;
+  return listing.items.filter((item) => item.collectionId === collection.id).length;
+};

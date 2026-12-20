@@ -33,7 +33,7 @@ export function PrintCard({
   internal?: boolean;
 }) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const alt = print.alt[language];
+  const alt = print.alt[language].trim() || print.title[language];
 
   const art = (
     <motion.div

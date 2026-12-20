@@ -225,6 +225,9 @@ export interface ShopTexts {
   product: {
     title: string;
     description: string;
+    seoDescriptionSuffix: string;
+    seoPosterDescriptor: string;
+    seoPosterLead: string;
     back: string;
     leadTime: (days: number) => string;
     variantLegend: string;
@@ -400,8 +403,10 @@ export interface ShopTexts {
     emptyLead: string;
     unavailable: string;
     unavailableAction: (name: string) => string;
-    showMore: string;
-    showing: (shown: number, total: number) => string;
+    paginationLabel: string;
+    previousPage: string;
+    nextPage: string;
+    pageLabel: (page: number) => string;
   };
   cart: {
     title: string;
@@ -1177,6 +1182,9 @@ const pt: ShopTexts = {
   product: {
     title: "Print | Memoria Print",
     description: "Escolha o formato e leve este print para a sua sacola.",
+    seoDescriptionSuffix: "Print autoral da Memoria Print. Escolha o formato e leve para casa.",
+    seoPosterDescriptor: "póster",
+    seoPosterLead: "Póster",
     back: "Voltar aos prints",
     leadTime: (days) => `Produzido por encomenda, em cerca de ${days} dias.`,
     variantLegend: "Escolha o formato",
@@ -1354,8 +1362,10 @@ const pt: ShopTexts = {
     emptyLead: "Ainda não há prints para mostrar. Volte daqui a pouco.",
     unavailable: "Indisponível",
     unavailableAction: (name) => `${name}: indisponível de momento`,
-    showMore: "Mostrar mais prints",
-    showing: (shown, total) => `A mostrar ${shown} de ${total}`,
+    paginationLabel: "Paginação",
+    previousPage: "Anterior",
+    nextPage: "Seguinte",
+    pageLabel: (page) => `página ${page}`,
   },
   cart: {
     title: "Sacola | Memoria Print",
@@ -2336,6 +2346,9 @@ const en: ShopTexts = {
   product: {
     title: "Print | Memoria Print",
     description: "Choose the size and add this print to your bag.",
+    seoDescriptionSuffix: "Original print by Memoria Print. Choose the size and take it home.",
+    seoPosterDescriptor: "poster",
+    seoPosterLead: "Poster",
     back: "Back to prints",
     leadTime: (days) => `Made to order, in about ${days} days.`,
     variantLegend: "Choose the size",
@@ -2514,8 +2527,10 @@ const en: ShopTexts = {
     emptyLead: "There are no prints to show yet. Please check back soon.",
     unavailable: "Unavailable",
     unavailableAction: (name) => `${name}: not available right now`,
-    showMore: "Show more prints",
-    showing: (shown, total) => `Showing ${shown} of ${total}`,
+    paginationLabel: "Pagination",
+    previousPage: "Previous",
+    nextPage: "Next",
+    pageLabel: (page) => `page ${page}`,
   },
   cart: {
     title: "Bag | Memoria Print",
@@ -3482,6 +3497,9 @@ const es: ShopTexts = {
   product: {
     title: "Print | Memoria Print",
     description: "Elige el formato y lleva este print a tu cesta.",
+    seoDescriptionSuffix: "Print de autor de Memoria Print. Elige el formato y llévalo a casa.",
+    seoPosterDescriptor: "póster",
+    seoPosterLead: "Póster",
     back: "Volver a los prints",
     leadTime: (days) => `Fabricado bajo pedido, en unos ${days} días.`,
     variantLegend: "Elige el formato",
@@ -3661,8 +3679,10 @@ const es: ShopTexts = {
     emptyLead: "Todavía no hay prints para mostrar. Vuelve en un rato.",
     unavailable: "No disponible",
     unavailableAction: (name) => `${name}: no disponible por ahora`,
-    showMore: "Mostrar más prints",
-    showing: (shown, total) => `Mostrando ${shown} de ${total}`,
+    paginationLabel: "Paginación",
+    previousPage: "Anterior",
+    nextPage: "Siguiente",
+    pageLabel: (page) => `página ${page}`,
   },
   cart: {
     title: "Cesta | Memoria Print",
