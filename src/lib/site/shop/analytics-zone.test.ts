@@ -212,10 +212,10 @@ describe("C8 only render-city.ts names the cf object and the city header", () =>
     for (const file of [...scanned(), CITY_FILE]) expect(read(file), file).not.toMatch(GEO_FIELDS);
   });
 
-  it("render-city.ts reads only the city field", () => {
+  it("render-city.ts reads only the city and country fields of cf", () => {
     const text = read(CITY_FILE);
     const fields = [...text.matchAll(/Reflect\.get\([^,]+,\s*"([^"]+)"\)/g)].map((m) => m[1]);
-    expect(fields).toEqual(["cf", "city"]);
+    expect(fields).toEqual(["cf", "city", "country"]);
     expect(text).not.toMatch(/region|postal|latitude|longitude|timezone|asn|metro|continent/i);
     expect(text).not.toMatch(/cf-ipcity|headers\.get|RENDER_CITY_HEADER/i);
   });

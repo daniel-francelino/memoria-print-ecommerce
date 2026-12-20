@@ -1,11 +1,7 @@
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { Activity, Bot, Funnel, Globe, Link2, ShieldCheck } from "lucide-react";
 import { useMemo } from "react";
-import { cellOf } from "@/components/analytics/overview/format";
-import { AlertBanner } from "@/components/shared/admin/alert-banner";
-import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
-import { Button } from "@/components/shared/ui/button";
+import { useAuth } from "@/lib/shared/auth/use-auth";
 import {
   BOT_SHARE_LABEL,
   COL_BAG,
@@ -15,33 +11,32 @@ import {
   FUNNEL_FIXED_CHIP,
   LOAD_ERROR_FALLBACK,
   SOURCE_LABEL,
-  TAB_CLIENT,
   TAB_COUNTRIES,
   TAB_CRAWLERS,
   TAB_FUNNEL,
   TAB_SOURCES,
-  TAB_TRAFFIC,
   rulesLabelOf,
 } from "@/lib/analytics/overview/analytics-texts";
 import { NO_VALUE } from "@/lib/analytics/overview/cells";
 import { getClientEventsReport } from "@/lib/analytics/overview/client-events.functions";
-import { dayRowsOf, sourceClassRowsOf, trafficSummaryOf } from "@/lib/analytics/overview/derive";
 import { countryRowsOf, hasKnownCountryOf } from "@/lib/analytics/overview/country-derive";
+import { dayRowsOf, sourceClassRowsOf, trafficSummaryOf } from "@/lib/analytics/overview/derive";
 import { getShopFunnel } from "@/lib/analytics/overview/funnel.functions";
 import { funnelRowsOf, funnelTotalOf } from "@/lib/analytics/overview/funnel-types";
-import { rateKpisOf } from "./funnel-view";
 import {
   OVERVIEW_ALERTS_TITLE,
+  OVERVIEW_CONSENT_CAPTION,
   OVERVIEW_CONSENT_DESCRIPTION,
+  OVERVIEW_CONSENT_OFF_BODY,
+  OVERVIEW_CONSENT_OFF_TITLE,
+  OVERVIEW_CONSENT_TITLE,
   OVERVIEW_COUNTRIES_DESCRIPTION,
   OVERVIEW_COUNTRIES_EMPTY_BODY,
   OVERVIEW_COUNTRIES_EMPTY_TITLE,
   OVERVIEW_COUNTRIES_LIST_LABEL,
-  OVERVIEW_CRAWLERS_DESCRIPTION,
   OVERVIEW_COUNTRIES_NO_GEO_BODY,
   OVERVIEW_COUNTRIES_NO_GEO_TITLE,
-  OVERVIEW_CONSENT_OFF_BODY,
-  OVERVIEW_CONSENT_OFF_TITLE,
+  OVERVIEW_CRAWLERS_DESCRIPTION,
   OVERVIEW_CRAWLERS_EMPTY,
   OVERVIEW_CRAWLERS_EMPTY_BODY,
   OVERVIEW_CRAWLERS_EMPTY_TITLE,
@@ -50,7 +45,6 @@ import {
   OVERVIEW_FUNNEL_DESCRIPTION,
   OVERVIEW_FUNNEL_EMPTY_BODY,
   OVERVIEW_FUNNEL_EMPTY_TITLE,
-  OVERVIEW_KPI_HUMANS_HINT,
   OVERVIEW_LOADING,
   OVERVIEW_SECTIONS_LABEL,
   OVERVIEW_SOURCES_DESCRIPTION,
@@ -60,32 +54,50 @@ import {
   OVERVIEW_TRAFFIC_DESCRIPTION,
   OVERVIEW_TRAFFIC_EMPTY_BODY,
   OVERVIEW_TRAFFIC_EMPTY_TITLE,
-  overviewConsentLineOf,
-  overviewCrawlersTotalOf,
+  OVERVIEW_TRAFFIC_TITLE,
+  overviewBagSinceOf,
+  overviewBotShareDonutLabelOf,
+  overviewCrawlersDescriptionOf,
+  overviewHumansSparklineLabelOf,
 } from "@/lib/analytics/overview/overview-texts";
 import { EMPTY_COPY, ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
-import { TRAFFIC_SERIES_BOTS, TRAFFIC_SERIES_HUMANS } from "@/lib/analytics/overview/traffic-texts";
 import { getSourcesReport, getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
+import { safeShareBps } from "@/lib/analytics/overview/traffic-rules";
 import type { AnalyticsPeriodDays, TrafficReport } from "@/lib/analytics/overview/traffic-types";
+import { RenderSource } from "@/lib/shared/analytics/render-constants";
 import { Action, can } from "@/lib/shared/auth/actions";
-import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
 import type { Failure } from "@/lib/shared/server-utils";
-import { fillMissingDays, type StackSeries } from "./chart-data";
-import { DayBarsChart } from "./day-bars-chart";
+import { fillMissingDays } from "./chart-data";
+import { eventsTotalOf } from "./consent-logic";
+import { rateKpisOf } from "./funnel-view";
+import { dayMonthOf, groupedCellOf, ptDecimalOf } from "./format";
+import { FUNNEL_COLOR, KIND_COLOR, OverviewColor, SOURCE_COLOR } from "./overview-colors";
 import { CardBody, type Loaded } from "./overview-card-body";
-import { OverviewCard } from "./overview-cards";
 import { ItemsCard } from "./overview-items-card";
 import {
+  botPeakOf,
   botShareKpiOf,
   crawlerBotTotalOf,
   crawlerKindItemsOf,
   funnelBarItemsOf,
+  humanSparkOf,
   OVERVIEW_CRAWLER_KINDS_LIMIT,
   overviewAlertsOf,
   paidHintOf,
   topCountryLinesOf,
 } from "./overview-logic";
+import {
+  AttentionCard,
+  BotDonut,
+  ColorBars,
+  KpiCard,
+  KpiGrid,
+  MapDots,
+  OverviewCard,
+  SourceBreakdown,
+  Sparkline,
+} from "./overview-parts";
 import {
   OverviewConsentSkeleton,
   OverviewCountriesSkeleton,
@@ -94,18 +106,11 @@ import {
   OverviewSourcesSkeleton,
   OverviewTrafficSkeleton,
 } from "./overview-skeleton";
-import { RatioBars } from "./ratio-bars";
-import { StackedBar } from "./stacked-bar";
+import { OverviewTrafficChart } from "./overview-traffic-chart";
+import { BOTS_KEY, HUMANS_KEY } from "./overview-traffic-series";
 import { classBarItemsOf, directBannerOf } from "./sources-logic";
-import { eventsTotalOf, eventsTotalTextOf } from "./consent-logic";
 
 const NO_HINT = "";
-const HUMANS_KEY = "human";
-const BOTS_KEY = "bots";
-const SERIES: readonly StackSeries[] = [
-  { key: HUMANS_KEY, label: TRAFFIC_SERIES_HUMANS },
-  { key: BOTS_KEY, label: TRAFFIC_SERIES_BOTS },
-];
 
 const useTraffic = (days: AnalyticsPeriodDays) =>
   useQuery({
@@ -138,21 +143,32 @@ function TrafficKpis({ days }: { days: AnalyticsPeriodDays }) {
   const state = kpiState(useTraffic(days));
   const summary = state.report ? trafficSummaryOf(state.report.rows) : null;
   const share = summary ? botShareKpiOf(summary) : null;
+  const shareBps = summary ? safeShareBps(summary.bots, summary.total) : null;
+  const spark = state.report ? humanSparkOf(state.report.rows) : null;
   return (
     <>
-      <KpiItem
+      <KpiCard
         label={COL_HUMAN}
-        value={summary ? cellOf(summary.human) : NO_VALUE}
-        hint={
-          state.report
-            ? `${OVERVIEW_KPI_HUMANS_HINT}, ${rulesLabelOf(state.report.rule_versions)}`
-            : state.hint
+        value={summary ? groupedCellOf(summary.human) : NO_VALUE}
+        hint={state.report ? rulesLabelOf(state.report.rule_versions) : state.hint}
+        accessory={
+          spark ? (
+            <Sparkline
+              values={spark.values}
+              label={overviewHumansSparklineLabelOf(spark.first, spark.last)}
+            />
+          ) : null
         }
       />
-      <KpiItem
+      <KpiCard
         label={BOT_SHARE_LABEL}
         value={share ? share.value : NO_VALUE}
         hint={share ? (share.hint ?? NO_HINT) : state.hint}
+        accessory={
+          share && shareBps !== null ? (
+            <BotDonut shareBps={shareBps} label={overviewBotShareDonutLabelOf(share.value)} />
+          ) : null
+        }
       />
     </>
   );
@@ -164,17 +180,20 @@ function FunnelKpis() {
   const state = kpiState(useFunnel(enabled));
   if (!enabled) return null;
   const totals = state.report ? funnelTotalOf(funnelRowsOf(state.report.rows)) : null;
+  const since = state.report?.counters_since ?? null;
   return (
     <>
-      <KpiItem
+      <KpiCard
         label={COL_BAG}
-        value={totals ? cellOf(totals.addToBag) : NO_VALUE}
-        hint={totals ? FUNNEL_FIXED_CHIP : state.hint}
+        value={totals ? groupedCellOf(totals.addToBag) : NO_VALUE}
+        hint={
+          totals ? (since ? overviewBagSinceOf(dayMonthOf(since)) : FUNNEL_FIXED_CHIP) : state.hint
+        }
       />
-      <KpiItem
+      <KpiCard
         label={COL_PAID}
-        value={totals ? cellOf(totals.paid) : NO_VALUE}
-        hint={totals ? paidHintOf(FUNNEL_FIXED_CHIP, totals) : state.hint}
+        value={totals ? groupedCellOf(totals.paid) : NO_VALUE}
+        hint={totals ? (paidHintOf(totals) ?? FUNNEL_FIXED_CHIP) : state.hint}
       />
     </>
   );
@@ -184,30 +203,15 @@ function Alerts({ report, days }: { report: TrafficReport; days: AnalyticsPeriod
   const alerts = useMemo(() => overviewAlertsOf(report.rows), [report.rows]);
   if (alerts.length === 0) return null;
   return (
-    <section aria-label={OVERVIEW_ALERTS_TITLE} className="space-y-2">
-      <h2 className="text-sm font-semibold">{OVERVIEW_ALERTS_TITLE}</h2>
-      {alerts.map((alert) => {
-        const link = alert.link;
-        return (
-          <AlertBanner
-            key={alert.kind}
-            variant="warning"
-            role="note"
-            title={alert.title}
-            action={
-              link ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link to={link.to} search={{ days }}>
-                    {link.label}
-                  </Link>
-                </Button>
-              ) : undefined
-            }
-          >
-            {alert.body}
-          </AlertBanner>
-        );
-      })}
+    <section aria-label={OVERVIEW_ALERTS_TITLE}>
+      <h2 className="mb-3 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">
+        {OVERVIEW_ALERTS_TITLE}
+      </h2>
+      <div className="flex flex-wrap gap-4">
+        {alerts.map((alert) => (
+          <AttentionCard key={alert.kind} alert={alert} days={days} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -229,19 +233,20 @@ function TrafficChart({ report }: { report: TrafficReport }) {
       ),
     [report.rows],
   );
-  return <DayBarsChart cells={cells} series={SERIES} mode="absolute" />;
+  const peak = useMemo(() => botPeakOf(report.rows), [report.rows]);
+  return <OverviewTrafficChart cells={cells} peak={peak} />;
 }
 
 function TrafficCard({ days }: { days: AnalyticsPeriodDays }) {
   const query = useTraffic(days);
   return (
     <OverviewCard
-      title={TAB_TRAFFIC}
+      title={OVERVIEW_TRAFFIC_TITLE}
       description={OVERVIEW_TRAFFIC_DESCRIPTION}
       icon={Activity}
       to="/admin/analytics/traffic"
       days={days}
-      wide
+      className="min-w-0 flex-[2_1_560px]"
     >
       <CardBody
         query={query}
@@ -271,7 +276,7 @@ function FunnelCard({ days }: { days: AnalyticsPeriodDays }) {
       icon={Funnel}
       to="/admin/analytics/funnel"
       days={days}
-      fixedPeriod
+      className="min-w-0 flex-[1_1_320px]"
     >
       <CardBody
         query={query}
@@ -283,24 +288,24 @@ function FunnelCard({ days }: { days: AnalyticsPeriodDays }) {
       >
         {(report) => {
           const total = funnelTotalOf(funnelRowsOf(report.rows));
+          const items = funnelBarItemsOf(total, {
+            bag: COL_BAG,
+            started: COL_STARTED,
+            paid: COL_PAID,
+          }).map((item) => ({ ...item, color: FUNNEL_COLOR[item.key] ?? OverviewColor.Human }));
           return (
-            <div className="space-y-3">
-              <RatioBars
-                items={funnelBarItemsOf(total, {
-                  bag: COL_BAG,
-                  started: COL_STARTED,
-                  paid: COL_PAID,
-                })}
-                emptyText={OVERVIEW_FUNNEL_BARS_EMPTY}
-              />
-              <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+            <div>
+              <ColorBars items={items} emptyText={OVERVIEW_FUNNEL_BARS_EMPTY} />
+              <p className="mt-4 space-y-1 text-[13px] leading-relaxed text-muted-foreground">
                 {rateKpisOf(total).map((rate) => (
-                  <div key={rate.key} className="flex justify-between gap-3">
-                    <dt className="text-muted-foreground">{rate.label}</dt>
-                    <dd className="font-mono tabular-nums">{rate.value}</dd>
-                  </div>
+                  <span key={rate.key} className="block">
+                    {rate.label}{" "}
+                    <strong className="font-semibold text-foreground">
+                      {ptDecimalOf(rate.value)}
+                    </strong>
+                  </span>
                 ))}
-              </dl>
+              </p>
             </div>
           );
         }}
@@ -318,6 +323,7 @@ function SourcesCard({ days }: { days: AnalyticsPeriodDays }) {
       icon={Link2}
       to="/admin/analytics/sources"
       days={days}
+      className="min-w-0 flex-[1_1_440px]"
     >
       <CardBody
         query={query}
@@ -331,12 +337,15 @@ function SourcesCard({ days }: { days: AnalyticsPeriodDays }) {
       >
         {(report) => {
           const rows = sourceClassRowsOf(report.rows);
+          const items = classBarItemsOf(rows, (row) => SOURCE_LABEL[row.source]).map(
+            (item, index) => ({
+              ...item,
+              color: SOURCE_COLOR[rows[index]?.source ?? RenderSource.Direct],
+            }),
+          );
           return (
             <div className="space-y-2">
-              <StackedBar
-                items={classBarItemsOf(rows, (row) => SOURCE_LABEL[row.source])}
-                emptyText={OVERVIEW_SOURCES_EMPTY}
-              />
+              <SourceBreakdown items={items} emptyText={OVERVIEW_SOURCES_EMPTY} />
               {directBannerOf(rows) ? (
                 <p className="text-xs text-muted-foreground">{OVERVIEW_DIRECT_NOTE}</p>
               ) : null}
@@ -350,13 +359,18 @@ function SourcesCard({ days }: { days: AnalyticsPeriodDays }) {
 
 function CrawlersCard({ days }: { days: AnalyticsPeriodDays }) {
   const query = useTraffic(days);
+  const description =
+    query.data?.ok && crawlerKindItemsOf(query.data.report.rows).length > 0
+      ? overviewCrawlersDescriptionOf(groupedCellOf(crawlerBotTotalOf(query.data.report.rows)))
+      : OVERVIEW_CRAWLERS_DESCRIPTION;
   return (
     <OverviewCard
       title={TAB_CRAWLERS}
-      description={OVERVIEW_CRAWLERS_DESCRIPTION}
+      description={description}
       icon={Bot}
       to="/admin/analytics/crawlers"
       days={days}
+      className="min-w-0 flex-[1_1_440px]"
     >
       <CardBody
         query={query}
@@ -369,16 +383,14 @@ function CrawlersCard({ days }: { days: AnalyticsPeriodDays }) {
         isEmpty={(report) => crawlerKindItemsOf(report.rows).length === 0}
       >
         {(report) => (
-          <div className="space-y-2">
-            <p className="text-sm font-medium">
-              {overviewCrawlersTotalOf(cellOf(crawlerBotTotalOf(report.rows)))}
-            </p>
-            <RatioBars
-              items={crawlerKindItemsOf(report.rows)}
-              limit={OVERVIEW_CRAWLER_KINDS_LIMIT}
-              emptyText={OVERVIEW_CRAWLERS_EMPTY}
-            />
-          </div>
+          <ColorBars
+            items={crawlerKindItemsOf(report.rows).map((item) => ({
+              ...item,
+              color: KIND_COLOR[item.key],
+            }))}
+            limit={OVERVIEW_CRAWLER_KINDS_LIMIT}
+            emptyText={OVERVIEW_CRAWLERS_EMPTY}
+          />
         )}
       </CardBody>
     </OverviewCard>
@@ -394,10 +406,12 @@ function CountriesCard({ days }: { days: AnalyticsPeriodDays }) {
       icon={Globe}
       to="/admin/analytics/countries"
       days={days}
+      className="min-w-0 flex-[1_1_290px]"
     >
       <CardBody
         query={query}
         icon={Globe}
+        emptyArt={<MapDots />}
         emptyCopy={(report) =>
           hasKnownCountryOf(countryRowsOf(report.rows)) || countryRowsOf(report.rows).length === 0
             ? { title: OVERVIEW_COUNTRIES_EMPTY_TITLE, description: OVERVIEW_COUNTRIES_EMPTY_BODY }
@@ -431,11 +445,12 @@ function ConsentCard({ days }: { days: AnalyticsPeriodDays }) {
   });
   return (
     <OverviewCard
-      title={TAB_CLIENT}
+      title={OVERVIEW_CONSENT_TITLE}
       description={OVERVIEW_CONSENT_DESCRIPTION}
       icon={ShieldCheck}
       to="/admin/analytics/consent"
       days={days}
+      className="min-w-0 flex-[1_1_290px]"
     >
       <CardBody
         query={query}
@@ -446,11 +461,16 @@ function ConsentCard({ days }: { days: AnalyticsPeriodDays }) {
             ? EMPTY_COPY[ReportEmptyCause.NoConsent]
             : { title: OVERVIEW_CONSENT_OFF_TITLE, description: OVERVIEW_CONSENT_OFF_BODY }
         }
-        skeleton={<OverviewConsentSkeleton title={TAB_CLIENT} />}
+        skeleton={<OverviewConsentSkeleton title={OVERVIEW_CONSENT_TITLE} />}
         isEmpty={(report) => !report.enabled || eventsTotalOf(report.rows) === 0}
       >
         {(report) => (
-          <p className="text-sm">{overviewConsentLineOf(eventsTotalTextOf(report.rows))}</p>
+          <div>
+            <p className="font-display text-[44px] leading-[1.1] font-medium text-foreground">
+              {groupedCellOf(eventsTotalOf(report.rows))}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{OVERVIEW_CONSENT_CAPTION}</p>
+          </div>
         )}
       </CardBody>
     </OverviewCard>
@@ -461,18 +481,24 @@ export function OverviewPage({ days }: { days: AnalyticsPeriodDays }) {
   return (
     <div className="space-y-6">
       <AlertsSection days={days} />
-      <KpiRow>
+      <KpiGrid>
         <TrafficKpis days={days} />
         <FunnelKpis />
-      </KpiRow>
-      <div aria-label={OVERVIEW_SECTIONS_LABEL} className="grid gap-4 lg:grid-cols-2">
-        <TrafficCard days={days} />
-        <FunnelCard days={days} />
-        <SourcesCard days={days} />
-        <CrawlersCard days={days} />
-        <CountriesCard days={days} />
-        <ItemsCard days={days} />
-        <ConsentCard days={days} />
+      </KpiGrid>
+      <div role="group" aria-label={OVERVIEW_SECTIONS_LABEL} className="space-y-4">
+        <div className="flex flex-wrap gap-4">
+          <TrafficCard days={days} />
+          <FunnelCard days={days} />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <SourcesCard days={days} />
+          <CrawlersCard days={days} />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <CountriesCard days={days} />
+          <ItemsCard days={days} />
+          <ConsentCard days={days} />
+        </div>
       </div>
     </div>
   );

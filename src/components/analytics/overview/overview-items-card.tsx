@@ -12,16 +12,16 @@ import {
   OVERVIEW_ITEMS_EMPTY,
   OVERVIEW_ITEMS_EMPTY_BODY,
   OVERVIEW_ITEMS_TOP_LABEL,
+  overviewItemsEmptyBodyOf,
 } from "@/lib/analytics/overview/overview-texts";
 import { getItemsReport } from "@/lib/analytics/overview/traffic.functions";
 import type { AnalyticsPeriodDays } from "@/lib/analytics/overview/traffic-types";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { CHART_OUTLINE, patternCssOf, seriesStyleOf } from "./chart-colors";
+import { OverviewColor } from "./overview-colors";
 import { progressTextOf, rankingProgressOf } from "./items-logic";
 import { CardBody } from "./overview-card-body";
-import { OverviewCard } from "./overview-cards";
 import { OverviewItemsSkeleton } from "./overview-skeleton";
-import { ReportEmpty } from "./report-empty";
+import { OverviewCard, OverviewEmpty } from "./overview-parts";
 
 const useItems = (days: AnalyticsPeriodDays) =>
   useQuery({
@@ -33,8 +33,8 @@ function TopProgress({ rows }: { rows: Parameters<typeof rankingProgressOf>[0] }
   const progress = rankingProgressOf(rows);
   const text = progressTextOf(progress);
   return (
-    <div className="w-full max-w-xs">
-      <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
+    <div className="w-full">
+      <div className="mb-1.5 flex w-full items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>{OVERVIEW_ITEMS_TOP_LABEL}</span>
         <span className="font-semibold text-foreground">{text}</span>
       </div>
@@ -46,15 +46,13 @@ function TopProgress({ rows }: { rows: Parameters<typeof rankingProgressOf>[0] }
           aria-valuemax={progress.max}
           aria-valuenow={progress.value}
           aria-valuetext={text}
-          className="h-2 overflow-hidden rounded bg-areia-escura/60"
+          className="h-2 overflow-hidden rounded bg-areia-escura"
         >
           <div
-            className="h-full rounded border"
+            className="h-full rounded"
             style={{
-              ...patternCssOf(seriesStyleOf(0)),
-              borderColor: CHART_OUTLINE,
+              backgroundColor: OverviewColor.Bot,
               width: `${(progress.value / progress.max) * 100}%`,
-              borderWidth: progress.value === 0 ? 0 : undefined,
             }}
           />
         </div>
@@ -72,6 +70,7 @@ export function ItemsCard({ days }: { days: AnalyticsPeriodDays }) {
       icon={Package}
       to="/admin/analytics/items"
       days={days}
+      className="min-w-0 flex-[1_1_290px]"
     >
       <CardBody
         query={query}
@@ -93,14 +92,17 @@ export function ItemsCard({ days }: { days: AnalyticsPeriodDays }) {
               </div>
             );
           }
+          const progress = rankingProgressOf(products);
           return (
-            <ReportEmpty
-              variant="compact"
+            <OverviewEmpty
               icon={Package}
               title={OVERVIEW_ITEMS_EMPTY}
-              description={OVERVIEW_ITEMS_EMPTY_BODY}
-              action={<TopProgress rows={products} />}
-            />
+              description={
+                progress.masked ? OVERVIEW_ITEMS_EMPTY_BODY : overviewItemsEmptyBodyOf(progress.max)
+              }
+            >
+              <TopProgress rows={products} />
+            </OverviewEmpty>
           );
         }}
       </CardBody>

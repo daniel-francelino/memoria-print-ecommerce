@@ -168,6 +168,20 @@ describe("recordRender", () => {
     expect(rpc.mock.calls[0]?.[1]).toMatchObject({ p_country: "ZZ" });
   });
 
+  it("falls back to cf.country only when the header is absent", async () => {
+    const rpc = okRpc();
+    const withCf = (headers: Record<string, string>) =>
+      Object.assign(get("https://shop.test/", headers), { cf: { country: "BR" } });
+    recordRender(withCf({}), html(), rpc);
+    recordRender(withCf({ "cf-ipcountry": "PT" }), html(), rpc);
+    recordRender(withCf({ "cf-ipcountry": "pt" }), html(), rpc);
+    await flush();
+    const countries = rpc.mock.calls
+      .filter(([name]) => name === "shop_render_count")
+      .map(([, args]) => args?.["p_country"]);
+    expect(countries).toEqual(["BR", "PT", "ZZ"]);
+  });
+
   it("never reads other geo or ip headers for the country", async () => {
     const rpc = okRpc();
     recordRender(

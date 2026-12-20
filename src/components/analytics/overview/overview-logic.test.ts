@@ -2,13 +2,17 @@ import { describe, expect, it } from "vitest";
 import { RenderActor, RenderKind } from "@/lib/shared/analytics/render-constants";
 import type { TrafficRow } from "@/lib/analytics/overview/traffic-types";
 import {
+  AlertSeverity,
   OverviewAlertKind,
+  botPeakOf,
   botShareKpiOf,
   countryMissingOf,
   crawlerBotTotalOf,
   funnelBarItemsOf,
+  humanSparkOf,
   overviewAlertsOf,
   paidHintOf,
+  sparklinePointsOf,
   topCountryLinesOf,
 } from "./overview-logic";
 
@@ -35,7 +39,7 @@ describe("countryMissingOf", () => {
 });
 
 describe("overviewAlertsOf", () => {
-  it("omits the 404 link and links the others", () => {
+  it("gives each alert a severity and a link", () => {
     const rows = [
       row("XX", human, 60, RenderKind.NotFound),
       row("XX", human, 20),
@@ -47,9 +51,22 @@ describe("overviewAlertsOf", () => {
       OverviewAlertKind.BotDay,
       OverviewAlertKind.CountryMissing,
     ]);
-    expect(alerts[0]?.link).toBeNull();
-    expect(alerts[1]?.link?.to).toBe("/admin/analytics/crawlers");
-    expect(alerts[2]?.link?.to).toBe("/admin/analytics/countries");
+    expect(alerts.map((alert) => alert.severity)).toEqual([
+      AlertSeverity.Critical,
+      AlertSeverity.Warning,
+      AlertSeverity.Info,
+    ]);
+    expect(alerts[0]?.link.to).toBe("/admin/analytics/traffic");
+    expect(alerts[1]?.link.to).toBe("/admin/analytics/crawlers");
+    expect(alerts[2]?.link.to).toBe("/admin/analytics/countries");
+  });
+  it("shows counts only when the share is safe", () => {
+    const alerts = overviewAlertsOf([
+      row("XX", human, 60, RenderKind.NotFound),
+      row("XX", human, 20),
+    ]);
+    expect(alerts[0]?.title).toBe("75% dos humanos caíram em páginas 404");
+    expect(alerts[0]?.body).toContain("60 de 80 renderizações");
   });
   it("is empty without findings", () => {
     expect(overviewAlertsOf([row("PT", human, 40)])).toEqual([]);
@@ -59,7 +76,7 @@ describe("overviewAlertsOf", () => {
 describe("botShareKpiOf", () => {
   it("shows share and counts when none is small", () => {
     const kpi = botShareKpiOf({ bots: 819, total: 3110 });
-    expect(kpi.value).toBe("26.3%");
+    expect(kpi.value).toBe("26,3%");
     expect(kpi.hint).toContain("819");
   });
   it("suppresses the ratio when a count is masked", () => {
@@ -68,14 +85,51 @@ describe("botShareKpiOf", () => {
 });
 
 describe("paidHintOf", () => {
-  it("adds the started count when both are visible", () => {
-    expect(paidHintOf("chip", { checkoutBegin: 10, paid: 6 })).toBe(
-      "chip · 6 de 10 checkouts iniciados",
-    );
+  it("names the started count when both are visible", () => {
+    expect(paidHintOf({ checkoutBegin: 10, paid: 6 })).toBe("de 10 checkouts iniciados");
+    expect(paidHintOf({ checkoutBegin: 1200, paid: 60 })).toBe("de 1.200 checkouts iniciados");
   });
-  it("keeps only the chip when a count is masked", () => {
-    expect(paidHintOf("chip", { checkoutBegin: 4, paid: 1 })).toBe("chip");
-    expect(paidHintOf("chip", { checkoutBegin: 0, paid: 0 })).toBe("chip");
+  it("returns null when a count is masked", () => {
+    expect(paidHintOf({ checkoutBegin: 4, paid: 1 })).toBeNull();
+    expect(paidHintOf({ checkoutBegin: 0, paid: 0 })).toBeNull();
+  });
+});
+
+describe("botPeakOf", () => {
+  it("labels the worst bot day with its share", () => {
+    const rows = [
+      row("PT", human, 40, RenderKind.Home, "2026-12-18"),
+      row("PT", RenderActor.SearchBot, 30, RenderKind.Home, "2026-12-18"),
+      row("PT", human, 20, RenderKind.Home, "2026-12-19"),
+      row("PT", RenderActor.SearchBot, 80, RenderKind.Home, "2026-12-19"),
+    ];
+    expect(botPeakOf(rows)).toEqual({ day: "2026-12-19", text: "19/12 · 80% robôs" });
+  });
+  it("is null when no day qualifies", () => {
+    expect(botPeakOf([row("PT", human, 40)])).toBeNull();
+  });
+});
+
+describe("humanSparkOf", () => {
+  it("fills missing days with zero and hides small days", () => {
+    const rows = [
+      row("PT", human, 10, RenderKind.Home, "2026-12-01"),
+      row("PT", human, 3, RenderKind.Home, "2026-12-03"),
+      row("PT", human, 20, RenderKind.Home, "2026-12-04"),
+    ];
+    expect(humanSparkOf(rows)).toEqual({ values: [10, 0, 0, 20], first: "01/12", last: "04/12" });
+  });
+  it("is null without rows", () => {
+    expect(humanSparkOf([])).toBeNull();
+  });
+});
+
+describe("sparklinePointsOf", () => {
+  it("scales values into the box with padding", () => {
+    expect(sparklinePointsOf([0, 10], 120, 40, 4)).toBe("4.0,36.0 116.0,4.0");
+  });
+  it("is empty without values", () => {
+    expect(sparklinePointsOf([], 120, 40, 4)).toBe("");
   });
 });
 

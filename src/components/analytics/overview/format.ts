@@ -31,3 +31,13 @@ export const formatDayOf = (day: string) => {
 };
 
 export const decimalOf = (value: number) => value.toLocaleString(NUMBER_LOCALE);
+
+export const ptDecimalOf = (text: string) => text.replace(".", ",");
+
+export const groupedCellOf = (value: number) =>
+  isSmallCell(value) ? SMALL_CELL_TEXT : decimalOf(value);
+
+export const dayMonthOf = (day: string) => {
+  const [, month, date] = day.split(DAY_SEPARATOR);
+  return month && date ? [date, month].join(DAY_DISPLAY_SEPARATOR) : day;
+};

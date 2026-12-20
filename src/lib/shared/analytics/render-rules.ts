@@ -62,7 +62,6 @@ export const MESSAGING_HOSTS: readonly string[] = [
   "l.wl.co",
   "l.messenger.com",
   "messenger.com",
-  "web.telegram.org",
   "mail.yahoo.com",
   "mail.proton.me",
 ];
@@ -112,7 +111,6 @@ export const SOCIAL_HOSTS: readonly string[] = [
   "bsky.app",
   "snapchat.com",
   "vk.com",
-  "away.vk.com",
   "tumblr.com",
 ];
 
