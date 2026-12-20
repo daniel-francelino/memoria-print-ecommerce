@@ -1,4 +1,3 @@
-import { SMALL_CELL_LIMIT } from "@/lib/analytics/overview/cells";
 import {
   CONSENT_SERIES_KEYS,
   CONSENT_CHART_LABEL_ADD,
@@ -14,7 +13,7 @@ import type { ClientEventsReport } from "@/lib/analytics/overview/client-types";
 import { fillMissingDays, type DayCell, type StackSeries } from "./chart-data";
 import { cellOf } from "./format";
 
-const SMALL_STAND_IN = SMALL_CELL_LIMIT - 1;
+export const MASKED_COUNT = 1;
 const DATE_SEPARATOR = "-";
 const DISPLAY_SEPARATOR = "/";
 
@@ -25,7 +24,7 @@ export const CONSENT_SERIES: readonly StackSeries[] = [
 ];
 
 export const clientCountOf = (cell: ClientCell) =>
-  cell.kind === ClientCellKind.Small ? SMALL_STAND_IN : cell.value;
+  cell.kind === ClientCellKind.Small ? MASKED_COUNT : cell.value;
 
 export const isZeroCell = (cell: ClientCell) =>
   cell.kind === ClientCellKind.Value && cell.value === 0;

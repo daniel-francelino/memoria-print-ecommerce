@@ -10,9 +10,6 @@ import { ItemFlag, ItemStep, MIN_HUMAN_RENDERS } from "./derive";
 import { FUNNEL_DAYS } from "./funnel-types";
 import { STATE_ERROR_DESCRIPTION, STATE_RETRY } from "./states-texts";
 
-export const PAGE_TITLE = "Análise da loja";
-export const PAGE_DESCRIPTION =
-  "Navegação na loja pública, origem das visitas, funil e produtos que funcionam. Só contagens agregadas feitas pelo servidor: sem cookies, sem IP e sem identificar visitantes.";
 export const BREADCRUMB_GROUP = "Analytics";
 
 export const PERIOD_LABEL = "Período";
@@ -117,12 +114,8 @@ export const FLAG_HINT: Record<ItemFlag, string> = {
 export const QUALITY_FLAG =
   "Atenção: há itens com mais pagos do que checkouts iniciados. Os dados estão inconsistentes e precisam de verificação.";
 
-export const TRAFFIC_TITLE = "Tráfego da loja";
 export const TRAFFIC_NOTE =
   "Renderizações de páginas da loja, separadas entre humanos e robôs pelo agente do navegador. A divisão é uma estimativa: o agente pode ser falsificado e os IPs não são verificados. Agente vazio conta como robô.";
-export const TRAFFIC_SPLIT_TITLE = "Humanos e robôs";
-export const TRAFFIC_DAYS_TITLE = "Por dia";
-export const TRAFFIC_LANDING_TITLE = "Páginas mais vistas por humanos";
 export const COL_DAY = "Dia";
 export const COL_COUNTRY = "País";
 export const COL_PAGE = "Página";
@@ -135,7 +128,6 @@ export const COL_SOURCE = "Origem";
 export const COL_HOST = "Site de origem";
 export const COL_UTM = "UTM (origem / meio)";
 export const COL_ITEM = "Item";
-export const COL_KIND = "Tipo";
 export const COL_VIEWS = "Visualizações (humanos)";
 export const COL_BOT_VIEWS = "Visualizações (robôs)";
 export const COL_BAG = "Na sacola";
@@ -147,9 +139,6 @@ export const COL_FLAGS = "Avisos";
 export const BOT_SHARE_LABEL = "Parcela de robôs";
 export const TOTAL_RENDERS_LABEL = "Renderizações contadas";
 
-export const SOURCES_TITLE = "Origens das visitas";
-export const SOURCES_NOTE =
-  "Só renderizações de humanos prováveis; visitas internas ficam de fora. O site de origem aparece só para busca, redes sociais, assistentes de IA e mensagens. Direto está inflado: assistentes de IA e aplicativos costumam omitir a origem.";
 export const SOURCES_CLASS_TITLE = "Por tipo de origem";
 export const SOURCES_HOST_TITLE = "Sites de origem listados";
 export const SOURCES_UTM_TITLE = "UTM permitidos";
@@ -159,12 +148,7 @@ export const SOURCES_LIMIT_NOTE =
 export const FUNNEL_NOTE = `O funil abaixo cobre os últimos ${FUNNEL_DAYS} dias, independente do período escolhido nesta página.`;
 export const FUNNEL_FIXED_CHIP = `Fixo em ${FUNNEL_DAYS} dias`;
 export const FUNNEL_TITLE = "Funil da loja";
-export const FUNNEL_DESCRIPTION = `Últimos ${FUNNEL_DAYS} dias UTC inteiros (hoje incluído), por país do mercado. Apenas contagens agregadas feitas pelo servidor: sem cookies, sem IP e sem identificar visitantes.`;
-export const FUNNEL_BODY_NOTE =
-  "Visualizações não são contadas (sem consentimento): a loja não registra eventos do navegador antes de um aviso de consentimento. Checkouts iniciados e pagos vêm dos checkouts da loja criados no período (mesma população): pago é o checkout que está pago agora. Abandonados = iniciados menos pagos e inclui checkouts aguardando pagamento.";
 export const FUNNEL_GATE_TITLE = "Conta obrigatória no checkout";
-export const FUNNEL_GATE_NOTE =
-  'Visitantes sem conta enviados do checkout para o login e quem concluiu o login e chegou ao checkout. Contagens do servidor por navegador, sem identificar ninguém; um mesmo visitante pode contar mais de uma vez e quem conclui o login em outra aba ou aparelho não é contado. Células abaixo de 5 aparecem como "< 5".';
 export const FUNNEL_GATE_SEEN = "Enviados ao login";
 export const FUNNEL_GATE_DONE = "Login concluído";
 export const FUNNEL_GATE_DROP = "Saíram no login";
@@ -181,13 +165,11 @@ export const funnelCountersSinceOf = (since: string | null) =>
     ? "Ainda não há adições à sacola contadas."
     : `Contagem de adições à sacola desde ${since}.`;
 
-export const ITEMS_TITLE = "Produtos e coleções";
 export const ITEMS_NOTE = `Contagens agregadas, não coortes: a sacola vem do contador do servidor e checkout iniciado e pago vêm dos checkouts criados no período (um checkout com o produto conta uma vez). Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}". Coleções só têm visualizações.`;
 export const WORKS_TITLE = "O que funciona";
 export const WEAK_TITLE = "Pontos fracos";
 export const WORKS_NOTE = `Produtos com pelo menos ${MIN_HUMAN_RENDERS} visualizações de humanos no período, ordenados por pagos e depois por adições à sacola.`;
 export const WEAK_NOTE = `Produtos com pelo menos ${MIN_HUMAN_RENDERS} visualizações de humanos e nenhuma venda paga, os mais vistos primeiro.`;
-export const RANKING_EMPTY = `Ainda não há produtos com ${MIN_HUMAN_RENDERS} visualizações de humanos no período. Com menos volume, qualquer ranking seria ruído.`;
 export const PRODUCTS_TITLE = "Por produto";
 export const COLLECTIONS_TITLE = "Por coleção";
 export const EXIT_NOTE = `Saída principal: o passo com a maior perda proporcional entre visualização, sacola, checkout e pago, só com ${MIN_HUMAN_RENDERS} visualizações de humanos ou mais. É uma leitura agregada, não de uma mesma pessoa.`;
@@ -196,14 +178,10 @@ export const countersSinceOf = (since: string | null) =>
     ? "Ainda não há adições à sacola contadas."
     : `Adições à sacola contadas desde ${since}.`;
 
-export const CRAWLERS_TITLE = "Rastreadores e robôs";
 export const CRAWLERS_NOTE =
   "Só a classe do robô, por tipo de página, produto e coleção. Nada de IP nem do agente do navegador. A análise nunca bloqueia ninguém.";
 export const CRAWLERS_KIND_TITLE = "Por tipo de página";
 export const CRAWLERS_ITEMS_TITLE = "Por produto e coleção";
-export const CRAWLERS_NOT_FOUND = "Robôs em páginas não encontradas (404)";
-export const CRAWLERS_NOINDEX = "Robôs em páginas noindex (sacola, pagamento, conta)";
-export const CRAWLERS_ITEMS_EMPTY = "Nenhum robô em produtos ou coleções no período.";
 
 export const GROUP_LABEL: Record<VisitorGroup, string> = {
   [VisitorGroup.Person]: "Pessoa provável",
@@ -216,7 +194,6 @@ export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
   [CountryBucket.Missing]: "Sem dado",
 };
 
-export const COUNTRIES_TITLE = "Países dos visitantes";
 export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
 export const COUNTRIES_NOTICES: readonly string[] = [
   `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
@@ -233,7 +210,6 @@ export const COUNTRIES_NOTICES_MORE: readonly string[] = [
 export const COUNTRIES_TABLE_TITLE = "Tráfego por país e tipo de visitante";
 export const COUNTRIES_PEOPLE_TITLE = "Países de pessoas prováveis";
 export const COUNTRIES_PEOPLE_NOTE = `Países com pelo menos ${MIN_HUMAN_RENDERS} renderizações de pessoas prováveis, no máximo ${TOP_COUNTRIES_LIMIT}. Desconhecido, Rede Tor e Sem dado ficam só na tabela geral.`;
-export const COUNTRIES_PEOPLE_EMPTY = `Nenhum país chegou a ${MIN_HUMAN_RENDERS} renderizações de pessoas prováveis no período. Com menos volume, qualquer ranking seria ruído.`;
 export const COUNTRIES_ROBOTS_TITLE = "Países de robôs";
 export const COUNTRIES_ROBOTS_CAPTION = "Origem da rede do robô";
 export const COUNTRIES_ROBOTS_NOTE = "Origem da rede do robô, não do público.";
@@ -242,7 +218,6 @@ export const COUNTRIES_FILTER_LABEL = "País";
 export const COUNTRIES_FILTER_ALL = "Todos os países";
 export const COUNTRIES_INTEREST_TITLE = "Interesse por país";
 export const COUNTRIES_INTEREST_NOTE = `Adições à sacola por 100 renderizações de pessoas prováveis. Só países com pelo menos ${MIN_HUMAN_RENDERS} renderizações de pessoas e contagem de sacola não mascarada. É interesse, não conversão: não há como ligar uma compra ao país da visita.`;
-export const COUNTRIES_INTEREST_EMPTY = `Nenhum país com ${MIN_HUMAN_RENDERS} renderizações de pessoas e sacola visível no período.`;
 export const COL_PERSON_RENDERS = "Renderizações de pessoas";
 export const COL_ROBOT_RENDERS = "Renderizações de robôs";
 export const COL_BAG_PER_100 = "Interesse (sacola por 100)";
@@ -259,8 +234,6 @@ export const CITY_UNKNOWN_LABEL = "Cidade desconhecida";
 export const CITY_OTHER_LABEL = "Outras cidades";
 export const cityTitleOf = (countryLabel: string) => `Cidades de ${countryLabel}`;
 export const cityViewLabelOf = (countryLabel: string) => `Ver cidades de ${countryLabel}`;
-export const CITY_EMPTY = "Sem dados de cidade";
-export const CITY_DISABLED = "Contagem de cidade desligada";
 export const citySinceOf = (day: string | null) =>
   day === null
     ? "Ainda não há contagem de cidade."
@@ -289,14 +262,9 @@ export const UNKNOWN_ITEMS: readonly string[] = [
   "Dados de países ainda fechados: ficam em zero até a abertura.",
 ];
 
-export const CLIENT_SAMPLE_LABEL = "apenas visitantes que aceitaram; não é o total";
-export const CLIENT_TITLE = "Visitantes com consentimento";
-export const CLIENT_NOTE = `Eventos do navegador de quem aceitou a medição: ${CLIENT_SAMPLE_LABEL}. Não se somam às renderizações do servidor e não há taxa de consentimento. Células abaixo de ${SMALL_CELL_LIMIT} aparecem como "${SMALL_CELL_TEXT}". Dias UTC.`;
 export const CLIENT_OFF_TITLE = "Medição do navegador desligada";
 export const CLIENT_OFF_TEXT =
   "A opção analytics_client_enabled está desligada: a loja não pede consentimento nem grava eventos do navegador. Só aparece o que foi gravado antes.";
-export const clientSinceOf = (since: string | null) =>
-  since ? `Eventos gravados desde ${since}.` : "Ainda não há eventos gravados.";
 export const CLIENT_DAYS_TITLE = "Por dia";
 export const CLIENT_PRODUCTS_TITLE = "Produtos: visualizações e cliques em adicionar à sacola";
 export const CLIENT_COLLECTIONS_TITLE = "Coleções: visualizações";
@@ -311,13 +279,7 @@ export const COL_CLIENT_CLICKS_CARD = "Cliques no cartão";
 export const OVERVIEW_TITLE = "Visão geral";
 export const OVERVIEW_DESCRIPTION =
   "Resumo de cada análise da loja pública. Só contagens agregadas feitas pelo servidor: sem cookies, sem IP e sem identificar visitantes. Abra uma análise para ver o detalhe.";
-export const OVERVIEW_OPEN = "Ver análise";
 export const overviewOpenLabelOf = (title: string) => `Abrir ${title}`;
 export const OVERVIEW_LOADING = "Carregando";
 export const REPORT_LOADING = "Carregando análise";
-export const OVERVIEW_TOP_COUNTRY = "País com mais pessoas";
-export const OVERVIEW_TOP_SOURCE = "Origem principal";
-export const OVERVIEW_TOP_ITEM = "Produto em destaque";
-export const OVERVIEW_TOP_CRAWLED = "Tipo de página mais lido por robôs";
-export const OVERVIEW_CLIENT_EVENTS = "Eventos registrados";
 export const overviewItemHintOf = (paid: string, bag: string) => `${paid} pagos, ${bag} na sacola`;

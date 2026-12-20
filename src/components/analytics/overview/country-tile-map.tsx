@@ -143,12 +143,14 @@ export function CountryTileMap({
             ) : (
               <div
                 key={tile.code}
+                role="img"
+                tabIndex={0}
+                aria-label={label}
                 title={label}
-                className={cn(TILE_BASE, LEVEL_CLASS[tile.level], "z-10")}
+                className={cn(TILE_BASE, TILE_FOCUS, LEVEL_CLASS[tile.level], "z-10")}
                 style={placement}
               >
                 <TileFace tile={tile} />
-                <span className="sr-only">{label}</span>
               </div>
             );
           })}

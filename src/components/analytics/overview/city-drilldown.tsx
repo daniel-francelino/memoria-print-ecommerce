@@ -16,7 +16,7 @@ import {
   cityTitleOf,
   rulesLabelOf,
 } from "@/lib/analytics/overview/analytics-texts";
-import { NO_VALUE, SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
+import { NO_VALUE } from "@/lib/analytics/overview/cells";
 import { getCityReport } from "@/lib/analytics/overview/city.functions";
 import {
   CityCellKind,
@@ -48,13 +48,8 @@ import { ReportBody } from "./report-body";
 import { ReportTable, type ReportColumn } from "./report-table";
 import { CityBodySkeleton } from "./countries-skeleton";
 
-const CELL_TEXT = {
-  [CityCellKind.Small]: SMALL_CELL_TEXT,
-  [CityCellKind.Hidden]: NO_VALUE,
-} as const;
-
 const textOf = (cell: CityCell) =>
-  cell.kind === CityCellKind.Value ? String(cell.value) : CELL_TEXT[cell.kind];
+  cell.kind === CityCellKind.Value ? String(cell.value) : NO_VALUE;
 
 const CITY_COLUMNS: readonly ReportColumn<CityDisplayRow>[] = [
   { header: COL_CITY, cell: (row) => row.label },

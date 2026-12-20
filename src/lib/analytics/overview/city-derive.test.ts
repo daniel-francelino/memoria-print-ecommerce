@@ -21,14 +21,13 @@ const other = (column: CityColumn, total: number): CityRow => ({
 });
 
 const value = (cell: CityCell) => (cell.kind === CityCellKind.Value ? cell.value : null);
-const cellOf = (kind: CityCell["kind"]) => ({ kind }) as CityCell;
 
 describe("cityViewOf on server-masked rows", () => {
   it("renders visible cities and the server remainder as Outras cidades", () => {
     const view = cityViewOf([person("A", 20), person("B", 7), other(CityColumn.Person, 6)]);
     expect(view.rows.map((row) => row.key)).toEqual(["A", "B"]);
     expect(view.other?.label).toBe(CITY_OTHER_LABEL);
-    expect(value(view.other?.person ?? cellOf(CityCellKind.Small))).toBe(6);
+    expect(view.other ? value(view.other.person) : null).toBe(6);
   });
 
   it("has no Outras cidades row when the server sends no remainder", () => {
@@ -76,7 +75,7 @@ describe("cityViewOf defence in depth against unmasked input", () => {
   it("always folds ~other", () => {
     const view = cityViewOf([person("A", 20), person(RenderCityBucket.Other, 30)]);
     expect(view.rows.map((row) => row.key)).toEqual(["A"]);
-    expect(value(view.other?.person ?? cellOf(CityCellKind.Small))).toBe(30);
+    expect(view.other ? value(view.other.person) : null).toBe(30);
   });
 
   it("shows a lone city with one visit", () => {
@@ -85,7 +84,7 @@ describe("cityViewOf defence in depth against unmasked input", () => {
     expect(view.other).toBeNull();
   });
 
-  it("never lets Outras cidades sit between 1 and 4 unless everything is folded", () => {
+  it("always shows numeric values for Outras cidades", () => {
     let seed = 12345;
     const next = () => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
@@ -102,15 +101,8 @@ describe("cityViewOf defence in depth against unmasked input", () => {
         }
       }
       const view = cityViewOf(rows);
-      const shownPerson = view.rows.some((row) => (value(row.person) ?? 0) > 0);
-      const shownBots = view.rows.some((row) => (value(row.bots) ?? 0) > 0);
-      for (const [cell, shown] of [
-        [view.other?.person, shownPerson],
-        [view.other?.bots, shownBots],
-      ] as const) {
-        if (!cell) continue;
-        if (cell.kind === CityCellKind.Small) expect(shown).toBe(false);
-        else expect(value(cell)).not.toBeNull();
+      for (const cell of [view.other?.person, view.other?.bots]) {
+        if (cell) expect(value(cell)).not.toBeNull();
       }
     }
   });

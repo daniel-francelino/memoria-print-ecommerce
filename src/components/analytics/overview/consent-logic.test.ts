@@ -3,6 +3,7 @@ import { ClientCellKind, clientCellOf } from "@/lib/analytics/overview/client-de
 import type { ClientDayRow } from "@/lib/analytics/overview/client-derive";
 import { isSmallCell } from "@/lib/analytics/overview/cells";
 import {
+  MASKED_COUNT,
   clientCountOf,
   dayCellsOf,
   eventsTotalTextOf,
@@ -23,6 +24,7 @@ describe("consent logic", () => {
     expect(isSmallCell(clientCountOf(clientCellOf(2)))).toBe(true);
     expect(isSmallCell(clientCountOf(clientCellOf(4)))).toBe(true);
     expect(clientCountOf(clientCellOf(2))).toBe(clientCountOf(clientCellOf(4)));
+    expect(isSmallCell(MASKED_COUNT)).toBe(true);
     expect(clientCountOf(clientCellOf(12))).toBe(12);
   });
 
