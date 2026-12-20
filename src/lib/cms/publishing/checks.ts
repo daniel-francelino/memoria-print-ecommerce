@@ -9,6 +9,7 @@ import {
   normalizeContent,
   type BlockDef,
 } from "@/lib/shared/content/blocks";
+import { checkPageSeo, type SeoPageValues } from "@/lib/cms/seo/seo-checks";
 import { linkSchema, type Link } from "@/lib/shared/content/link";
 import { settingSchemas } from "@/lib/shared/content/schemas";
 import {
@@ -212,7 +213,15 @@ export function checkStructure(data: StructureData): SiteIssue[] {
     }
   }
 
-  for (const page of data.pages.filter((item) => item.marked)) {
+  const marked = data.pages.filter((item) => item.marked);
+  const seoValues: SeoPageValues[] = marked.map((item) => ({
+    id: item.id,
+    name: pageName(item),
+    title: pageSeo(item.seo).title,
+    description: pageSeo(item.seo).description,
+  }));
+
+  for (const page of marked) {
     const name = pageName(page);
     const pageItem = { kind: "page" as const, pageId: page.id };
     const blocks = sortedBlocks(data.blocks[page.id] ?? []);
@@ -359,6 +368,18 @@ export function checkStructure(data: StructureData): SiteIssue[] {
         item: pageItem,
         message: `SEO da página «${name}»: falta a tradução em ${languageList(seoAbsent)}. Será usado o português.`,
       });
+    }
+    const ownSeo = seoValues.find((item) => item.id === page.id);
+    if (ownSeo) {
+      for (const warning of checkPageSeo(ownSeo, seoValues, data.languages)) {
+        if (warning.kind === "empty") continue;
+        issues.push({
+          level: "warning",
+          group: "pages",
+          item: pageItem,
+          message: `SEO da página «${name}»: ${warning.message}`,
+        });
+      }
     }
   }
 

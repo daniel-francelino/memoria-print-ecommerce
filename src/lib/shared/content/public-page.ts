@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/shared/contact";
+import { withXDefault } from "@/lib/shared/hreflang";
 import { renderModelFromPublished, type RenderModel } from "./render-model";
 import {
   SUPPORTED_LANGUAGES,
@@ -55,17 +56,15 @@ export function publicHref(path: string, lang: Language, languages: { inUrl: boo
 const pick = (text: Translatable | undefined, lang: Language) =>
   text?.[lang]?.trim() || text?.pt?.trim() || "";
 
-const baseOf = (site: PublishedSite) =>
-  (site.settings.contacts.siteUrl || SITE_URL).replace(/\/+$/, "");
-
 export function buildHead(
   site: PublishedSite,
   page: PublishedPage,
   lang: Language,
   alternates: Partial<Record<Language, string>> | null,
+  siteBase: string = SITE_URL,
 ): PublicHead {
   const defaults = site.settings.seo_defaults;
-  const base = baseOf(site);
+  const base = siteBase.replace(/\/+$/, "");
   const own = pick(page.seo.title, lang);
   const named = pick(page.title, lang);
   const title = own || (named ? `${named} · Memoria Print` : pick(defaults.title, lang));
@@ -80,16 +79,12 @@ export function buildHead(
     canonical: `${base}${localPath === "/" ? "/" : localPath}`,
     noindex: Boolean(page.seo.noindex),
     alternates: alternates
-      ? [
-          ...(Object.entries(alternates) as [Language, string][]).map(([hreflang, href]) => ({
+      ? withXDefault(
+          (Object.entries(alternates) as [Language, string][]).map(([hreflang, href]) => ({
             hreflang,
             href: `${base}${href}`,
           })),
-          {
-            hreflang: "x-default",
-            href: `${base}${publicHref(pathIn(page, languages.fallback), languages.fallback, languages)}`,
-          },
-        ]
+        )
       : [],
   };
 }
@@ -98,6 +93,7 @@ export function resolvePublicPath(
   site: PublishedSite,
   requested: string,
   preferred: Language | null = null,
+  siteBase: string = SITE_URL,
 ): PublicPageResult {
   const languages = site.settings.languages;
   const active = languages.active.length > 0 ? languages.active : [languages.fallback];
@@ -146,7 +142,7 @@ export function resolvePublicPath(
       language,
       alternates,
       active,
-      head: buildHead(site, exact, language ?? languages.fallback, alternates),
+      head: buildHead(site, exact, language ?? languages.fallback, alternates, siteBase),
     };
   }
 

@@ -3,6 +3,7 @@ import { requireActionServer } from "@/lib/shared/auth/server-guards";
 import { invalid, denied, fail, type Result } from "@/lib/shared/server-utils";
 import { parsePublishedSite } from "@/lib/shared/content/published";
 import { redirectIdSchema, saveRedirectSchema } from "@/lib/shared/content/schemas";
+import { getSiteBase } from "@/lib/shared/site-url.server";
 import { buildRobots, buildSitemap } from "@/lib/shared/content/sitemap";
 import type { SiteRedirect } from "@/lib/shared/content/types";
 import { Action } from "@/lib/shared/auth/actions";
@@ -78,9 +79,10 @@ export const getSeoFilesPreview = createServerFn({ method: "GET" }).handler(
       content: data.snapshot,
     });
     if (!site) return invalid("A versão publicada não pôde ser lida.");
+    const base = getSiteBase();
     return {
       ok: true,
-      files: { sitemap: buildSitemap(site), robots: buildRobots(site), number: site.number },
+      files: { sitemap: buildSitemap(site, base), robots: buildRobots(base), number: site.number },
     };
   },
 );

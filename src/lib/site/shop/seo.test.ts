@@ -9,6 +9,7 @@ import {
   X_DEFAULT,
   absoluteUrl,
   buildBreadcrumbJsonLd,
+  buildCatalogAlternates,
   buildCollectionPageJsonLd,
   buildItemListJsonLd,
   buildOrganizationJsonLd,
@@ -26,7 +27,6 @@ import {
   pickProductOwner,
   productSlugOf,
   productUrl,
-  resolveBaseUrl,
   serializeJsonLd,
   shopUrl,
   type ShopSeo,
@@ -52,20 +52,14 @@ const market = (overrides: Partial<PublicMarket>): PublicMarket => ({
 
 const pt = market({});
 
-describe("resolveBaseUrl", () => {
-  it("uses the configured https origin and strips the path", () => {
-    expect(resolveBaseUrl("https://a.example/x/", true, BASE)).toBe("https://a.example");
-  });
-
-  it("allows http only outside production", () => {
-    expect(resolveBaseUrl("http://localhost:3000", false, BASE)).toBe("http://localhost:3000");
-    expect(resolveBaseUrl("http://localhost:3000", true, BASE)).toBe(BASE);
-  });
-
-  it("falls back to the constant when missing or invalid", () => {
-    expect(resolveBaseUrl(undefined, true, BASE)).toBe(BASE);
-    expect(resolveBaseUrl("not a url", false, BASE)).toBe(BASE);
-    expect(resolveBaseUrl("javascript:alert(1)", false, BASE)).toBe(BASE);
+describe("catalog alternates", () => {
+  it("lists pt, en, es reciprocally with x-default on en", () => {
+    expect(buildCatalogAlternates(BASE, undefined)).toEqual([
+      { hreflang: "pt", href: `${BASE}/pt/colecao` },
+      { hreflang: "en", href: `${BASE}/en/collection` },
+      { hreflang: "es", href: `${BASE}/es/coleccion` },
+      { hreflang: X_DEFAULT, href: `${BASE}/en/collection` },
+    ]);
   });
 });
 
@@ -89,12 +83,12 @@ describe("product slugs", () => {
     expect(productUrl(BASE, PARTIAL, "es")).toBe(`${BASE}/es/print/praia-azul`);
   });
 
-  it("lists each locale with its own slug and x-default to pt when content is translated", () => {
+  it("lists each locale with its own slug and x-default to en when content is translated", () => {
     expect(buildProductAlternates(BASE, SLUGS, true)).toEqual([
       { hreflang: "pt", href: `${BASE}/pt/print/praia-azul` },
       { hreflang: "en", href: `${BASE}/en/print/blue-beach` },
       { hreflang: "es", href: `${BASE}/es/print/playa-azul` },
-      { hreflang: X_DEFAULT, href: `${BASE}/pt/print/praia-azul` },
+      { hreflang: X_DEFAULT, href: `${BASE}/en/print/blue-beach` },
     ]);
   });
 
@@ -103,11 +97,18 @@ describe("product slugs", () => {
     expect(links.map((link) => link.hreflang)).toEqual(["pt", "en", X_DEFAULT]);
   });
 
-  it("lists only pt and x-default while translated content is not ready", () => {
+  it("keeps x-default on pt when en is not emitted (translated content not ready)", () => {
     expect(buildProductAlternates(BASE, SLUGS, false)).toEqual([
       { hreflang: "pt", href: `${BASE}/pt/print/praia-azul` },
       { hreflang: X_DEFAULT, href: `${BASE}/pt/print/praia-azul` },
     ]);
+  });
+
+  it("falls back to pt for x-default when en has no slug", () => {
+    const links = buildProductAlternates(BASE, { pt: "praia-azul", es: "playa-azul" }, true);
+    expect(links.find((link) => link.hreflang === X_DEFAULT)?.href).toBe(
+      `${BASE}/pt/print/praia-azul`,
+    );
   });
 
   it("ships with translated content marked as not ready", () => {

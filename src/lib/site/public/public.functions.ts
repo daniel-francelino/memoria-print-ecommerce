@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { LANGUAGE_COOKIE, isSupportedLanguage, languageFromHeader } from "@/lib/shared/language";
+import { getSiteBase } from "@/lib/shared/site-url.server";
 import { fail, type Result } from "@/lib/shared/server-utils";
 import { getSupabaseAnonClient } from "@/lib/shared/supabase/anon";
 import { readCached } from "@/lib/site/public/published-read";
@@ -95,7 +96,9 @@ export const getPublicPage = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<PublicPageResult> => {
     const read = await readCached();
     if (read.kind === "ok")
-      return withPageSlugs(resolvePublicPath(read.site, data.pathname, visitorLanguage()));
+      return withPageSlugs(
+        resolvePublicPath(read.site, data.pathname, visitorLanguage(), getSiteBase()),
+      );
     setResponseStatus(503);
     setResponseHeader("Retry-After", "300");
     return { status: "unavailable", reason: read.kind };
@@ -169,15 +172,18 @@ export const getPublishedSitemap = createServerFn({ method: "GET" }).handler(
   async (): Promise<SeoFile> => {
     const read = await readCached();
     if (read.kind !== "ok") return { kind: read.kind };
-    const shopEntries = await getShopSitemapEntries(read.site.settings.contacts.siteUrl);
-    return { kind: "ok", body: mergeSitemapEntries(buildSitemap(read.site), shopEntries) };
+    const shopEntries = await getShopSitemapEntries();
+    return {
+      kind: "ok",
+      body: mergeSitemapEntries(buildSitemap(read.site, getSiteBase()), shopEntries),
+    };
   },
 );
 
 export const getPublishedRobots = createServerFn({ method: "GET" }).handler(
   async (): Promise<SeoFile> => {
     const read = await readCached();
-    if (read.kind === "ok") return { kind: "ok", body: buildRobots(read.site) };
+    if (read.kind === "ok") return { kind: "ok", body: buildRobots(getSiteBase()) };
     if (read.kind === "none") return { kind: "ok", body: CLOSED_ROBOTS };
     return { kind: "error" };
   },

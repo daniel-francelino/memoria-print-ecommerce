@@ -2,6 +2,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Copy, FileSearch, FileText, LayoutTemplate, Settings2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import type { z } from "zod";
+import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { ConfirmDialog } from "@/components/shared/admin/confirm-dialog";
 import { FieldGroup } from "@/components/shared/admin/field-group";
 import { SelectField, TextField } from "@/components/shared/admin/form-fields";
@@ -27,6 +28,7 @@ import { SettingFormCard } from "@/components/cms/settings/setting-form";
 import { TranslatableField } from "@/components/cms/editor/translatable-field";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { FormDialog } from "@/components/shared/admin/form-dialog";
+import { checkPageSeo, type SeoPageValues } from "@/lib/cms/seo/seo-checks";
 import { slugFrom } from "@/lib/shared/content/slug";
 
 const metaSchema = savePageSchema.omit({ pageId: true, version: true });
@@ -109,12 +111,14 @@ export function LayoutTab({
 
 export function SeoTab({
   page,
+  pages,
   active,
   siteUrl,
   defaults,
   canEdit,
 }: {
   page: SitePage;
+  pages: SitePage[];
   active: Language[];
   siteUrl: string;
   defaults: {
@@ -141,6 +145,19 @@ export function SeoTab({
       es: seo.description.es || defaults.description.es,
     },
   };
+  const others: SeoPageValues[] = pages
+    .filter((item) => item.marked && item.id !== page.id)
+    .map((item) => ({
+      id: item.id,
+      name: item.title.pt.trim() || item.paths.pt,
+      title: item.seo.title,
+      description: item.seo.description,
+    }));
+  const warnings = checkPageSeo(
+    { id: page.id, name: page.title.pt, title: seo.title, description: seo.description },
+    others,
+    active,
+  );
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <SettingFormCard
@@ -151,6 +168,17 @@ export function SeoTab({
         canEdit={canEdit}
         languages={active}
       >
+        {warnings.length > 0 ? (
+          <AlertBanner variant="warning" title="Sugestões para este SEO">
+            <ul className="list-disc space-y-1 pl-4">
+              {warnings.map((warning) => (
+                <li key={`${warning.field}-${warning.language}-${warning.kind}`}>
+                  {warning.message}
+                </li>
+              ))}
+            </ul>
+          </AlertBanner>
+        ) : null}
         <TranslatableField
           id="seo-title"
           label="Título"

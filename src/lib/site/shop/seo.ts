@@ -1,5 +1,7 @@
 import { EMAIL_ADDRESS } from "@/lib/shared/contact";
 import { escapeXml } from "@/lib/shared/content/sitemap";
+import { X_DEFAULT, withXDefault, type HreflangLink } from "@/lib/shared/hreflang";
+import { resolveBaseUrl } from "@/lib/shared/site-url";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 import { REVIEW_MIN_COUNT_FOR_AVERAGE } from "@/lib/shared/reviews/constants";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
@@ -10,7 +12,6 @@ import type {
 } from "@/lib/site/shop/catalog-types";
 
 const SEO_LANGUAGE = "pt";
-export const X_DEFAULT = "x-default";
 export const BRAND_NAME = "Memoria Print";
 export const JSON_LD_TYPE = "application/ld+json";
 export const ROBOTS_NOINDEX_FOLLOW = "noindex,follow";
@@ -31,7 +32,7 @@ const CONTACT_TYPE_SUPPORT = "customer support";
 export const OgType = { Website: OG_TYPE_WEBSITE, Product: OG_TYPE_PRODUCT } as const;
 export type OgType = (typeof OgType)[keyof typeof OgType];
 
-export type HreflangLink = { hreflang: string; href: string };
+export { X_DEFAULT, resolveBaseUrl, type HreflangLink };
 export type ShopSeo = {
   canonical: string;
   alternates: HreflangLink[];
@@ -78,24 +79,6 @@ export type JsonLdProduct = {
   };
 };
 
-const originOf = (candidate: string | undefined, allowHttp: boolean): string | null => {
-  if (!candidate) return null;
-  try {
-    const url = new URL(candidate);
-    if (url.protocol === "https:" || (allowHttp && url.protocol === "http:")) return url.origin;
-    return null;
-  } catch {
-    return null;
-  }
-};
-
-export const resolveBaseUrl = (
-  configured: string | undefined,
-  isProd: boolean,
-  fallback: string,
-): string =>
-  originOf(configured, !isProd) ?? originOf(fallback, true) ?? fallback.replace(/\/+$/, "");
-
 export const shopUrl = (
   base: string,
   options: {
@@ -122,13 +105,13 @@ export const shopUrl = (
 export const buildCatalogAlternates = (
   base: string,
   collectionSlug: string | undefined,
-): HreflangLink[] => [
-  ...SUPPORTED_LANGUAGES.map((language) => ({
-    hreflang: language,
-    href: shopUrl(base, { language, collectionSlug }),
-  })),
-  { hreflang: X_DEFAULT, href: shopUrl(base, { collectionSlug }) },
-];
+): HreflangLink[] =>
+  withXDefault(
+    SUPPORTED_LANGUAGES.map((language) => ({
+      hreflang: language,
+      href: shopUrl(base, { language, collectionSlug }),
+    })),
+  );
 
 export const productSlugOf = (slugs: PtProductSlugs, language: Language): string =>
   slugs[language] ?? slugs.pt;
@@ -153,13 +136,13 @@ export const buildProductAlternates = (
   base: string,
   slugs: PtProductSlugs,
   translated: boolean = TRANSLATED_PRODUCT_CONTENT_READY,
-): HreflangLink[] => [
-  ...productIndexableLanguages(slugs, translated).map((language) => ({
-    hreflang: language,
-    href: productUrl(base, slugs, language),
-  })),
-  { hreflang: X_DEFAULT, href: productUrl(base, slugs, SEO_LANGUAGE) },
-];
+): HreflangLink[] =>
+  withXDefault(
+    productIndexableLanguages(slugs, translated).map((language) => ({
+      hreflang: language,
+      href: productUrl(base, slugs, language),
+    })),
+  );
 
 export const minimalProductSeo = (
   base: string,

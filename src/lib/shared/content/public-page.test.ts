@@ -7,6 +7,7 @@ import {
   type PublishedSite,
 } from "@/lib/shared/content/types";
 
+const BASE = "https://example.test";
 const text = (value: string) => ({ pt: value, en: value, es: value });
 
 const page = (
@@ -46,7 +47,7 @@ const site = (
   media: {},
   redirects,
   settings: {
-    contacts: { whatsapp: "", email: "", siteUrl: "https://example.test" },
+    contacts: { whatsapp: "", email: "", siteUrl: "https://stale.example" },
     social: { instagram: "", pinterest: "", tiktok: "" },
     languages: { active, fallback: "pt", inUrl },
     seo_defaults: { title: text(""), description: text(""), ogImage: null },
@@ -163,15 +164,36 @@ describe("resolvePublicPath pages", () => {
     });
   });
 
-  it("adds hreflang alternates and x-default from the fallback language", () => {
-    const result = resolvePublicPath(site(), "/en/about");
+  it("adds hreflang alternates and x-default to the English alternate", () => {
+    const result = resolvePublicPath(site(), "/en/about", null, BASE);
     if (result.status !== "page") throw new Error("expected a page");
     expect(result.head.alternates).toEqual([
       { hreflang: "pt", href: "https://example.test/pt/sobre" },
       { hreflang: "en", href: "https://example.test/en/about" },
       { hreflang: "es", href: "https://example.test/es/acerca" },
+      { hreflang: "x-default", href: "https://example.test/en/about" },
+    ]);
+  });
+
+  it("points x-default to the first emitted alternate when en is not active", () => {
+    const result = resolvePublicPath(
+      site([], true, { active: ["pt", "es"] }),
+      "/pt/sobre",
+      null,
+      BASE,
+    );
+    if (result.status !== "page") throw new Error("expected a page");
+    expect(result.head.alternates).toEqual([
+      { hreflang: "pt", href: "https://example.test/pt/sobre" },
+      { hreflang: "es", href: "https://example.test/es/acerca" },
       { hreflang: "x-default", href: "https://example.test/pt/sobre" },
     ]);
+  });
+
+  it("uses the given base for the canonical and ignores contacts.siteUrl", () => {
+    const result = resolvePublicPath(site(), "/pt/sobre", null, "https://base.test/");
+    if (result.status !== "page") throw new Error("expected a page");
+    expect(result.head.canonical).toBe("https://base.test/pt/sobre");
   });
 
   it("resolves a page without language when the language is not in the url", () => {

@@ -26,14 +26,13 @@ type LanguageSettings = PublishedSite["settings"]["languages"];
 const site = (
   pages: PublishedPage[],
   languages: LanguageSettings = { active: ["pt"], fallback: "pt", inUrl: false },
-  siteUrl = `${SITE_URL}/`,
 ): PublishedSite => ({
   number: 1,
   publishedAt: "2026-01-01T00:00:00.000Z",
   media: {},
   redirects: [],
   settings: {
-    contacts: { whatsapp: "", email: "", siteUrl },
+    contacts: { whatsapp: "", email: "", siteUrl: "https://stale.example" },
     social: { instagram: "", pinterest: "", tiktok: "" },
     languages,
     seo_defaults: { title: text(""), description: text(""), ogImage: null },
@@ -51,7 +50,7 @@ const INDEXED = page("a", text(INDEXED_PATH), false);
 const NOINDEX = page("b", text(NOINDEX_PATH), true);
 
 describe("buildRobots", () => {
-  const output = buildRobots(site([INDEXED, NOINDEX]));
+  const output = buildRobots(`${SITE_URL}/`);
 
   it("emits exactly the expected robots.txt", () => {
     expect(output).toEqual(
@@ -76,13 +75,13 @@ describe("buildRobots", () => {
 
 describe("buildSitemap", () => {
   it("excludes noindex pages and keeps indexed ones", () => {
-    const xml = buildSitemap(site([INDEXED, NOINDEX]));
+    const xml = buildSitemap(site([INDEXED, NOINDEX]), SITE_URL);
     expect(xml).toContain(`<loc>${SITE_URL}${INDEXED_PATH}</loc>`);
     expect(xml).not.toContain(NOINDEX_PATH);
   });
 
   it("builds urls without a double slash when siteUrl ends with a slash", () => {
-    const xml = buildSitemap(site([INDEXED], undefined, `${SITE_URL}///`));
+    const xml = buildSitemap(site([INDEXED]), `${SITE_URL}///`);
     expect(xml).toContain(`<loc>${SITE_URL}${INDEXED_PATH}</loc>`);
     const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1] ?? "");
     expect(locs.length).toBeGreaterThan(0);
@@ -90,15 +89,22 @@ describe("buildSitemap", () => {
   });
 
   it("omits hreflang and the xhtml namespace when the language is not in the url", () => {
-    const xml = buildSitemap(site([INDEXED]));
+    const xml = buildSitemap(site([INDEXED]), SITE_URL);
     expect(xml).not.toContain("hreflang");
     expect(xml).not.toContain("xmlns:xhtml");
   });
 
-  it("emits one entry per active language with hreflang alternates and x-default from the fallback", () => {
+  it("ignores the stored contacts.siteUrl and uses the given base", () => {
+    const xml = buildSitemap(site([INDEXED]), SITE_URL);
+    expect(xml).not.toContain("stale.example");
+    expect(buildRobots(SITE_URL)).not.toContain("stale.example");
+  });
+
+  it("emits one entry per active language with hreflang alternates and x-default to en", () => {
     const about = page("about", { pt: "/sobre", en: "/about", es: "/acerca" }, false);
     const xml = buildSitemap(
-      site([about, NOINDEX], { active: ["pt", "en"], fallback: "en", inUrl: true }),
+      site([about, NOINDEX], { active: ["pt", "en"], fallback: "pt", inUrl: true }),
+      SITE_URL,
     );
 
     expect(xml).toContain("xmlns:xhtml");
@@ -113,9 +119,22 @@ describe("buildSitemap", () => {
     expect(xml).not.toContain(NOINDEX_PATH);
   });
 
+  it("points x-default to the first emitted alternate when en is not active", () => {
+    const about = page("about", { pt: "/sobre", en: "/about", es: "/acerca" }, false);
+    const xml = buildSitemap(
+      site([about], { active: ["pt", "es"], fallback: "pt", inUrl: true }),
+      SITE_URL,
+    );
+    expect(xml).toContain(`hreflang="x-default" href="${SITE_URL}/pt/sobre"`);
+    expect(xml).not.toContain("/en/");
+  });
+
   it("maps the home path to the bare language prefix", () => {
     const home = page("home", text("/"), false);
-    const xml = buildSitemap(site([home], { active: ["pt", "en"], fallback: "pt", inUrl: true }));
+    const xml = buildSitemap(
+      site([home], { active: ["pt", "en"], fallback: "pt", inUrl: true }),
+      SITE_URL,
+    );
     expect(xml).toContain(`<loc>${SITE_URL}/pt</loc>`);
     expect(xml).toContain(`<loc>${SITE_URL}/en</loc>`);
   });

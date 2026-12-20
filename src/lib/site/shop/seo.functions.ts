@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { INSTAGRAM_URL, SITE_URL } from "@/lib/shared/contact";
+import { INSTAGRAM_URL } from "@/lib/shared/contact";
 import type { Language } from "@/lib/shared/content/types";
 import {
   DEFAULT_LANGUAGE_CODE,
@@ -8,7 +8,7 @@ import {
   isSupportedLanguage,
 } from "@/lib/shared/language";
 import { errorLabel, logError } from "@/lib/shared/logger";
-import { readProcessEnv } from "@/lib/shared/supabase/service.server";
+import { getSiteBase } from "@/lib/shared/site-url.server";
 import {
   batchEntries,
   catalogEntryOf,
@@ -49,14 +49,11 @@ import {
   pickProductOwner,
   OgType,
   minimalProductSeo,
-  resolveBaseUrl,
   serializeJsonLd,
   shopUrl,
   type ShopSeo,
 } from "@/lib/site/shop/seo";
 
-const SITE_URL_ENV = "SITE_URL";
-const IS_PROD = import.meta.env.PROD;
 const HOME_ITEM_LIST_MAX = 8;
 const SEO_NAME_LANGUAGE = "pt";
 const SITEMAP_MAX_PRODUCTS = 5000;
@@ -77,9 +74,6 @@ export type CatalogSeo = ShopSeo & { collectionMissing: boolean };
 
 type OwnedProduct = NonNullable<ShopProduct["product"]>;
 type Owner = { market: PublicMarket; product: OwnedProduct; currency: string };
-
-export const getSiteBase = (fallback: string = SITE_URL): string =>
-  resolveBaseUrl(readProcessEnv(SITE_URL_ENV), IS_PROD, fallback);
 
 const blank = (canonical: string, noindex: boolean, language: Language | null): ShopSeo => ({
   canonical,
@@ -273,7 +267,7 @@ const marketCollectionSlugs = async (markets: PublicMarket[]): Promise<string[]>
     .map((collection) => collection.slug);
 };
 
-export const getShopSitemapEntries = async (fallbackBase: string): Promise<string[]> => {
+export const getShopSitemapEntries = async (): Promise<string[]> => {
   try {
     const marketsResult = await getShopMarkets();
     if (!marketsResult.ok) return [];
@@ -294,7 +288,7 @@ export const getShopSitemapEntries = async (fallbackBase: string): Promise<strin
       }),
     );
     return buildShopSitemapEntries({
-      base: getSiteBase(fallbackBase),
+      base: getSiteBase(),
       markets,
       productsByMarket,
       collectionSlugs,

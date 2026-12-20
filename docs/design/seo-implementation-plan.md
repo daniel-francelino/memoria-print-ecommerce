@@ -256,6 +256,17 @@ None of the packages below touches the critical e-commerce zones in CLAUDE.md §
 | D14 | Scope: pt-PT only, Brazil collections | pt-PT for now (memory); Fortaleza/Jericoacoara as later collections | owner choice |
 | — | VAT / IVA | **Deferred by owner (memory). Not proposed.** | — |
 
+### Decisions taken (owner, 2026-12-20)
+
+- D1 apex host. D2 single source `SITE_URL`. D3 keep the Porto slug `recortes-do-porto` (WP-15 dropped; title and H1 only). D4 "poster" in copy, `/print/` URLs stay. D6 drop `?country=` from links (done, WP-04).
+- D7 launch en/es product pages one language at a time. D8 x-default = en (differs from the recommended pt-PT: WP-17 must align shop and CMS to en). D9 sold out: noindex; deleted: 404/410. D10 allow all AI crawlers. D11 separator ` | Memoria Print` everywhere. D12 tagline "Arte mural nascida de memórias". D14 pt-PT only for now.
+- Still open: D5 (product slugs, later), D13 (shipping and returns texts, owner content).
+
+## Status
+
+- Done: WP-02 (product BreadcrumbList), WP-04 (no `?country=` in links). Review: `docs/auditorias/seo-wp02-wp04-code-review.md`; its medium finding on `productCollection` failure isolation is fixed.
+- Not done: browser check of the stored-market first paint and a test for it (needs component test infra, see analytics follow-up).
+
 ## E. Conflicts and errors in the plan
 
 1. **Vercel** (Etapa 2): hosting is Cloudflare Workers (nitro `cloudflare-module`). SSR is already on. Remove the Vercel step.

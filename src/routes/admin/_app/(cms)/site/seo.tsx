@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
+import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { PageHeader } from "@/components/shared/admin/page-header";
 import { PageSkeleton } from "@/components/shared/admin/skeletons";
 import { LoaderError } from "@/components/cms/common/loader-error";
@@ -12,6 +13,7 @@ import { translatableErrors, useSettingForm } from "@/hooks/cms/settings/use-set
 import { Action, can } from "@/lib/shared/auth/actions";
 import { requireAction } from "@/lib/shared/auth/guards";
 import { adminHead } from "@/lib/shared/auth/head";
+import { checkPageSeo } from "@/lib/cms/seo/seo-checks";
 import { getSiteSettings } from "@/lib/cms/settings/site.functions";
 import type { Language, SettingRecord } from "@/lib/shared/content/types";
 
@@ -71,6 +73,11 @@ function SeoForm({
   const change = (field: "title" | "description") => (lang: Language, text: string) =>
     form.update({ [field]: { ...form.value[field], [lang]: text } });
 
+  const warnings = checkPageSeo(
+    { id: "defaults", name: "", title: form.value.title, description: form.value.description },
+    [],
+    active,
+  );
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       <SettingFormCard
@@ -81,6 +88,17 @@ function SeoForm({
         canEdit={canEdit}
         languages={active}
       >
+        {warnings.length > 0 ? (
+          <AlertBanner variant="warning" title="Sugestões para este SEO">
+            <ul className="list-disc space-y-1 pl-4">
+              {warnings.map((warning) => (
+                <li key={`${warning.field}-${warning.language}-${warning.kind}`}>
+                  {warning.message}
+                </li>
+              ))}
+            </ul>
+          </AlertBanner>
+        ) : null}
         <TranslatableField
           id="title"
           label="Título"
