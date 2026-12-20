@@ -1,6 +1,6 @@
 # Analytics space
 
-Status: proposal · Owner: product owner · Date: 2026-12-13 · Not approved by owner yet
+Status: implemented (space, sub-routes, globe) · Owner: product owner · Date: 2026-12-13 · Updated 2026-12-20. Sections below keep the original proposal; the URL and sidebar sections are current.
 
 ## Problem
 
@@ -31,7 +31,12 @@ Status: proposal · Owner: product owner · Date: 2026-12-13 · Not approved by 
 ## URL
 
 - Keep `/admin/analytics`. Route groups do not change URLs (`project-structure.md`, §6). Moving the route file to an `(analytics)` group is allowed; the URL stays the same.
-- Do not add `/admin/analytics/...` sub-routes now. Tabs stay as they are (local state in `AnalyticsPage`).
+- Sub-routes exist, one per analysis (tabs and section select were removed):
+  - `/admin/analytics` (Visão geral), `/traffic`, `/countries` (with globe), `/sources`, `/funnel`, `/items`, `/crawlers`, `/consent`.
+  - The last one is `consent`, not `client`: `analytics-zone.test.ts` flags files named `client.tsx`.
+- Shared layout route: gate `Action.Shop.View` (children inherit), render-status notices, period select, disclosure.
+- Period is the search param `?days=` (7/30/90/365, default 30; an invalid value falls back to 30). Sidebar clicks drop it, so the period resets to 30.
+- Funil is fixed at 30 days and shows a chip instead of the period select; the globe «Compras» and the Visão geral paid KPI are labelled 30 days for the same reason.
 
 ## Permission
 
@@ -40,8 +45,7 @@ Status: proposal · Owner: product owner · Date: 2026-12-13 · Not approved by 
 
 ## Sidebar of the space
 
-- Group «Loja» (or no label), one item «Visão geral» → `/admin/analytics`, `exact`, `action: Action.Shop.View`.
-- If the owner wants per-analysis items, tabs must become routes or `?tab=` search params first (new decision, not in this scope).
+- 8 items, each `action: Action.Shop.View`: Visão geral (`exact`), Tráfego, Países e cidades, Origens, Funil, Produtos e coleções, Rastreadores, Visitantes (route `consent`; the page title is «Visitantes com consentimento»).
 - Remove «Análise da loja» from `navigation` (Operação).
 - `visibleNavigation` needs a third branch (today: site vs. ERP). `AppSidebar` home link also needs the new space.
 
@@ -87,7 +91,7 @@ Status: proposal · Owner: product owner · Date: 2026-12-13 · Not approved by 
 
 ## Technical design
 
-Decisions fixed by the owner: tile «Analytics», URL `/admin/analytics`, `Action.Shop.View`, Reports stays in Finanças, funnel only in the analytics space (removed from orders), one sidebar item «Visão geral», client-events tab stays.
+Decisions fixed by the owner: tile «Analytics», URL `/admin/analytics`, `Action.Shop.View`, Reports stays in Finanças, funnel only in the analytics space (removed from orders), client-events analysis stays (sidebar item superseded: now 8 items, see Sidebar).
 
 ### 1. Code space: new `analytics` folder (decided)
 - Why: each space owns its folder and ESLint `boundary()` is per space.
@@ -109,7 +113,7 @@ Decisions fixed by the owner: tile «Analytics», URL `/admin/analytics`, `Actio
 - Available tokens (`styles.css`): terracota, azul, cacto, amarelo, argila (+ areia/tinta). `amarelo` is not used by a space tile. Recommendation: `bg-amarelo` needs a contrast check against `text-primary-foreground` (likely poor); if it fails, use `bg-amarelo text-tinta` and widen `SpaceTone`. Do not reuse a tone: two equal tiles hurt recognition. Final colour: `ux-ui-designer`.
 
 ### 5. Tests and validation
-- No nav-config test exists. Add `src/components/shared/admin/nav-config.test.ts` (vitest): `inAnalyticsSpace` matches `/admin/analytics` and children only (not `/admin/analytics-x`); `visibleNavigation` with and without `shop.view` (no empty section); ERP navigation no longer has `/admin/analytics`; `inSiteSpace` and `inAnalyticsSpace` never both true.
+- `src/components/shared/admin/nav-config.test.ts` exists (vitest) and covers: `inAnalyticsSpace` matches `/admin/analytics` and children only (not `/admin/analytics-x`); `visibleNavigation` with and without `shop.view` (no empty section); ERP navigation no longer has `/admin/analytics`; `inSiteSpace` and `inAnalyticsSpace` never both true.
 - `maintenance.test.ts` only uses `/admin` and `/admin/site` as prefixes: no change.
 - Update existing moved tests (derive, country-derive, funnel-types, analytics-zone). 
 - Run: `npm run typecheck`, `npm run lint`, `npx vitest run`, `npm run format:check`. `check:consistency` only if the script references the paths. No build.

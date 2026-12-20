@@ -1,6 +1,6 @@
 # Plan: Analytics screens and country globe
 
-Audience: coordinator (delegation), developers, reviewers. Status: ready to delegate after the owner answers the blocking decisions. Design: `analytics-screens-and-globe.md`. Rules: `AGENTS.md`, `.claude/CLAUDE.md` (no code comments, code in English, UI pt-BR, texts in constants, no `npm run build`, never edit `src/routeTree.gen.ts`, no edits to existing migrations).
+Audience: coordinator (delegation), developers, reviewers. Status: implemented, except the pending items listed in `analytics-screens-and-globe.md` (Status block). Design: `analytics-screens-and-globe.md`. Rules: `AGENTS.md`, `.claude/CLAUDE.md` (no code comments, code in English, UI pt-BR, texts in constants, no `npm run build`, never edit `src/routeTree.gen.ts`, no edits to existing migrations).
 
 ## 1. Verified current state (differences from the design doc)
 

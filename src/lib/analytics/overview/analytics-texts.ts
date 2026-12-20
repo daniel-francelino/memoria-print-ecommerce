@@ -318,6 +318,6 @@ export const REPORT_LOADING = "Carregando análise";
 export const OVERVIEW_TOP_COUNTRY = "País com mais pessoas";
 export const OVERVIEW_TOP_SOURCE = "Origem principal";
 export const OVERVIEW_TOP_ITEM = "Produto em destaque";
-export const OVERVIEW_TOP_CRAWLED = "Página mais lida por robôs";
+export const OVERVIEW_TOP_CRAWLED = "Tipo de página mais lido por robôs";
 export const OVERVIEW_CLIENT_EVENTS = "Eventos registrados";
 export const overviewItemHintOf = (paid: string, bag: string) => `${paid} pagos, ${bag} na sacola`;

@@ -1,8 +1,26 @@
 # Analytics: one screen per analysis, plus country globe
 
-Audience: owner (decisions), developer (implementing). Status: proposal, not approved. Scope: navigation, layout, states, one new visual. No change to server functions, derive logic, SQL or permissions.
+Audience: owner (decisions), developer (implementing). Status: implemented (see Status block). Scope: navigation, layout, states, one new visual. No change to server functions, derive logic, SQL or permissions.
 
 Builds on `analytics-layout-refactor.md` (done 2026-12-13: `AlertBanner`, `ReportBody` skeleton, `ReportTable`, `KpiRow`, disclosure) and answers the open point in `../espacos/analytics-space.md` ("tabs must become routes first").
+
+## Status (2026-12-20)
+
+Shipped: 8 routes and sidebar items, shared layout (`?days=`), Visão geral summary, skeletons and icons, country globe (`cobe`). Commits 9626e79, 0dcba0b, 166b8c3 plus small follow-ups.
+
+Pending:
+- `bun.lock` sync for `cobe` (`bun install`).
+- Browser verification with `design-review`.
+- Test of the period hook: needs `@testing-library/react` + `jsdom`, separate task.
+- Dark-theme recolour of the globe.
+
+Owner decisions:
+- D1: `cobe`, country level only.
+- D2: funnel fixed at 30 days, labelled with a chip (globe «Compras», Visão geral paid KPI).
+- D3: tab strip and section select removed.
+- D4: period resets to 30 on sidebar click.
+- Consent: sidebar «Visitantes», page and Visão geral card «Visitantes com consentimento».
+- D5-D7: plan defaults.
 
 ## Problem
 
@@ -21,7 +39,7 @@ Builds on `analytics-layout-refactor.md` (done 2026-12-13: `AlertBanner`, `Repor
 | Funil | `/admin/analytics/funnel` | `Funnel` | Funil |
 | Produtos e coleções | `/admin/analytics/items` | `Package` | Produtos e coleções |
 | Rastreadores | `/admin/analytics/crawlers` | `Bot` | Rastreadores |
-| Com consentimento | `/admin/analytics/client` | `ShieldCheck` | Visitantes com consentimento |
+| Visitantes | `/admin/analytics/consent` | `ShieldCheck` | Visitantes com consentimento |
 
 - Layout route `(analytics)/analytics/route.tsx`: gate `Action.Shop.View` (children inherit), render-status notices, period `Select`, "Sobre estes números" disclosure.
 - Period lives in the search param `?days=` (values from `ANALYTICS_PERIOD_DAYS`), shared by all screens and linkable. Funil stays fixed at 30 days with its chip.

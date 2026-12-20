@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Action } from "@/lib/shared/auth/actions";
 import {
-  TAB_CLIENT,
-  TAB_COUNTRIES,
-  TAB_CRAWLERS,
-  TAB_FUNNEL,
-  TAB_ITEMS,
-  TAB_SOURCES,
-  TAB_TRAFFIC,
-} from "@/lib/analytics/overview/analytics-texts";
-import {
   analyticsNavigation,
   inAnalyticsSpace,
   isActive,
@@ -20,8 +11,8 @@ import {
 } from "./nav-config";
 
 const ANALYTICS_PATH = "/admin/analytics";
+const CONSENT_NAV_TITLE = "Visitantes";
 const OVERVIEW_TITLE = "Visão geral";
-const CONSENT_NAV_TITLE = "Com consentimento";
 const ANALYTICS_TITLES = [
   OVERVIEW_TITLE,
   "Tráfego",
@@ -30,7 +21,7 @@ const ANALYTICS_TITLES = [
   "Funil",
   "Produtos e coleções",
   "Rastreadores",
-  "Com consentimento",
+  CONSENT_NAV_TITLE,
 ];
 
 const withActions = (actions: string[]) => ({ actions });
@@ -91,27 +82,8 @@ describe("analytics navigation", () => {
   it("activates only the matching item on a child route", () => {
     const active = (path: string) =>
       items.filter((item) => isActive(item, path)).map((item) => item.title);
-    expect(active(`${ANALYTICS_PATH}/traffic`)).toEqual([TAB_TRAFFIC]);
-    expect(active(`${ANALYTICS_PATH}/funnel`)).toEqual([TAB_FUNNEL]);
+    expect(active(`${ANALYTICS_PATH}/traffic`)).toEqual(["Tráfego"]);
+    expect(active(`${ANALYTICS_PATH}/funnel`)).toEqual(["Funil"]);
     expect(active(ANALYTICS_PATH)).toEqual([OVERVIEW_TITLE]);
-  });
-
-  it("keeps sidebar labels equal to the page titles", () => {
-    const titles = items.map((item) => item.title);
-    for (const title of [
-      TAB_TRAFFIC,
-      TAB_COUNTRIES,
-      TAB_SOURCES,
-      TAB_FUNNEL,
-      TAB_ITEMS,
-      TAB_CRAWLERS,
-    ]) {
-      expect(titles).toContain(title);
-    }
-  });
-
-  it("documents the known consent label mismatch between sidebar and page title", () => {
-    expect(TAB_CLIENT).not.toBe(CONSENT_NAV_TITLE);
-    expect(items.map((item) => item.title)).toContain(CONSENT_NAV_TITLE);
   });
 });

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SectionCard } from "@/components/shared/admin/section-card";
 import { Skeleton } from "@/components/shared/ui/skeleton";
 import { cn } from "@/lib/shared/utils";
 
@@ -68,13 +69,13 @@ export function CardSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-3 rounded-2xl border border-border bg-card p-5", className)}>
+    <SectionCard className={cn("space-y-3", className)}>
       <div className="flex items-center gap-2">
         <BlockSkeleton className="size-5" />
         <BlockSkeleton className="h-6 w-48 max-w-full" />
       </div>
       {children}
-    </div>
+    </SectionCard>
   );
 }
 

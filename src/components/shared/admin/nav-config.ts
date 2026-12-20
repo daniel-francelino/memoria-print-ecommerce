@@ -290,7 +290,7 @@ export const analyticsNavigation: NavSection[] = [
         action: Action.Shop.View,
       },
       {
-        title: "Com consentimento",
+        title: "Visitantes",
         icon: ShieldCheck,
         to: "/admin/analytics/consent",
         action: Action.Shop.View,
