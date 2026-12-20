@@ -24,7 +24,7 @@ export const mapTilesSummaryOf = (count: number, topName: string | null, topValu
 
 export const COUNTRIES_NO_GEO_TITLE = "Ainda não há país identificado";
 export const COUNTRIES_NO_GEO_BODY =
-  "Hoje todas as visitas chegam como “Sem dado”. Vale conferir se a geolocalização de IP está ativada na Cloudflare.";
+  "Hoje todas as visitas chegam como “Sem dado”. Vale conferir se a hospedagem está enviando o país da visita.";
 export const COUNTRIES_TABLE_TOGGLE = "Tráfego por país e tipo de visitante";
 export const COUNTRIES_BARS_PEOPLE_LABEL = "Pessoas prováveis por país";
 export const COUNTRIES_BARS_ROBOTS_LABEL = "Robôs por país";
@@ -50,7 +50,7 @@ export const MAP_EMPTY_VISITS_BODY =
   "Quando houver visitas com país identificado, o mapa se preenche.";
 export const MAP_EMPTY_NO_GEO_TITLE = "País ainda não identificado";
 export const MAP_EMPTY_NO_GEO_BODY =
-  "As visitas chegam como “Sem dado”. Assim que a Cloudflare enviar o país, o mapa se preenche.";
+  "As visitas chegam como “Sem dado”. Assim que a hospedagem enviar o país, o mapa se preenche.";
 export const MAP_EMPTY_PAID_TITLE = "Nenhuma compra no mapa ainda";
 export const MAP_EMPTY_PAID_BODY = "Quando houver compras pagas com país, elas aparecem aqui.";
 

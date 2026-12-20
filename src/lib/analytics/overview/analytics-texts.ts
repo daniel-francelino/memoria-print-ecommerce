@@ -195,7 +195,7 @@ export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
   [CountryBucket.Missing]: "Sem dado",
 };
 
-export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
+export const COUNTRIES_NOTE = `País estimado pelo IP, informado pela hospedagem; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
 export const COUNTRIES_NOTICES: readonly string[] = [
   `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
   "Os números são renderizações de páginas, não pessoas: uma pessoa com cinco páginas conta cinco.",

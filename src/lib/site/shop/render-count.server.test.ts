@@ -182,13 +182,46 @@ describe("recordRender", () => {
     expect(countries).toEqual(["BR", "PT", "ZZ"]);
   });
 
+  it("uses the Vercel country header when the Cloudflare one is absent", async () => {
+    const rpc = okRpc();
+    recordRender(get("https://shop.test/", { "x-vercel-ip-country": "BR" }), html(), rpc);
+    recordRender(
+      get("https://shop.test/", { "cf-ipcountry": "PT", "x-vercel-ip-country": "BR" }),
+      html(),
+      rpc,
+    );
+    recordRender(get("https://shop.test/", { "x-vercel-ip-country": "br" }), html(), rpc);
+    await flush();
+    const countries = rpc.mock.calls
+      .filter(([name]) => name === "shop_render_count")
+      .map(([, args]) => args?.["p_country"]);
+    expect(countries).toEqual(["BR", "PT", "ZZ"]);
+  });
+
+  it("takes the city from the Vercel city header", async () => {
+    const rpc = okRpc();
+    recordRender(
+      get("https://shop.test/", {
+        "x-vercel-ip-country": "BR",
+        "x-vercel-ip-city": "S%C3%A3o%20Paulo",
+      }),
+      html(),
+      rpc,
+    );
+    await flush();
+    const cities = rpc.mock.calls
+      .filter(([name]) => name === "shop_city_count")
+      .map(([, args]) => args?.["p_city"]);
+    expect(cities).toEqual(["São Paulo"]);
+  });
+
   it("never reads other geo or ip headers for the country", async () => {
     const rpc = okRpc();
     recordRender(
       get("https://shop.test/", {
         "cf-connecting-ip": "203.0.113.9",
         "cf-ipcity": "Lisbon",
-        "x-vercel-ip-country": "BR",
+        "x-vercel-ip-region": "SP",
       }),
       html(),
       rpc,

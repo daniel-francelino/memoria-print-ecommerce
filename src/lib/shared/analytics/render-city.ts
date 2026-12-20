@@ -22,13 +22,33 @@ const cityFromCf = (request: Request): unknown => {
   return cf === null ? undefined : Reflect.get(cf, "city");
 };
 
-export const countryFromCf = (request: Request): string | null => {
+const VERCEL_COUNTRY_HEADER = "x-vercel-ip-country";
+const VERCEL_CITY_HEADER = "x-vercel-ip-city";
+
+const decodedOf = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return "";
+  }
+};
+
+export const countryFromPlatform = (request: Request): string | null => {
+  const fromVercel = request.headers.get(VERCEL_COUNTRY_HEADER);
+  if (fromVercel !== null) return fromVercel;
   const cf = cfObjectOf(request);
   const country = cf === null ? undefined : Reflect.get(cf, "country");
   return typeof country === "string" ? country : null;
 };
 
+const cityFromVercel = (request: Request): string => {
+  const raw = request.headers.get(VERCEL_CITY_HEADER);
+  return raw === null ? "" : decodedOf(raw);
+};
+
 export const cityOfRequest = (request: Request): string => {
   const fromCf = cityFromCf(request);
-  return typeof fromCf === "string" && fromCf.trim() !== "" ? fromCf : RenderCityBucket.Unknown;
+  if (typeof fromCf === "string" && fromCf.trim() !== "") return fromCf;
+  const fromVercel = cityFromVercel(request);
+  return fromVercel.trim() !== "" ? fromVercel : RenderCityBucket.Unknown;
 };

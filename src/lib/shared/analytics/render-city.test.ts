@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyCity, cityOfRequest } from "./render-city";
+import { classifyCity, cityOfRequest, countryFromPlatform } from "./render-city";
 
 const UNKNOWN = "~unknown";
 
@@ -86,5 +86,27 @@ describe("cityOfRequest", () => {
     );
     expect(cityOfRequest(requestWith(cf))).toBe("Porto");
     expect(reads).toEqual(["city"]);
+  });
+});
+
+describe("Vercel geo headers", () => {
+  it("reads the url-encoded city when cf has none", () => {
+    const headers = { "x-vercel-ip-city": "S%C3%A3o%20Paulo" };
+    expect(cityOfRequest(requestWith(undefined, headers))).toBe("São Paulo");
+  });
+
+  it("prefers cf.city over the header", () => {
+    const headers = { "x-vercel-ip-city": "Lisboa" };
+    expect(cityOfRequest(requestWith({ city: "Porto" }, headers))).toBe("Porto");
+  });
+
+  it("returns the unknown bucket for a malformed encoded city", () => {
+    expect(cityOfRequest(requestWith(undefined, { "x-vercel-ip-city": "%E0%A4%A" }))).toBe(UNKNOWN);
+  });
+
+  it("reads the country from the Vercel header, then from cf", () => {
+    expect(countryFromPlatform(requestWith(undefined, { "x-vercel-ip-country": "PT" }))).toBe("PT");
+    expect(countryFromPlatform(requestWith({ country: "BR" }))).toBe("BR");
+    expect(countryFromPlatform(requestWith(undefined))).toBeNull();
   });
 });

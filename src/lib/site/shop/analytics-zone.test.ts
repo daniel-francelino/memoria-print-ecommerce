@@ -195,7 +195,7 @@ describe("C8 only render-city.ts names the cf object and the city header", () =>
       .map(slash)
       .filter((f) => f !== CITY_FILE);
   const GEO_FIELDS =
-    /cf-connecting-ip|x-forwarded-for|x-real-ip|cf-region|cf-postal|cf-timezone|cf-iplatitude|cf-iplongitude|cf-metro|cf-ipcontinent|x-vercel-ip/i;
+    /cf-connecting-ip|x-forwarded-for|x-real-ip|cf-region|cf-postal|cf-timezone|cf-iplatitude|cf-iplongitude|cf-metro|cf-ipcontinent/i;
   const CF_OBJECT = /request\.cf\b|\.cf\?|(?<![\w-])cf(?![\w-])/;
 
   it("keeps cf and the city header out of every other analytics file", () => {
@@ -208,6 +208,11 @@ describe("C8 only render-city.ts names the cf object and the city header", () =>
     }
   });
 
+  it("names the Vercel geo headers only in render-city.ts, and only country and city", () => {
+    for (const file of scanned()) expect(read(file), file).not.toMatch(/x-vercel-ip/i);
+    expect(read(CITY_FILE)).not.toMatch(/x-vercel-ip-(?!country\b|city\b)/i);
+  });
+
   it("reads no other geo field anywhere", () => {
     for (const file of [...scanned(), CITY_FILE]) expect(read(file), file).not.toMatch(GEO_FIELDS);
   });
@@ -217,7 +222,9 @@ describe("C8 only render-city.ts names the cf object and the city header", () =>
     const fields = [...text.matchAll(/Reflect\.get\([^,]+,\s*"([^"]+)"\)/g)].map((m) => m[1]);
     expect(fields).toEqual(["cf", "city", "country"]);
     expect(text).not.toMatch(/region|postal|latitude|longitude|timezone|asn|metro|continent/i);
-    expect(text).not.toMatch(/cf-ipcity|headers\.get|RENDER_CITY_HEADER/i);
+    expect(text).not.toMatch(/cf-ipcity|RENDER_CITY_HEADER/i);
+    const headerReads = [...text.matchAll(/headers\.get\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(headerReads).toEqual(["VERCEL_COUNTRY_HEADER", "VERCEL_CITY_HEADER"]);
   });
 
   it("render-count.server.ts takes the city only through cityOfRequest", () => {
