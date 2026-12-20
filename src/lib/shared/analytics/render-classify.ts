@@ -17,7 +17,12 @@ import {
   AI_CRAWLER_AGENTS,
   AI_USER_FETCH_AGENTS,
   GENERIC_AUTOMATION_AGENTS,
+  GOOGLE_SEARCH_HOST,
+  GOOGLE_SEARCH_PATTERN,
+  IN_APP_AGENT_TOKENS,
   MESSAGING_HOSTS,
+  PINTEREST_HOST,
+  PINTEREST_PATTERN,
   SEARCH_BOT_AGENTS,
   SEARCH_HOSTS,
   SOCIAL_HOSTS,
@@ -81,6 +86,18 @@ const AI_UTM_SOURCES: readonly string[] = [
   UtmSource.Gemini,
 ];
 
+const SOCIAL_UTM_SOURCES: readonly string[] = [
+  UtmSource.Facebook,
+  UtmSource.Instagram,
+  UtmSource.Pinterest,
+  UtmSource.TikTok,
+];
+const SEARCH_UTM_SOURCES: readonly string[] = [
+  UtmSource.Google,
+  UtmSource.Bing,
+  UtmSource.DuckDuckGo,
+];
+
 const includesAny = (value: string, tokens: readonly string[]): boolean =>
   tokens.some((token) => value.includes(token));
 
@@ -123,13 +140,35 @@ const hostOf = (value: string | null): string | null => {
 const listedHost = (host: string, list: readonly string[]): string | null =>
   list.find((entry) => host === entry || host.endsWith(`.${entry}`)) ?? null;
 
+const UTM_SOURCE_ALIASES: Record<string, string> = {
+  "chatgpt.com": UtmSource.ChatGpt,
+  "chat.openai.com": UtmSource.ChatGpt,
+  openai: UtmSource.ChatGpt,
+  "perplexity.ai": UtmSource.Perplexity,
+  "claude.ai": UtmSource.Claude,
+  "gemini.google.com": UtmSource.Gemini,
+  "google.com": UtmSource.Google,
+  "bing.com": UtmSource.Bing,
+  "duckduckgo.com": UtmSource.DuckDuckGo,
+  "facebook.com": UtmSource.Facebook,
+  fb: UtmSource.Facebook,
+  ig: UtmSource.Instagram,
+  "instagram.com": UtmSource.Instagram,
+  "pinterest.com": UtmSource.Pinterest,
+  "tiktok.com": UtmSource.TikTok,
+  wa: UtmSource.WhatsApp,
+  "whatsapp.com": UtmSource.WhatsApp,
+};
+
 const allowlisted = (
   raw: string | null,
   allowed: Record<string, string>,
   other: string,
+  aliases: Record<string, string> = {},
 ): string => {
-  const value = (raw ?? "").trim().toLowerCase();
-  if (value === "") return "";
+  const trimmed = (raw ?? "").trim().toLowerCase();
+  if (trimmed === "") return "";
+  const value = aliases[stripWww(trimmed)] ?? trimmed;
   return Object.values(allowed).includes(value) ? value : other;
 };
 
@@ -146,26 +185,41 @@ const matchHost = (host: string): HostMatch | null => {
     const entry = listedHost(host, list);
     if (entry) return { source, host: entry };
   }
+  if (GOOGLE_SEARCH_PATTERN.test(host)) {
+    return { source: RenderSource.Search, host: GOOGLE_SEARCH_HOST };
+  }
+  if (PINTEREST_PATTERN.test(host)) return { source: RenderSource.Social, host: PINTEREST_HOST };
   return null;
 };
 
 type SourceResult = { source: RenderSource; refHost: string };
+
+const inAppMatchOf = (userAgent: string | null): HostMatch | null => {
+  const agent = (userAgent ?? "").toLowerCase();
+  const entry = IN_APP_AGENT_TOKENS.find(([token]) => agent.includes(token));
+  return entry ? { source: RenderSource.Social, host: entry[2] } : null;
+};
 
 const classifySource = (
   referer: string | null,
   requestHost: string | null,
   utmSource: string,
   utmMedium: string,
+  userAgent: string | null,
 ): SourceResult => {
   const host = hostOf(referer);
   if (host !== null && host === requestHost) return { source: RenderSource.Internal, refHost: "" };
-  const match = host === null ? null : matchHost(host);
+  const hostMatch = host === null ? null : matchHost(host);
+  const match = hostMatch ?? (host === null ? inAppMatchOf(userAgent) : null);
   let source: RenderSource;
   if (PAID_MEDIA.includes(utmMedium)) source = RenderSource.Paid;
   else if (utmMedium === UtmMedium.Email || MESSAGING_UTM_SOURCES.includes(utmSource))
     source = RenderSource.Messaging;
   else if (match) source = match.source;
   else if (AI_UTM_SOURCES.includes(utmSource)) source = RenderSource.AiAssistant;
+  else if (SOCIAL_UTM_SOURCES.includes(utmSource) || utmMedium === UtmMedium.Social)
+    source = RenderSource.Social;
+  else if (SEARCH_UTM_SOURCES.includes(utmSource)) source = RenderSource.Search;
   else if (host !== null) source = RenderSource.Referral;
   else source = RenderSource.Direct;
   const keepHost = match !== null && match.source === source && HOST_PATTERN.test(match.host);
@@ -243,13 +297,19 @@ export const classifyRender = (input: RenderInput): RenderEvent | null => {
   const route = classifyRoute(url.pathname, input.status);
   const actor = classifyActor(input.userAgent);
   const human = actor === RenderActor.LikelyHuman;
-  const utmSource = allowlisted(url.searchParams.get(UTM_SOURCE_PARAM), UtmSource, UtmSource.Other);
+  const utmSource = allowlisted(
+    url.searchParams.get(UTM_SOURCE_PARAM),
+    UtmSource,
+    UtmSource.Other,
+    UTM_SOURCE_ALIASES,
+  );
   const utmMedium = allowlisted(url.searchParams.get(UTM_MEDIUM_PARAM), UtmMedium, UtmMedium.Other);
   const { source, refHost } = classifySource(
     input.referer,
     stripWww(url.hostname.toLowerCase()),
     utmSource,
     utmMedium,
+    input.userAgent,
   );
   const keepHost = human && RENDER_HOST_SOURCES.includes(source);
   return {

@@ -44,6 +44,10 @@ export const AI_ASSISTANT_HOSTS: readonly string[] = [
   "claude.ai",
   "gemini.google.com",
   "copilot.microsoft.com",
+  "copilot.com",
+  "chat.mistral.ai",
+  "you.com",
+  "phind.com",
 ];
 
 export const MESSAGING_HOSTS: readonly string[] = [
@@ -54,6 +58,13 @@ export const MESSAGING_HOSTS: readonly string[] = [
   "mail.google.com",
   "outlook.live.com",
   "outlook.office.com",
+  "outlook.office365.com",
+  "l.wl.co",
+  "l.messenger.com",
+  "messenger.com",
+  "web.telegram.org",
+  "mail.yahoo.com",
+  "mail.proton.me",
 ];
 
 export const SEARCH_HOSTS: readonly string[] = [
@@ -65,13 +76,26 @@ export const SEARCH_HOSTS: readonly string[] = [
   "duckduckgo.com",
   "ecosia.org",
   "search.yahoo.com",
+  "search.brave.com",
+  "startpage.com",
+  "qwant.com",
+  "yandex.com",
+  "yandex.ru",
+  "baidu.com",
+  "ask.com",
 ];
+
+export const GOOGLE_SEARCH_HOST = "google.com";
+export const GOOGLE_SEARCH_PATTERN = /^google\.(com|[a-z]{2}|(co|com)\.[a-z]{2})$/;
+
+export const PINTEREST_HOST = "pinterest.com";
+export const PINTEREST_PATTERN = /^([a-z]{2}\.)?pinterest\.(com|[a-z]{2}|(co|com)\.[a-z]{2})$/;
 
 export const SOCIAL_HOSTS: readonly string[] = [
   "facebook.com",
   "instagram.com",
   "pinterest.com",
-  "pinterest.pt",
+  "pin.it",
   "tiktok.com",
   "t.co",
   "x.com",
@@ -79,4 +103,32 @@ export const SOCIAL_HOSTS: readonly string[] = [
   "linkedin.com",
   "youtube.com",
   "reddit.com",
+  "youtu.be",
+  "fb.me",
+  "fb.com",
+  "lnkd.in",
+  "threads.net",
+  "threads.com",
+  "bsky.app",
+  "snapchat.com",
+  "vk.com",
+  "away.vk.com",
+  "tumblr.com",
+];
+
+export const InAppAgent = {
+  Instagram: "instagram",
+  Facebook: "facebook",
+  TikTok: "tiktok",
+  Pinterest: "pinterest",
+} as const;
+
+export const IN_APP_AGENT_TOKENS: readonly (readonly [string, string, string])[] = [
+  ["instagram", InAppAgent.Instagram, "instagram.com"],
+  ["fban", InAppAgent.Facebook, "facebook.com"],
+  ["fbav", InAppAgent.Facebook, "facebook.com"],
+  ["musical_ly", InAppAgent.TikTok, "tiktok.com"],
+  ["bytedancewebview", InAppAgent.TikTok, "tiktok.com"],
+  ["trill", InAppAgent.TikTok, "tiktok.com"],
+  ["pinterest", InAppAgent.Pinterest, "pinterest.com"],
 ];
