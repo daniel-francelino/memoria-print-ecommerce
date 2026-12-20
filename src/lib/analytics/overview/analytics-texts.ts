@@ -26,7 +26,7 @@ export const TAB_FUNNEL = "Funil";
 export const TAB_ITEMS = "Produtos e coleções";
 export const TAB_CRAWLERS = "Rastreadores";
 export const TAB_COUNTRIES = "Países e cidades";
-export const TAB_CLIENT = "Visitantes com consentimento";
+export const TAB_CLIENT = "Consentimento";
 
 export const TRAFFIC_DESCRIPTION = "Visitas à loja ao longo do tempo, separando pessoas de robôs.";
 export const COUNTRIES_DESCRIPTION = "De onde vêm as visitas e o interesse, por país e por cidade.";

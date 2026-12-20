@@ -169,7 +169,9 @@ export function AnalyticsScreen({
           </>
         }
       />
-      {showPeriod ? <p className="text-xs text-muted-foreground">{PERIOD_NOTE}</p> : null}
+      {showPeriod ? (
+        <p className="text-right text-xs text-muted-foreground">{PERIOD_NOTE}</p>
+      ) : null}
       <Collapsible open={aboutOpen} onOpenChange={setAboutOpen}>
         <CollapsibleContent id={ABOUT_ID} forceMount className="data-[state=closed]:hidden">
           <SectionCard title={UNKNOWN_TITLE}>
