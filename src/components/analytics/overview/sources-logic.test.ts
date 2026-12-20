@@ -23,7 +23,7 @@ describe("shareTextOf", () => {
 
   it("shows the ratio when no cell is masked", () => {
     const rows = [row(RenderSource.Direct, 30, 50), row(RenderSource.Search, 20, 50)];
-    expect(shareTextOf(rows[0] as SourceClassRow, rows)).toBe("60.0%");
+    expect(shareTextOf(rows[0] as SourceClassRow, rows)).toBe("60,0%");
     expect(classShareHiddenOf(rows)).toBe(false);
   });
 

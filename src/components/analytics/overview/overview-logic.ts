@@ -39,7 +39,7 @@ import {
 import type { TrafficRow } from "@/lib/analytics/overview/traffic-types";
 import { RenderActor } from "@/lib/shared/analytics/render-constants";
 import { fillMissingDays } from "./chart-data";
-import { decimalOf, dayMonthOf, geoCellOf, ptDecimalOf } from "./format";
+import { decimalOf, dayMonthOf, geoCellOf } from "./format";
 
 export const OVERVIEW_COUNTRIES_LIMIT = 3;
 export const OVERVIEW_CRAWLER_KINDS_LIMIT = 4;
@@ -180,7 +180,7 @@ export const sparklinePointsOf = (
 };
 
 export const botShareKpiOf = (summary: Pick<TrafficSummary, "bots" | "total">) => ({
-  value: ptDecimalOf(shareTextOf(summary.bots, summary.total)),
+  value: shareTextOf(summary.bots, summary.total),
   hint:
     safeShareBps(summary.bots, summary.total) === null
       ? null

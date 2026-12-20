@@ -115,8 +115,6 @@ export const FLAG_HINT: Record<ItemFlag, string> = {
 export const QUALITY_FLAG =
   "Atenção: há itens com mais pagos do que checkouts iniciados. Os dados estão inconsistentes e precisam de verificação.";
 
-export const TRAFFIC_NOTE =
-  "Renderizações de páginas da loja, separadas entre humanos e robôs pelo agente do navegador. A divisão é uma estimativa: o agente pode ser falsificado e os IPs não são verificados. Agente vazio conta como robô.";
 export const COL_DAY = "Dia";
 export const COL_COUNTRY = "País";
 export const COL_PAGE = "Página";
@@ -138,7 +136,6 @@ export const COL_BAG_RATE = "Sacola / visualizações";
 export const COL_EXIT = "Saída principal";
 export const COL_FLAGS = "Avisos";
 export const BOT_SHARE_LABEL = "Parcela de robôs";
-export const TOTAL_RENDERS_LABEL = "Renderizações contadas";
 
 export const SOURCES_CLASS_TITLE = "Por tipo de origem";
 export const SOURCES_HOST_TITLE = "Sites de origem listados";

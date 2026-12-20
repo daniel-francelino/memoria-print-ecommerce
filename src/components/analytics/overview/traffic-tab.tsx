@@ -1,12 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
-import { Activity, Bot, Percent, User } from "lucide-react";
-import { AlertBanner } from "@/components/shared/admin/alert-banner";
-import { KpiItem, KpiRow } from "@/components/shared/admin/kpi-row";
+import { BarChart3, CalendarDays, FileText } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { Button } from "@/components/shared/ui/button";
-import { Label } from "@/components/shared/ui/label";
-import { Switch } from "@/components/shared/ui/switch";
 import {
   BOT_SHARE_LABEL,
   COL_BOTS,
@@ -16,11 +12,12 @@ import {
   COL_TOTAL,
   KIND_LABEL,
   RULES_MIXED,
-  TOTAL_RENDERS_LABEL,
-  TRAFFIC_NOTE,
   rulesLabelOf,
 } from "@/lib/analytics/overview/analytics-texts";
+import { CHART_MODE_ABSOLUTE, CHART_MODE_LABEL } from "@/lib/analytics/overview/chart-texts";
 import { dayRowsOf, landingRowsOf, trafficSummaryOf } from "@/lib/analytics/overview/derive";
+import { ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
+import { getRenderStatus, getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
 import {
   botDayAlertOf,
   notFoundAlertOf,
@@ -30,60 +27,78 @@ import {
   withoutNotFound,
 } from "@/lib/analytics/overview/traffic-rules";
 import {
+  TRAFFIC_ALERT_BOT_DAY_ACTION,
   TRAFFIC_ALERT_BOT_DAY_DISMISS_KEY,
   TRAFFIC_ALERT_BOT_DAY_TEXT,
   TRAFFIC_ALERT_DISMISS,
   TRAFFIC_ALERT_DISMISS_LABEL,
+  TRAFFIC_ALERT_NOT_FOUND_ACTION,
   TRAFFIC_ALERT_NOT_FOUND_DISMISS_KEY,
   TRAFFIC_ALERT_NOT_FOUND_TEXT,
+  TRAFFIC_ALERT_REGION,
   TRAFFIC_CHART_TITLE,
   TRAFFIC_DATA_CAPTION,
   TRAFFIC_DATA_TITLE,
+  TRAFFIC_EMPTY_DESCRIPTION,
+  TRAFFIC_EMPTY_TITLE,
   TRAFFIC_HIDE_NOT_FOUND,
   TRAFFIC_KPI_HINT_ESTIMATE,
   TRAFFIC_KPI_HINT_TOTAL,
-  TRAFFIC_EMPTY_DESCRIPTION,
-  TRAFFIC_EMPTY_TITLE,
+  TRAFFIC_KPI_RENDERS,
+  TRAFFIC_MODE_BOTS_LABEL,
   TRAFFIC_OFF_DESCRIPTION,
   TRAFFIC_OFF_TITLE,
+  TRAFFIC_PAGES_ANCHOR_ID,
   TRAFFIC_PAGES_EMPTY,
   TRAFFIC_PAGES_FILTERED_DESCRIPTION,
   TRAFFIC_PAGES_FILTERED_TITLE,
   TRAFFIC_PAGES_NO_HUMANS_DESCRIPTION,
   TRAFFIC_PAGES_NO_HUMANS_TITLE,
   TRAFFIC_PAGES_TITLE,
-  TRAFFIC_SERIES_BOTS,
-  TRAFFIC_SERIES_HUMANS,
+  TRAFFIC_SHOW_NOT_FOUND,
   botDayAlertTitle,
   notFoundAlertTitle,
+  trafficChartDescriptionOf,
+  trafficRowsLabelOf,
 } from "@/lib/analytics/overview/traffic-texts";
-import { ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
-import { getRenderStatus, getTrafficReport } from "@/lib/analytics/overview/traffic.functions";
-import type { TrafficReport } from "@/lib/analytics/overview/traffic-types";
+import type { AnalyticsPeriodDays, TrafficReport } from "@/lib/analytics/overview/traffic-types";
 import { RenderKind } from "@/lib/shared/analytics/render-constants";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { cellOf, decimalOf, formatDayOf } from "@/components/analytics/overview/format";
-import { fillMissingDays, maskedTotalText, type StackMode, type StackSeries } from "./chart-data";
-import { CollapsibleData } from "./collapsible-data";
-import { DayBarsChart } from "./day-bars-chart";
-import { RatioBars } from "./ratio-bars";
+import { cellOf, decimalOf, formatDayOf, groupedCellOf } from "./format";
+import { fillMissingDays, maskedTotalText, type StackMode } from "./chart-data";
+import { KIND_COLOR, OverviewColor } from "./overview-colors";
+import { botPeakOf, humanSparkOf } from "./overview-logic";
+import {
+  ALERT_PRIMARY_CLASS,
+  ALERT_SECONDARY_CLASS,
+  AlertCard,
+  AlertTone,
+  CardHeading,
+  ColorBars,
+  DataAccordionCard,
+  KpiCard,
+  KpiGrid,
+  SegmentedControl,
+  Sparkline,
+} from "./overview-parts";
+import { OverviewTrafficChart } from "./overview-traffic-chart";
+import { BOTS_KEY, HUMANS_KEY } from "./overview-traffic-series";
 import { ReportBody } from "./report-body";
 import { ReportEmpty } from "./report-empty";
 import { ReportTable, type ReportColumn } from "./report-table";
 import { useSessionDismiss } from "./session-dismiss";
 import { TrafficSkeleton } from "./traffic-skeleton";
 
-const HUMANS_KEY = "human";
-const BOTS_KEY = "bots";
-const NOT_FOUND_SWITCH_ID = "traffic-hide-not-found";
-const SERIES: readonly StackSeries[] = [
-  { key: HUMANS_KEY, label: TRAFFIC_SERIES_HUMANS },
-  { key: BOTS_KEY, label: TRAFFIC_SERIES_BOTS },
-];
-
 const isKind = (value: string): value is RenderKind =>
   Object.values<string>(RenderKind).includes(value);
 const kindLabelOf = (key: string) => (isKind(key) ? KIND_LABEL[key] : key);
+const kindColorOf = (key: string) => (isKind(key) ? KIND_COLOR[key] : OverviewColor.Human);
+const PAGE_LABEL_WIDTH = "190px";
+
+const MODE_OPTIONS = [
+  { value: "absolute", label: CHART_MODE_ABSOLUTE },
+  { value: "percent", label: TRAFFIC_MODE_BOTS_LABEL },
+] as const satisfies readonly { value: StackMode; label: string }[];
 
 type DayTableRow = { day: string; human: number; bots: number; total: number };
 
@@ -101,48 +116,53 @@ const DAY_COLUMNS: readonly ReportColumn<DayTableRow>[] = [
 
 function DismissibleAlert({
   storageKey,
+  tone,
   title,
   text,
+  primary,
 }: {
   storageKey: string;
+  tone: AlertTone;
   title: string;
   text: string;
+  primary: ReactNode;
 }) {
   const [dismissed, dismiss] = useSessionDismiss(storageKey);
   if (dismissed) return null;
   return (
-    <AlertBanner
-      variant="warning"
-      role="note"
+    <AlertCard
+      tone={tone}
       title={title}
-      action={
-        <Button
-          type="button"
-          variant="ghost"
-          className="min-h-11"
-          aria-label={TRAFFIC_ALERT_DISMISS_LABEL}
-          onClick={dismiss}
-        >
-          {TRAFFIC_ALERT_DISMISS}
-        </Button>
+      text={text}
+      actions={
+        <>
+          {primary}
+          <button
+            type="button"
+            className={ALERT_SECONDARY_CLASS}
+            aria-label={TRAFFIC_ALERT_DISMISS_LABEL}
+            onClick={dismiss}
+          >
+            {TRAFFIC_ALERT_DISMISS}
+          </button>
+        </>
       }
-    >
-      {text}
-    </AlertBanner>
+    />
   );
 }
 
-function TrafficAlerts({ report }: { report: TrafficReport }) {
+function TrafficAlerts({ report, days }: { report: TrafficReport; days: AnalyticsPeriodDays }) {
   const notFound = notFoundAlertOf(report.rows);
   const botDay = botDayAlertOf(report.rows);
   if (!notFound && !botDay) return null;
   const notFoundPercent = notFound ? safeShareBps(notFound.notFound, notFound.humans) : null;
   const botPercent = botDay ? safeShareBps(botDay.bots, botDay.total) : null;
   return (
-    <div className="space-y-2">
+    <section aria-label={TRAFFIC_ALERT_REGION} className="space-y-3">
       {notFound ? (
         <DismissibleAlert
           storageKey={TRAFFIC_ALERT_NOT_FOUND_DISMISS_KEY}
+          tone={AlertTone.Critical}
           title={notFoundAlertTitle(
             notFoundPercent === null
               ? null
@@ -153,19 +173,30 @@ function TrafficAlerts({ report }: { report: TrafficReport }) {
                 },
           )}
           text={TRAFFIC_ALERT_NOT_FOUND_TEXT}
+          primary={
+            <a href={`#${TRAFFIC_PAGES_ANCHOR_ID}`} className={ALERT_PRIMARY_CLASS}>
+              {TRAFFIC_ALERT_NOT_FOUND_ACTION}
+            </a>
+          }
         />
       ) : null}
       {botDay ? (
         <DismissibleAlert
           storageKey={TRAFFIC_ALERT_BOT_DAY_DISMISS_KEY}
+          tone={AlertTone.Warning}
           title={botDayAlertTitle(
             formatDayOf(botDay.day),
             botPercent === null ? null : wholePercentOf(botPercent),
           )}
           text={TRAFFIC_ALERT_BOT_DAY_TEXT}
+          primary={
+            <Link to="/admin/analytics/crawlers" search={{ days }} className={ALERT_PRIMARY_CLASS}>
+              {TRAFFIC_ALERT_BOT_DAY_ACTION}
+            </Link>
+          }
         />
       ) : null}
-    </div>
+    </section>
   );
 }
 
@@ -178,6 +209,7 @@ function PagesCard({ report }: { report: TrafficReport }) {
           key: row.key,
           label: kindLabelOf(row.key),
           value: row.human,
+          color: kindColorOf(row.key),
         })),
         hideNotFound,
       ),
@@ -190,73 +222,111 @@ function PagesCard({ report }: { report: TrafficReport }) {
   const empty = items.every((item) => item.value <= 0);
   return (
     <SectionCard
-      title={TRAFFIC_PAGES_TITLE}
-      actions={
-        <div className="flex min-h-11 items-center gap-2">
-          <Switch
-            id={NOT_FOUND_SWITCH_ID}
-            checked={hideNotFound}
-            onCheckedChange={setHideNotFound}
-          />
-          <Label htmlFor={NOT_FOUND_SWITCH_ID}>{TRAFFIC_HIDE_NOT_FOUND}</Label>
-        </div>
-      }
+      padding="lg"
+      id={TRAFFIC_PAGES_ANCHOR_ID}
+      className="min-w-0 flex-[1_1_520px] scroll-mt-4"
     >
-      {empty ? (
-        hasHumans ? (
-          <ReportEmpty
-            variant="compact"
-            cause={ReportEmptyCause.Filtered}
-            title={TRAFFIC_PAGES_FILTERED_TITLE}
-            description={TRAFFIC_PAGES_FILTERED_DESCRIPTION}
-          />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CardHeading icon={FileText} title={TRAFFIC_PAGES_TITLE} />
+        <button
+          type="button"
+          aria-pressed={hideNotFound}
+          onClick={() => setHideNotFound((value) => !value)}
+          className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-areia-escura focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {hideNotFound ? TRAFFIC_SHOW_NOT_FOUND : TRAFFIC_HIDE_NOT_FOUND}
+        </button>
+      </div>
+      <div className="mt-4">
+        {empty ? (
+          hasHumans ? (
+            <ReportEmpty
+              variant="compact"
+              cause={ReportEmptyCause.Filtered}
+              title={TRAFFIC_PAGES_FILTERED_TITLE}
+              description={TRAFFIC_PAGES_FILTERED_DESCRIPTION}
+            />
+          ) : (
+            <ReportEmpty
+              variant="compact"
+              title={TRAFFIC_PAGES_NO_HUMANS_TITLE}
+              description={TRAFFIC_PAGES_NO_HUMANS_DESCRIPTION}
+            />
+          )
         ) : (
-          <ReportEmpty
-            variant="compact"
-            title={TRAFFIC_PAGES_NO_HUMANS_TITLE}
-            description={TRAFFIC_PAGES_NO_HUMANS_DESCRIPTION}
-          />
-        )
-      ) : (
-        <RatioBars items={items} emptyText={TRAFFIC_PAGES_EMPTY} />
-      )}
-    </SectionCard>
-  );
-}
-
-function DaysCard({ report }: { report: TrafficReport }) {
-  const [mode, setMode] = useState<StackMode>("absolute");
-  const days = useMemo(() => dayRowsOf(report.rows), [report.rows]);
-  const cells = useMemo(
-    () =>
-      fillMissingDays(
-        days.map((row) => ({
-          day: row.day,
-          values: { [HUMANS_KEY]: row.human, [BOTS_KEY]: row.bots },
-        })),
-      ),
-    [days],
-  );
-  return (
-    <SectionCard title={TRAFFIC_CHART_TITLE}>
-      <div className="space-y-3">
-        <DayBarsChart cells={cells} series={SERIES} mode={mode} onModeChange={setMode} />
-        <CollapsibleData title={TRAFFIC_DATA_TITLE} rows={days.length}>
-          <ReportTable
-            caption={TRAFFIC_DATA_CAPTION}
-            columns={DAY_COLUMNS}
-            rows={days}
-            rowKey={(row) => row.day}
-          />
-        </CollapsibleData>
+          <ColorBars items={items} emptyText={TRAFFIC_PAGES_EMPTY} labelWidth={PAGE_LABEL_WIDTH} />
+        )}
       </div>
     </SectionCard>
   );
 }
 
-function TrafficContent({ report, trackingOff }: { report: TrafficReport; trackingOff: boolean }) {
+function ChartCard({ report, totalText }: { report: TrafficReport; totalText: string }) {
+  const [mode, setMode] = useState<StackMode>("absolute");
+  const cells = useMemo(
+    () =>
+      fillMissingDays(
+        dayRowsOf(report.rows).map((row) => ({
+          day: row.day,
+          values: { [HUMANS_KEY]: row.human, [BOTS_KEY]: row.bots },
+        })),
+      ),
+    [report.rows],
+  );
+  const peak = useMemo(() => botPeakOf(report.rows), [report.rows]);
+  return (
+    <SectionCard padding="lg">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CardHeading
+          icon={BarChart3}
+          title={TRAFFIC_CHART_TITLE}
+          description={trafficChartDescriptionOf(totalText)}
+        />
+        <SegmentedControl
+          label={CHART_MODE_LABEL}
+          options={MODE_OPTIONS}
+          value={mode}
+          onChange={setMode}
+        />
+      </div>
+      <div className="mt-4">
+        <OverviewTrafficChart cells={cells} peak={peak} mode={mode} />
+      </div>
+    </SectionCard>
+  );
+}
+
+function DaysCard({ report }: { report: TrafficReport }) {
+  const days = useMemo(() => dayRowsOf(report.rows), [report.rows]);
+  return (
+    <DataAccordionCard
+      icon={CalendarDays}
+      title={TRAFFIC_DATA_TITLE}
+      countLabel={trafficRowsLabelOf(days.length)}
+      className="min-w-0 flex-[1_1_280px]"
+    >
+      <ReportTable
+        caption={TRAFFIC_DATA_CAPTION}
+        columns={DAY_COLUMNS}
+        rows={days}
+        rowKey={(row) => row.day}
+      />
+    </DataAccordionCard>
+  );
+}
+
+function TrafficContent({
+  report,
+  trackingOff,
+  days,
+}: {
+  report: TrafficReport;
+  trackingOff: boolean;
+  days: AnalyticsPeriodDays;
+}) {
   const summary = trafficSummaryOf(report.rows);
   const label = rulesLabelOf(report.rule_versions);
+  const spark = useMemo(() => humanSparkOf(report.rows), [report.rows]);
   if (summary.total === 0) {
     return trackingOff ? (
       <ReportEmpty
@@ -268,45 +338,46 @@ function TrafficContent({ report, trackingOff }: { report: TrafficReport; tracki
       <ReportEmpty title={TRAFFIC_EMPTY_TITLE} description={TRAFFIC_EMPTY_DESCRIPTION} />
     );
   }
+  const totalText = maskedTotalText([summary.human, summary.bots], summary.total);
+  const shareText = shareTextOf(summary.bots, summary.total);
   return (
-    <div className="space-y-4">
-      <TrafficAlerts report={report} />
-      <KpiRow>
-        <KpiItem
-          icon={Activity}
-          label={TOTAL_RENDERS_LABEL}
-          value={maskedTotalText([summary.human, summary.bots], summary.total)}
-          hint={TRAFFIC_KPI_HINT_TOTAL}
-        />
-        <KpiItem
-          icon={User}
+    <div className="space-y-6">
+      <TrafficAlerts report={report} days={days} />
+      <KpiGrid>
+        <KpiCard label={TRAFFIC_KPI_RENDERS} value={totalText} hint={TRAFFIC_KPI_HINT_TOTAL} />
+        <KpiCard
           label={COL_HUMAN}
-          value={cellOf(summary.human)}
+          value={groupedCellOf(summary.human)}
           hint={TRAFFIC_KPI_HINT_ESTIMATE}
+          accessory={
+            spark ? (
+              <Sparkline
+                values={spark.values}
+                label={`${COL_HUMAN}, ${spark.first} – ${spark.last}`}
+              />
+            ) : null
+          }
         />
-        <KpiItem
-          icon={Bot}
+        <KpiCard
           label={COL_BOTS}
-          value={cellOf(summary.bots)}
+          value={groupedCellOf(summary.bots)}
           hint={TRAFFIC_KPI_HINT_ESTIMATE}
         />
-        <KpiItem
-          icon={Percent}
-          label={BOT_SHARE_LABEL}
-          value={shareTextOf(summary.bots, summary.total)}
-          hint={label}
-        />
-      </KpiRow>
+        <KpiCard label={BOT_SHARE_LABEL} value={shareText} hint={label} />
+      </KpiGrid>
       {report.rule_versions.length > 1 ? (
         <p className="text-xs text-muted-foreground">{RULES_MIXED}</p>
       ) : null}
-      <DaysCard report={report} />
-      <PagesCard report={report} />
+      <ChartCard report={report} totalText={totalText} />
+      <div className="flex flex-wrap items-start gap-4">
+        <PagesCard report={report} />
+        <DaysCard report={report} />
+      </div>
     </div>
   );
 }
 
-export function TrafficTab({ days }: { days: number }) {
+export function TrafficTab({ days }: { days: AnalyticsPeriodDays }) {
   const query = useQuery({
     queryKey: [QueryKey.ShopTraffic, days],
     queryFn: () => getTrafficReport({ data: { days } }),
@@ -317,18 +388,15 @@ export function TrafficTab({ days }: { days: number }) {
   });
   const trackingOff = status.data?.ok === true && !status.data.status.enabled;
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">{TRAFFIC_NOTE}</p>
-      <ReportBody
-        result={query.data}
-        pending={query.isPending}
-        failed={query.isError}
-        fetching={query.isFetching}
-        onRetry={() => void query.refetch()}
-        skeleton={<TrafficSkeleton />}
-      >
-        {(report) => <TrafficContent report={report} trackingOff={trackingOff} />}
-      </ReportBody>
-    </div>
+    <ReportBody
+      result={query.data}
+      pending={query.isPending}
+      failed={query.isError}
+      fetching={query.isFetching}
+      onRetry={() => void query.refetch()}
+      skeleton={<TrafficSkeleton />}
+    >
+      {(report) => <TrafficContent report={report} trackingOff={trackingOff} days={days} />}
+    </ReportBody>
   );
 }
