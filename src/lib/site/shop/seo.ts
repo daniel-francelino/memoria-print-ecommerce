@@ -4,6 +4,7 @@ import { X_DEFAULT, withXDefault, type HreflangLink } from "@/lib/shared/hreflan
 import { resolveBaseUrl } from "@/lib/shared/site-url";
 import { SUPPORTED_LANGUAGES, type Language } from "@/lib/shared/content/types";
 import { REVIEW_MIN_COUNT_FOR_AVERAGE } from "@/lib/shared/reviews/constants";
+import { clampSeoTitle, composeSeoDescription, composeSeoTitle } from "@/lib/site/shop/seo-text";
 import { collectionIndexPath, collectionPath, productPath } from "@/lib/site/shop/shop-paths";
 import type {
   PtProductSlugs,
@@ -461,8 +462,8 @@ export const buildShopHead = (
   seo: ShopSeo | undefined,
   fallback: { title: string; description: string },
 ): ShopHead => {
-  const title = seo?.title ? `${seo.title} | ${BRAND_NAME}` : fallback.title;
-  const description = seo?.description || fallback.description;
+  const title = composeSeoTitle(seo?.title) ?? clampSeoTitle(fallback.title);
+  const description = composeSeoDescription(seo?.description, fallback.description) ?? "";
   const noindex = !seo || seo.noindex;
   return {
     meta: [

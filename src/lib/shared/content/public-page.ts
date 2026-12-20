@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/shared/contact";
 import { withXDefault } from "@/lib/shared/hreflang";
+import { SEO_TITLE_SUFFIX } from "@/lib/shared/seo-limits";
 import { renderModelFromPublished, type RenderModel } from "./render-model";
 import {
   SUPPORTED_LANGUAGES,
@@ -67,9 +68,8 @@ export function buildHead(
   const base = siteBase.replace(/\/+$/, "");
   const own = pick(page.seo.title, lang);
   const named = pick(page.title, lang);
-  const title = own || (named ? `${named} · Memoria Print` : pick(defaults.title, lang));
+  const title = own || (named ? `${named}${SEO_TITLE_SUFFIX}` : pick(defaults.title, lang));
   const imageId = page.seo.ogImage?.versionId ?? defaults.ogImage?.versionId;
-  const languages = site.settings.languages;
   const localPath = alternates?.[lang] ?? pathIn(page, lang);
 
   return {

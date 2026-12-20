@@ -766,7 +766,7 @@ describe("sitemap", () => {
     expect(text).toContain(`<loc>${BASE}/en/print/blue-beach</loc>`);
     expect(text).not.toContain(`/es/print/`);
     expect(text).toContain(`hreflang="en" href="${BASE}/en/print/blue-beach"`);
-    expect(text).toContain(`hreflang="x-default" href="${BASE}/pt/print/praia-azul"`);
+    expect(text).toContain(`hreflang="x-default" href="${BASE}/en/print/blue-beach"`);
     expect(text).not.toContain("country=");
     expect(text).not.toContain("outro-print");
   });

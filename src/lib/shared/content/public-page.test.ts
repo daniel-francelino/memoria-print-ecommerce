@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanPath, resolvePublicPath } from "@/lib/shared/content/public-page";
+import { buildHead, cleanPath, resolvePublicPath } from "@/lib/shared/content/public-page";
 import {
   SystemKey,
   type Language,
@@ -137,7 +137,7 @@ describe("resolvePublicPath pages", () => {
   const ALL = ["pt", "en", "es"];
 
   it("resolves a prefixed page with language, alternates and head", () => {
-    const result = resolvePublicPath(site(), "/pt/sobre", "en");
+    const result = resolvePublicPath(site(), "/pt/sobre", "en", BASE);
     expect(result).toMatchObject({
       status: "page",
       language: "pt",
@@ -157,7 +157,7 @@ describe("resolvePublicPath pages", () => {
   });
 
   it("resolves a page in another language", () => {
-    expect(resolvePublicPath(site(), "/en/about")).toMatchObject({
+    expect(resolvePublicPath(site(), "/en/about", null, BASE)).toMatchObject({
       status: "page",
       language: "en",
       head: { canonical: "https://example.test/en/about" },
@@ -197,7 +197,7 @@ describe("resolvePublicPath pages", () => {
   });
 
   it("resolves a page without language when the language is not in the url", () => {
-    const result = resolvePublicPath(site([], false), "/sobre");
+    const result = resolvePublicPath(site([], false), "/sobre", null, BASE);
     expect(result).toMatchObject({
       status: "page",
       language: null,
@@ -207,7 +207,7 @@ describe("resolvePublicPath pages", () => {
   });
 
   it("matches any language path when the language is not in the url", () => {
-    expect(resolvePublicPath(site([], false), "/about")).toMatchObject({
+    expect(resolvePublicPath(site([], false), "/about", null, BASE)).toMatchObject({
       status: "page",
       language: null,
     });
@@ -301,5 +301,40 @@ describe("resolvePublicPath system pages", () => {
       to: "/colecao",
       code: 301,
     });
+  });
+});
+
+describe("buildHead title", () => {
+  const titled = (seoTitle: string, name: string, defaultTitle = ""): string => {
+    const base = site();
+    const withDefaults: PublishedSite = {
+      ...base,
+      settings: {
+        ...base.settings,
+        seo_defaults: { ...base.settings.seo_defaults, title: text(defaultTitle) },
+      },
+    };
+    const target: PublishedPage = {
+      ...ABOUT,
+      title: text(name),
+      seo: { title: text(seoTitle) },
+    };
+    return buildHead(withDefaults, target, "pt", null, BASE).title;
+  };
+
+  it("appends the page name with the pipe suffix", () => {
+    expect(titled("", "Sobre")).toBe("Sobre | Memoria Print");
+  });
+
+  it("keeps the own title without a suffix", () => {
+    expect(titled("Titulo proprio", "Sobre")).toBe("Titulo proprio");
+  });
+
+  it("uses the default title when there is no name", () => {
+    expect(titled("", "", "Padrao")).toBe("Padrao");
+  });
+
+  it("never uses the middle dot separator", () => {
+    expect(titled("", "Sobre")).not.toContain("\u00b7");
   });
 });

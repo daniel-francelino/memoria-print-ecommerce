@@ -23,6 +23,7 @@ import {
 } from "@/lib/site/shop/catalog-types";
 import { readReviewAggregate } from "@/lib/site/shop/review-public.functions";
 import { PRODUCT_REF_MAX } from "@/lib/site/shop/product-ref";
+import { composeSeoDescription, normalizeSeoText } from "@/lib/site/shop/seo-text";
 import { shopTexts } from "@/lib/site/shop/shop-texts";
 import { defaultOpenMarket } from "@/lib/site/shop/open-market";
 import {
@@ -158,8 +159,11 @@ const productSeo = async (
   return {
     canonical,
     alternates: buildProductAlternates(base, slugs),
-    title: product.name,
-    description: product.description || `${product.name}. ${PRODUCT_DESCRIPTION_SUFFIX}`,
+    title: normalizeSeoText(product.name) || null,
+    description: composeSeoDescription(
+      product.description,
+      `${product.name}. ${PRODUCT_DESCRIPTION_SUFFIX}`,
+    ),
     jsonLd: jsonLd ? serializeJsonLd(jsonLd) : null,
     noindex: isProductNoindex(language),
     image: firstImageUrl(base, product.images),
@@ -240,8 +244,8 @@ export const getCatalogSeo = createServerFn({ method: "GET" })
     return {
       canonical,
       alternates,
-      title: collection?.name ?? null,
-      description: description || null,
+      title: normalizeSeoText(collection?.name) || null,
+      description: composeSeoDescription(description),
       jsonLd: documents.length > 0 ? serializeJsonLd(documents) : null,
       noindex: refined,
       image: collectionCoverUrl(base, items, collection?.id),

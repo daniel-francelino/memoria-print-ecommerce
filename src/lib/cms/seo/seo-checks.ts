@@ -1,8 +1,8 @@
 import { LANGUAGE_LABELS } from "@/lib/shared/language";
 import type { Language, Translatable } from "@/lib/shared/content/types";
+import { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX } from "@/lib/shared/seo-limits";
 
-export const SEO_TITLE_MAX = 60;
-export const SEO_DESCRIPTION_MAX = 155;
+export { SEO_DESCRIPTION_MAX, SEO_TITLE_MAX };
 
 export type SeoField = "title" | "description";
 export type SeoWarningKind = "empty" | "too-long" | "duplicate";
@@ -76,12 +76,10 @@ export function checkPageSeo(
       const text = page[field][language];
       const label = LANGUAGE_LABELS[language];
       const kind = seoLengthKind(text, field);
-      if (kind === "empty") {
-        if (language === "pt") {
-          warnings.push({ field, language, kind, message: SEO_WARNING_TEXTS.empty(field) });
-        }
-        continue;
+      if (kind === "empty" && language === "pt") {
+        warnings.push({ field, language, kind, message: SEO_WARNING_TEXTS.empty(field) });
       }
+      if (kind === "empty") continue;
       if (kind === "too-long") {
         warnings.push({
           field,
