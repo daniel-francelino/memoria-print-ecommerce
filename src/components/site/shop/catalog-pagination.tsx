@@ -34,6 +34,7 @@ function PageLink({
         to="/$lang/collection/$slug"
         params={{ lang, slug }}
         search={search}
+        activeOptions={{ exact: true }}
         aria-current={ariaCurrent}
         aria-label={label}
         className={className}
@@ -47,6 +48,7 @@ function PageLink({
       to="/$lang/collection"
       params={{ lang }}
       search={search}
+      activeOptions={{ exact: true }}
       aria-current={ariaCurrent}
       aria-label={label}
       className={className}
