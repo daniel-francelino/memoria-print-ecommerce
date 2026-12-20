@@ -18,7 +18,7 @@ export const OVERVIEW_BOT_DAY_BODY = "Um pico de robôs não indica problema por
 export const OVERVIEW_BOT_DAY_LINK = "Ver rastreadores →";
 export const OVERVIEW_COUNTRY_MISSING_TITLE = "País indisponível";
 export const OVERVIEW_COUNTRY_MISSING_BODY =
-  "Todo o tráfego chega como “Sem dado”: o país da Cloudflare não está chegando ao servidor.";
+  "Todo o tráfego chega como “Sem dado”: o país da hospedagem não está chegando ao servidor.";
 export const OVERVIEW_COUNTRY_MISSING_LINK = "Ver diagnóstico →";
 
 export const OVERVIEW_LOADING = "Carregando";

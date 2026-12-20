@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import { Globe } from "lucide-react";
+import { MapDots } from "./overview-parts";
 import { ReportEmpty } from "./report-empty";
 import {
-  MAP_EMPTY_NO_GEO_BODY,
-  MAP_EMPTY_NO_GEO_TITLE,
+  MAP_EMPTY_ART_BODY,
+  MAP_EMPTY_ART_TITLE,
+  MAP_VERIFY_BUTTON,
   MAP_EMPTY_PAID_BODY,
   MAP_EMPTY_PAID_TITLE,
   MAP_EMPTY_VISITS_BODY,
@@ -52,7 +54,15 @@ function TileFace({ tile }: { tile: Tile }) {
   );
 }
 
-export function MapEmpty({ metric, noGeo }: { metric: GlobeMetric; noGeo: boolean }) {
+export function MapEmpty({
+  metric,
+  noGeo,
+  onVerify,
+}: {
+  metric: GlobeMetric;
+  noGeo: boolean;
+  onVerify?: (() => void) | undefined;
+}) {
   if (metric === GlobeMetric.Paid) {
     return (
       <ReportEmpty
@@ -63,13 +73,37 @@ export function MapEmpty({ metric, noGeo }: { metric: GlobeMetric; noGeo: boolea
       />
     );
   }
+  if (!noGeo) {
+    return (
+      <ReportEmpty
+        variant="compact"
+        icon={Globe}
+        title={MAP_EMPTY_VISITS_TITLE}
+        description={MAP_EMPTY_VISITS_BODY}
+      />
+    );
+  }
   return (
-    <ReportEmpty
-      variant="compact"
-      icon={Globe}
-      title={noGeo ? MAP_EMPTY_NO_GEO_TITLE : MAP_EMPTY_VISITS_TITLE}
-      description={noGeo ? MAP_EMPTY_NO_GEO_BODY : MAP_EMPTY_VISITS_BODY}
-    />
+    <div className="flex flex-col items-center rounded-[14px] border border-dashed border-border bg-areia-clara px-6 py-8 text-center">
+      <MapDots />
+      <span
+        aria-hidden="true"
+        className="-mt-6 mb-3 inline-flex size-[52px] items-center justify-center rounded-full border border-border bg-card text-primary"
+      >
+        <Globe className="size-6" />
+      </span>
+      <p className="font-display text-xl font-medium text-foreground">{MAP_EMPTY_ART_TITLE}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">{MAP_EMPTY_ART_BODY}</p>
+      {onVerify ? (
+        <button
+          type="button"
+          onClick={onVerify}
+          className="mt-4 inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground hover:bg-areia-escura focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {MAP_VERIFY_BUTTON}
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -78,15 +112,17 @@ export function CountryTileMap({
   paidRows,
   metric,
   onSelect,
+  onVerify,
 }: {
   visitRows: readonly GlobeVisitRow[];
   paidRows: readonly GlobePaidRow[];
   metric: GlobeMetric;
   onSelect?: ((code: string) => void) | undefined;
+  onVerify?: (() => void) | undefined;
 }) {
   const map = useMemo(() => tileMapOf(visitRows, paidRows, metric), [visitRows, paidRows, metric]);
   if (map.tiles.length === 0 && map.unplaced.length === 0) {
-    return <MapEmpty metric={metric} noGeo={visitRows.length > 0} />;
+    return <MapEmpty metric={metric} noGeo={visitRows.length > 0} onVerify={onVerify} />;
   }
   const top = map.tiles[0] ?? map.unplaced[0];
   return (

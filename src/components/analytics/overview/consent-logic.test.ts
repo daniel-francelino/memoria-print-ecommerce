@@ -6,6 +6,7 @@ import {
   MASKED_COUNT,
   clientCountOf,
   dayCellsOf,
+  eventsTotalDisplayOf,
   eventsTotalTextOf,
   isZeroCell,
   sinceDateOf,
@@ -62,5 +63,19 @@ describe("consent logic", () => {
   it("formats the since date", () => {
     expect(sinceDateOf("2026-12-11")).toBe("11/12/2026");
     expect(sinceDateOf(null)).toBeNull();
+  });
+
+  it("rounds the headline total when a small cell is on screen", () => {
+    const row = (total: number) => ({
+      day: "2026-12-11",
+      event: "product_view" as const,
+      origin: "" as const,
+      product_id: null,
+      collection_id: null,
+      total,
+    });
+    expect(eventsTotalDisplayOf([row(1234)], false)).toBe("1.234");
+    expect(eventsTotalDisplayOf([row(1234)], true)).toBe("≈ 1.230");
+    expect(eventsTotalDisplayOf([row(3)], true)).toBe("< 5");
   });
 });

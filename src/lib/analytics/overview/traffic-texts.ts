@@ -21,6 +21,15 @@ export const botDayAlertTitle = (day: string, percent: string | null) =>
 export const TRAFFIC_ALERT_BOT_DAY_TEXT =
   "Um pico de robôs não indica problema por si só, mas vale lembrar dele ao ler os números de humanos desse dia.";
 
+export const TRAFFIC_ALERT_NOT_FOUND_ACTION = "Ver URLs 404";
+export const TRAFFIC_ALERT_BOT_DAY_ACTION = "Ver rastreadores →";
+export const TRAFFIC_PAGES_ANCHOR_ID = "traffic-pages";
+export const TRAFFIC_SHOW_NOT_FOUND = "Mostrar 404";
+export const TRAFFIC_KPI_RENDERS = "Renderizações";
+export const trafficChartDescriptionOf = (total: string) =>
+  `Renderizações contadas: ${total}. Robôs identificados pelo agente do navegador; agente vazio conta como robô.`;
+export const trafficRowsLabelOf = (rows: number) => `${rows} ${rows === 1 ? "linha" : "linhas"}`;
+
 export const TRAFFIC_KPI_HINT_TOTAL = "contadas no período";
 export const TRAFFIC_KPI_HINT_ESTIMATE = "estimativa";
 

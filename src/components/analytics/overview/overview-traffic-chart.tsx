@@ -3,7 +3,7 @@ import { SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
 import { CHART_SMALL_NOTE } from "@/lib/analytics/overview/chart-texts";
 import { OVERVIEW_TRAFFIC_NO_RECORD } from "@/lib/analytics/overview/overview-texts";
 import { TRAFFIC_SERIES_BOTS, TRAFFIC_SERIES_HUMANS } from "@/lib/analytics/overview/traffic-texts";
-import { dayChartLabelOf, stackRowsOf, type DayCell } from "./chart-data";
+import { dayChartLabelOf, stackRowsOf, type DayCell, type StackMode } from "./chart-data";
 import { OverviewColor } from "./overview-colors";
 import type { BotPeak } from "./overview-logic";
 import { BOTS_KEY, HUMANS_KEY, TRAFFIC_SERIES } from "./overview-traffic-series";
@@ -19,6 +19,8 @@ const BAR_MAX_WIDTH = 30;
 const BAR_FILL_RATIO = 0.64;
 const BAR_RADIUS = 3;
 const TICK_COUNT = 3;
+const PERCENT_TICK_COUNT = 4;
+const PERCENT_TOP = 100;
 const LABEL_MIN_GAP = 36;
 const GAP_BOX_HEIGHT = 140;
 const GAP_TEXT_MIN_WIDTH = 64;
@@ -89,11 +91,15 @@ export function TrafficLegend() {
 export function OverviewTrafficChart({
   cells,
   peak,
+  mode = "absolute",
 }: {
   cells: readonly DayCell[];
   peak: BotPeak | null;
+  mode?: StackMode;
 }) {
-  const rows = useMemo(() => stackRowsOf(cells, TRAFFIC_SERIES, "absolute"), [cells]);
+  const rows = useMemo(() => stackRowsOf(cells, TRAFFIC_SERIES, mode), [cells, mode]);
+  const percent = mode === "percent";
+  const tickCount = percent ? PERCENT_TICK_COUNT : TICK_COUNT;
   const summary = useMemo(() => dayChartLabelOf(rows, cells), [rows, cells]);
   const hasMasked = rows.some((row) => Object.values(row.masked).some(Boolean));
   const geometry = useMemo(() => {
@@ -104,10 +110,12 @@ export function OverviewTrafficChart({
       0,
       ...rows.map((row) => (row.plotted[HUMANS_KEY] ?? 0) + (row.plotted[BOTS_KEY] ?? 0)),
     );
-    const step = niceStepOf(Math.max(peakTotal, TICK_COUNT) / TICK_COUNT);
-    const top = step * TICK_COUNT;
+    const step = percent
+      ? PERCENT_TOP / PERCENT_TICK_COUNT
+      : niceStepOf(Math.max(peakTotal, TICK_COUNT) / TICK_COUNT);
+    const top = percent ? PERCENT_TOP : step * TICK_COUNT;
     return { slot, barWidth, step, top };
-  }, [rows]);
+  }, [rows, percent]);
   const { slot, barWidth, step, top } = geometry;
   const yOf = (value: number) => PLOT_BOTTOM - (value / top) * PLOT_HEIGHT;
   const xOf = (index: number) => PLOT_LEFT + index * slot + (slot - barWidth) / 2;
@@ -124,7 +132,7 @@ export function OverviewTrafficChart({
         aria-label={summary}
         className="mt-4 block h-auto w-full"
       >
-        {Array.from({ length: TICK_COUNT + 1 }, (_, index) => {
+        {Array.from({ length: tickCount + 1 }, (_, index) => {
           const value = index * step;
           const y = yOf(value);
           return (
@@ -144,7 +152,7 @@ export function OverviewTrafficChart({
                 fontSize={12}
                 fill="var(--tinta-suave)"
               >
-                {value}
+                {percent ? `${value}%` : value}
               </text>
             </g>
           );

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Package, ShieldCheck, Layers } from "lucide-react";
+import { CalendarDays, Package, ShieldCheck, Layers, type LucideIcon } from "lucide-react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { AlertBanner } from "@/components/shared/admin/alert-banner";
 import { SMALL_CELL_TEXT } from "@/lib/analytics/overview/cells";
@@ -26,7 +26,15 @@ import {
   CONSENT_COLLECTIONS_EMPTY_TITLE,
   CONSENT_COLLECTIONS_SEARCH,
   CONSENT_COLUMN_KEYS,
-  CONSENT_DAYS_DATA_TITLE,
+  CONSENT_CHART_HIDE,
+  CONSENT_CHART_SHOW,
+  CONSENT_CLICKS_PAGE_SHORT,
+  CONSENT_COLLECTIONS_SUBTITLE,
+  CONSENT_COLLECTIONS_TITLE,
+  CONSENT_PRODUCTS_SUBTITLE,
+  CONSENT_PRODUCTS_TITLE,
+  CONSENT_SEARCH_PLACEHOLDER,
+  CONSENT_VIEWS_SHORT,
   CONSENT_DAYS_EMPTY_TEXT,
   CONSENT_DAYS_EMPTY_TITLE,
   CONSENT_DAYS_SUBTITLE,
@@ -51,23 +59,27 @@ import type { ClientEventsReport } from "@/lib/analytics/overview/client-types";
 import { getItemsReport } from "@/lib/analytics/overview/traffic.functions";
 import { ReportEmptyCause } from "@/lib/analytics/overview/states-texts";
 import { QueryKey } from "@/lib/shared/query-keys";
-import { CollapsibleData } from "./collapsible-data";
+import { SearchField } from "./search-field";
+import { CardHeading } from "./overview-parts";
+import { Button } from "@/components/shared/ui/button";
+import { TOOLBAR_SHOW_LESS, toolbarShowAllLabel } from "@/lib/analytics/overview/chart-texts";
 import {
   CONSENT_SERIES,
   clientCountOf,
   dayCellsOf,
-  eventsTotalTextOf,
+  eventsTotalDisplayOf,
+  hasLargeDayValue,
+  hasSmallCellIn,
   isZeroCell,
   sinceDateOf,
 } from "./consent-logic";
 import { DayBarsChart } from "./day-bars-chart";
-import { formatDayOf } from "./format";
+import { dayMonthOf } from "./format";
 import { HiddenColumns } from "./hidden-columns";
 import { ClientEventsSkeleton } from "./client-events-skeleton";
 import { ReportBody } from "./report-body";
 import { ReportEmpty } from "./report-empty";
 import { ReportTable, type ReportColumn } from "./report-table";
-import { TableToolbar } from "./table-toolbar";
 import { filterRows, limitRows, resolveColumns, type ToolbarColumn } from "./table-logic";
 
 type DayEntry = ClientEventsView["days"][number];
@@ -76,11 +88,12 @@ type CollectionEntry = ClientEventsView["collections"][number];
 
 const DAYS_MAX_HEIGHT = "max-h-96";
 const ROW_LIMIT = 10;
+const SEARCH_MIN_ROWS = 5;
 
 function CellText({ cell }: { cell: ClientCell }) {
   if (cell.kind === ClientCellKind.Small) {
     return (
-      <span className="inline-block min-w-9 rounded-full bg-muted px-2 py-0.5 text-center text-xs text-muted-foreground">
+      <span className="inline-block min-w-[34px] rounded-full bg-areia-escura px-2 py-0.5 text-center text-xs text-muted-foreground">
         {SMALL_CELL_TEXT}
         <span className="sr-only"> ({CONSENT_SMALL_SR})</span>
       </span>
@@ -88,7 +101,7 @@ function CellText({ cell }: { cell: ClientCell }) {
   }
   if (isZeroCell(cell)) {
     return (
-      <span className="text-muted-foreground">
+      <span className="text-tinta-suave">
         <span aria-hidden="true">{CONSENT_ZERO_GLYPH}</span>
         <span className="sr-only">{CONSENT_ZERO_SR}</span>
       </span>
@@ -98,7 +111,7 @@ function CellText({ cell }: { cell: ClientCell }) {
 }
 
 const DAY_COLUMNS: readonly ReportColumn<DayEntry>[] = [
-  { header: COL_DAY, cell: (entry) => formatDayOf(entry.day) },
+  { header: COL_DAY, cell: (entry) => dayMonthOf(entry.day) },
   {
     header: COL_CLIENT_PRODUCT_VIEWS,
     end: true,
@@ -115,20 +128,42 @@ const DAY_COLUMNS: readonly ReportColumn<DayEntry>[] = [
 
 function DaysSection({ view }: { view: ClientEventsView }) {
   const cells = useMemo(() => dayCellsOf(view.days), [view.days]);
+  const [chartOpen, setChartOpen] = useState(false);
+  const chartAvailable = hasLargeDayValue(view.days);
   return (
-    <SectionCard title={CLIENT_DAYS_TITLE} icon={CalendarDays}>
-      <p className="-mt-2 text-sm text-muted-foreground">{CONSENT_DAYS_SUBTITLE}</p>
-      {view.days.length === 0 ? (
-        <ReportEmpty
-          variant="compact"
-          title={CONSENT_DAYS_EMPTY_TITLE}
-          description={CONSENT_DAYS_EMPTY_TEXT}
+    <SectionCard padding="lg">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CardHeading
+          icon={CalendarDays}
+          title={CLIENT_DAYS_TITLE}
+          description={CONSENT_DAYS_SUBTITLE}
         />
-      ) : (
-        <>
-          <DayBarsChart cells={cells} series={CONSENT_SERIES} mode="absolute" />
-          <CollapsibleData title={CONSENT_DAYS_DATA_TITLE} rows={view.days.length}>
+        {chartAvailable ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 rounded-xl border-border bg-card"
+            aria-expanded={chartOpen}
+            onClick={() => setChartOpen((open) => !open)}
+          >
+            {chartOpen ? CONSENT_CHART_HIDE : CONSENT_CHART_SHOW}
+          </Button>
+        ) : null}
+      </div>
+      <div className="mt-4 space-y-4">
+        {view.days.length === 0 ? (
+          <ReportEmpty
+            variant="compact"
+            title={CONSENT_DAYS_EMPTY_TITLE}
+            description={CONSENT_DAYS_EMPTY_TEXT}
+          />
+        ) : (
+          <>
+            {chartAvailable && chartOpen ? (
+              <DayBarsChart cells={cells} series={CONSENT_SERIES} mode="absolute" />
+            ) : null}
             <ReportTable
+              fit
               caption={CLIENT_DAYS_TITLE}
               columns={DAY_COLUMNS}
               rows={view.days}
@@ -136,14 +171,17 @@ function DaysSection({ view }: { view: ClientEventsView }) {
               maxHeight={DAYS_MAX_HEIGHT}
               scrollHint
             />
-          </CollapsibleData>
-        </>
-      )}
+          </>
+        )}
+      </div>
     </SectionCard>
   );
 }
 
-function ItemsTable<R extends { id: string; name: string }>({
+function ItemsCard<R extends { id: string; name: string }>({
+  icon,
+  title,
+  subtitle,
   caption,
   searchLabel,
   emptyTitle,
@@ -151,7 +189,11 @@ function ItemsTable<R extends { id: string; name: string }>({
   rows,
   columns,
   toolbarColumns,
+  className,
 }: {
+  icon: LucideIcon;
+  title: string;
+  subtitle: string;
   caption: string;
   searchLabel: string;
   emptyTitle: string;
@@ -159,47 +201,63 @@ function ItemsTable<R extends { id: string; name: string }>({
   rows: readonly R[];
   columns: readonly (ReportColumn<R> & { key: string })[];
   toolbarColumns: readonly ToolbarColumn<R>[];
+  className: string;
 }) {
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
-  if (rows.length === 0) {
-    return <ReportEmpty variant="compact" title={emptyTitle} description={emptyText} />;
-  }
   const { hidden } = resolveColumns(rows, toolbarColumns, revealed);
   const hiddenKeys = new Set(hidden.map((column) => column.key));
   const shownColumns = columns.filter((column) => !hiddenKeys.has(column.key));
   const matches = filterRows(rows, query, (row) => row.name);
   const shown = limitRows(matches, ROW_LIMIT, showAll);
   return (
-    <div className="space-y-3">
-      <TableToolbar
-        query={query}
-        onQueryChange={setQuery}
-        searchLabel={searchLabel}
-        total={matches.length}
-        limit={ROW_LIMIT}
-        showAll={showAll}
-        onShowAllChange={setShowAll}
-      />
-      {hidden.length > 0 ? (
-        <HiddenColumns
-          headers={hidden}
-          onShow={(key) => setRevealed((current) => new Set([...current, key]))}
-        />
-      ) : null}
-      {shown.length === 0 ? (
-        <ReportEmpty variant="compact" cause={ReportEmptyCause.Filtered} />
-      ) : (
-        <ReportTable
-          caption={caption}
-          columns={shownColumns}
-          rows={shown}
-          rowKey={(row) => row.id}
-          scrollHint
-        />
-      )}
-    </div>
+    <SectionCard padding="lg" className={className}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CardHeading icon={icon} title={title} description={subtitle} />
+        {rows.length > SEARCH_MIN_ROWS ? (
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            label={searchLabel}
+            placeholder={CONSENT_SEARCH_PLACEHOLDER}
+            className="min-w-0 flex-[1_1_180px] sm:max-w-[220px]"
+          />
+        ) : null}
+      </div>
+      <div className="mt-4 space-y-3">
+        {rows.length === 0 ? (
+          <ReportEmpty variant="compact" title={emptyTitle} description={emptyText} />
+        ) : shown.length === 0 ? (
+          <ReportEmpty variant="compact" cause={ReportEmptyCause.Filtered} />
+        ) : (
+          <ReportTable
+            fit
+            caption={caption}
+            columns={shownColumns}
+            rows={shown}
+            rowKey={(row) => row.id}
+          />
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <HiddenColumns
+            headers={hidden}
+            onShow={(key) => setRevealed((current) => new Set([...current, key]))}
+          />
+          {matches.length > ROW_LIMIT ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="ml-auto h-11 rounded-xl border-border bg-card"
+              aria-expanded={showAll}
+              onClick={() => setShowAll(!showAll)}
+            >
+              {showAll ? TOOLBAR_SHOW_LESS : toolbarShowAllLabel(matches.length)}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </SectionCard>
   );
 }
 
@@ -207,13 +265,15 @@ const PRODUCT_COLUMNS: readonly (ReportColumn<ProductEntry> & { key: string })[]
   { key: "name", header: COL_ITEM, cell: (entry) => entry.name },
   {
     key: "views",
-    header: COL_CLIENT_VIEWS,
+    header: CONSENT_VIEWS_SHORT,
+    title: COL_CLIENT_VIEWS,
     end: true,
     cell: (entry) => <CellText cell={entry.views} />,
   },
   {
     key: CONSENT_COLUMN_KEYS.clicksPage,
-    header: COL_CLIENT_CLICKS_PAGE,
+    header: CONSENT_CLICKS_PAGE_SHORT,
+    title: COL_CLIENT_CLICKS_PAGE,
     end: true,
     cell: (entry) => <CellText cell={entry.clicksProductPage} />,
   },
@@ -244,7 +304,8 @@ const COLLECTION_COLUMNS: readonly (ReportColumn<CollectionEntry> & { key: strin
   { key: "name", header: COL_ITEM, cell: (entry) => entry.name },
   {
     key: "views",
-    header: COL_CLIENT_VIEWS,
+    header: CONSENT_VIEWS_SHORT,
+    title: COL_CLIENT_VIEWS,
     end: true,
     cell: (entry) => <CellText cell={entry.views} />,
   },
@@ -266,14 +327,18 @@ function ClientContent({
       {CLIENT_OFF_TEXT}
     </AlertBanner>
   );
-  const rule = <p className="min-w-60 flex-1 text-sm text-foreground">{CONSENT_RULE_TEXT}</p>;
+  const rule = (
+    <p className="min-w-0 flex-[1_1_360px] text-sm leading-relaxed text-foreground">
+      {CONSENT_RULE_TEXT}
+    </p>
+  );
   if (since === null) {
     return (
       <div className="space-y-4">
         {banner}
-        <SectionCard>
+        <SectionCard padding="lg">
           <div className="flex flex-wrap items-center gap-4">
-            <ShieldCheck className="size-10 text-cacto" aria-hidden="true" />
+            <ShieldCheck className="size-10 text-cacto" strokeWidth={1.8} aria-hidden="true" />
             {rule}
           </div>
         </SectionCard>
@@ -287,44 +352,48 @@ function ClientContent({
   return (
     <div className="space-y-4">
       {banner}
-      <SectionCard>
+      <SectionCard padding="lg">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <ShieldCheck className="size-10 text-cacto" aria-hidden="true" />
+            <ShieldCheck className="size-10 text-cacto" strokeWidth={1.8} aria-hidden="true" />
             <div>
-              <p className="heading-card text-4xl text-foreground">
-                {eventsTotalTextOf(report.rows)}
+              <p className="font-display text-5xl leading-none font-medium text-foreground">
+                {eventsTotalDisplayOf(report.rows, hasSmallCellIn(view))}
               </p>
-              <p className="text-sm text-muted-foreground">{consentTotalCaption(since)}</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">{consentTotalCaption(since)}</p>
             </div>
           </div>
           {rule}
         </div>
       </SectionCard>
       <DaysSection view={view} />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <SectionCard title={CLIENT_PRODUCTS_TITLE} icon={Package} className="lg:col-span-2">
-          <ItemsTable
-            caption={CLIENT_PRODUCTS_TITLE}
-            searchLabel={CONSENT_PRODUCTS_SEARCH}
-            emptyTitle={CONSENT_PRODUCTS_EMPTY_TITLE}
-            emptyText={CONSENT_PRODUCTS_EMPTY_TEXT}
-            rows={view.products}
-            columns={PRODUCT_COLUMNS}
-            toolbarColumns={PRODUCT_TOOLBAR_COLUMNS}
-          />
-        </SectionCard>
-        <SectionCard title={CLIENT_COLLECTIONS_TITLE} icon={Layers}>
-          <ItemsTable
-            caption={CLIENT_COLLECTIONS_TITLE}
-            searchLabel={CONSENT_COLLECTIONS_SEARCH}
-            emptyTitle={CONSENT_COLLECTIONS_EMPTY_TITLE}
-            emptyText={CONSENT_COLLECTIONS_EMPTY_TEXT}
-            rows={view.collections}
-            columns={COLLECTION_COLUMNS}
-            toolbarColumns={[]}
-          />
-        </SectionCard>
+      <div className="flex flex-wrap items-start gap-4">
+        <ItemsCard
+          className="min-w-0 flex-[2_1_520px]"
+          icon={Package}
+          title={CONSENT_PRODUCTS_TITLE}
+          subtitle={CONSENT_PRODUCTS_SUBTITLE}
+          caption={CLIENT_PRODUCTS_TITLE}
+          searchLabel={CONSENT_PRODUCTS_SEARCH}
+          emptyTitle={CONSENT_PRODUCTS_EMPTY_TITLE}
+          emptyText={CONSENT_PRODUCTS_EMPTY_TEXT}
+          rows={view.products}
+          columns={PRODUCT_COLUMNS}
+          toolbarColumns={PRODUCT_TOOLBAR_COLUMNS}
+        />
+        <ItemsCard
+          className="min-w-0 flex-[1_1_280px]"
+          icon={Layers}
+          title={CONSENT_COLLECTIONS_TITLE}
+          subtitle={CONSENT_COLLECTIONS_SUBTITLE}
+          caption={CLIENT_COLLECTIONS_TITLE}
+          searchLabel={CONSENT_COLLECTIONS_SEARCH}
+          emptyTitle={CONSENT_COLLECTIONS_EMPTY_TITLE}
+          emptyText={CONSENT_COLLECTIONS_EMPTY_TEXT}
+          rows={view.collections}
+          columns={COLLECTION_COLUMNS}
+          toolbarColumns={[]}
+        />
       </div>
       <p className="text-xs text-muted-foreground">{CONSENT_FOOTNOTE}</p>
     </div>

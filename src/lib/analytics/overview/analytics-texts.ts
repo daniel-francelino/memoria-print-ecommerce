@@ -26,7 +26,7 @@ export const TAB_FUNNEL = "Funil";
 export const TAB_ITEMS = "Produtos e coleções";
 export const TAB_CRAWLERS = "Rastreadores";
 export const TAB_COUNTRIES = "Países e cidades";
-export const TAB_CLIENT = "Visitantes com consentimento";
+export const TAB_CLIENT = "Consentimento";
 
 export const TRAFFIC_DESCRIPTION = "Visitas à loja ao longo do tempo, separando pessoas de robôs.";
 export const COUNTRIES_DESCRIPTION = "De onde vêm as visitas e o interesse, por país e por cidade.";
@@ -115,8 +115,6 @@ export const FLAG_HINT: Record<ItemFlag, string> = {
 export const QUALITY_FLAG =
   "Atenção: há itens com mais pagos do que checkouts iniciados. Os dados estão inconsistentes e precisam de verificação.";
 
-export const TRAFFIC_NOTE =
-  "Renderizações de páginas da loja, separadas entre humanos e robôs pelo agente do navegador. A divisão é uma estimativa: o agente pode ser falsificado e os IPs não são verificados. Agente vazio conta como robô.";
 export const COL_DAY = "Dia";
 export const COL_COUNTRY = "País";
 export const COL_PAGE = "Página";
@@ -136,12 +134,11 @@ export const COL_STARTED = "Checkout iniciado";
 export const COL_PAID = "Pago";
 export const COL_BAG_RATE = "Sacola / visualizações";
 export const COL_EXIT = "Saída principal";
-export const COL_FLAGS = "Avisos";
+export const COL_FLAGS = "Aviso";
 export const BOT_SHARE_LABEL = "Parcela de robôs";
-export const TOTAL_RENDERS_LABEL = "Renderizações contadas";
 
 export const SOURCES_CLASS_TITLE = "Por tipo de origem";
-export const SOURCES_HOST_TITLE = "Sites de origem listados";
+export const SOURCES_HOST_TITLE = "Sites de origem";
 export const SOURCES_UTM_TITLE = "UTM permitidos";
 export const SOURCES_LIMIT_NOTE =
   "Este relatório mostra a participação nas visitas. A conversão por origem não existe: ligar uma venda à origem exigiria identificar o visitante, o que precisa de consentimento.";
@@ -195,8 +192,11 @@ export const COUNTRY_BUCKET_LABEL: Record<CountryBucket, string> = {
   [CountryBucket.Missing]: "Sem dado",
 };
 
-export const COUNTRIES_NOTE = `País estimado pelo IP, lido pela Cloudflare; o IP não é guardado. Valores são ${ESTIMATE_LABEL}. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
+export const COUNTRIES_PRIVACY_NOTICE = `País estimado pelo IP, informado pela hospedagem; o IP não é guardado. Todo país com pelo menos ${GEO_MIN_CELL} visita aparece.`;
+export const COUNTRIES_VERIFY_NOTICE =
+  "Como verificar: o país só aparece se a hospedagem enviar o cabeçalho de país da visita ao servidor. Sem ele, as visitas chegam como “Sem dado”.";
 export const COUNTRIES_NOTICES: readonly string[] = [
+  COUNTRIES_PRIVACY_NOTICE,
   `"${GROUP_LABEL[VisitorGroup.Person]}" é um limite superior: a classificação usa só o agente do navegador, e robôs que se passam por navegador contam como pessoas.`,
   "Os números são renderizações de páginas, não pessoas: uma pessoa com cinco páginas conta cinco.",
   "O país de um pedido é o país do endereço de entrega (mercado), não de onde veio a visita. Não há conversão por país do visitante.",

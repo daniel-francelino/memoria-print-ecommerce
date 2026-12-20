@@ -12,6 +12,7 @@ import { cn } from "@/lib/shared/utils";
 
 export type ReportColumn<R> = {
   header: string;
+  title?: string;
   end?: boolean;
   cell: (row: R) => ReactNode;
 };
@@ -23,6 +24,7 @@ export function ReportTable<R>({
   rowKey,
   maxHeight,
   scrollHint,
+  fit = false,
 }: {
   caption: string;
   columns: readonly ReportColumn<R>[];
@@ -30,14 +32,20 @@ export function ReportTable<R>({
   rowKey: (row: R) => string;
   maxHeight?: string | undefined;
   scrollHint?: boolean;
+  fit?: boolean;
 }) {
   return (
     <div>
       {scrollHint ? (
         <p className="mb-2 text-xs text-muted-foreground md:hidden">{SCROLL_HINT}</p>
       ) : null}
-      <div className={cn("relative w-full overflow-auto", maxHeight)}>
-        <table className="w-full min-w-max caption-bottom text-sm">
+      <div
+        className={cn(
+          "relative w-full overflow-auto [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]",
+          maxHeight,
+        )}
+      >
+        <table className={cn("w-full caption-bottom text-sm", !fit && "min-w-max")}>
           <TableCaption className="sr-only">{caption}</TableCaption>
           <TableHeader>
             <TableRow>
@@ -45,8 +53,10 @@ export function ReportTable<R>({
                 <TableHead
                   key={index}
                   scope="col"
+                  title={column.title ?? column.header}
                   className={cn(
-                    "sticky top-0 z-10 bg-card",
+                    "h-auto bg-card py-2 text-xs font-medium text-muted-foreground",
+                    maxHeight && "sticky top-0 z-10",
                     index === 0 && "left-0 z-20",
                     column.end && "text-right",
                   )}
@@ -58,7 +68,7 @@ export function ReportTable<R>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={rowKey(row)}>
+              <TableRow key={rowKey(row)} className="h-11">
                 {columns.map((column, index) => {
                   const sticky = index === 0 ? "sticky left-0 z-0 bg-card" : undefined;
                   return index === 0 ? (

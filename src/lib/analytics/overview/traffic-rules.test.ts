@@ -76,7 +76,7 @@ describe("share masking", () => {
   });
   it("shows the ratio with large cells and zero part", () => {
     expect(safeShareBps(25, 100)).toBe(2500);
-    expect(shareTextOf(0, 100)).toBe("0.0%");
+    expect(shareTextOf(0, 100)).toBe("0,0%");
     expect(safeShareBps(0, 0)).toBeNull();
   });
   it("rounds whole percentages", () => {

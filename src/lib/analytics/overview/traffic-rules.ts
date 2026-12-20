@@ -50,7 +50,7 @@ export const botDayAlertOf = (rows: readonly TrafficRow[]): BotDayAlert | null =
 
 export const shareTextOf = (part: number, total: number) => {
   const bps = safeShareBps(part, total);
-  return bps === null ? NO_VALUE : `${(bps / PERCENT_DIVISOR).toFixed(1)}%`;
+  return bps === null ? NO_VALUE : `${(bps / PERCENT_DIVISOR).toFixed(1)}%`.replace(".", ",");
 };
 
 export const withoutNotFound = <T extends { key: string }>(items: readonly T[], hide: boolean) =>

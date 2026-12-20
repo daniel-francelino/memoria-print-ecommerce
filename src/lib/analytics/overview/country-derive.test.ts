@@ -6,6 +6,7 @@ import {
   countryCodesOf,
   countryDaySeriesOf,
   countryLabelOf,
+  countryNameOf,
   countryRowsOf,
   groupOfActor,
   hasKnownCountryOf,
@@ -231,5 +232,15 @@ describe("hasKnownCountryOf", () => {
   it("ignores buckets", () => {
     expect(hasKnownCountryOf(countryRowsOf([row("XX", "likely_human", 9)]))).toBe(false);
     expect(hasKnownCountryOf(countryRowsOf([row("PT", "likely_human", 1)]))).toBe(true);
+  });
+});
+
+describe("countryNameOf", () => {
+  it("names a country without its code", () => {
+    expect(countryNameOf("PT")).toBe("Portugal");
+    expect(countryLabelOf("PT")).toBe("Portugal (PT)");
+  });
+  it("labels the buckets", () => {
+    expect(countryNameOf("ZZ")).toBe("Sem dado");
   });
 });

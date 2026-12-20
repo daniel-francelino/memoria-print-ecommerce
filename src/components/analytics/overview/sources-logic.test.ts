@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RenderSource } from "@/lib/shared/analytics/render-constants";
 import type { SourceClassRow } from "@/lib/analytics/overview/derive";
-import { classShareHiddenOf, directBannerOf, shareTextOf } from "./sources-logic";
+import { classShareHiddenOf, classValueTextOf, directBannerOf, shareTextOf } from "./sources-logic";
 
 const row = (source: RenderSource, total: number, all: number): SourceClassRow => ({
   source,
@@ -23,7 +23,7 @@ describe("shareTextOf", () => {
 
   it("shows the ratio when no cell is masked", () => {
     const rows = [row(RenderSource.Direct, 30, 50), row(RenderSource.Search, 20, 50)];
-    expect(shareTextOf(rows[0] as SourceClassRow, rows)).toBe("60.0%");
+    expect(shareTextOf(rows[0] as SourceClassRow, rows)).toBe("60,0%");
     expect(classShareHiddenOf(rows)).toBe(false);
   });
 
@@ -57,5 +57,18 @@ describe("directBannerOf", () => {
       row(RenderSource.Search, 20, 50),
     ]);
     expect(banner?.totalText).toBe("50");
+  });
+});
+
+describe("classValueTextOf", () => {
+  it("joins count and share when every type has enough visits", () => {
+    const rows = [row(RenderSource.Direct, 234, 246), row(RenderSource.Search, 12, 246)];
+    expect(classValueTextOf(rows[0] as SourceClassRow, rows)).toBe("234 · 95,1%");
+  });
+
+  it("shows only counts when any type is below the limit", () => {
+    const rows = [row(RenderSource.Direct, 234, 238), row(RenderSource.Search, 4, 238)];
+    expect(classValueTextOf(rows[0] as SourceClassRow, rows)).toBe("234");
+    expect(classValueTextOf(rows[1] as SourceClassRow, rows)).toBe("< 5");
   });
 });

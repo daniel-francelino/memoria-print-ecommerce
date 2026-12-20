@@ -4,6 +4,17 @@ export const CONSENT_RULE_TEXT =
   "Só conta quem aceitou a medição no navegador. Não é o total de visitantes, não se soma às renderizações do servidor e não há taxa de consentimento.";
 export const consentTotalCaption = (since: string | null) =>
   since ? `eventos registrados desde ${since}` : "eventos registrados";
+export const CONSENT_CHART_SHOW = "Ver gráfico";
+export const CONSENT_CHART_HIDE = "Ocultar gráfico";
+export const CONSENT_PRODUCTS_TITLE = "Produtos";
+export const CONSENT_COLLECTIONS_TITLE = "Coleções";
+export const CONSENT_PRODUCTS_SUBTITLE = "Visualizações e cliques em adicionar à sacola";
+export const CONSENT_COLLECTIONS_SUBTITLE = "Visualizações";
+export const CONSENT_SEARCH_PLACEHOLDER = "Buscar item";
+export const CONSENT_VIEWS_SHORT = "Visual.";
+export const CONSENT_CLICKS_PAGE_SHORT = "Cliques na página";
+export const CONSENT_APPROX_PREFIX = "≈";
+export const CONSENT_ROUND_STEP = 10;
 export const CONSENT_DAYS_SUBTITLE = "Eventos do navegador, dias UTC";
 export const CONSENT_CHART_LABEL_PRODUCTS = "Visualizações de produto";
 export const CONSENT_CHART_LABEL_COLLECTIONS = "Visualizações de coleção";

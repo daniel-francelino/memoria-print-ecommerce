@@ -39,7 +39,7 @@ describe("maskedRatioBps", () => {
 describe("rateKpisOf", () => {
   it("shows rate and hint when counts are visible", () => {
     const [first] = rateKpisOf(rowOf({ addToBag: 20, checkoutBegin: 10, paid: 5 }));
-    expect(first).toMatchObject({ value: "50.0%", hint: "10 de 20" });
+    expect(first).toMatchObject({ value: "50,0%", hint: "10 de 20" });
   });
 
   it("suppresses value and counts when a count is masked", () => {
@@ -59,8 +59,8 @@ describe("funnelStepsOf", () => {
   it("scales bars to the largest visible step and shows drops", () => {
     const steps = funnelStepsOf(rowOf({ addToBag: 20, checkoutBegin: 10, paid: 5 }));
     expect(steps.map((step) => step.widthPercent)).toEqual([100, 50, 25]);
-    expect(steps[0]?.dropText).toBe("↓ 50.0% não iniciaram checkout");
-    expect(steps[1]?.dropText).toBe("↓ 50.0% não concluíram o pagamento");
+    expect(steps[0]?.dropText).toBe("↓ 50,0% não iniciaram checkout");
+    expect(steps[1]?.dropText).toBe("↓ 50,0% não concluíram o pagamento");
     expect(steps[2]?.dropText).toBeNull();
   });
 
@@ -103,6 +103,6 @@ describe("gate masking", () => {
   it("shows drop and rate for visible counts", () => {
     const row = rowOf({ accountGateSeen: 20, accountGateDone: 10 });
     expect(maskedGateDropText(row)).toBe("10");
-    expect(maskedGateRateText(row)).toBe("50.0%");
+    expect(maskedGateRateText(row)).toBe("50,0%");
   });
 });

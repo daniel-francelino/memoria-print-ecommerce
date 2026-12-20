@@ -1,7 +1,7 @@
 import { BASIS_POINTS, NO_VALUE, isSmallCell } from "@/lib/analytics/overview/cells";
 import type { SourceClassRow } from "@/lib/analytics/overview/derive";
 import { RenderSource } from "@/lib/shared/analytics/render-constants";
-import { decimalOf, percentOfBps } from "./format";
+import { cellOf, decimalOf, percentOfBps } from "./format";
 
 export const DIRECT_INFLATED_BPS = BASIS_POINTS / 2;
 
@@ -29,3 +29,8 @@ export const classBarItemsOf = (
   rows: readonly SourceClassRow[],
   labelOf: (row: SourceClassRow) => string,
 ) => rows.map((row) => ({ key: row.source, label: labelOf(row), value: row.total }));
+
+export const classValueTextOf = (row: SourceClassRow, rows: readonly SourceClassRow[]) => {
+  const share = shareTextOf(row, rows);
+  return share === NO_VALUE ? cellOf(row.total) : `${cellOf(row.total)} · ${share}`;
+};

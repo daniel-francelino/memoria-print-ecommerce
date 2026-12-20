@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { SectionCard } from "@/components/shared/admin/section-card";
-import { TriangleAlert, type LucideIcon } from "lucide-react";
-import { useId, useMemo, type ReactNode } from "react";
+import { ChevronDown, Info, TriangleAlert, type LucideIcon } from "lucide-react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { overviewOpenLabelOf } from "@/lib/analytics/overview/analytics-texts";
 import { BASIS_POINTS, NO_VALUE } from "@/lib/analytics/overview/cells";
 import { OVERVIEW_OPEN_ARROW } from "@/lib/analytics/overview/overview-texts";
@@ -31,6 +31,40 @@ const DONUT_RADIUS = (DONUT_SIZE - DONUT_STROKE) / 2;
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 const MIN_FILL_PX = 6;
 
+export function CardHeading({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  title: ReactNode;
+  description?: string | undefined;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <span
+        aria-hidden="true"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-areia-escura text-primary"
+      >
+        <Icon className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <h2
+          className={cn(
+            "font-display text-[22px] leading-tight font-medium text-foreground",
+            description ? "" : "pt-1",
+          )}
+        >
+          {title}
+        </h2>
+        {description ? (
+          <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{description}</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function OverviewCard({
   title,
   description,
@@ -50,22 +84,7 @@ export function OverviewCard({
 }) {
   return (
     <SectionCard padding="lg" className={cn("flex flex-col", className)}>
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-areia-escura text-primary"
-        >
-          <Icon className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-display text-[22px] leading-tight font-medium text-foreground">
-            {title}
-          </h2>
-          {description ? (
-            <p className="mt-1.5 text-[13px] leading-normal text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-      </div>
+      <CardHeading icon={Icon} title={title} description={description} />
       <div className="mt-5">{children}</div>
       <div className="mt-auto pt-2 text-right">
         <Link
@@ -310,10 +329,18 @@ export function ColorBars({
   items,
   limit,
   emptyText,
+  labelWidth = "8rem",
+  valueWidth = "3.5rem",
+  textByKey,
+  hideMaskedFill = false,
 }: {
   items: readonly ColoredItem[];
   limit?: number;
   emptyText: string;
+  labelWidth?: string;
+  valueWidth?: string;
+  textByKey?: ReadonlyMap<string, string>;
+  hideMaskedFill?: boolean;
 }) {
   const rows = useMemo(() => rankedRowsOf(items, limit), [items, limit]);
   const colorOf = useMemo(() => new Map(items.map((item) => [item.key, item.color])), [items]);
@@ -323,17 +350,20 @@ export function ColorBars({
       {rows.map((row) => (
         <li
           key={row.key}
-          className="grid min-h-9 grid-cols-[minmax(0,8rem)_1fr_3.5rem] items-center gap-3 text-[13px]"
+          className="grid min-h-9 items-center gap-3 text-[13px]"
+          style={{ gridTemplateColumns: `minmax(0, ${labelWidth}) 1fr ${valueWidth}` }}
         >
           <span className="leading-tight text-foreground">{row.label}</span>
           <span aria-hidden="true" className="relative block h-3.5 rounded-full bg-areia-escura">
             <BarFill
               color={colorOf.get(row.key) ?? OverviewColor.Neutral}
               widthPercent={row.widthPercent}
-              show={row.masked || row.widthPercent > 0}
+              show={(row.masked && !hideMaskedFill) || row.widthPercent > 0}
             />
           </span>
-          <span className="text-right font-semibold tabular-nums text-foreground">{row.text}</span>
+          <span className="text-right font-semibold tabular-nums text-foreground">
+            {row.masked ? row.text : (textByKey?.get(row.key) ?? row.text)}
+          </span>
         </li>
       ))}
     </ol>
@@ -389,6 +419,188 @@ export function SourceBreakdown({
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+export type SegmentOption<T extends string> = { value: T; label: string };
+
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+  tabs = false,
+}: {
+  options: readonly SegmentOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  label: string;
+  tabs?: boolean;
+}) {
+  return (
+    <div
+      role={tabs ? "tablist" : "group"}
+      aria-label={label}
+      className="inline-flex gap-1 rounded-xl bg-areia-escura p-1"
+    >
+      {options.map((option) => {
+        const active = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            {...(tabs ? { role: "tab", "aria-selected": active } : { "aria-pressed": active })}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "h-9 min-w-11 rounded-[9px] px-3.5 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              active
+                ? "bg-card font-semibold text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export const AlertTone = {
+  Critical: "critical",
+  Warning: "warning",
+} as const;
+export type AlertTone = (typeof AlertTone)[keyof typeof AlertTone];
+
+const ALERT_TONE_STYLE: Record<AlertTone, { box: string; icon: string }> = {
+  [AlertTone.Critical]: { box: "border-terracota/35 bg-terracota/10", icon: "text-primary" },
+  [AlertTone.Warning]: { box: "border-amarelo/50 bg-amarelo/20", icon: "text-argila" },
+};
+
+export const ALERT_BUTTON_CLASS =
+  "inline-flex h-11 items-center rounded-xl px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+export const ALERT_PRIMARY_CLASS = `${ALERT_BUTTON_CLASS} bg-primary font-semibold text-primary-foreground hover:bg-primary/90`;
+export const ALERT_SECONDARY_CLASS = `${ALERT_BUTTON_CLASS} border border-border bg-card font-medium text-foreground hover:bg-areia-escura`;
+
+export function AlertCard({
+  tone,
+  title,
+  text,
+  actions,
+}: {
+  tone: AlertTone;
+  title: string;
+  text: string;
+  actions: ReactNode;
+}) {
+  const style = ALERT_TONE_STYLE[tone];
+  return (
+    <div
+      role="note"
+      className={cn("flex flex-wrap items-center gap-4 rounded-2xl border px-6 py-5", style.box)}
+    >
+      <TriangleAlert className={cn("size-7 shrink-0", style.icon)} aria-hidden="true" />
+      <div className="min-w-0 flex-[1_1_360px]">
+        <strong className="text-base font-semibold text-foreground">{title}</strong>
+        <p className="mt-1 text-sm leading-relaxed text-foreground">{text}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">{actions}</div>
+    </div>
+  );
+}
+
+export function DataAccordionCard({
+  icon: Icon,
+  title,
+  countLabel,
+  className,
+  compact = false,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  countLabel: string;
+  className?: string;
+  compact?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <SectionCard padding="lg" className={className}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span
+          className={cn(
+            "inline-flex items-center gap-3 font-display font-medium text-foreground",
+            compact ? "text-xl" : "text-[22px]",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-areia-escura text-primary"
+          >
+            <Icon className="size-5" />
+          </span>
+          {title}
+        </span>
+        <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+          {countLabel}
+          <ChevronDown
+            className={cn(
+              "size-[18px] transition-transform motion-reduce:transition-none",
+              open && "rotate-180",
+            )}
+            aria-hidden="true"
+          />
+        </span>
+      </button>
+      <div id={panelId} hidden={!open} className="pt-3">
+        {open ? children : null}
+      </div>
+    </SectionCard>
+  );
+}
+
+export const StripTone = { Info: "info", Warning: "warning" } as const;
+export type StripTone = (typeof StripTone)[keyof typeof StripTone];
+
+const STRIP_STYLE: Record<StripTone, { box: string; icon: string }> = {
+  [StripTone.Info]: { box: "border-azul/35 bg-azul/10", icon: "text-azul" },
+  [StripTone.Warning]: { box: "border-amarelo/50 bg-amarelo/20", icon: "text-argila" },
+};
+
+export const STRIP_LINK_CLASS =
+  "inline-flex min-h-11 items-center text-sm font-medium text-primary no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export function NoticeStrip({
+  tone,
+  children,
+  action,
+}: {
+  tone: StripTone;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  const style = STRIP_STYLE[tone];
+  const Icon = tone === StripTone.Info ? Info : TriangleAlert;
+  return (
+    <div
+      role="note"
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-2.5",
+        style.box,
+      )}
+    >
+      <Icon className={cn("size-5 shrink-0", style.icon)} aria-hidden="true" />
+      <p className="min-w-0 flex-[1_1_320px] text-sm text-foreground">{children}</p>
+      {action}
     </div>
   );
 }

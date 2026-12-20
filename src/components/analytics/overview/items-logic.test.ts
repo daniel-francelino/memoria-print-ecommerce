@@ -28,7 +28,7 @@ describe("bagRateTextOf", () => {
     expect(bagRateTextOf(row({ humanRenders: 2, addToBag: 0, bagBps: 0 }))).toBe("—");
   });
   it("shows the rate when both counts are visible", () => {
-    expect(bagRateTextOf(row({ humanRenders: 20, addToBag: 5, bagBps: 2500 }))).toBe("25.0%");
+    expect(bagRateTextOf(row({ humanRenders: 20, addToBag: 5, bagBps: 2500 }))).toBe("25,0%");
   });
   it("shows a dash when there are no views", () => {
     expect(bagRateTextOf(row({}))).toBe("—");

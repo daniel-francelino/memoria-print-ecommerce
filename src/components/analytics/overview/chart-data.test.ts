@@ -58,7 +58,7 @@ describe("stackRowsOf masking", () => {
     const [first, , third] = stackRowsOf(cells, SERIES, "percent");
     expect(first?.plotted).toEqual({ humans: 0, bots: 0 });
     expect(first?.texts["humans"]).toBe("< 5");
-    expect(third?.texts["bots"]).toBe("25.0%");
+    expect(third?.texts["bots"]).toBe("25,0%");
   });
 
   it("marks missing days", () => {
@@ -114,7 +114,7 @@ describe("segmentsOf", () => {
       { key: "a", label: "A", value: 75 },
       { key: "b", label: "B", value: 25 },
     ]);
-    expect(rows[0]?.shareText).toBe("75.0%");
+    expect(rows[0]?.shareText).toBe("75,0%");
   });
 });
 

@@ -1,4 +1,7 @@
+import { isSmallCell } from "@/lib/analytics/overview/cells";
 import {
+  CONSENT_APPROX_PREFIX,
+  CONSENT_ROUND_STEP,
   CONSENT_SERIES_KEYS,
   CONSENT_CHART_LABEL_ADD,
   CONSENT_CHART_LABEL_COLLECTIONS,
@@ -8,10 +11,11 @@ import {
   ClientCellKind,
   type ClientCell,
   type ClientDayRow,
+  type ClientEventsView,
 } from "@/lib/analytics/overview/client-derive";
 import type { ClientEventsReport } from "@/lib/analytics/overview/client-types";
 import { fillMissingDays, type DayCell, type StackSeries } from "./chart-data";
-import { cellOf } from "./format";
+import { cellOf, decimalOf } from "./format";
 
 export const MASKED_COUNT = 1;
 const DATE_SEPARATOR = "-";
@@ -57,4 +61,32 @@ export const sinceDateOf = (since: string | null) => {
   if (since === null) return null;
   const [year, month, date] = since.split(DATE_SEPARATOR);
   return year && month && date ? [date, month, year].join(DISPLAY_SEPARATOR) : since;
+};
+
+const cellsOfView = (view: ClientEventsView): ClientCell[] => [
+  ...view.days.flatMap((day) => [
+    day.productViews,
+    day.collectionViews,
+    day.addToBag,
+    day.bagViews,
+  ]),
+  ...view.products.flatMap((item) => [item.views, item.clicksProductPage, item.clicksCard]),
+  ...view.collections.map((item) => item.views),
+];
+
+export const hasSmallCellIn = (view: ClientEventsView) =>
+  cellsOfView(view).some((cell) => cell.kind === ClientCellKind.Small);
+
+export const hasLargeDayValue = (days: readonly ClientDayRow[]) =>
+  days.some((day) =>
+    [day.productViews, day.collectionViews, day.addToBag].some(
+      (cell) => cell.kind === ClientCellKind.Value && !isSmallCell(cell.value) && cell.value > 0,
+    ),
+  );
+
+export const eventsTotalDisplayOf = (rows: ClientEventsReport["rows"], anySmall: boolean) => {
+  const total = eventsTotalOf(rows);
+  if (!anySmall || isSmallCell(total) || total === 0) return cellOf(total);
+  const rounded = Math.round(total / CONSENT_ROUND_STEP) * CONSENT_ROUND_STEP;
+  return `${CONSENT_APPROX_PREFIX} ${decimalOf(rounded)}`;
 };
