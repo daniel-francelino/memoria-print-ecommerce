@@ -19,14 +19,14 @@ const HEX_RADIX = 16;
 const MARKER_ELEVATION = 0.02;
 
 const Token = {
-  Surface: "--card",
+  Surface: "--areia-escura",
   Land: "--muted-foreground",
   Marker: "--primary",
   Glow: "--background",
 } as const;
 
 const FALLBACK: Record<(typeof Token)[keyof typeof Token], Rgb> = {
-  [Token.Surface]: [0.984, 0.969, 0.941],
+  [Token.Surface]: [0.929, 0.89, 0.827],
   [Token.Land]: [0.478, 0.361, 0.259],
   [Token.Marker]: [0.722, 0.212, 0.137],
   [Token.Glow]: [0.961, 0.937, 0.906],
@@ -188,7 +188,7 @@ export default function GlobeCanvas({
   }, []);
 
   return (
-    <div ref={boxRef} className="mx-auto aspect-square w-full max-w-md">
+    <div ref={boxRef} className="mx-auto aspect-square w-full max-w-md rounded-2xl bg-areia-clara">
       <canvas ref={canvasRef} aria-hidden="true" className="size-full" />
     </div>
   );
