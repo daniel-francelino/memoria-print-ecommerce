@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Globe } from "lucide-react";
+import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { MapDots } from "./overview-parts";
 import { ReportEmpty } from "./report-empty";
 import {
@@ -46,7 +47,9 @@ const LAYOUT_CODES = Object.keys(TILE_LAYOUT);
 function TileFace({ tile }: { tile: Tile }) {
   return (
     <>
-      <span aria-hidden="true">{tile.code}</span>
+      <span aria-hidden="true" className="flex h-3.5 items-center">
+        <CountryFlag code={tile.code} />
+      </span>
       <span aria-hidden="true" className="font-mono tabular-nums">
         {tile.value}
       </span>

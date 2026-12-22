@@ -6,6 +6,12 @@ import { overviewOpenLabelOf } from "@/lib/analytics/overview/analytics-texts";
 import { BASIS_POINTS, NO_VALUE } from "@/lib/analytics/overview/cells";
 import { OVERVIEW_OPEN_ARROW } from "@/lib/analytics/overview/overview-texts";
 import type { AnalyticsPeriodDays } from "@/lib/analytics/overview/traffic-types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import { cn } from "@/lib/shared/utils";
 import { rankedLabelOf, rankedRowsOf, segmentsLabelOf, segmentsOf } from "./chart-data";
 import type { RankedInput, SegmentInput } from "./chart-data";
@@ -423,7 +429,7 @@ export function SourceBreakdown({
   );
 }
 
-export type SegmentOption<T extends string> = { value: T; label: string };
+export type SegmentOption<T extends string> = { value: T; label: string; icon?: LucideIcon };
 
 export function SegmentedControl<T extends string>({
   options,
@@ -439,31 +445,44 @@ export function SegmentedControl<T extends string>({
   tabs?: boolean;
 }) {
   return (
-    <div
-      role={tabs ? "tablist" : "group"}
-      aria-label={label}
-      className="inline-flex gap-1 rounded-xl bg-areia-escura p-1"
-    >
-      {options.map((option) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            {...(tabs ? { role: "tab", "aria-selected": active } : { "aria-pressed": active })}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "h-9 min-w-11 rounded-[9px] px-3.5 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              active
-                ? "bg-card font-semibold text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
+    <TooltipProvider delayDuration={150}>
+      <div
+        role={tabs ? "tablist" : "group"}
+        aria-label={label}
+        className="inline-flex gap-1 rounded-xl bg-areia-escura p-1"
+      >
+        {options.map((option) => {
+          const active = option.value === value;
+          const Icon = option.icon;
+          const button = (
+            <button
+              key={option.value}
+              type="button"
+              {...(tabs ? { role: "tab", "aria-selected": active } : { "aria-pressed": active })}
+              {...(Icon ? { "aria-label": option.label } : {})}
+              onClick={() => onChange(option.value)}
+              className={cn(
+                "h-9 min-w-11 rounded-[9px] px-3.5 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                Icon && "inline-flex items-center justify-center",
+                active
+                  ? "bg-card font-semibold text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {Icon ? <Icon aria-hidden="true" className="size-4" /> : option.label}
+            </button>
+          );
+          return Icon ? (
+            <Tooltip key={option.value}>
+              <TooltipTrigger asChild>{button}</TooltipTrigger>
+              <TooltipContent>{option.label}</TooltipContent>
+            </Tooltip>
+          ) : (
+            button
+          );
+        })}
+      </div>
+    </TooltipProvider>
   );
 }
 

@@ -79,6 +79,7 @@ import { CollapsibleData } from "./collapsible-data";
 import { OverviewColor } from "./overview-colors";
 import { DataAccordionCard } from "./overview-parts";
 import { GeoBars } from "./geo-bars";
+import { CountryName } from "./country-name";
 import { ReportEmpty } from "./report-empty";
 import { NoticeList } from "./notice-list";
 import { ReportBody } from "./report-body";
@@ -96,7 +97,7 @@ const SERIES_COLUMNS = groupColumnsOf<DayCounts>({
 });
 
 const INTEREST_COLUMNS: readonly ReportColumn<InterestRow>[] = [
-  { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
+  { header: COL_COUNTRY, cell: (row) => <CountryName code={row.code} /> },
   { header: COL_PERSON_RENDERS, end: true, cell: (row) => geoCellOf(row.person) },
   { header: COL_BAG_COUNT, end: true, cell: (row) => geoCellOf(row.bag) },
   { header: COL_BAG_PER_100, end: true, cell: (row) => decimalOf(row.per100) },
@@ -134,7 +135,7 @@ function RankedTable({
 }) {
   const ranked = rows.map((row, index) => ({ ...row, rank: index + 1 }));
   const columns: readonly ReportColumn<(typeof ranked)[number]>[] = [
-    { header: COL_COUNTRY, cell: (row) => countryLabelOf(row.code) },
+    { header: COL_COUNTRY, cell: (row) => <CountryName code={row.code} /> },
     { header: COL_RANK, cell: (row) => row.rank },
     { header: rendersColumn, end: true, cell: (row) => geoCellOf(row.renders) },
     { header: COL_SHARE, end: true, cell: (row) => percentOfBps(row.shareBps) },
@@ -152,6 +153,7 @@ function RankedTable({
       ) : (
         <div className="space-y-2">
           <GeoBars
+            flags
             label={barsLabel}
             empty={empty}
             color={color}
@@ -266,6 +268,7 @@ function InterestPanel({
           return (
             <div className="space-y-2">
               <GeoBars
+                flags
                 label={INTEREST_BARS_LABEL}
                 color={OverviewColor.Human}
                 empty={{
