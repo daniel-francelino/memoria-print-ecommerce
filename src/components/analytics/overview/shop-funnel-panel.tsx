@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { CountryFlag } from "@/components/analytics/overview/country-flag";
+import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { cellOf, ptDecimalOf } from "@/components/analytics/overview/format";
 import { ReportTable, type ReportColumn } from "@/components/analytics/overview/report-table";
 import { AlertBanner } from "@/components/shared/admin/alert-banner";

@@ -1,14 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { Globe, Inbox } from "lucide-react";
+import { Globe, Inbox, MapPin } from "lucide-react";
 import { useRef, useState } from "react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import { Button } from "@/components/shared/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/shared/ui/tooltip";
 import {
   COL_CITIES,
   COL_COUNTRY,
   COUNTRIES_TABLE_TITLE,
   FUNNEL_FIXED_CHIP,
-  CITY_VIEW_BUTTON,
   RULES_MIXED,
   cityViewLabelOf,
   rulesLabelOf,
@@ -38,7 +43,7 @@ import { useAuth } from "@/lib/shared/auth/use-auth";
 import { QueryKey } from "@/lib/shared/query-keys";
 import { decimalOf } from "@/components/analytics/overview/format";
 import { CardHeading, NoticeStrip, STRIP_LINK_CLASS, StripTone } from "./overview-parts";
-import { CountryFlag } from "./country-flag";
+import { CountryName } from "./country-name";
 import { CountryGlobeCard } from "./country-globe-card";
 import { CityDrilldown } from "./city-drilldown";
 import { ReportEmpty } from "./report-empty";
@@ -104,22 +109,6 @@ function CountriesEmpty() {
 
 const NOTICES_ANCHOR_ID = "countries-notices";
 
-function CountryName({ code }: { code: string }) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      {isCountryBucket(code) ? (
-        <span
-          aria-hidden="true"
-          className="inline-block h-[15px] w-[22px] shrink-0 rounded-[3px] border border-dashed border-tinta-suave"
-        />
-      ) : (
-        <CountryFlag code={code} />
-      )}
-      {countryLabelOf(code)}
-    </span>
-  );
-}
-
 function CountriesContent({ report, days }: { report: TrafficReport; days: number }) {
   const [cityChoice, setCityChoice] = useState<{ country: string; days: number } | null>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
@@ -136,23 +125,28 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
       header: COL_CITIES,
       cell: (row) =>
         !isCountryBucket(row.code) && row.person >= GEO_MIN_CELL ? (
-          <Button
-            ref={(node) => {
-              if (node) triggers.current.set(row.code, node);
-              else triggers.current.delete(row.code);
-            }}
-            type="button"
-            variant="outline"
-            size="sm"
-            aria-expanded={cityCountry === row.code}
-            aria-controls={cityCountry === row.code ? CITY_PANEL_ID : undefined}
-            aria-label={cityViewLabelOf(countryLabelOf(row.code))}
-            onClick={() =>
-              setCityChoice(cityCountry === row.code ? null : { country: row.code, days })
-            }
-          >
-            {CITY_VIEW_BUTTON}
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                ref={(node) => {
+                  if (node) triggers.current.set(row.code, node);
+                  else triggers.current.delete(row.code);
+                }}
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-expanded={cityCountry === row.code}
+                aria-controls={cityCountry === row.code ? CITY_PANEL_ID : undefined}
+                aria-label={cityViewLabelOf(countryLabelOf(row.code))}
+                onClick={() =>
+                  setCityChoice(cityCountry === row.code ? null : { country: row.code, days })
+                }
+              >
+                <MapPin aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{cityViewLabelOf(countryLabelOf(row.code))}</TooltipContent>
+          </Tooltip>
         ) : null,
     },
   );
@@ -188,14 +182,16 @@ function CountriesContent({ report, days }: { report: TrafficReport; days: numbe
             title={COUNTRIES_TABLE_TITLE}
             description={countriesTableSubtitleOf(rulesLabelOf(report.rule_versions))}
           />
-          <div className="mt-4">
-            <ReportTable
-              caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
-              columns={columns}
-              rows={rows}
-              rowKey={(row) => row.code}
-            />
-          </div>
+          <TooltipProvider delayDuration={150}>
+            <div className="mt-4">
+              <ReportTable
+                caption={`${COUNTRIES_TABLE_TITLE} (${rulesLabelOf(report.rule_versions)})`}
+                columns={columns}
+                rows={rows}
+                rowKey={(row) => row.code}
+              />
+            </div>
+          </TooltipProvider>
         </SectionCard>
         <GlobeSection
           rows={rows}

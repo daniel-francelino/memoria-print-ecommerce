@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { CountryFlag } from "@/components/shared/admin/country-flag";
 import { ReportEmpty } from "./report-empty";
 import { CHART_OUTLINE, patternCssOf, seriesStyleOf } from "./chart-colors";
 import { geoBarsOf, type GeoBarInput } from "@/lib/analytics/overview/geo-bars-logic";
@@ -11,6 +12,7 @@ export function GeoBars({
   reference = null,
   referenceLabel = "",
   color,
+  flags = false,
 }: {
   items: readonly GeoBarInput[];
   label: string;
@@ -18,6 +20,7 @@ export function GeoBars({
   reference?: number | null;
   referenceLabel?: string;
   color?: string;
+  flags?: boolean;
 }) {
   const bars = useMemo(() => geoBarsOf(items, reference), [items, reference]);
   if (bars.rows.length === 0)
@@ -29,8 +32,9 @@ export function GeoBars({
           key={row.key}
           className="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 py-1 text-sm"
         >
-          <span className="truncate" title={row.label}>
-            {row.label}
+          <span className="flex min-w-0 items-center gap-2" title={row.label}>
+            {flags ? <CountryFlag code={row.key} /> : null}
+            <span className="truncate">{row.label}</span>
           </span>
           <span
             aria-hidden="true"

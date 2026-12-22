@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Map as MapIcon, MapPinOff } from "lucide-react";
+import { Globe, LayoutGrid, Map as MapIcon, MapPinOff } from "lucide-react";
 import { SectionCard } from "@/components/shared/admin/section-card";
 import {
   MAP_SELECT_HINT,
@@ -46,8 +46,8 @@ const METRIC_OPTIONS = [
 ] as const;
 
 const VIEW_OPTIONS = [
-  { value: MapView.Tiles, label: MAP_VIEW_TILES },
-  { value: MapView.Globe, label: MAP_VIEW_GLOBE },
+  { value: MapView.Tiles, label: MAP_VIEW_TILES, icon: LayoutGrid },
+  { value: MapView.Globe, label: MAP_VIEW_GLOBE, icon: Globe },
 ] as const;
 
 const SUBTITLE: Record<GlobeMetric, string> = {
@@ -148,9 +148,9 @@ export function CountryGlobeCard({
 
   return (
     <SectionCard padding="lg" className="min-w-0 flex-[1_1_520px]">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <CardHeading icon={MapIcon} title={MAP_TITLE} description={SUBTITLE[metric]} />
-        {metricToggle}
+        <div className="shrink-0">{metricToggle}</div>
       </div>
       <div className="mt-3">{viewToggle}</div>
       {unavailable ? (
